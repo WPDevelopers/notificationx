@@ -39,6 +39,15 @@ describe( 'settings', () => {
 		expect( opensOnClick( popup( { popup_open_on: 'click', previewType: 'desktop' } ) ) ).toBe( false );
 	} );
 
+	test( 'the preview frame (is_preview, empty previewType) shows a click-only popup too', () => {
+		// What Preview.php sends: is_preview on the settings, and no #phone/#desktop hash.
+		const preview = popup( { popup_open_on: 'click', is_preview: true, previewType: '' } );
+		expect( opensAutomatically( preview ) ).toBe( true );
+		expect( opensOnClick( preview ) ).toBe( false );
+		expect( opensAutomatically( popup( { popup_open_on: 'click', nxPreview: true } ) ) ).toBe( true );
+		expect( opensAutomatically( popup( { popup_open_on: 'click', previewType: '' } ) ) ).toBe( false, 'On the site: still click only.' );
+	} );
+
 	test( 'targets: classes and IDs only, plus the #nx-popup-<id> link', () => {
 		expect( clickSelectors( popup( { popup_click_selector: '.offer, #buy, bare, .offer, a[href], .x:hover' } ) ) ).toEqual( [
 			'.offer',

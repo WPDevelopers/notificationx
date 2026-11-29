@@ -16,11 +16,18 @@ export const openOn = (config: any): OpenOn => {
     return value === 'click' || value === 'both' ? value : 'auto';
 };
 
+/**
+ * The builder preview. Its frame sets `is_preview` on each notification
+ * (Preview.php); `previewType` (the #phone/#desktop hash) is often empty
+ * there, so it alone isn't enough.
+ */
+export const isPreview = (config: any): boolean => !!(config?.is_preview || config?.nxPreview || config?.previewType);
+
 /** Opens without a click (today's behaviour): "auto" and "both". The builder preview always shows it. */
-export const opensAutomatically = (config: any): boolean => openOn(config) !== 'click' || !!config?.previewType;
+export const opensAutomatically = (config: any): boolean => openOn(config) !== 'click' || isPreview(config);
 
 /** Listens for clicks: "click" and "both". */
-export const opensOnClick = (config: any): boolean => openOn(config) !== 'auto' && !config?.previewType;
+export const opensOnClick = (config: any): boolean => openOn(config) !== 'auto' && !isPreview(config);
 
 /**
  * The owner's targets as safe selectors: classes and IDs only (a bare name
