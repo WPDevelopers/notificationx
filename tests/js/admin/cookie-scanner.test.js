@@ -1,7 +1,8 @@
 /**
  * Cookie Scanner polling (issue #224): one status request at a time, stops on
  * a failed scan, a 4xx reply, 3 bad replies in a row or the 10-minute limit,
- * re-enables Scan Now, and never adds a failed scan to the history. A
+ * re-enables Scan Now, and never adds a failed scan to the history. A scan
+ * still running at the limit is kept, so Check Results can fetch it later. A
  * completed scan works as before.
  *
  * `fetch` is a Jest mock, so no request reaches WordPress or the scanner API.
@@ -34,6 +35,10 @@ import CookieScanner, {
 	SCAN_MAX_BAD_REPLIES,
 	SCAN_POLL_INTERVAL_MS,
 	SCAN_TIME_LIMIT_MS,
+	WAITING_SCAN_KEY,
+	WAITING_SCAN_MAX_AGE_MS,
+	readWaitingScan,
+	saveWaitingScan,
 	startErrorMessage,
 } from '../../../nxdev/notificationx/fields/CookieScanner';
 // eslint-disable-next-line import/first
@@ -42,7 +47,8 @@ import ScannerHistory, { cleanScanHistory } from '../../../nxdev/notificationx/f
 const START_URL = 'http://storefy.local/wp-json/notificationx/v1/scan';
 const STATUS_URL = 'http://storefy.local/wp-json/notificationx/v1/scan/status';
 const FAILED = 'Scan failed. Please try again.';
-const TOO_LONG = 'The scan took too long. Please try again.';
+const TOO_LONG = 'The scan is taking longer than usual. Please check back later.';
+const COMPLETE = 'Scan complete! Your results are now available.';
 const OVER_LIMIT = 'Scan limit exceeded for this website.';
 
 let mockBuilder;
@@ -90,6 +96,23 @@ const advanceInSteps = async ( total ) => {
 };
 
 const scanButton = () => container.querySelector( '.scan-action-btns button' );
+const checkButton = () => container.querySelector( '.nx-scan-check-results' );
+const kept = () => JSON.parse( window.localStorage.getItem( WAITING_SCAN_KEY ) || 'null' );
+const startCalls = () => global.fetch.mock.calls.filter( ( call ) => call[ 0 ] === START_URL );
+const remount = () => {
+	act( () => {
+		ReactDOM.unmountComponentAtNode( container );
+	} );
+	act( () => {
+		ReactDOM.render( <CookieScanner />, container );
+	} );
+};
+const checkResults = async () => {
+	await act( async () => {
+		checkButton().click();
+	} );
+	await flush();
+};
 const toastMessages = () => [ ...nxToast.info.mock.calls, ...nxToast.error.mock.calls ].map( ( call ) => call[ 0 ] );
 const savedHistory = () => mockBuilder.setFieldValue.mock.calls.filter( ( call ) => call[ 0 ] === 'scan_history' );
 
@@ -106,6 +129,7 @@ const startScan = async () => {
 beforeEach( () => {
 	jest.useFakeTimers();
 	jest.clearAllMocks();
+	window.localStorage.clear();
 	statusReplies = [];
 	statusCalls = [];
 	mockBuilder = {
@@ -293,13 +317,14 @@ describe( 'CookieScanner polling', () => {
 		await startScan();
 
 		await advanceInSteps( SCAN_TIME_LIMIT_MS - 1000 );
-		expect( nxToast.error ).not.toHaveBeenCalled();
+		expect( nxToast.info ).not.toHaveBeenCalled();
 		expect( statusCalls.length ).toBeGreaterThan( 100 );
 
 		await advanceInSteps( 1000 );
 
-		expect( nxToast.error ).toHaveBeenCalledTimes( 1 );
-		expect( nxToast.error ).toHaveBeenCalledWith( TOO_LONG );
+		expect( nxToast.info ).toHaveBeenCalledTimes( 1 );
+		expect( nxToast.info ).toHaveBeenCalledWith( TOO_LONG );
+		expect( nxToast.error ).not.toHaveBeenCalled();
 		expect( scanButton().disabled ).toBe( false );
 		const calls = statusCalls.length;
 		await advance( 60000 );
@@ -315,7 +340,7 @@ describe( 'CookieScanner polling', () => {
 		await advance( SCAN_TIME_LIMIT_MS );
 
 		expect( statusCalls[ 0 ].signal.aborted ).toBe( true );
-		expect( nxToast.error ).toHaveBeenCalledWith( TOO_LONG );
+		expect( nxToast.info ).toHaveBeenCalledWith( TOO_LONG );
 		expect( scanButton().disabled ).toBe( false );
 	} );
 
@@ -376,6 +401,164 @@ describe( 'CookieScanner polling', () => {
 
 		expect( statusCalls ).toHaveLength( 2 );
 		expect( nxToast.info ).toHaveBeenCalledWith( 'Scan complete! Your results are now available.' );
+	} );
+} );
+
+describe( 'a scan still running at the time limit', () => {
+	const runOutOfTime = async () => {
+		statusReplies = [ status( 'in-progress' ) ];
+		await startScan();
+		await advanceInSteps( SCAN_TIME_LIMIT_MS );
+	};
+
+	test( 'is kept: Check Results is offered and nothing is added to the history', async () => {
+		await runOutOfTime();
+
+		expect( nxToast.info ).toHaveBeenCalledWith( TOO_LONG );
+		expect( nxToast.error ).not.toHaveBeenCalled();
+		expect( scanButton().disabled ).toBe( false );
+		expect( checkButton() ).not.toBeNull();
+		expect( container.querySelector( '.nx-scan-waiting' ) ).not.toBeNull();
+		expect( kept() ).toEqual( { scanId: 'scan-1', nxId: 7, savedAt: expect.any( Number ) } );
+		expect( savedHistory() ).toHaveLength( 0 );
+
+		const calls = statusCalls.length;
+		await advance( 60000 );
+		expect( statusCalls ).toHaveLength( calls );
+	} );
+
+	test( 'Check Results polls the same scan without starting a new one, then shows its results', async () => {
+		await runOutOfTime();
+		const before = statusCalls.length;
+		statusReplies = [ status( 'completed', { cookies: {}, last_scan_date: 'later' } ) ];
+
+		await checkResults();
+		expect( scanButton().disabled ).toBe( true );
+		expect( checkButton() ).toBeNull();
+		await poll();
+
+		expect( statusCalls ).toHaveLength( before + 1 );
+		expect( JSON.parse( statusCalls[ before ].body ) ).toEqual( { scan_id: 'scan-1', nx_id: 7 } );
+		expect( startCalls() ).toHaveLength( 1 );
+		expect( nxToast.info ).toHaveBeenCalledWith( COMPLETE );
+		expect( savedHistory() ).toHaveLength( 1 );
+		expect( checkButton() ).toBeNull();
+		expect( container.querySelector( '.nx-scan-waiting' ) ).toBeNull();
+		expect( kept() ).toBeNull();
+	} );
+
+	test( 'a check that runs out of time again keeps the scan', async () => {
+		await runOutOfTime();
+		await checkResults();
+		await advanceInSteps( SCAN_TIME_LIMIT_MS );
+
+		expect( nxToast.info.mock.calls.filter( ( call ) => call[ 0 ] === TOO_LONG ) ).toHaveLength( 2 );
+		expect( kept() ).toEqual( expect.objectContaining( { scanId: 'scan-1' } ) );
+		expect( checkButton() ).not.toBeNull();
+		expect( startCalls() ).toHaveLength( 1 );
+	} );
+
+	test( 'after a reload the kept scan is offered again and checked by its ID', async () => {
+		saveWaitingScan( 'scan-old', 7 );
+		remount();
+		expect( checkButton() ).not.toBeNull();
+
+		statusReplies = [ status( 'completed', { cookies: {}, last_scan_date: 'later' } ) ];
+		await checkResults();
+		await poll();
+
+		expect( JSON.parse( statusCalls[ 0 ].body ) ).toEqual( { scan_id: 'scan-old', nx_id: 7 } );
+		expect( startCalls() ).toHaveLength( 0 );
+		expect( nxToast.info ).toHaveBeenCalledWith( COMPLETE );
+		expect( kept() ).toBeNull();
+	} );
+
+	test( 'a kept scan the API no longer knows fails once and is forgotten', async () => {
+		saveWaitingScan( 'scan-gone', 7 );
+		remount();
+		// The real API's answer for an unknown ID: HTTP 200 with no status.
+		statusReplies = [ () => jsonReply( 200, { success: true, data: { error: 'Scan ID not found' } } ) ];
+
+		await checkResults();
+		for ( let i = 0; i < SCAN_MAX_BAD_REPLIES; i++ ) {
+			await poll();
+		}
+
+		expect( nxToast.error ).toHaveBeenCalledWith( FAILED );
+		expect( checkButton() ).toBeNull();
+		expect( kept() ).toBeNull();
+		expect( scanButton().disabled ).toBe( false );
+	} );
+
+	test( 'a new scan replaces the kept one', async () => {
+		saveWaitingScan( 'scan-old', 7 );
+		remount();
+		statusReplies = [ hanging ];
+
+		await startScan();
+
+		expect( kept() ).toBeNull();
+		await poll();
+		expect( JSON.parse( statusCalls[ 0 ].body ).scan_id ).toBe( 'scan-1' );
+	} );
+
+	test( 'a start that fails keeps the scan that was kept', async () => {
+		saveWaitingScan( 'scan-old', 7 );
+		remount();
+		global.fetch.mockImplementationOnce( () => jsonReply( 200, { success: true, data: { error: 'Scan limit exceeded for this website.' } } ) );
+
+		await startScan();
+
+		expect( kept() ).toEqual( expect.objectContaining( { scanId: 'scan-old' } ) );
+		expect( checkButton() ).not.toBeNull();
+	} );
+
+	test( 'a kept scan of another campaign, or older than a day, is not offered', () => {
+		saveWaitingScan( 'scan-other', 8 );
+		remount();
+		expect( checkButton() ).toBeNull();
+
+		window.localStorage.setItem( WAITING_SCAN_KEY, JSON.stringify( {
+			scanId: 'scan-old', nxId: 7, savedAt: Date.now() - WAITING_SCAN_MAX_AGE_MS - 1000,
+		} ) );
+		remount();
+		expect( checkButton() ).toBeNull();
+	} );
+
+	test( 'readWaitingScan ignores bad or unreadable storage', () => {
+		const bad = [
+			'not json',
+			JSON.stringify( { scanId: 5, nxId: 7, savedAt: Date.now() } ),
+			JSON.stringify( { scanId: '', nxId: 7, savedAt: Date.now() } ),
+			JSON.stringify( { scanId: 'a'.repeat( 129 ), nxId: 7, savedAt: Date.now() } ),
+			JSON.stringify( { scanId: 'x', nxId: 7 } ),
+			JSON.stringify( { scanId: 'x', nxId: 7, savedAt: Date.now() + 60 * 60 * 1000 } ),
+			JSON.stringify( [ 'x' ] ),
+		];
+		bad.forEach( ( value ) => {
+			window.localStorage.setItem( WAITING_SCAN_KEY, value );
+			expect( readWaitingScan( 7 ) ).toBeNull();
+		} );
+
+		window.localStorage.setItem( WAITING_SCAN_KEY, JSON.stringify( { scanId: 'x', nxId: '7', savedAt: Date.now() } ) );
+		expect( readWaitingScan( 7 ) ).toBe( 'x' );
+
+		const spy = jest.spyOn( Storage.prototype, 'getItem' ).mockImplementation( () => {
+			throw new Error( 'SecurityError' );
+		} );
+		expect( readWaitingScan( 7 ) ).toBeNull();
+		spy.mockRestore();
+	} );
+
+	test( 'blocked storage still offers Check Results until the page is left', async () => {
+		const spy = jest.spyOn( Storage.prototype, 'setItem' ).mockImplementation( () => {
+			throw new Error( 'QuotaExceededError' );
+		} );
+		await runOutOfTime();
+		spy.mockRestore();
+
+		expect( checkButton() ).not.toBeNull();
+		expect( kept() ).toBeNull();
 	} );
 } );
 

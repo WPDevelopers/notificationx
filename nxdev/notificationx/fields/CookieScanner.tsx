@@ -38,8 +38,59 @@ const processCookies = (cookiesData: any) => {
 export const SCAN_POLL_INTERVAL_MS = 5000;
 /** Bad replies in a row (network error, 5xx, not JSON, no status) before the scan is given up. */
 export const SCAN_MAX_BAD_REPLIES = 3;
-/** Wall-clock limit for one scan, counted from the moment polling starts. */
+/**
+ * How long the builder keeps polling, counted from the moment polling starts.
+ * A scan still running then is not given up: its ID is kept (see
+ * saveWaitingScan) and the user can check for its results later.
+ */
 export const SCAN_TIME_LIMIT_MS = 10 * 60 * 1000;
+
+/** localStorage key of the scan that was still running at the time limit. */
+export const WAITING_SCAN_KEY = 'nx_cookie_scan_waiting';
+/**
+ * How long a kept scan is offered for checking. The scanner API doesn't say
+ * how long it keeps results; checking an ID it no longer knows just fails.
+ */
+export const WAITING_SCAN_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+const sameCampaign = (a: unknown, b: unknown) => String(a ?? '') === String(b ?? '');
+
+/**
+ * The kept scan ID for this campaign, or null when there is none, it belongs
+ * to another campaign, it is older than WAITING_SCAN_MAX_AGE_MS or storage
+ * can't be read.
+ */
+export const readWaitingScan = (nxId: unknown): string | null => {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(WAITING_SCAN_KEY) || 'null');
+    if (!saved || typeof saved.scanId !== 'string' || saved.scanId === '' || saved.scanId.length > 128) {
+      return null;
+    }
+    const age = Date.now() - Number(saved.savedAt);
+    if (!sameCampaign(saved.nxId, nxId) || !(age >= 0 && age <= WAITING_SCAN_MAX_AGE_MS)) {
+      return null;
+    }
+    return saved.scanId;
+  } catch (error) {
+    return null;
+  }
+};
+
+export const saveWaitingScan = (scanId: string, nxId: unknown) => {
+  try {
+    window.localStorage.setItem(WAITING_SCAN_KEY, JSON.stringify({ scanId, nxId: nxId ?? null, savedAt: Date.now() }));
+  } catch (error) {
+    // Storage blocked: the Check Results button still works until the page is left.
+  }
+};
+
+export const clearWaitingScan = () => {
+  try {
+    window.localStorage.removeItem(WAITING_SCAN_KEY);
+  } catch (error) {
+    // Nothing to clear.
+  }
+};
 
 export type ScanStatusVerdict = 'completed' | 'failed' | 'pending' | 'bad';
 
@@ -108,6 +159,8 @@ const CookieScanner = () => {
   const [dotCount, setDotCount] = useState(0);
 
   const nx_id = builderContext?.values?.id;
+  // A scan that was still running at the time limit, to check for results later.
+  const [waitingScanId, setWaitingScanId] = useState<string | null>(() => readWaitingScan(nx_id));
   // Set your variables for used and total scans
   const [usedScans, setUsedScans] = useState(builderContext?.scan_data?.nx_scan_count || 0);
   const totalScans = 5;
@@ -134,6 +187,9 @@ const CookieScanner = () => {
       const data = res?.data;
 
       if (response.ok && data?.scan_id) {
+        // A new scan replaces the one kept for later.
+        clearWaitingScan();
+        setWaitingScanId(null);
         setScanId(data.scan_id);
         setStatus(data.status || 'pending');
       } else {
@@ -148,6 +204,14 @@ const CookieScanner = () => {
 
 	const handleScanNowModalPop = () => {
 		setIsReadyToScanModalOpen(true);
+	};
+
+	// Polls the kept scan again; this starts no new scan.
+	const handleCheckResults = () => {
+		if (!waitingScanId || isScanning) return;
+		setIsScanning(true);
+		setStatus('pending');
+		setScanId(waitingScanId);
 	};
 
 	const handleScanStartModalCancel = () => {
@@ -186,16 +250,31 @@ const CookieScanner = () => {
       setScanId(null);
     };
 
+    const forgetWaiting = () => {
+      clearWaitingScan();
+      setWaitingScanId(null);
+    };
+
     const fail = (message: string) => {
       end();
+      forgetWaiting();
       setStatus('failed');
       nxToast.error(message);
     };
 
-    const failTimeLimit = () => fail(__('The scan took too long. Please try again.', 'notificationx'));
+    // The scan may still finish: stop polling but keep its ID, so the user can
+    // check for its results later without starting (and paying for) a new scan.
+    const keepForLater = () => {
+      end();
+      setStatus('waiting');
+      saveWaitingScan(scanId, nx_id);
+      setWaitingScanId(scanId);
+      nxToast.info(__('The scan is taking longer than usual. Please check back later.', 'notificationx'));
+    };
 
     const complete = (data: any) => {
       end();
+      forgetWaiting();
       nxToast.info(__(`Scan complete! Your results are now available.`, 'notificationx'));
       setStatus('completed');
       setResults(data?.cookies);
@@ -248,13 +327,13 @@ const CookieScanner = () => {
       }
       // Background tabs throttle timers, so the limit is also checked against the clock.
       if (Date.now() - startedAt >= SCAN_TIME_LIMIT_MS) {
-        failTimeLimit();
+        keepForLater();
         return;
       }
       pollTimer = setTimeout(poll, SCAN_POLL_INTERVAL_MS);
     };
 
-    limitTimer = setTimeout(failTimeLimit, SCAN_TIME_LIMIT_MS);
+    limitTimer = setTimeout(keepForLater, SCAN_TIME_LIMIT_MS);
     pollTimer = setTimeout(poll, SCAN_POLL_INTERVAL_MS);
 
     return () => {
@@ -350,9 +429,17 @@ useEffect(() => {
               <button onClick={ handleHistoryBtnClick } disabled={parseInt(usedScans) > 0 ? false : true } className={parseInt(usedScans) > 0 ? 'primary' : 'secondary' }>
                 { __('History','notificationx') }
               </button>
+              { waitingScanId && !isScanning && (
+                <button onClick={ handleCheckResults } className='primary nx-scan-check-results'>
+                  { __('Check Results','notificationx') }
+                </button>
+              ) }
             </div>
           </div>
         </div>
+        { waitingScanId && !isScanning && (
+          <p className="scan-info nx-scan-waiting">{ __('Your last scan was still running. Click Check Results to see if it has finished.', 'notificationx') }</p>
+        ) }
         { !builderContext?.is_pro_active && (
           !can_scan ? (
             <p>{__("Scan limit exceeded for this website.", 'notificationx')}</p>

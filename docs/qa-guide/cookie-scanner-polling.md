@@ -12,7 +12,7 @@ Before this fix, the Cookie Scanner stopped polling only on a `completed` status
 | Builder | Stops on a `failed`/`error` status or any 4xx reply | Error toast "Scan failed. Please try again.", **Scan Now** enabled again |
 | Builder | Stops after 3 bad replies in a row (network error, 5xx, not JSON, no status) | Same toast after about 15 seconds |
 | Builder | A site over its scan limit (the API answers the start with `{"error":"Scan limit exceeded for this website."}`) | Error toast "Scan limit exceeded for this website." Any other start error: "Scan failed. Please try again." The API's own text is never shown |
-| Builder | Stops 10 minutes after the scan started | Error toast "The scan took too long. Please try again." |
+| Builder | Stops polling 10 minutes after the scan started, but keeps the scan ID (in the browser, for this campaign, for 24 hours) | Info toast "The scan is taking longer than usual. Please check back later.", a **Check Results** button and the note "Your last scan was still running…". **Check Results** asks about the same scan again; it starts no new scan, so it doesn't use the site's scan allowance. A new scan replaces the kept one |
 | Builder | A failed scan is not added to the scan history; empty entries in an old saved history are skipped | The History popup opens on campaigns saved after a failed scan |
 | Server (`Scanner.php`) | `scan/status` checks `scan_id` before calling the scanner API: missing, blank or over 128 characters gives **400** | No call to `api.notificationx.com` for a bad ID |
 | Server | The scanner API unreachable, a non-2xx reply or a body that is not JSON gives **502** `{"data":{"status":"failed","message":"Could not reach the cookie scanner service. Please try again later."}}` | Before: HTTP 200 with a nested object |
@@ -33,7 +33,7 @@ A completed scan, the scan count (`nx_scan_count`), the 5-scan limit and Pro's u
   const json = (body, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
   // 'failed', '404', 'completed', 'limit' (the start says the site is over its scan limit),
-  // or 'server' (status requests go to the real site).
+  // 'running' (the scan never finishes), or 'server' (status requests go to the real site).
   window.nx224 = 'failed';
   window.fetch = (url, opts) => {
     const u = String(url);
@@ -55,6 +55,9 @@ A completed scan, the scan count (`nx_scan_count`), the 5-scan limit and Pro's u
           cookies: { t: { name: 'nxqa224', domain: location.hostname, expires: -1 } },
           stats: { total_cookies: 1 }, category_count: 0,
         } }));
+      }
+      if (window.nx224 === 'running') {
+        return Promise.resolve(json({ data: { status: 'in-progress' } }));
       }
       return Promise.resolve(json({ data: { status: 'failed', message: 'Test failure' } }));
     }
@@ -97,7 +100,12 @@ Undo: remove the line from `wp-config.php`.
 Expected: the toast **"Scan limit exceeded for this website."** at once, **Scan Now** enabled again, no poll lines.
 Fails if: the toast reads "Scan failed. Please try again." (retrying can't help an over-limit site).
 
-**T8. Scan count unchanged.** After T1–T7, check that the "x of 5 free scans used" text (Pro inactive) shows the same number as before testing.
+**T8. A long scan is kept, not lost.** Paste the stub, run `nx224 = 'running'`. Start a scan and wait 10 minutes (keep the tab in front).
+Expected: about 120 poll lines, then the info toast **"The scan is taking longer than usual. Please check back later."**. **Scan Now** is enabled again, a **Check Results** button and the note "Your last scan was still running. Click Check Results to see if it has finished." appear, and no more poll lines. In DevTools → Application → Local storage, `nx_cookie_scan_waiting` holds `{"scanId":"test-224",…}`.
+Then reload the page, paste the stub again, run `nx224 = 'completed'` and click **Check Results**. Expected: no "start: faked" line (no new scan), one poll line, the toast "Scan complete! Your results are now available.", the button and note gone, and `nx_cookie_scan_waiting` removed.
+Fails if: the toast says the scan failed, **Check Results** is missing after the reload, or clicking it logs "start: faked".
+
+**T9. Scan count unchanged.** After T1–T8, check that the "x of 5 free scans used" text (Pro inactive) shows the same number as before testing.
 Fails if: the number went up. None of the cases above completes a scan on the server.
 
 After each case, check `wp-content/debug.log`: **any PHP fatal error, warning or notice from `notificationx` is a failure.**
