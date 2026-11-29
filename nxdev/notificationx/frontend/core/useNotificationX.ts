@@ -9,7 +9,7 @@ import moment from "moment";
 import usePreviewType from "./usePreviewType";
 import { releaseBarReserve, reservedBarId } from "./barReserve";
 import { loadAddonScripts, needsAddonScripts } from "./addons";
-import { isOnScreen, listenForClicks, opensAutomatically, rememberOpener } from "./clickOpen";
+import { isOnScreen, listenForClicks, mayOpenAutomatically, opensAutomatically, rememberOpener } from "./clickOpen";
 import { isExitIntentPastEnd } from "./exitIntentEnd";
 import { isHiddenBySubmit } from "./submitRule";
 
@@ -591,6 +591,10 @@ const useNotificationX = (props: any) => {
                 }
 
                 const timeoutID = setTimeout(() => {
+                    // "Both": a visitor's click may have opened it during the wait.
+                    if (!mayOpenAutomatically(config)) {
+                        return;
+                    }
                     args.timeoutID = timeoutID;
                     args.data = popupItem.content;
                     const ID = dispatchNotification(args);

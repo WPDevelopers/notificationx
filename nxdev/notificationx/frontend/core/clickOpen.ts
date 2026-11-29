@@ -125,6 +125,12 @@ export const markOpen = (nxId: any) => {
 
 export const isOnScreen = (nxId: any): boolean => (onScreen[String(nxId)] || 0) > 0;
 
+/**
+ * Whether the automatic timer ("auto" and "both") may open the popup now: not
+ * when a click already opened it (one copy on screen at a time).
+ */
+export const mayOpenAutomatically = (config: any): boolean => !isOnScreen(config?.nx_id);
+
 /** The element that opened each click-opened popup, to give focus back on close. */
 const openers: Record<string, Element> = {};
 

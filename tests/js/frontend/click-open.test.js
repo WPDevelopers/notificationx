@@ -9,6 +9,8 @@ import {
 	clickSelectors,
 	findTrigger,
 	listenForClicks,
+	markOpen,
+	mayOpenAutomatically,
 	opensAutomatically,
 	opensOnClick,
 	rememberOpener,
@@ -177,6 +179,25 @@ describe( 'the popup', () => {
 		} );
 		expect( document.activeElement ).toBe( opener );
 		expect( dispatch ).toHaveBeenCalledWith( { type: 'REMOVE_NOTIFICATION', payload: 'p1' } );
+	} );
+
+	test( '"both": the automatic timer doesn’t open a second copy while a click-opened one is on screen', () => {
+		// Its own id: the on-screen count is shared by every popup on the page.
+		const nine = ( extra = {} ) => popup( { nx_id: 9, ...extra } );
+		expect( mayOpenAutomatically( nine() ) ).toBe( true );
+		const unmark = markOpen( 9 );
+		expect( mayOpenAutomatically( nine() ) ).toBe( false );
+		expect( mayOpenAutomatically( popup( { nx_id: 10 } ) ) ).toBe( true );
+
+		const dispatch = render( nine( { popup_open_on: 'both', delay_before: 2 } ) );
+		act( () => {
+			jest.advanceTimersByTime( 2000 );
+		} );
+		expect( container.querySelector( '#nx-popup-9' ) ).toBeNull();
+		expect( dispatch ).toHaveBeenCalledWith( { type: 'REMOVE_NOTIFICATION', payload: 'p1' } );
+
+		unmark();
+		expect( mayOpenAutomatically( nine() ) ).toBe( true );
 	} );
 
 	test( 'an automatic popup is unchanged: waits for its delay, stays closed for the session, no dialog role, Esc does nothing', () => {

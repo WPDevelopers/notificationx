@@ -12,7 +12,7 @@ import nxHelper from './functions';
 import NXBranding from '../themes/helpers/NXBranding';
 import PopupHeader from './helper/PopupHeader';
 import { nxApplyFilters } from "./hooks";
-import { markOpen, returnFocus } from "./clickOpen";
+import { markOpen, mayOpenAutomatically, returnFocus } from "./clickOpen";
 
 const useMediaQuery = (query: string) => {
     const mediaQuery = window.matchMedia(query);
@@ -430,8 +430,13 @@ const Popup = (props: any) => {
         // Hide first
         setIsVisible(false);
 
-        // Show after initial delay
+        // Show after initial delay - unless a visitor's click opened it
+        // meanwhile ("both"): then this automatic copy goes away.
         const timer = setTimeout(() => {
+            if (!mayOpenAutomatically(settings)) {
+                dispatch?.({ type: "REMOVE_NOTIFICATION", payload: nxPopup.id });
+                return;
+            }
             setIsVisible(true);
         }, delay);
 
