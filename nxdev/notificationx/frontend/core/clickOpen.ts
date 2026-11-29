@@ -81,14 +81,34 @@ export const findTrigger = (target: EventTarget | null, selectors: string[]): El
     return null;
 };
 
+const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])';
+
+/**
+ * The element focus should go back to when the popup closes: the focusable
+ * element that was clicked inside the trigger (e.g. the button inside a
+ * wrapper with the class), the trigger itself if it is focusable, else the
+ * first focusable element inside it, else the trigger.
+ */
+export const focusableOpener = (target: EventTarget | null, trigger: Element): Element => {
+    const clicked = (target as Element)?.closest ? (target as Element).closest(FOCUSABLE) : null;
+    if (clicked && trigger.contains(clicked)) {
+        return clicked;
+    }
+    if (trigger.matches && trigger.matches(FOCUSABLE)) {
+        return trigger;
+    }
+    return (trigger.querySelector && trigger.querySelector(FOCUSABLE)) || trigger;
+};
+
 /** Elements that already turn Enter/Space into a click themselves. */
 const NATIVE = /^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/;
 
 /**
- * Listens on the document for the popups' targets. `open(config, trigger)`
- * is called with the clicked element. Returns a function that stops listening.
+ * Listens on the document for the popups' targets. `open(config, trigger,
+ * opener)` is called with the matched element and the one focus goes back
+ * to (focusableOpener()). Returns a function that stops listening.
  */
-export const listenForClicks = (configs: any[], open: (config: any, trigger: Element) => void, doc: Document = document) => {
+export const listenForClicks = (configs: any[], open: (config: any, trigger: Element, opener: Element) => void, doc: Document = document) => {
     const entries = configs.filter(opensOnClick).map((config) => ({ config, selectors: clickSelectors(config) }));
     if (!entries.length) {
         return () => {};
@@ -98,7 +118,7 @@ export const listenForClicks = (configs: any[], open: (config: any, trigger: Ele
             const trigger = findTrigger(event.target, selectors);
             if (trigger) {
                 event.preventDefault();
-                open(config, trigger);
+                open(config, trigger, focusableOpener(event.target, trigger));
                 return;
             }
         }

@@ -638,11 +638,12 @@ const useNotificationX = (props: any) => {
         popupNotices.forEach((popupItem) => {
             byId[popupItem?.post?.nx_id] = popupItem;
         });
-        return listenForClicks(popupNotices.map((popupItem) => popupItem.post), (config, trigger) => {
+        return listenForClicks(popupNotices.map((popupItem) => popupItem.post), (config, trigger, opener) => {
             if (isOnScreen(config?.nx_id)) {
                 return;
             }
-            rememberOpener(config?.nx_id, trigger);
+            // Focus goes back to what the visitor clicked (the button inside a wrapper).
+            rememberOpener(config?.nx_id, opener || trigger);
             dispatch({
                 type: "ADD_NOTIFICATION",
                 payload: { id: v4(), data: byId[config?.nx_id]?.content, config: { ...config, nx_click_open: true } },

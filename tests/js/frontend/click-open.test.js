@@ -8,6 +8,7 @@ import { act } from 'react-dom/test-utils';
 import {
 	clickSelectors,
 	findTrigger,
+	focusableOpener,
 	listenForClicks,
 	markOpen,
 	mayOpenAutomatically,
@@ -114,6 +115,23 @@ describe( 'listening', () => {
 		expect( open ).toHaveBeenCalledTimes( 1 );
 		document.body.classList.remove( 'home' );
 		document.documentElement.classList.remove( 'home' );
+	} );
+
+	test( 'focus goes back to the button inside a wrapper with the class, not the wrapper', () => {
+		const open = jest.fn();
+		stop = listenForClicks( [ popup( { popup_open_on: 'click', popup_click_selector: 'promo' } ) ], open );
+		document.body.innerHTML = '<div class="promo" id="wrap"><span>Offer</span> <button id="btn"><span id="label">Show</span></button></div>';
+		document.getElementById( 'label' ).dispatchEvent( new MouseEvent( 'click', { bubbles: true, cancelable: true } ) );
+		expect( open.mock.calls[ 0 ][ 1 ] ).toBe( document.getElementById( 'wrap' ) );
+		expect( open.mock.calls[ 0 ][ 2 ] ).toBe( document.getElementById( 'btn' ) );
+
+		const wrap = document.getElementById( 'wrap' );
+		expect( focusableOpener( wrap.querySelector( 'span' ), wrap ) ).toBe( document.getElementById( 'btn' ) );
+		const link = document.createElement( 'a' );
+		link.href = '#nx-popup-7';
+		expect( focusableOpener( link, link ) ).toBe( link );
+		const plain = document.createElement( 'div' );
+		expect( focusableOpener( plain, plain ) ).toBe( plain );
 	} );
 
 	test( 'a link to #nx-popup-<id> opens it; other clicks do nothing', () => {
