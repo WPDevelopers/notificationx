@@ -11,6 +11,7 @@ Before this fix, the Cookie Scanner stopped polling only on a `completed` status
 | Builder (`CookieScanner.tsx`) | One status request at a time, 5 seconds after the previous reply | In the Network tab, a new `scan/status` request starts only after the last one finished |
 | Builder | Stops on a `failed`/`error` status or any 4xx reply | Error toast "Scan failed. Please try again.", **Scan Now** enabled again |
 | Builder | Stops after 3 bad replies in a row (network error, 5xx, not JSON, no status) | Same toast after about 15 seconds |
+| Builder | A site over its scan limit (the API answers the start with `{"error":"Scan limit exceeded for this website."}`) | Error toast "Scan limit exceeded for this website." Any other start error: "Scan failed. Please try again." The API's own text is never shown |
 | Builder | Stops 10 minutes after the scan started | Error toast "The scan took too long. Please try again." |
 | Builder | A failed scan is not added to the scan history; empty entries in an old saved history are skipped | The History popup opens on campaigns saved after a failed scan |
 | Server (`Scanner.php`) | `scan/status` checks `scan_id` before calling the scanner API: missing, blank or over 128 characters gives **400** | No call to `api.notificationx.com` for a bad ID |
@@ -31,12 +32,16 @@ A completed scan, the scan count (`nx_scan_count`), the 5-scan limit and Pro's u
   const realFetch = window.fetch.bind(window);
   const json = (body, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
-  // 'failed', '404', 'completed', or 'server' (status requests go to the real site).
+  // 'failed', '404', 'completed', 'limit' (the start says the site is over its scan limit),
+  // or 'server' (status requests go to the real site).
   window.nx224 = 'failed';
   window.fetch = (url, opts) => {
     const u = String(url);
     if (u.endsWith('notificationx/v1/scan')) {
       console.log('[nx224] start: faked');
+      if (window.nx224 === 'limit') {
+        return Promise.resolve(json({ success: true, data: { error: 'Scan limit exceeded for this website.' } }));
+      }
       return Promise.resolve(json({ success: true, data: { scan_id: 'test-224', status: 'pending' } }));
     }
     if (u.endsWith('notificationx/v1/scan/status') && window.nx224 !== 'server') {
@@ -88,7 +93,11 @@ Reload the page without saving; the test cookie and history row are gone.
 Expected: the toast "Scan failed. Please try again." at once, **Scan Now** enabled again, no `scan/status` requests. The scanner API is not reached, so no real scan starts.
 Undo: remove the line from `wp-config.php`.
 
-**T7. Scan count unchanged.** After T1–T6, check that the "x of 5 free scans used" text (Pro inactive) shows the same number as before testing.
+**T7. Over the scan limit.** Paste the stub, run `nx224 = 'limit'`. Start a scan.
+Expected: the toast **"Scan limit exceeded for this website."** at once, **Scan Now** enabled again, no poll lines.
+Fails if: the toast reads "Scan failed. Please try again." (retrying can't help an over-limit site).
+
+**T8. Scan count unchanged.** After T1–T7, check that the "x of 5 free scans used" text (Pro inactive) shows the same number as before testing.
 Fails if: the number went up. None of the cases above completes a scan on the server.
 
 After each case, check `wp-content/debug.log`: **any PHP fatal error, warning or notice from `notificationx` is a failure.**

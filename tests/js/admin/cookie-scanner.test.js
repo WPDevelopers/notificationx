@@ -34,6 +34,7 @@ import CookieScanner, {
 	SCAN_MAX_BAD_REPLIES,
 	SCAN_POLL_INTERVAL_MS,
 	SCAN_TIME_LIMIT_MS,
+	startErrorMessage,
 } from '../../../nxdev/notificationx/fields/CookieScanner';
 // eslint-disable-next-line import/first
 import ScannerHistory, { cleanScanHistory } from '../../../nxdev/notificationx/fields/ModalContent/ScannerHistory';
@@ -42,6 +43,7 @@ const START_URL = 'http://storefy.local/wp-json/notificationx/v1/scan';
 const STATUS_URL = 'http://storefy.local/wp-json/notificationx/v1/scan/status';
 const FAILED = 'Scan failed. Please try again.';
 const TOO_LONG = 'The scan took too long. Please try again.';
+const OVER_LIMIT = 'Scan limit exceeded for this website.';
 
 let mockBuilder;
 let mockNx;
@@ -165,6 +167,22 @@ describe( 'classifyStatusResponse', () => {
 		[ 0, null, 'bad' ],
 	] )( 'HTTP %s with %j is %s', ( httpStatus, body, expected ) => {
 		expect( classifyStatusResponse( httpStatus, body ) ).toBe( expected );
+	} );
+} );
+
+describe( 'startErrorMessage', () => {
+	test.each( [
+		[ 'Scan limit exceeded for this website.', OVER_LIMIT ],
+		[ 'scan limit exceeded', OVER_LIMIT ],
+		[ '  Scan limit exceeded for this website', OVER_LIMIT ],
+		[ 'URL parameter is required', FAILED ],
+		[ 'cURL error 28: /var/www/html/wp-includes/Requests', FAILED ],
+		[ 'Your scan limit exceeded', FAILED ],
+		[ undefined, FAILED ],
+		[ null, FAILED ],
+		[ { error: 'Scan limit exceeded' }, FAILED ],
+	] )( '%j gives "%s"', ( apiError, expected ) => {
+		expect( startErrorMessage( apiError ) ).toBe( expected );
 	} );
 } );
 
@@ -324,6 +342,26 @@ describe( 'CookieScanner polling', () => {
 		expect( scanButton().disabled ).toBe( false );
 		await advance( 60000 );
 		expect( statusCalls ).toHaveLength( 0 );
+	} );
+
+	test( 'a site over its scan limit is told so, not asked to try again', async () => {
+		// The real scanner API's reply, passed on by the /scan route.
+		global.fetch.mockImplementationOnce( () => jsonReply( 200, { success: true, data: { error: 'Scan limit exceeded for this website.' } } ) );
+		await startScan();
+
+		expect( nxToast.error ).toHaveBeenCalledTimes( 1 );
+		expect( nxToast.error ).toHaveBeenCalledWith( OVER_LIMIT );
+		expect( scanButton().disabled ).toBe( false );
+		await advance( 60000 );
+		expect( statusCalls ).toHaveLength( 0 );
+	} );
+
+	test( 'any other start error shows the fixed message, never the API text', async () => {
+		global.fetch.mockImplementationOnce( () => jsonReply( 200, { success: true, data: { error: 'Raw API detail /srv/app' } } ) );
+		await startScan();
+
+		expect( nxToast.error ).toHaveBeenCalledWith( FAILED );
+		expect( toastMessages().join( ' ' ) ).not.toMatch( /Raw API detail/ );
 	} );
 
 	test( 'a second scan after a failed one polls again', async () => {

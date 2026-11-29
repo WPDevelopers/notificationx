@@ -75,6 +75,23 @@ export const classifyStatusResponse = (httpStatus: number, body: any): ScanStatu
   return 'pending';
 };
 
+/**
+ * The message shown when the scan could not start.
+ *
+ * The scanner API's own text is never shown. A site over its scan limit gets
+ * HTTP 200 with `{"error":"Scan limit exceeded for this website."}`: retrying
+ * can't help there, so it gets that message in the user's language. Any other
+ * reply gets the generic message.
+ *
+ * @param apiError The `error` field of the start reply's `data`, if any.
+ */
+export const startErrorMessage = (apiError: unknown): string => {
+  if (typeof apiError === 'string' && /^\s*scan limit exceeded\b/i.test(apiError)) {
+    return __('Scan limit exceeded for this website.', 'notificationx');
+  }
+  return __('Scan failed. Please try again.', 'notificationx');
+};
+
 const CookieScanner = () => {
   const [scanMessage, setScanMessage] = useState('');
   const [status, setStatus] = useState('');
@@ -120,7 +137,7 @@ const CookieScanner = () => {
         setScanId(data.scan_id);
         setStatus(data.status || 'pending');
       } else {
-        nxToast.error(__('Scan failed. Please try again.', 'notificationx'));
+        nxToast.error(startErrorMessage(data?.error));
         setIsScanning(false);
       }
     } catch (error) {
