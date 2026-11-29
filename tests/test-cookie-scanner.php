@@ -174,4 +174,28 @@ class Test_Cookie_Scanner extends WP_UnitTestCase {
 		$this->assertNotEmpty( $data['last_scan_date'] );
 		$this->assertEquals( 1, get_option( 'nx_scan_count' ) );
 	}
+
+	public function test_completed_scan_without_result_or_stats_gives_an_empty_scan() {
+		// convertWarningsToExceptions: an "Undefined array key" warning fails this test.
+		$this->http_reply = $this->api_reply( 200, '{"status":"completed"}' );
+
+		$response = $this->check_status( array( 'scan_id' => 'scan-1' ) );
+		$data     = $response->get_data()['data'];
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'completed', $data['status'] );
+		$this->assertSame( array(), $data['cookies'] );
+		$this->assertSame( array(), $data['stats'] );
+		$this->assertSame( 0, $data['category_count'] );
+		$this->assertEquals( 1, get_option( 'nx_scan_count' ) );
+	}
+
+	public function test_completed_scan_with_a_result_that_is_not_a_list_gives_no_cookies() {
+		$this->http_reply = $this->api_reply( 200, '{"status":"completed","result":"none","stats":{"total_cookies":0}}' );
+
+		$data = $this->check_status( array( 'scan_id' => 'scan-1' ) )->get_data()['data'];
+
+		$this->assertSame( array(), $data['cookies'] );
+		$this->assertSame( array( 'total_cookies' => 0 ), $data['stats'] );
+	}
 }

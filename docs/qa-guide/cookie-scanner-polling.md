@@ -13,7 +13,8 @@ Before this fix, the Cookie Scanner stopped polling only on a `completed` status
 | Builder | Stops after 3 bad replies in a row (network error, 5xx, not JSON, no status) | Same toast after about 15 seconds |
 | Builder | A site over its scan limit (the API answers the start with `{"error":"Scan limit exceeded for this website."}`) | Error toast "Scan limit exceeded for this website." Any other start error: "Scan failed. Please try again." The API's own text is never shown |
 | Builder | Stops polling 10 minutes after the scan started, but keeps the scan ID (in the browser, for this campaign, for 24 hours) | Info toast "The scan is taking longer than usual. Please check back later.", a **Check Results** button and the note "Your last scan was still running…". **Check Results** asks about the same scan again; it starts no new scan, so it doesn't use the site's scan allowance. A new scan replaces the kept one |
-| Builder | A failed scan is not added to the scan history; empty entries in an old saved history are skipped | The History popup opens on campaigns saved after a failed scan |
+| Builder | A failed scan is not added to the scan history; empty entries in an old saved history are skipped, and dropped when the next completed scan is saved | The History popup opens on campaigns saved after a failed scan |
+| Builder and server | A `completed` reply without cookies or statistics gives an empty scan | Before: a PHP warning (`Undefined array key "result"`) and the builder stopped with an error |
 | Server (`Scanner.php`) | `scan/status` checks `scan_id` before calling the scanner API: missing, blank or over 128 characters gives **400** | No call to `api.notificationx.com` for a bad ID |
 | Server | The scanner API unreachable, a non-2xx reply or a body that is not JSON gives **502** `{"data":{"status":"failed","message":"Could not reach the cookie scanner service. Please try again later."}}` | Before: HTTP 200 with a nested object |
 

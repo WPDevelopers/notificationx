@@ -161,8 +161,10 @@ class Scanner
             update_option('nx_scan_count', $pre_count + 1);
             update_option('nx_scan_date',  Helper::nx_get_current_datetime() );
 
-            $cookies = $status['result'];  // Extract scanned cookies
-            $stats   = $status['stats'];   // Extract scan statistics
+            // Scanned cookies and statistics. A completed reply without them
+            // gives an empty result instead of a PHP warning.
+            $cookies = isset($status['result']) && is_array($status['result']) ? $status['result'] : [];
+            $stats   = isset($status['stats']) ? $status['stats'] : [];
 
             // Use the helper function to categorize cookies and get the category count
             $cookieData    = $this->categorizeCookiesAndCount($cookies);

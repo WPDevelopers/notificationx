@@ -562,6 +562,33 @@ describe( 'a scan still running at the time limit', () => {
 	} );
 } );
 
+describe( 'a completed reply', () => {
+	test( 'without cookies gives an empty scan, not a crash', async () => {
+		statusReplies = [ status( 'completed', { last_scan_date: 'now' } ) ];
+		await startScan();
+		await poll();
+
+		expect( nxToast.info ).toHaveBeenCalledWith( COMPLETE );
+		expect( scanButton().disabled ).toBe( false );
+		expect( savedHistory() ).toHaveLength( 1 );
+		expect( mockBuilder.setFieldValue ).toHaveBeenCalledWith( 'uncategorized_cookie_lists', [] );
+	} );
+
+	test( 'adds only entries that are cookies', async () => {
+		statusReplies = [ status( 'completed', {
+			cookies: [ null, 'x', { domain: 'storefy.local' }, { name: '' }, { name: '_ga_1', domain: 'storefy.local', expires: -1 } ],
+			last_scan_date: 'now',
+		} ) ];
+		await startScan();
+		await poll();
+
+		expect( mockBuilder.setFieldValue ).toHaveBeenCalledWith( 'analytics_cookie_lists', [
+			expect.objectContaining( { cookies_id: '_ga_1' } ),
+		] );
+		expect( mockBuilder.setFieldValue ).toHaveBeenCalledWith( 'uncategorized_cookie_lists', [] );
+	} );
+} );
+
 describe( 'scan history', () => {
 	test( 'cleanScanHistory drops empty entries and anything that is not a list', () => {
 		const entry = { status: 'completed' };
@@ -586,6 +613,20 @@ describe( 'scan history', () => {
 		expect( target.querySelectorAll( 'tbody tr' ) ).toHaveLength( 1 );
 		expect( target.textContent ).toContain( 'completed' );
 		ReactDOM.unmountComponentAtNode( target );
+	} );
+
+	test( 'the next completed scan saves the history without its null entries', async () => {
+		const old = { status: 'completed', last_scan_date: '2026-11-01 10:00:00' };
+		mockBuilder.values.scan_history = [ null, old, null ];
+		mockBuilder.scan_data.nx_scan_count = 1;
+		remount();
+		statusReplies = [ status( 'completed', { cookies: {}, last_scan_date: 'now' } ) ];
+
+		await startScan();
+		await poll();
+
+		expect( savedHistory() ).toHaveLength( 1 );
+		expect( savedHistory()[ 0 ][ 1 ] ).toEqual( [ old, expect.objectContaining( { last_scan_date: 'now' } ) ] );
 	} );
 
 	test( 'a saved history with null entries does not break the scanner', () => {

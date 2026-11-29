@@ -21,8 +21,11 @@ const addCookiesToList = (builderContext: any, fieldName: string, newCookies: an
   builderContext.setFieldValue(fieldName, Array.from(cookieMap.values()));
 };
 
+// A completed reply can come without cookies, or with entries that aren't
+// cookies; those give an empty list instead of an error.
 const processCookies = (cookiesData: any) => {
-  return Object.values(cookiesData).map((cookie: any) => ({
+  const cookies = cookiesData && typeof cookiesData === 'object' ? Object.values(cookiesData) : [];
+  return cookies.filter((cookie: any) => cookie && typeof cookie.name === 'string' && cookie.name !== '').map((cookie: any) => ({
     enabled   : true,
     discovered: true,
     cookies_id: cookie.name,
@@ -277,18 +280,19 @@ const CookieScanner = () => {
       forgetWaiting();
       nxToast.info(__(`Scan complete! Your results are now available.`, 'notificationx'));
       setStatus('completed');
-      setResults(data?.cookies);
-      // Get current scan history from context
-      const currentHistory = builderContext?.values?.scan_history || [];
+      setResults(data?.cookies || []);
+      // The saved history plus this scan. Empty entries that older versions
+      // saved after a failed scan are dropped here, so this save removes them.
+      const history = cleanScanHistory([...cleanScanHistory(builderContext?.values?.scan_history), data]);
       builderContext.setFieldValue(
         "scan_history",
-        [...currentHistory, data]
+        history
       );
       builderContext.setFieldValue(
         "last_scan_date",
         data?.last_scan_date
       );
-      setHistoryData( cleanScanHistory([...currentHistory, data]) );
+      setHistoryData( history );
     };
 
     const poll = async () => {
