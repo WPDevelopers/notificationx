@@ -9,6 +9,8 @@
  * On and the audience still apply.
  */
 
+import { isHiddenBySubmit } from './submitRule';
+
 export type OpenOn = 'auto' | 'click' | 'both';
 
 export const openOn = (config: any): OpenOn => {
@@ -160,6 +162,15 @@ export const isOnScreen = (nxId: any): boolean => (onScreen[String(nxId)] || 0) 
  * when a click already opened it (one copy on screen at a time).
  */
 export const mayOpenAutomatically = (config: any): boolean => !isOnScreen(config?.nx_id);
+
+/**
+ * Whether a visitor's click may open the popup: not while it's on screen,
+ * and not while the "After a Form Submission" rule hides it (the owner chose
+ * to hide it after a submit; a click doesn't override that, unlike a close).
+ *
+ * @param entry The page's NotificationX entry (window.notificationXArr item).
+ */
+export const mayOpenOnClick = (config: any, entry: any): boolean => !isOnScreen(config?.nx_id) && !isHiddenBySubmit(config, entry);
 
 /** The element that opened each click-opened popup, to give focus back on close. */
 const openers: Record<string, Element> = {};

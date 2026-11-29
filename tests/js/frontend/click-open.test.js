@@ -12,6 +12,7 @@ import {
 	listenForClicks,
 	markOpen,
 	mayOpenAutomatically,
+	mayOpenOnClick,
 	opensAutomatically,
 	opensOnClick,
 	rememberOpener,
@@ -20,6 +21,7 @@ import Popup from '../../../nxdev/notificationx/frontend/core/Popup';
 import { NotificationProvider } from '../../../nxdev/notificationx/frontend/core/NotificationProvider';
 import { normalizeResponse } from '../../../nxdev/notificationx/frontend/core/utils';
 import cookie from 'react-cookies';
+import { rememberSubmit } from '../../../nxdev/notificationx/frontend/core/submitRule';
 
 const popup = ( extra = {} ) => ( { nx_id: 7, source: 'popup_notification', themes: 'popup_notification_theme-one', ...extra } );
 
@@ -177,6 +179,32 @@ describe( 'listening', () => {
 		expect( add ).not.toHaveBeenCalled();
 		add.mockRestore();
 		expect( findTrigger( null, [ '.x' ] ) ).toBeNull();
+	} );
+} );
+
+describe( 'after a form submit (review 220-6)', () => {
+	const entry = { rest: { root: 'https://shop.example/wp-json/' } };
+	afterEach( () => localStorage.clear() );
+
+	test( 'a click doesn’t reopen a popup the owner hides after a submit', () => {
+		const config = popup( { nx_id: 21, popup_open_on: 'click', submit_reappearance: 'never' } );
+		expect( mayOpenOnClick( config, entry ) ).toBe( true );
+		expect( rememberSubmit( config, entry ) ).toBe( true );
+		expect( mayOpenOnClick( config, entry ) ).toBe( false );
+	} );
+
+	test( '"Same as closing" (the default): a click still opens it after a submit, like after a close', () => {
+		const config = popup( { nx_id: 22, popup_open_on: 'click' } );
+		rememberSubmit( config, entry );
+		expect( mayOpenOnClick( config, entry ) ).toBe( true );
+	} );
+
+	test( 'not while it is on screen', () => {
+		const config = popup( { nx_id: 23, popup_open_on: 'click' } );
+		const unmark = markOpen( 23 );
+		expect( mayOpenOnClick( config, entry ) ).toBe( false );
+		unmark();
+		expect( mayOpenOnClick( config, entry ) ).toBe( true );
 	} );
 } );
 

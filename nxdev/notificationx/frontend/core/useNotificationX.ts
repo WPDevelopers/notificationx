@@ -9,7 +9,7 @@ import moment from "moment";
 import usePreviewType from "./usePreviewType";
 import { releaseBarReserve, reservedBarId } from "./barReserve";
 import { loadAddonScripts, needsAddonScripts } from "./addons";
-import { isOnScreen, listenForClicks, mayOpenAutomatically, opensAutomatically, rememberOpener } from "./clickOpen";
+import { listenForClicks, mayOpenAutomatically, mayOpenOnClick, opensAutomatically, rememberOpener } from "./clickOpen";
 import { isExitIntentPastEnd } from "./exitIntentEnd";
 import { isHiddenBySubmit } from "./submitRule";
 
@@ -639,7 +639,7 @@ const useNotificationX = (props: any) => {
             byId[popupItem?.post?.nx_id] = popupItem;
         });
         return listenForClicks(popupNotices.map((popupItem) => popupItem.post), (config, trigger, opener) => {
-            if (isOnScreen(config?.nx_id)) {
+            if (!mayOpenOnClick(config, props.config)) {
                 return;
             }
             // Focus goes back to what the visitor clicked (the button inside a wrapper).
