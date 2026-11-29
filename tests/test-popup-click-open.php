@@ -42,7 +42,11 @@ class Test_Popup_Click_Open extends WP_UnitTestCase {
 		foreach ( [ 'popup_settings', 'exit_intent_settings', 'timing' ] as $key ) {
 			$this->assertArrayHasKey( $key, $fields );
 		}
-		$this->assertSame( [ 'show_close_button', 'close_on_button_click', 'close_button_position' ], array_keys( $fields['popup_settings']['fields'] ) );
+		// Plus the "After a Form Submission" fields every form notification gets.
+		$this->assertSame(
+			array_merge( [ 'show_close_button', 'close_on_button_click', 'close_button_position' ], array_keys( \NotificationX\Core\Helper::submit_reappearance_fields( [] ) ) ),
+			array_keys( $fields['popup_settings']['fields'] )
+		);
 		$this->assertSame( [ 'convert_to_exit_intent', 'exit_intent_cookie_duration' ], array_keys( $fields['exit_intent_settings']['fields'] ) );
 		$this->assertArrayHasKey( 'delay_before', $fields['timing']['fields'] );
 	}
