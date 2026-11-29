@@ -55,7 +55,9 @@ export const clickSelectors = (config: any): string[] => {
 
 /**
  * The clicked element that opens this popup (the target itself or one of
- * its ancestors), or null. Clicks inside NotificationX's own popups never count.
+ * its ancestors), or null. Clicks inside NotificationX's own popups never
+ * count, and neither do matches on <body> or <html>: a class the theme puts
+ * there (e.g. "home") would turn every click on the page into a trigger.
  */
 export const findTrigger = (target: EventTarget | null, selectors: string[]): Element | null => {
     if (!target || !(target as Element).closest || !selectors.length) {
@@ -68,7 +70,8 @@ export const findTrigger = (target: EventTarget | null, selectors: string[]): El
     for (const selector of selectors) {
         try {
             const found = el.closest(selector);
-            if (found) {
+            const doc = el.ownerDocument;
+            if (found && found !== doc?.body && found !== doc?.documentElement) {
                 return found;
             }
         } catch (e) {

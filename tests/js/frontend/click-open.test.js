@@ -97,6 +97,25 @@ describe( 'listening', () => {
 		expect( event.defaultPrevented ).toBe( true );
 	} );
 
+	test( 'a class on <body> or <html> is never a trigger; a real element with it still is', () => {
+		const open = jest.fn();
+		document.body.classList.add( 'home' );
+		document.documentElement.classList.add( 'home' );
+		stop = listenForClicks( [ popup( { popup_open_on: 'click', popup_click_selector: 'home' } ) ], open );
+		document.body.innerHTML = '<p id="text">Any text</p><button class="home" id="btn">Home</button>';
+		const event = new MouseEvent( 'click', { bubbles: true, cancelable: true } );
+		document.getElementById( 'text' ).dispatchEvent( event );
+		expect( open ).not.toHaveBeenCalled();
+		expect( event.defaultPrevented ).toBe( false );
+		expect( findTrigger( document.body, [ '.home' ] ) ).toBeNull();
+		expect( findTrigger( document.documentElement, [ '.home' ] ) ).toBeNull();
+
+		document.getElementById( 'btn' ).dispatchEvent( new MouseEvent( 'click', { bubbles: true, cancelable: true } ) );
+		expect( open ).toHaveBeenCalledTimes( 1 );
+		document.body.classList.remove( 'home' );
+		document.documentElement.classList.remove( 'home' );
+	} );
+
 	test( 'a link to #nx-popup-<id> opens it; other clicks do nothing', () => {
 		const open = jest.fn();
 		stop = listenForClicks( [ popup( { popup_open_on: 'both' } ), popup( { nx_id: 8 } ) ], open );
