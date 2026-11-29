@@ -583,7 +583,14 @@ const Popup = (props: any) => {
                 className={componentClasses}
                 style={componentStyle}
                 onClick={(e) => e.stopPropagation()}
-                {...(clickOpened ? { ref: dialogRef, role: 'dialog', 'aria-modal': true, tabIndex: -1 } : {})}
+                {...(clickOpened ? {
+                    ref: dialogRef,
+                    role: 'dialog',
+                    'aria-modal': true,
+                    tabIndex: -1,
+                    // The dialog's name: the popup's title, else a generic one.
+                    'aria-label': String(settings?.popup_title || '').trim() || __('Popup', 'notificationx'),
+                } : {})}
             >
                 <div className="nx-popup-container">
                     {/* Close Button */}

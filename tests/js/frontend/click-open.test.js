@@ -247,6 +247,7 @@ describe( 'the popup', () => {
 		const dialog = container.querySelector( '#nx-popup-7' );
 		expect( dialog ).not.toBeNull();
 		expect( dialog.getAttribute( 'role' ) ).toBe( 'dialog' );
+		expect( dialog.getAttribute( 'aria-label' ) ).toBe( 'Sale' );
 		expect( document.activeElement ).toBe( dialog );
 		act( () => {
 			document.dispatchEvent( new KeyboardEvent( 'keydown', { key: 'Escape' } ) );
@@ -272,6 +273,11 @@ describe( 'the popup', () => {
 
 		unmark();
 		expect( mayOpenAutomatically( nine() ) ).toBe( true );
+	} );
+
+	test( 'a click-opened popup without a title still has a name', () => {
+		render( popup( { nx_id: 31, nx_click_open: true } ) );
+		expect( container.querySelector( '#nx-popup-31' ).getAttribute( 'aria-label' ) ).toBe( 'Popup' );
 	} );
 
 	test( 'an automatic popup is unchanged: waits for its delay, stays closed for the session, no dialog role, Esc does nothing', () => {
