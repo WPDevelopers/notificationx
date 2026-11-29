@@ -15,7 +15,7 @@ jest.mock( 'quickbuilder', () => ( { useBuilderContext: () => mockBuilder } ) );
 jest.mock( '../../../nxdev/notificationx/hooks', () => ( { useNotificationXContext: () => mockNx } ) );
 jest.mock( '../../../nxdev/notificationx/core/ToasterMsg', () => ( {
 	__esModule: true,
-	default: { info: jest.fn(), error: jest.fn() },
+	default: { info: jest.fn(), error: jest.fn(), warning: jest.fn() },
 } ) );
 // The icons are plain SVGs (ScanHistory logs a React warning for `clip-path`); not under test here.
 jest.mock( '../../../nxdev/notificationx/icons/ScanHistory', () => () => null );
@@ -113,7 +113,7 @@ const checkResults = async () => {
 	} );
 	await flush();
 };
-const toastMessages = () => [ ...nxToast.info.mock.calls, ...nxToast.error.mock.calls ].map( ( call ) => call[ 0 ] );
+const toastMessages = () => [ ...nxToast.info.mock.calls, ...nxToast.warning.mock.calls, ...nxToast.error.mock.calls ].map( ( call ) => call[ 0 ] );
 const savedHistory = () => mockBuilder.setFieldValue.mock.calls.filter( ( call ) => call[ 0 ] === 'scan_history' );
 
 const startScan = async () => {
@@ -317,13 +317,14 @@ describe( 'CookieScanner polling', () => {
 		await startScan();
 
 		await advanceInSteps( SCAN_TIME_LIMIT_MS - 1000 );
-		expect( nxToast.info ).not.toHaveBeenCalled();
+		expect( nxToast.warning ).not.toHaveBeenCalled();
 		expect( statusCalls.length ).toBeGreaterThan( 100 );
 
 		await advanceInSteps( 1000 );
 
-		expect( nxToast.info ).toHaveBeenCalledTimes( 1 );
-		expect( nxToast.info ).toHaveBeenCalledWith( TOO_LONG );
+		expect( nxToast.warning ).toHaveBeenCalledTimes( 1 );
+		expect( nxToast.warning ).toHaveBeenCalledWith( TOO_LONG );
+		expect( nxToast.info ).not.toHaveBeenCalled();
 		expect( nxToast.error ).not.toHaveBeenCalled();
 		expect( scanButton().disabled ).toBe( false );
 		const calls = statusCalls.length;
@@ -340,7 +341,7 @@ describe( 'CookieScanner polling', () => {
 		await advance( SCAN_TIME_LIMIT_MS );
 
 		expect( statusCalls[ 0 ].signal.aborted ).toBe( true );
-		expect( nxToast.info ).toHaveBeenCalledWith( TOO_LONG );
+		expect( nxToast.warning ).toHaveBeenCalledWith( TOO_LONG );
 		expect( scanButton().disabled ).toBe( false );
 	} );
 
@@ -414,7 +415,7 @@ describe( 'a scan still running at the time limit', () => {
 	test( 'is kept: Check Results is offered and nothing is added to the history', async () => {
 		await runOutOfTime();
 
-		expect( nxToast.info ).toHaveBeenCalledWith( TOO_LONG );
+		expect( nxToast.warning ).toHaveBeenCalledWith( TOO_LONG );
 		expect( nxToast.error ).not.toHaveBeenCalled();
 		expect( scanButton().disabled ).toBe( false );
 		expect( checkButton() ).not.toBeNull();
@@ -452,7 +453,7 @@ describe( 'a scan still running at the time limit', () => {
 		await checkResults();
 		await advanceInSteps( SCAN_TIME_LIMIT_MS );
 
-		expect( nxToast.info.mock.calls.filter( ( call ) => call[ 0 ] === TOO_LONG ) ).toHaveLength( 2 );
+		expect( nxToast.warning.mock.calls.filter( ( call ) => call[ 0 ] === TOO_LONG ) ).toHaveLength( 2 );
 		expect( kept() ).toEqual( expect.objectContaining( { scanId: 'scan-1' } ) );
 		expect( checkButton() ).not.toBeNull();
 		expect( startCalls() ).toHaveLength( 1 );

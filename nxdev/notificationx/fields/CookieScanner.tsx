@@ -272,7 +272,8 @@ const CookieScanner = () => {
       setStatus('waiting');
       saveWaitingScan(scanId, nx_id);
       setWaitingScanId(scanId);
-      nxToast.info(__('The scan is taking longer than usual. Please check back later.', 'notificationx'));
+      // A warning, not the success toast: the scan has no results yet.
+      nxToast.warning(__('The scan is taking longer than usual. Please check back later.', 'notificationx'));
     };
 
     const complete = (data: any) => {
