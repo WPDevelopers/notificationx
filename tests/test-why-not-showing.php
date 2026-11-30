@@ -316,4 +316,20 @@ class Test_Why_Not_Showing extends WP_UnitTestCase {
 		sort( $sorted );
 		$this->assertSame( $sorted, $levels );
 	}
+
+	public function test_the_check_never_adds_a_view() {
+		global $wpdb;
+		$id = $this->notification();
+		$this->entry( $id, 1 );
+		unset( $GLOBALS['wp_actions']['nx_ignore_analytics'] );
+		$views = function () use ( $wpdb, $id ) {
+			return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE(SUM(views), 0) FROM {$wpdb->prefix}nx_stats WHERE nx_id = %d", $id ) );
+		};
+		$before = $views();
+
+		$this->assertSame( 'ok', $this->level( $id, 'data' ), 'The data check ran (it reads what the notice request would send).' );
+		$this->assertGreaterThan( 0, did_action( 'nx_ignore_analytics' ) );
+		$this->assertSame( $before, $views(), 'No view counted.' );
+		unset( $GLOBALS['wp_actions']['nx_ignore_analytics'] );
+	}
 }

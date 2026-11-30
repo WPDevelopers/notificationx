@@ -449,6 +449,9 @@ class WhyNotShowing {
      */
     protected function shown_entries( $post ) {
         $id     = (int) $post['nx_id'];
+        // A check, not a visit: free's view counter skips the rest of this
+        // (admin-only REST) request, so asking never adds a view.
+        do_action( 'nx_ignore_analytics' );
         $result = FrontEnd::get_instance()->get_notifications_data( [ 'active' => [ $id ] ] );
         $count  = 0;
         foreach ( [ 'active', 'global' ] as $group ) {
