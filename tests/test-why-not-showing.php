@@ -383,4 +383,13 @@ class Test_Why_Not_Showing extends WP_UnitTestCase {
 		$this->assertContains( "notificationx_exit_intent_{$id}_exit_intent_theme-one", $keys['session'] );
 		$this->assertNotContains( 'nx_exit_intent_' . $id, $keys['cookies'] );
 	}
+
+	public function test_a_bar_schedule_counts_only_with_its_times_set() {
+		$bar = [ 'type' => 'notification_bar', 'source' => 'press_bar', 'themes' => 'press_bar_theme-one', 'position' => 'top' ];
+		foreach ( [ [ 'schedule_type' => 'daily' ], [ 'schedule_type' => 'weekly', 'weekly_days' => [ 'monday' ] ], [ 'schedule_type' => 'custom', 'custom_schedule' => [ 'startDate' => '2020-01-01', 'endDate' => '2020-01-02' ] ] ] as $partial ) {
+			$this->assertSame( 'ok', $this->level( $this->notification( $bar + $partial ), 'schedule' ), wp_json_encode( $partial ) . ': no times, no schedule' );
+		}
+		$daily = $this->notification( $bar + [ 'schedule_type' => 'daily', 'daily_from_time' => '00:00', 'daily_to_time' => '23:59' ] );
+		$this->assertContains( $this->level( $daily, 'schedule' ), [ 'limited', 'blocked' ] );
+	}
 }

@@ -316,7 +316,7 @@ class WhyNotShowing {
             );
         }
         if ( $this->is_bar( $post ) ) {
-            if ( ! empty( $post['schedule_type'] ) && class_exists( '\NotificationX\Types\NotificationBar' ) && \NotificationX\Types\NotificationBar::get_instance()->show_on_exclude( false, array_diff_key( $post, [ 'bar_reappearance' => 1 ] ) ) ) {
+            if ( $this->has_schedule( $post ) && class_exists( '\NotificationX\Types\NotificationBar' ) && \NotificationX\Types\NotificationBar::get_instance()->show_on_exclude( false, array_diff_key( $post, [ 'bar_reappearance' => 1 ] ) ) ) {
                 $reasons[] = self::reason(
                     'schedule',
                     self::BLOCKED,
@@ -324,7 +324,7 @@ class WhyNotShowing {
                     $this->schedule_words( $post ),
                     self::builder_fix( $post, 'customize_tab', __( 'Change the schedule', 'notificationx' ) )
                 );
-            } elseif ( ! empty( $post['schedule_type'] ) ) {
+            } elseif ( $this->has_schedule( $post ) ) {
                 $reasons[] = self::reason( 'schedule', self::LIMITED, __( 'It shows only during its schedule', 'notificationx' ), $this->schedule_words( $post ), self::builder_fix( $post, 'customize_tab', __( 'Change the schedule', 'notificationx' ) ) );
             }
             if ( ! empty( $post['enable_countdown'] ) && empty( $post['evergreen_timer'] ) && ! empty( $post['close_after_expire'] ) && ! empty( $post['countdown_end_date'] ) ) {
@@ -345,6 +345,24 @@ class WhyNotShowing {
             $reasons[] = self::reason( 'schedule', self::OK, __( 'No schedule keeps it hidden now', 'notificationx' ) );
         }
         return $reasons;
+    }
+
+    /**
+     * Whether the bar has a schedule it actually applies: a type with its
+     * times set, the same conditions NotificationBar::show_on_exclude() checks.
+     * A type picked without times hides nothing.
+     */
+    protected function has_schedule( $post ) {
+        switch ( $post['schedule_type'] ?? '' ) {
+            case 'daily':
+                return ! empty( $post['daily_from_time'] ) && ! empty( $post['daily_to_time'] );
+            case 'weekly':
+                return ! empty( $post['weekly_days'] ) && ! empty( $post['weekly_from_time'] ) && ! empty( $post['weekly_to_time'] );
+            case 'custom':
+                return ! empty( $post['custom_schedule']['startDate'] ) && ! empty( $post['custom_schedule']['endDate'] ) && ! empty( $post['custom_from_time'] ) && ! empty( $post['custom_to_time'] );
+            default:
+                return false;
+        }
     }
 
     protected function schedule_words( $post ) {
