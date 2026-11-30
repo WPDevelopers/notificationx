@@ -4,15 +4,17 @@ import { __ } from "@wordpress/i18n";
 import { handleCloseNotification } from "../../core/functions";
 
 function Close({id, config, dispatch, style, closed}) {
+    // Runs before the device checks below, so "Close After Expire" still
+    // closes the bar when the close button is hidden on this device.
+    useEffect(() => {
+        closed && handleCloseNotification(config, id, dispatch);
+    }, [closed])
+
     const innerWidth = window.innerWidth;
     if (innerWidth >= 1024 && !config?.close_button) return null;
     if ( ( innerWidth > 767 && innerWidth < 1024 ) && !config?.close_button_tab) return null;
     if (innerWidth < 678 && !config?.close_button_mobile) return null;
 
-    useEffect(() => {
-        closed && handleCloseNotification();
-    }, [closed])
-    
     let componentClasses = ['notificationx-close'];
     if( config?.source === 'press_bar' ) {
         componentClasses.push('pressbar');
