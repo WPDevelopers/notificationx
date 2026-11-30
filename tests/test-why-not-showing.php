@@ -399,4 +399,13 @@ class Test_Why_Not_Showing extends WP_UnitTestCase {
 		$fix = $this->by_key( $this->reasons( $id ), 'slot' )['fix'];
 		$this->assertStringContainsString( 'tab=customize_tab', $fix['url'] );
 	}
+
+	public function test_exit_intent_past_its_end_date() {
+		$data  = [ 'type' => 'popup', 'source' => 'exit_intent_custom', 'themes' => 'exit_intent_theme-one' ];
+		$ended = $this->by_key( $this->reasons( $this->notification( $data + [ 'exit_intent_hide_after_end' => true, 'exit_intent_countdown_end' => '2020-01-01T10:00:00Z' ] ) ), 'schedule' );
+		$this->assertSame( 'blocked', $ended['level'] );
+		$this->assertStringContainsString( 'Stop Showing After End Date', $ended['detail'] );
+		$this->assertSame( 'ok', $this->level( $this->notification( $data + [ 'exit_intent_hide_after_end' => false, 'exit_intent_countdown_end' => '2020-01-01T10:00:00Z' ] ), 'schedule' ), 'Off: the date doesn’t matter.' );
+		$this->assertSame( 'ok', $this->level( $this->notification( $data + [ 'exit_intent_hide_after_end' => true, 'exit_intent_countdown_end' => gmdate( 'c', time() + DAY_IN_SECONDS ) ] ), 'schedule' ) );
+	}
 }

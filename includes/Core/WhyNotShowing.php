@@ -315,6 +315,17 @@ class WhyNotShowing {
                 self::builder_fix( $post, 'source_tab', __( 'Open the notification', 'notificationx' ) )
             );
         }
+        // Exit Intent's "Stop Showing After End Date".
+        if ( class_exists( '\\NotificationX\\Extensions\\ExitIntent\\ExitIntentNotification' ) && \NotificationX\Extensions\ExitIntent\ExitIntentNotification::is_past_end( $post ) ) {
+            $reasons[] = self::reason(
+                'schedule',
+                self::BLOCKED,
+                __( 'Its end date has passed', 'notificationx' ),
+                /* translators: %s: date and time. */
+                sprintf( __( '“Stop Showing After End Date” is on, and the end date (%s) has passed.', 'notificationx' ), $this->date( (int) \NotificationX\Extensions\ExitIntent\ExitIntentNotification::get_end_timestamp( $post ) ) ),
+                self::builder_fix( $post, 'customize_tab', __( 'Change the end date', 'notificationx' ) )
+            );
+        }
         if ( $this->is_bar( $post ) ) {
             if ( $this->has_schedule( $post ) && class_exists( '\NotificationX\Types\NotificationBar' ) && \NotificationX\Types\NotificationBar::get_instance()->show_on_exclude( false, array_diff_key( $post, [ 'bar_reappearance' => 1 ] ) ) ) {
                 $reasons[] = self::reason(
