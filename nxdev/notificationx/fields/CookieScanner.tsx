@@ -1,5 +1,5 @@
 import React, { useState, useEffect,useCallback } from 'react';
-import ScannerHistory from './ModalContent/ScannerHistory';
+import ScannerHistory, { cleanScanHistory } from './ModalContent/ScannerHistory';
 import HistoryMoreInfo from './ModalContent/HistoryMoreInfo';
 import ReactModal from "react-modal";
 import { modalStyle } from '../core/constants';
@@ -21,8 +21,11 @@ const addCookiesToList = (builderContext: any, fieldName: string, newCookies: an
   builderContext.setFieldValue(fieldName, Array.from(cookieMap.values()));
 };
 
+// A completed reply can come without cookies, or with entries that aren't
+// cookies; those give an empty list instead of an error.
 const processCookies = (cookiesData: any) => {
-  return Object.values(cookiesData).map((cookie: any) => ({
+  const cookies = cookiesData && typeof cookiesData === 'object' ? Object.values(cookiesData) : [];
+  return cookies.filter((cookie: any) => cookie && typeof cookie.name === 'string' && cookie.name !== '').map((cookie: any) => ({
     enabled   : true,
     discovered: true,
     cookies_id: cookie.name,
@@ -32,6 +35,152 @@ const processCookies = (cookiesData: any) => {
                :  Math.max(1, Math.floor((cookie.expires - Math.floor(Date.now() / 1000)) / 86400)),
     description: cookie?.description
   }));
+};
+
+/** Wait between the end of one status request and the start of the next. */
+export const SCAN_POLL_INTERVAL_MS = 5000;
+/** Bad replies in a row (network error, 5xx, not JSON, no status) before the scan is given up. */
+export const SCAN_MAX_BAD_REPLIES = 3;
+/**
+ * How long the builder keeps polling, counted from the moment polling starts.
+ * A scan still running then is not given up: its ID is kept (see
+ * saveWaitingScan) and the user can check for its results later.
+ */
+export const SCAN_TIME_LIMIT_MS = 10 * 60 * 1000;
+
+/**
+ * localStorage key of the scan that was still running at the time limit, for
+ * a saved campaign (keyed by its `nx_id`).
+ */
+export const WAITING_SCAN_KEY = 'nx_cookie_scan_waiting';
+/**
+ * How long a kept scan is offered for checking. The scanner API doesn't say
+ * how long it keeps results; checking an ID it no longer knows just fails.
+ */
+export const WAITING_SCAN_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+/** A saved campaign's id (the builder's `nx_id`); a new campaign has none yet. */
+const isCampaignId = (nxId: unknown) => (typeof nxId === 'number' || typeof nxId === 'string') && Number(nxId) > 0;
+
+const sameCampaign = (a: unknown, b: unknown) => String(a) === String(b);
+
+const isFresh = (savedAt: unknown) => {
+  const age = Date.now() - Number(savedAt);
+  return age >= 0 && age <= WAITING_SCAN_MAX_AGE_MS;
+};
+
+/**
+ * A new campaign's kept scan: it has no `nx_id` to key it by, so it is kept
+ * for this page only (in memory), never in localStorage, where every other
+ * new campaign would find it.
+ */
+let unsavedWaitingScan: { scanId: string; savedAt: number } | null = null;
+
+/**
+ * The kept scan ID for this campaign, or null when there is none, it belongs
+ * to another campaign, it is older than WAITING_SCAN_MAX_AGE_MS or storage
+ * can't be read. An entry saved without a campaign id (older versions keyed
+ * it by `values.id`, which most campaigns lack) is removed.
+ */
+export const readWaitingScan = (nxId: unknown): string | null => {
+  if (!isCampaignId(nxId)) {
+    return unsavedWaitingScan && isFresh(unsavedWaitingScan.savedAt) ? unsavedWaitingScan.scanId : null;
+  }
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(WAITING_SCAN_KEY) || 'null');
+    if (saved && typeof saved === 'object' && !Array.isArray(saved) && !isCampaignId(saved.nxId)) {
+      window.localStorage.removeItem(WAITING_SCAN_KEY);
+      return null;
+    }
+    if (!saved || typeof saved.scanId !== 'string' || saved.scanId === '' || saved.scanId.length > 128) {
+      return null;
+    }
+    if (!sameCampaign(saved.nxId, nxId) || !isFresh(saved.savedAt)) {
+      return null;
+    }
+    return saved.scanId;
+  } catch (error) {
+    return null;
+  }
+};
+
+export const saveWaitingScan = (scanId: string, nxId: unknown) => {
+  if (!isCampaignId(nxId)) {
+    unsavedWaitingScan = { scanId, savedAt: Date.now() };
+    return;
+  }
+  try {
+    window.localStorage.setItem(WAITING_SCAN_KEY, JSON.stringify({ scanId, nxId, savedAt: Date.now() }));
+  } catch (error) {
+    // Storage blocked: the Check Results button still works until the page is left.
+  }
+};
+
+/** Forgets this campaign's kept scan; another campaign's stays. */
+export const clearWaitingScan = (nxId?: unknown) => {
+  if (!isCampaignId(nxId)) {
+    unsavedWaitingScan = null;
+    return;
+  }
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(WAITING_SCAN_KEY) || 'null');
+    if (saved && sameCampaign(saved.nxId, nxId)) {
+      window.localStorage.removeItem(WAITING_SCAN_KEY);
+    }
+  } catch (error) {
+    // Nothing to clear.
+  }
+};
+
+export type ScanStatusVerdict = 'completed' | 'failed' | 'pending' | 'bad';
+
+/**
+ * Sorts one reply from the scan status route.
+ *
+ * - completed: the scan is done and `body.data` holds the results.
+ * - failed:    the scan cannot succeed: a `failed`/`error` status or any 4xx reply.
+ * - pending:   any other status text; the scanner API's full status list is not
+ *              documented, so an unknown status keeps polling until the time limit.
+ * - bad:       no usable reply (network error, 5xx, not JSON, no status text).
+ *
+ * @param httpStatus HTTP status code, or 0 when the request itself failed.
+ * @param body       Parsed JSON body, or null.
+ */
+export const classifyStatusResponse = (httpStatus: number, body: any): ScanStatusVerdict => {
+  if (httpStatus >= 400 && httpStatus < 500) {
+    return 'failed';
+  }
+  if (httpStatus < 200 || httpStatus >= 300) {
+    return 'bad';
+  }
+  const status = body?.data?.status;
+  if (typeof status !== 'string' || status === '') {
+    return 'bad';
+  }
+  if (status === 'completed') {
+    return 'completed';
+  }
+  if (status === 'failed' || status === 'error') {
+    return 'failed';
+  }
+  return 'pending';
+};
+
+/**
+ * The message shown when the scan could not start.
+ *
+ * The scanner API's own text is never shown. A site over its scan limit gets
+ * HTTP 200 with `{"error":"Scan limit exceeded for this website."}`: retrying
+ * can't help there, so it gets that message in the user's language. Any other
+ * reply gets the generic message.
+ *
+ * @param apiError The `error` field of the start reply's `data`, if any.
+ */
+export const startErrorMessage = (apiError: unknown): string => {
+  if (typeof apiError === 'string' && /^\s*scan limit exceeded\b/i.test(apiError)) {
+    return __('Scan limit exceeded for this website.', 'notificationx');
+  }
+  return __('Scan failed. Please try again.', 'notificationx');
 };
 
 const CookieScanner = () => {
@@ -45,11 +194,16 @@ const CookieScanner = () => {
   const [isReadyToScanModalOpen, setIsReadyToScanModalOpen] = useState(false);
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
   const [isDiscoveredCookieModalOpen, setIsDiscoveredCookieModalOpen] = useState(false);
-  const [historyData, setHistoryData] = useState(builderContext?.values?.scan_history || []);
+  const [historyData, setHistoryData] = useState(() => cleanScanHistory(builderContext?.values?.scan_history));
   const [activeHistorydata, setActiveHistoryData] = useState(null);
   const [dotCount, setDotCount] = useState(0);
 
   const nx_id = builderContext?.values?.id;
+  // The campaign the kept scan belongs to: `nx_id` is set on every saved
+  // campaign (`id` often isn't); a new one has none yet (kept for this page only).
+  const campaignId = builderContext?.values?.nx_id;
+  // A scan that was still running at the time limit, to check for results later.
+  const [waitingScanId, setWaitingScanId] = useState<string | null>(() => readWaitingScan(campaignId));
   // Set your variables for used and total scans
   const [usedScans, setUsedScans] = useState(builderContext?.scan_data?.nx_scan_count || 0);
   const totalScans = 5;
@@ -72,24 +226,35 @@ const CookieScanner = () => {
         body: JSON.stringify({ url: currentDomain }),
       });
 
-      const res = await response.json();
+      const res = await response.json().catch(() => null);
       const data = res?.data;
 
-      if (data?.scan_id) {
+      if (response.ok && data?.scan_id) {
+        // A new scan replaces the one kept for later.
+        clearWaitingScan(campaignId);
+        setWaitingScanId(null);
         setScanId(data.scan_id);
         setStatus(data.status || 'pending');
       } else {
-        nxToast.error(__(`Scan initiation failed. ${data.error}`, 'notificationx'));
+        nxToast.error(startErrorMessage(data?.error));
         setIsScanning(false);
       }
     } catch (error) {
       setIsScanning(false);
-      nxToast.error(__(`Scan failed. Try again.`, 'notificationx'));
+      nxToast.error(__('Scan failed. Please try again.', 'notificationx'));
     }
-  }, []);
+  }, [campaignId]);
 
 	const handleScanNowModalPop = () => {
 		setIsReadyToScanModalOpen(true);
+	};
+
+	// Polls the kept scan again; this starts no new scan.
+	const handleCheckResults = () => {
+		if (!waitingScanId || isScanning) return;
+		setIsScanning(true);
+		setStatus('pending');
+		setScanId(waitingScanId);
 	};
 
 	const handleScanStartModalCancel = () => {
@@ -105,56 +270,124 @@ const CookieScanner = () => {
 		setIsDiscoveredCookieModalOpen(true);
 	};  
   
+  // Polls the status route for the current scan, one request at a time.
+  // Runs only when scanId changes; the cleanup cancels the timers and the
+  // request in flight (unmount, or scanId cleared when the scan ends).
   useEffect(() => {
-    if (!scanId || status === 'completed') return;
+    if (!scanId) return;
 
-    const checkScanStatus = async () => {
-        try {
-            const statusUrl = `${nxContext?.rest?.root + nxContext?.rest?.namespace }/scan/status`;
-            const response = await fetch(statusUrl, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'X-WP-Nonce': nxContext?.rest?.nonce,
-              },
-              body: JSON.stringify({ scan_id: scanId, nx_id : nx_id  }),
-            });
-            const res = await response.json();
-            const data = res?.data;
-            if (data?.status === 'completed') {
-                nxToast.info(__(`Scan complete! Your results are now available.`, 'notificationx'));
-                setIsScanning(false);
-                setStatus('completed');
-                clearInterval(interval);
-                setResults(data?.cookies);
-                // Get current scan history from context
-                const currentHistory = builderContext?.values?.scan_history || [];
-                builderContext.setFieldValue(
-                  "scan_history",
-                  [...currentHistory, data]
-                );
-                builderContext.setFieldValue(
-                  "last_scan_date",
-                  data?.last_scan_date
-                );
-                setHistoryData( [...currentHistory, data] );
-            }
-        } catch (error) {
-            nxToast.info(__(`Scan failed! ${error?.data?.message}.`, 'notificationx'));
-            // Get current scan history from context
-            const currentHistory = builderContext?.values?.scan_history || [];
-            builderContext.setFieldValue(
-              "scan_history",
-              [...currentHistory, error?.data]
-            );
-            setIsScanning(false);
-            clearInterval(interval);
-        }
+    const statusUrl = `${nxContext?.rest?.root + nxContext?.rest?.namespace }/scan/status`;
+    const controller = new AbortController();
+    const startedAt = Date.now();
+    let cancelled = false;
+    let badReplies = 0;
+    let pollTimer: ReturnType<typeof setTimeout> | undefined;
+    let limitTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const end = () => {
+      cancelled = true;
+      clearTimeout(pollTimer);
+      clearTimeout(limitTimer);
+      controller.abort();
+      setIsScanning(false);
+      setScanId(null);
     };
-    const interval = setInterval(checkScanStatus, 5000);
 
-    return () => clearInterval(interval);
-}, [scanId, status]);
+    const forgetWaiting = () => {
+      clearWaitingScan(campaignId);
+      setWaitingScanId(null);
+    };
+
+    const fail = (message: string) => {
+      end();
+      forgetWaiting();
+      setStatus('failed');
+      nxToast.error(message);
+    };
+
+    // The scan may still finish: stop polling but keep its ID, so the user can
+    // check for its results later without starting (and paying for) a new scan.
+    const keepForLater = () => {
+      end();
+      setStatus('waiting');
+      saveWaitingScan(scanId, campaignId);
+      setWaitingScanId(scanId);
+      // A warning, not the success toast: the scan has no results yet.
+      nxToast.warning(__('The scan is taking longer than usual. Please check back later.', 'notificationx'));
+    };
+
+    const complete = (data: any) => {
+      end();
+      forgetWaiting();
+      nxToast.info(__(`Scan complete! Your results are now available.`, 'notificationx'));
+      setStatus('completed');
+      setResults(data?.cookies || []);
+      // The saved history plus this scan. Empty entries that older versions
+      // saved after a failed scan are dropped here, so this save removes them.
+      const history = cleanScanHistory([...cleanScanHistory(builderContext?.values?.scan_history), data]);
+      builderContext.setFieldValue(
+        "scan_history",
+        history
+      );
+      builderContext.setFieldValue(
+        "last_scan_date",
+        data?.last_scan_date
+      );
+      setHistoryData( history );
+    };
+
+    const poll = async () => {
+      let httpStatus = 0;
+      let body = null;
+      try {
+        const response = await fetch(statusUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-WP-Nonce': nxContext?.rest?.nonce,
+          },
+          body: JSON.stringify({ scan_id: scanId, nx_id : nx_id  }),
+          signal: controller.signal,
+        });
+        httpStatus = response.status;
+        body = await response.json().catch(() => null);
+      } catch (error) {
+        // Network error or aborted: httpStatus stays 0, which counts as a bad reply.
+      }
+      if (cancelled) return;
+
+      const verdict = classifyStatusResponse(httpStatus, body);
+      if (verdict === 'completed') {
+        complete(body.data);
+        return;
+      }
+      if (verdict === 'failed') {
+        fail(__('Scan failed. Please try again.', 'notificationx'));
+        return;
+      }
+      badReplies = verdict === 'bad' ? badReplies + 1 : 0;
+      if (badReplies >= SCAN_MAX_BAD_REPLIES) {
+        fail(__('Scan failed. Please try again.', 'notificationx'));
+        return;
+      }
+      // Background tabs throttle timers, so the limit is also checked against the clock.
+      if (Date.now() - startedAt >= SCAN_TIME_LIMIT_MS) {
+        keepForLater();
+        return;
+      }
+      pollTimer = setTimeout(poll, SCAN_POLL_INTERVAL_MS);
+    };
+
+    limitTimer = setTimeout(keepForLater, SCAN_TIME_LIMIT_MS);
+    pollTimer = setTimeout(poll, SCAN_POLL_INTERVAL_MS);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(pollTimer);
+      clearTimeout(limitTimer);
+      controller.abort();
+    };
+  }, [scanId]);
 
 useEffect(() => {
   const interval = setInterval(() => {
@@ -241,9 +474,17 @@ useEffect(() => {
               <button onClick={ handleHistoryBtnClick } disabled={parseInt(usedScans) > 0 ? false : true } className={parseInt(usedScans) > 0 ? 'primary' : 'secondary' }>
                 { __('History','notificationx') }
               </button>
+              { waitingScanId && !isScanning && (
+                <button onClick={ handleCheckResults } className='primary nx-scan-check-results'>
+                  { __('Check Results','notificationx') }
+                </button>
+              ) }
             </div>
           </div>
         </div>
+        { waitingScanId && !isScanning && (
+          <p className="scan-info nx-scan-waiting">{ __('Your last scan was still running. Click Check Results to see if it has finished.', 'notificationx') }</p>
+        ) }
         { !builderContext?.is_pro_active && (
           !can_scan ? (
             <p>{__("Scan limit exceeded for this website.", 'notificationx')}</p>

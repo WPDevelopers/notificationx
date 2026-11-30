@@ -11147,3 +11147,23 @@ msgstr ""
 #: includes/Extensions/GlobalFields.php:678
 msgid "Show the \"Verified by NotificationX\" line on this card."
 msgstr ""
+
+#: includes/Admin/Scanner/Scanner.php:153
+msgid "Could not reach the cookie scanner service. Please try again later."
+msgstr ""
+
+#: assets/admin/js/admin.js:21
+msgid "Scan failed. Please try again."
+msgstr ""
+
+#: assets/admin/js/admin.js:21
+msgid "The scan is taking longer than usual. Please check back later."
+msgstr ""
+
+#: assets/admin/js/admin.js:21
+msgid "Check Results"
+msgstr ""
+
+#: assets/admin/js/admin.js:21
+msgid "Your last scan was still running. Click Check Results to see if it has finished."
+msgstr ""
