@@ -248,6 +248,26 @@ class WhyNotShowing {
         $ext = $this->extension( $post );
         if ( $ext && ! empty( $ext->module ) && ! Modules::get_instance()->is_enabled( $ext->module ) ) {
             $title = $ext->module_title ?: $ext->title;
+            $fix   = [
+                'label' => __( 'Open Modules', 'notificationx' ),
+                'url'   => admin_url( 'admin.php?page=nx-settings&tab=tab-general' ),
+            ];
+            // With the module off, entries already saved still show; only new
+            // ones stop coming. Then it's a limit, and the data check runs.
+            $shown = ! empty( $post['enabled'] ) && ! in_array( $post['source'] ?? '', self::WITHOUT_ENTRIES, true ) ? $this->shown_entries( $post ) : 0;
+            if ( $shown > 0 ) {
+                return [
+                    self::reason(
+                        'module',
+                        self::LIMITED,
+                        /* translators: %s: module name, e.g. WooCommerce. */
+                        sprintf( __( 'The %s module is off', 'notificationx' ), $title ),
+                        /* translators: %d: number of entries. */
+                        sprintf( _n( 'It still shows the %d entry already saved, but gets no new ones until the module is on (NotificationX → Settings → General → Modules).', 'It still shows the %d entries already saved, but gets no new ones until the module is on (NotificationX → Settings → General → Modules).', $shown, 'notificationx' ), $shown ),
+                        $fix
+                    ),
+                ];
+            }
             return [
                 self::reason(
                     'module',
@@ -255,10 +275,7 @@ class WhyNotShowing {
                     /* translators: %s: module name, e.g. WooCommerce. */
                     sprintf( __( 'The %s module is off', 'notificationx' ), $title ),
                     __( 'Turn the module on in NotificationX → Settings → General → Modules.', 'notificationx' ),
-                    [
-                        'label' => __( 'Open Modules', 'notificationx' ),
-                        'url'   => admin_url( 'admin.php?page=nx-settings&tab=tab-general' ),
-                    ]
+                    $fix
                 ),
             ];
         }

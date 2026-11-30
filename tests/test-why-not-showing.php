@@ -332,4 +332,39 @@ class Test_Why_Not_Showing extends WP_UnitTestCase {
 		$this->assertSame( $before, $views(), 'No view counted.' );
 		unset( $GLOBALS['wp_actions']['nx_ignore_analytics'] );
 	}
+
+	protected function module_off( $source ) {
+		$module   = \NotificationX\Extensions\ExtensionFactory::get_instance()->get( $source )->module;
+		$settings = \NotificationX\Admin\Settings::get_instance();
+		$modules  = (array) $settings->get( 'settings.modules' );
+		$before   = $modules;
+		$modules[ $module ] = false;
+		$settings->set( 'settings.modules', $modules );
+		return function () use ( $settings, $before ) {
+			$settings->set( 'settings.modules', $before );
+		};
+	}
+
+	public function test_module_off_with_saved_entries_still_showing_is_a_limit() {
+		$id = $this->notification();
+		$this->entry( $id, 1 );
+		$restore = $this->module_off( 'wp_comments' );
+		$reasons = $this->reasons( $id );
+		$restore();
+
+		$module = $this->by_key( $reasons, 'module' );
+		$this->assertSame( 'limited', $module['level'] );
+		$this->assertStringContainsString( 'still shows the 1 entry already saved', $module['detail'] );
+		$this->assertSame( 'ok', $this->by_key( $reasons, 'data' )['level'], 'The data check still runs.' );
+		unset( $GLOBALS['wp_actions']['nx_ignore_analytics'] );
+	}
+
+	public function test_module_off_without_entries_is_still_a_blocker() {
+		$id      = $this->notification();
+		$restore = $this->module_off( 'wp_comments' );
+		$reasons = $this->reasons( $id );
+		$restore();
+		$this->assertSame( 'blocked', $this->by_key( $reasons, 'module' )['level'] );
+		unset( $GLOBALS['wp_actions']['nx_ignore_analytics'] );
+	}
 }
