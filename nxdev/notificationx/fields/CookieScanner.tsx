@@ -48,7 +48,10 @@ export const SCAN_MAX_BAD_REPLIES = 3;
  */
 export const SCAN_TIME_LIMIT_MS = 10 * 60 * 1000;
 
-/** localStorage key of the scan that was still running at the time limit. */
+/**
+ * localStorage key of the scan that was still running at the time limit, for
+ * a saved campaign (keyed by its `nx_id`).
+ */
 export const WAITING_SCAN_KEY = 'nx_cookie_scan_waiting';
 /**
  * How long a kept scan is offered for checking. The scanner API doesn't say
@@ -56,21 +59,43 @@ export const WAITING_SCAN_KEY = 'nx_cookie_scan_waiting';
  */
 export const WAITING_SCAN_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
-const sameCampaign = (a: unknown, b: unknown) => String(a ?? '') === String(b ?? '');
+/** A saved campaign's id (the builder's `nx_id`); a new campaign has none yet. */
+const isCampaignId = (nxId: unknown) => (typeof nxId === 'number' || typeof nxId === 'string') && Number(nxId) > 0;
+
+const sameCampaign = (a: unknown, b: unknown) => String(a) === String(b);
+
+const isFresh = (savedAt: unknown) => {
+  const age = Date.now() - Number(savedAt);
+  return age >= 0 && age <= WAITING_SCAN_MAX_AGE_MS;
+};
+
+/**
+ * A new campaign's kept scan: it has no `nx_id` to key it by, so it is kept
+ * for this page only (in memory), never in localStorage, where every other
+ * new campaign would find it.
+ */
+let unsavedWaitingScan: { scanId: string; savedAt: number } | null = null;
 
 /**
  * The kept scan ID for this campaign, or null when there is none, it belongs
  * to another campaign, it is older than WAITING_SCAN_MAX_AGE_MS or storage
- * can't be read.
+ * can't be read. An entry saved without a campaign id (older versions keyed
+ * it by `values.id`, which most campaigns lack) is removed.
  */
 export const readWaitingScan = (nxId: unknown): string | null => {
+  if (!isCampaignId(nxId)) {
+    return unsavedWaitingScan && isFresh(unsavedWaitingScan.savedAt) ? unsavedWaitingScan.scanId : null;
+  }
   try {
     const saved = JSON.parse(window.localStorage.getItem(WAITING_SCAN_KEY) || 'null');
+    if (saved && typeof saved === 'object' && !Array.isArray(saved) && !isCampaignId(saved.nxId)) {
+      window.localStorage.removeItem(WAITING_SCAN_KEY);
+      return null;
+    }
     if (!saved || typeof saved.scanId !== 'string' || saved.scanId === '' || saved.scanId.length > 128) {
       return null;
     }
-    const age = Date.now() - Number(saved.savedAt);
-    if (!sameCampaign(saved.nxId, nxId) || !(age >= 0 && age <= WAITING_SCAN_MAX_AGE_MS)) {
+    if (!sameCampaign(saved.nxId, nxId) || !isFresh(saved.savedAt)) {
       return null;
     }
     return saved.scanId;
@@ -80,16 +105,28 @@ export const readWaitingScan = (nxId: unknown): string | null => {
 };
 
 export const saveWaitingScan = (scanId: string, nxId: unknown) => {
+  if (!isCampaignId(nxId)) {
+    unsavedWaitingScan = { scanId, savedAt: Date.now() };
+    return;
+  }
   try {
-    window.localStorage.setItem(WAITING_SCAN_KEY, JSON.stringify({ scanId, nxId: nxId ?? null, savedAt: Date.now() }));
+    window.localStorage.setItem(WAITING_SCAN_KEY, JSON.stringify({ scanId, nxId, savedAt: Date.now() }));
   } catch (error) {
     // Storage blocked: the Check Results button still works until the page is left.
   }
 };
 
-export const clearWaitingScan = () => {
+/** Forgets this campaign's kept scan; another campaign's stays. */
+export const clearWaitingScan = (nxId?: unknown) => {
+  if (!isCampaignId(nxId)) {
+    unsavedWaitingScan = null;
+    return;
+  }
   try {
-    window.localStorage.removeItem(WAITING_SCAN_KEY);
+    const saved = JSON.parse(window.localStorage.getItem(WAITING_SCAN_KEY) || 'null');
+    if (saved && sameCampaign(saved.nxId, nxId)) {
+      window.localStorage.removeItem(WAITING_SCAN_KEY);
+    }
   } catch (error) {
     // Nothing to clear.
   }
@@ -162,8 +199,11 @@ const CookieScanner = () => {
   const [dotCount, setDotCount] = useState(0);
 
   const nx_id = builderContext?.values?.id;
+  // The campaign the kept scan belongs to: `nx_id` is set on every saved
+  // campaign (`id` often isn't); a new one has none yet (kept for this page only).
+  const campaignId = builderContext?.values?.nx_id;
   // A scan that was still running at the time limit, to check for results later.
-  const [waitingScanId, setWaitingScanId] = useState<string | null>(() => readWaitingScan(nx_id));
+  const [waitingScanId, setWaitingScanId] = useState<string | null>(() => readWaitingScan(campaignId));
   // Set your variables for used and total scans
   const [usedScans, setUsedScans] = useState(builderContext?.scan_data?.nx_scan_count || 0);
   const totalScans = 5;
@@ -191,7 +231,7 @@ const CookieScanner = () => {
 
       if (response.ok && data?.scan_id) {
         // A new scan replaces the one kept for later.
-        clearWaitingScan();
+        clearWaitingScan(campaignId);
         setWaitingScanId(null);
         setScanId(data.scan_id);
         setStatus(data.status || 'pending');
@@ -203,7 +243,7 @@ const CookieScanner = () => {
       setIsScanning(false);
       nxToast.error(__('Scan failed. Please try again.', 'notificationx'));
     }
-  }, []);
+  }, [campaignId]);
 
 	const handleScanNowModalPop = () => {
 		setIsReadyToScanModalOpen(true);
@@ -254,7 +294,7 @@ const CookieScanner = () => {
     };
 
     const forgetWaiting = () => {
-      clearWaitingScan();
+      clearWaitingScan(campaignId);
       setWaitingScanId(null);
     };
 
@@ -270,7 +310,7 @@ const CookieScanner = () => {
     const keepForLater = () => {
       end();
       setStatus('waiting');
-      saveWaitingScan(scanId, nx_id);
+      saveWaitingScan(scanId, campaignId);
       setWaitingScanId(scanId);
       // A warning, not the success toast: the scan has no results yet.
       nxToast.warning(__('The scan is taking longer than usual. Please check back later.', 'notificationx'));

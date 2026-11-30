@@ -37,6 +37,7 @@ import CookieScanner, {
 	SCAN_TIME_LIMIT_MS,
 	WAITING_SCAN_KEY,
 	WAITING_SCAN_MAX_AGE_MS,
+	clearWaitingScan,
 	readWaitingScan,
 	saveWaitingScan,
 	startErrorMessage,
@@ -130,10 +131,12 @@ beforeEach( () => {
 	jest.useFakeTimers();
 	jest.clearAllMocks();
 	window.localStorage.clear();
+	clearWaitingScan(); // a new campaign's kept scan lives in memory for the page
 	statusReplies = [];
 	statusCalls = [];
 	mockBuilder = {
-		values: { id: 7, scan_history: [] },
+		// Saved campaigns always have `nx_id`; `id` only sometimes.
+		values: { id: 7, nx_id: 7, scan_history: [] },
 		scan_data: { nx_scan_count: 0, scans_used: '%1$s of %2$s free scans used' },
 		is_pro_active: false,
 		getFieldValue: jest.fn( () => [] ),
@@ -640,5 +643,85 @@ describe( 'scan history', () => {
 			ReactDOM.render( <CookieScanner />, container );
 		} );
 		expect( scanButton() ).not.toBeNull();
+	} );
+} );
+
+describe( 'the kept scan belongs to its campaign (retest 225-N1)', () => {
+	const openCampaign = ( values ) => {
+		mockBuilder.values = { scan_history: [], ...values };
+		remount();
+	};
+	const runOutOfTime = async () => {
+		statusReplies = [ status( 'in-progress' ) ];
+		await startScan();
+		await advanceInSteps( SCAN_TIME_LIMIT_MS );
+	};
+
+	test( 'shows only on its own campaign, keyed by nx_id (saved campaigns often have no id)', async () => {
+		openCampaign( { nx_id: 21 } );
+		await runOutOfTime();
+		expect( kept() ).toEqual( { scanId: 'scan-1', nxId: 21, savedAt: expect.any( Number ) } );
+
+		openCampaign( { nx_id: 21 } );
+		expect( checkButton() ).not.toBeNull();
+		statusReplies = [ status( 'completed', { cookies: {}, last_scan_date: 'later' } ) ];
+		await checkResults();
+		await poll();
+		expect( nxToast.info ).toHaveBeenCalledWith( COMPLETE );
+		expect( savedHistory() ).toHaveLength( 1 );
+		expect( kept() ).toBeNull();
+	} );
+
+	test( 'not on another saved campaign, with or without an id, nor on a new one', () => {
+		saveWaitingScan( 'scan-21', 21 );
+		openCampaign( { nx_id: 22 } );
+		expect( checkButton() ).toBeNull();
+		openCampaign( { id: 22, nx_id: 22 } );
+		expect( checkButton() ).toBeNull();
+		openCampaign( {} );
+		expect( checkButton() ).toBeNull();
+		// Only campaign 21 may clear it.
+		expect( kept() ).toEqual( expect.objectContaining( { scanId: 'scan-21', nxId: 21 } ) );
+		clearWaitingScan( 22 );
+		expect( kept() ).toEqual( expect.objectContaining( { scanId: 'scan-21' } ) );
+		openCampaign( { nx_id: 21 } );
+		expect( checkButton() ).not.toBeNull();
+	} );
+
+	test( 'a new campaign keeps it for this page only, never in localStorage', async () => {
+		openCampaign( {} ); // no nx_id yet
+		await runOutOfTime();
+		expect( checkButton() ).not.toBeNull();
+		expect( kept() ).toBeNull();
+
+		openCampaign( {} ); // e.g. back to the tab on the same page
+		expect( checkButton() ).not.toBeNull();
+		openCampaign( { nx_id: 23 } ); // a saved campaign never sees it
+		expect( checkButton() ).toBeNull();
+
+		openCampaign( {} );
+		statusReplies = [ status( 'completed', { cookies: {}, last_scan_date: 'later' } ) ];
+		await checkResults();
+		await poll();
+		expect( nxToast.info ).toHaveBeenCalledWith( COMPLETE );
+		expect( JSON.parse( statusCalls[ statusCalls.length - 1 ].body ).scan_id ).toBe( 'scan-1' );
+		openCampaign( {} );
+		expect( checkButton() ).toBeNull();
+		expect( kept() ).toBeNull();
+	} );
+
+	test( 'old entries saved with nxId null are dropped, never offered', () => {
+		const old = JSON.stringify( { scanId: 'scan-old', nxId: null, savedAt: Date.now() } );
+		window.localStorage.setItem( WAITING_SCAN_KEY, old );
+		openCampaign( {} );
+		expect( checkButton() ).toBeNull();
+
+		openCampaign( { nx_id: 24 } );
+		expect( checkButton() ).toBeNull();
+		expect( kept() ).toBeNull();
+
+		window.localStorage.setItem( WAITING_SCAN_KEY, JSON.stringify( { scanId: 'scan-old', savedAt: Date.now() } ) );
+		expect( readWaitingScan( 24 ) ).toBeNull();
+		expect( kept() ).toBeNull();
 	} );
 } );
