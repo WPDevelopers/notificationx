@@ -392,4 +392,11 @@ class Test_Why_Not_Showing extends WP_UnitTestCase {
 		$daily = $this->notification( $bar + [ 'schedule_type' => 'daily', 'daily_from_time' => '00:00', 'daily_to_time' => '23:59' ] );
 		$this->assertContains( $this->level( $daily, 'schedule' ), [ 'limited', 'blocked' ] );
 	}
+
+	public function test_the_position_link_opens_customize() {
+		$id = $this->notification();
+		$this->notification( [], [ 'title' => 'Neighbour' ] );
+		$fix = $this->by_key( $this->reasons( $id ), 'slot' )['fix'];
+		$this->assertStringContainsString( 'tab=customize_tab', $fix['url'] );
+	}
 }

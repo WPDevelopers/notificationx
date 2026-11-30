@@ -708,7 +708,8 @@ class WhyNotShowing {
                 $queue ? __( 'It shares the global queue', 'notificationx' ) : __( 'Other notifications share its place', 'notificationx' ),
                 /* translators: %s: list of notifications. */
                 $queue ? sprintf( __( 'Notifications in the global queue take turns, so it may appear later: %s.', 'notificationx' ), $list ) : sprintf( __( 'They take turns or stack at the same position, so it may appear later or under another one: %s.', 'notificationx' ), $list ),
-                self::builder_fix( $post, 'display_tab', __( 'Change the position', 'notificationx' ) )
+                // Position is in Customize → Appearance.
+                self::builder_fix( $post, 'customize_tab', __( 'Change the position', 'notificationx' ) )
             ),
         ];
     }
