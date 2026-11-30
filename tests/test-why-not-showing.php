@@ -272,7 +272,7 @@ class Test_Why_Not_Showing extends WP_UnitTestCase {
 		$reasons = $this->reasons( $id );
 		$reason  = $this->by_key( $reasons, 'pro' );
 		$this->assertSame( 'blocked', $reason['level'] );
-		$this->assertStringContainsString( 'not_on_this_site', $reason['detail'] );
+		$this->assertStringContainsString( '(Not On This Site)', $reason['detail'] );
 		$this->assertNull( $this->by_key( $reasons, 'data' ), 'Data is not judged without its source.' );
 	}
 
@@ -423,5 +423,34 @@ class Test_Why_Not_Showing extends WP_UnitTestCase {
 		$id = $this->notification();
 		$this->notification( [ 'inline_location' => [ 'woocommerce_before_add_to_cart_form' ] ], [ 'title' => 'Inline one', 'is_inline' => 1 ] );
 		$this->assertSame( 'ok', $this->level( $id, 'slot' ), 'An inline one at the same position doesn’t share the place.' );
+	}
+
+	public function test_schedule_times_read_in_site_time() {
+		update_option( 'timezone_string', 'Asia/Dhaka' );
+		update_option( 'time_format', 'H:i' );
+		$bar    = [ 'type' => 'notification_bar', 'source' => 'press_bar', 'themes' => 'press_bar_theme-one', 'position' => 'top' ];
+		$id     = $this->notification( $bar + [ 'schedule_type' => 'daily', 'daily_from_time' => '09:00', 'daily_to_time' => '10:00' ] );
+		$detail = $this->by_key( $this->reasons( $id ), 'schedule' )['detail'];
+		update_option( 'timezone_string', '' );
+		$this->assertStringContainsString( '15:00 to 16:00 (site time)', $detail, 'UTC 09:00 is 15:00 in Dhaka.' );
+		$this->assertStringNotContainsString( 'UTC', $detail );
+	}
+
+	public function test_an_unknown_source_is_named_not_shown_as_an_id() {
+		$id     = $this->notification( [ 'type' => 'conversions', 'source' => 'live_visitors' ] );
+		$reason = null;
+		foreach ( $this->reasons( $id ) as $r ) {
+			if ( false !== strpos( $r['detail'], 'isn’t registered here' ) ) {
+				$reason = $r;
+			}
+		}
+		$this->assertNotNull( $reason );
+		$this->assertStringContainsString( '(Live Visitors)', $reason['detail'] );
+		$this->assertStringNotContainsString( 'live_visitors', $reason['detail'] );
+	}
+
+	public function test_flashing_tab_has_no_close_text() {
+		$id = $this->notification( [ 'type' => 'flashing_tab', 'source' => 'flashing_tab', 'themes' => 'flashing_tab_theme-1' ] );
+		$this->assertNull( $this->by_key( $this->reasons( $id ), 'seen' ) );
 	}
 }

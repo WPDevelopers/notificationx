@@ -327,7 +327,7 @@ const SingleNotificationAction = ({
                         <li>
                             <a
                                 className="nx-admin-title-why-not-showing"
-                                title={__("Why isn't it showing?", "notificationx")}
+                                title={__("Why isn’t it showing?", "notificationx")}
                                 onClick={() => {
                                     setAction(false);
                                     setWhyOpen(true);
@@ -338,7 +338,7 @@ const SingleNotificationAction = ({
                                     <path d="M6.2 6.1a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.1v.4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                                     <circle cx="8" cy="11.6" r=".9" fill="currentColor" />
                                 </svg>
-                                <span>{__("Why isn't it showing?", "notificationx")}</span>
+                                <span>{__("Why isn’t it showing?", "notificationx")}</span>
                             </a>
                         </li>
                         <li>

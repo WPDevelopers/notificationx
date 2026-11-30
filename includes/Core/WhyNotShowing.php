@@ -168,6 +168,17 @@ class WhyNotShowing {
         return ! empty( $post['is_inline'] ) || ! empty( $post['inline_location'] ) || '_inline' === substr( $source, -7 );
     }
 
+    /**
+     * The source's name for people: its label when free knows it, else the
+     * id made readable (live_visitors → Live Visitors).
+     */
+    protected function source_name( $post ) {
+        if ( ! empty( $post['source_label'] ) ) {
+            return (string) $post['source_label'];
+        }
+        return ucwords( str_replace( [ '_', '-' ], ' ', (string) ( $post['source'] ?? '' ) ) );
+    }
+
     protected function is_bar( $post ) {
         return 'press_bar' === ( $post['source'] ?? '' );
     }
@@ -209,8 +220,8 @@ class WhyNotShowing {
                     'pro',
                     self::BLOCKED,
                     __( 'Its source isn’t available on this site', 'notificationx' ),
-                    /* translators: %s: source id, e.g. live_visitors. */
-                    sprintf( __( 'Its source (%s) isn’t registered here: it comes from NotificationX Pro, a newer version of it, or a feature that’s off. Install or update NotificationX Pro.', 'notificationx' ), (string) ( $post['source'] ?? '' ) ),
+                    /* translators: %s: source name, e.g. Live Visitors. */
+                    sprintf( __( 'Its source (%s) isn’t registered here: it comes from NotificationX Pro, a newer version of it, or a feature that’s off. Install or update NotificationX Pro.', 'notificationx' ), $this->source_name( $post ) ),
                     [
                         'label' => __( 'Open Plugins', 'notificationx' ),
                         'url'   => admin_url( 'plugins.php' ),
@@ -386,22 +397,31 @@ class WhyNotShowing {
         $type = $post['schedule_type'];
         if ( 'daily' === $type ) {
             /* translators: 1: start time, 2: end time. */
-            return sprintf( __( 'Every day from %1$s to %2$s (UTC).', 'notificationx' ), $this->time( $post['daily_from_time'] ?? '' ), $this->time( $post['daily_to_time'] ?? '' ) );
+            return sprintf( __( 'Every day from %1$s to %2$s (site time).', 'notificationx' ), $this->time( $post['daily_from_time'] ?? '' ), $this->time( $post['daily_to_time'] ?? '' ) );
         }
         if ( 'weekly' === $type ) {
             $days = implode( ', ', array_map( 'ucfirst', (array) ( $post['weekly_days'] ?? [] ) ) );
             /* translators: 1: weekdays, 2: start time, 3: end time. */
-            return sprintf( __( 'On %1$s from %2$s to %3$s (UTC).', 'notificationx' ), $days, $this->time( $post['weekly_from_time'] ?? '' ), $this->time( $post['weekly_to_time'] ?? '' ) );
+            return sprintf( __( 'On %1$s from %2$s to %3$s (site time).', 'notificationx' ), $days, $this->time( $post['weekly_from_time'] ?? '' ), $this->time( $post['weekly_to_time'] ?? '' ) );
         }
         $start = substr( (string) ( $post['custom_schedule']['startDate'] ?? '' ), 0, 10 );
         $end   = substr( (string) ( $post['custom_schedule']['endDate'] ?? '' ), 0, 10 );
         /* translators: 1: first date, 2: last date, 3: start time, 4: end time. */
-        return sprintf( __( 'From %1$s to %2$s, %3$s to %4$s (UTC).', 'notificationx' ), $start, $end, $this->time( $post['custom_from_time'] ?? '' ), $this->time( $post['custom_to_time'] ?? '' ) );
+        return sprintf( __( 'From %1$s to %2$s, %3$s to %4$s (site time).', 'notificationx' ), $start, $end, $this->time( $post['custom_from_time'] ?? '' ), $this->time( $post['custom_to_time'] ?? '' ) );
     }
 
+    /**
+     * A schedule time as the site's clock reads it. The bar compares them in
+     * UTC (NotificationBar::show_on_exclude()); shown in site time, in the
+     * site's time format, so it matches what the owner sees elsewhere.
+     */
     protected function time( $value ) {
         $ts = strtotime( (string) $value );
-        return $ts ? gmdate( 'H:i', $ts ) : '—';
+        if ( '' === (string) $value || false === $ts ) {
+            return '—';
+        }
+        // Today at that UTC time, read on the site's clock.
+        return wp_date( get_option( 'time_format' ), (int) strtotime( gmdate( 'Y-m-d' ) . ' ' . gmdate( 'H:i:s', $ts ) . ' UTC' ) );
     }
 
     protected function date( $timestamp ) {
@@ -626,6 +646,10 @@ class WhyNotShowing {
 
     public function check_seen( $post ) {
         $source = $post['source'] ?? '';
+        // Flashing Tab changes the browser tab's title; there's nothing to close.
+        if ( 'flashing_tab' === $source ) {
+            return [];
+        }
         if ( 'popup_notification' === $source ) {
             return [ self::reason( 'seen', self::LIMITED, __( 'Once closed, it stays closed until the browser is closed', 'notificationx' ), __( 'A visitor who closed this popup doesn’t see it again in the same browser session.', 'notificationx' ) ) ];
         }
