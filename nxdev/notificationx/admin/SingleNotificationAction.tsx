@@ -324,7 +324,8 @@ const SingleNotificationAction = ({
                                 <span>{__("Edit", "notificationx")}</span>
                             </Link>
                         </li>
-                        <li>
+                        {/* The check needs edit_notificationx (its REST route does too). */}
+                        {!nxContext?.createRedirect && <li>
                             <a
                                 className="nx-admin-title-why-not-showing"
                                 title={__("Why isn’t it showing?", "notificationx")}
@@ -340,7 +341,7 @@ const SingleNotificationAction = ({
                                 </svg>
                                 <span>{__("Why isn’t it showing?", "notificationx")}</span>
                             </a>
-                        </li>
+                        </li>}
                         <li>
                             <a
                                 className={classNames("nx-admin-title-translate", {
