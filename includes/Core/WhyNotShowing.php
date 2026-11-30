@@ -595,9 +595,15 @@ class WhyNotShowing {
             return [ self::reason( 'seen', self::LIMITED, __( 'Once closed, it stays closed until the browser is closed', 'notificationx' ), __( 'A visitor who closed this popup doesn’t see it again in the same browser session.', 'notificationx' ) ) ];
         }
         if ( 'exit_intent_custom' === $source ) {
-            $days = max( 1, (int) ( $post['exit_intent_cookie_duration'] ?? 7 ) );
+            // Exit Intent's own "Do Not Show Again For" (ExitIntentPopup.tsx):
+            // a cookie for that many days; 0 keeps it for the browser session.
+            $days = (int) ( $post['exit_intent_cookie_days'] ?? 7 );
+            $fix  = self::builder_fix( $post, 'customize_tab', __( 'Change “Do Not Show Again For”', 'notificationx' ) );
+            if ( $days <= 0 ) {
+                return [ self::reason( 'seen', self::LIMITED, __( 'Once closed, it stays closed until the browser is closed', 'notificationx' ), __( 'A visitor who closed it doesn’t see it again in the same browser session. It also needs the visitor to move to leave the page.', 'notificationx' ), $fix ) ];
+            }
             /* translators: %d: number of days. */
-            return [ self::reason( 'seen', self::LIMITED, __( 'It shows once, then waits', 'notificationx' ), sprintf( _n( 'After it shows, the same visitor doesn’t see it again for %d day. It also needs the visitor to move to leave the page.', 'After it shows, the same visitor doesn’t see it again for %d days. It also needs the visitor to move to leave the page.', $days, 'notificationx' ), $days ), self::builder_fix( $post, 'customize_tab', __( 'Change how often it shows', 'notificationx' ) ) ) ];
+            return [ self::reason( 'seen', self::LIMITED, __( 'Once closed, it waits', 'notificationx' ), sprintf( _n( 'A visitor who closed it doesn’t see it again for %d day. It also needs the visitor to move to leave the page.', 'A visitor who closed it doesn’t see it again for %d days. It also needs the visitor to move to leave the page.', $days, 'notificationx' ), $days ), $fix ) ];
         }
 
         $bar          = $this->is_bar( $post );
@@ -623,10 +629,13 @@ class WhyNotShowing {
         $id   = (int) $post['nx_id'];
         $rand = ! empty( $post['countdown_rand'] ) ? '-' . $post['countdown_rand'] : '';
         $key  = "notificationx_{$id}{$rand}";
+        // Exit Intent: ExitIntentPopup.tsx closes with this key, in a cookie
+        // and in sessionStorage.
+        $exit = 'exit_intent_custom' === ( $post['source'] ?? '' ) ? [ 'notificationx_exit_intent_' . $id . '_' . (string) ( $post['themes'] ?? '' ) ] : [];
         return [
-            'cookies' => array_values( array_unique( [ $key, 'nx_bar_' . $id, 'nx_exit_intent_' . $id ] ) ),
+            'cookies' => array_values( array_unique( array_merge( [ $key, 'nx_bar_' . $id ], $exit ) ) ),
             'local'   => [ $key ],
-            'session' => array_values( array_unique( [ $key, 'notificationx_popup_' . $id ] ) ),
+            'session' => array_values( array_unique( array_merge( [ $key, 'notificationx_popup_' . $id ], $exit ) ) ),
         ];
     }
 

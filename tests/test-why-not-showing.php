@@ -126,7 +126,7 @@ class Test_Why_Not_Showing extends WP_UnitTestCase {
 		$this->assertSame( $id, $data['id'] );
 		$this->assertSame( 'WNS test', $data['title'] );
 		$this->assertNotEmpty( $data['reasons'] );
-		$this->assertSame( [ "notificationx_$id", "nx_bar_$id", "nx_exit_intent_$id" ], $data['browser']['cookies'] );
+		$this->assertSame( [ "notificationx_$id", "nx_bar_$id" ], $data['browser']['cookies'], 'The Exit Intent key only for Exit Intent (219-1).' );
 
 		$missing = new WP_REST_Request( 'GET', '/notificationx/v1/why-not-showing/999999' );
 		$this->assertSame( 404, $this->server->dispatch( $missing )->get_status() );
@@ -366,5 +366,21 @@ class Test_Why_Not_Showing extends WP_UnitTestCase {
 		$restore();
 		$this->assertSame( 'blocked', $this->by_key( $reasons, 'module' )['level'] );
 		unset( $GLOBALS['wp_actions']['nx_ignore_analytics'] );
+	}
+
+	public function test_exit_intent_uses_its_own_days_and_close_key() {
+		$data = [ 'type' => 'popup', 'source' => 'exit_intent_custom', 'themes' => 'exit_intent_theme-one' ];
+		$id   = $this->notification( $data + [ 'exit_intent_cookie_days' => 3, 'exit_intent_cookie_duration' => 9 ] );
+		$seen = $this->by_key( $this->reasons( $id ), 'seen' );
+		$this->assertStringContainsString( '3 days', $seen['detail'], 'exit_intent_cookie_days, not the old key.' );
+		$this->assertStringContainsString( 'tab=customize_tab', $seen['fix']['url'] );
+
+		$session = $this->by_key( $this->reasons( $this->notification( $data + [ 'exit_intent_cookie_days' => 0 ] ) ), 'seen' );
+		$this->assertStringContainsString( 'browser session', $session['detail'] );
+
+		$keys = WhyNotShowing::get_instance()->browser_keys( PostType::get_instance()->get_post( $id ) );
+		$this->assertContains( "notificationx_exit_intent_{$id}_exit_intent_theme-one", $keys['cookies'] );
+		$this->assertContains( "notificationx_exit_intent_{$id}_exit_intent_theme-one", $keys['session'] );
+		$this->assertNotContains( 'nx_exit_intent_' . $id, $keys['cookies'] );
 	}
 }
