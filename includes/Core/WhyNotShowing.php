@@ -162,6 +162,12 @@ class WhyNotShowing {
         ];
     }
 
+    /** Inline (shortcode or inline location), the way free marks it. */
+    protected function is_inline( $post ) {
+        $source = (string) ( $post['source'] ?? '' );
+        return ! empty( $post['is_inline'] ) || ! empty( $post['inline_location'] ) || '_inline' === substr( $source, -7 );
+    }
+
     protected function is_bar( $post ) {
         return 'press_bar' === ( $post['source'] ?? '' );
     }
@@ -692,7 +698,8 @@ class WhyNotShowing {
      * Other notifications at the same place, which take turns with this one.
      */
     public function check_slot( $post ) {
-        if ( in_array( $post['source'] ?? '', [ 'gdpr_notification', 'flashing_tab' ], true ) ) {
+        // Inline notifications sit in the page's content, not in a corner.
+        if ( in_array( $post['source'] ?? '', [ 'gdpr_notification', 'flashing_tab' ], true ) || $this->is_inline( $post ) ) {
             return [];
         }
         $id       = (int) $post['nx_id'];
@@ -700,7 +707,7 @@ class WhyNotShowing {
         $queue    = ! empty( $post['global_queue'] );
         $others   = [];
         foreach ( PostType::get_instance()->get_posts( [ 'enabled' => true ] ) as $other ) {
-            if ( (int) $other['nx_id'] === $id || in_array( $other['source'] ?? '', [ 'gdpr_notification', 'flashing_tab' ], true ) ) {
+            if ( (int) $other['nx_id'] === $id || in_array( $other['source'] ?? '', [ 'gdpr_notification', 'flashing_tab' ], true ) || $this->is_inline( $other ) ) {
                 continue;
             }
             $same = $queue ? ! empty( $other['global_queue'] ) : ( empty( $other['global_queue'] ) && '' !== $position && ( $other['position'] ?? '' ) === $position && $this->is_bar( $other ) === $this->is_bar( $post ) );

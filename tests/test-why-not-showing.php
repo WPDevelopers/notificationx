@@ -415,4 +415,13 @@ class Test_Why_Not_Showing extends WP_UnitTestCase {
 		$this->assertContains( Helper::submitted_key( $id ), $keys['local'] );
 		$this->assertStringStartsWith( 'notificationx_submitted_', Helper::submitted_key( $id ) );
 	}
+
+	public function test_inline_notifications_have_no_slot() {
+		$inline = $this->notification( [ 'inline_location' => [ 'woocommerce_before_add_to_cart_form' ] ], [ 'is_inline' => 1 ] );
+		$this->assertNull( $this->by_key( $this->reasons( $inline ), 'slot' ) );
+
+		$id = $this->notification();
+		$this->notification( [ 'inline_location' => [ 'woocommerce_before_add_to_cart_form' ] ], [ 'title' => 'Inline one', 'is_inline' => 1 ] );
+		$this->assertSame( 'ok', $this->level( $id, 'slot' ), 'An inline one at the same position doesn’t share the place.' );
+	}
 }
