@@ -157,11 +157,19 @@ export const markOpen = (nxId: any) => {
 
 export const isOnScreen = (nxId: any): boolean => (onScreen[String(nxId)] || 0) > 0;
 
+/** Popups a visitor's click opened on this page ("both"): the automatic timer leaves them alone after that. */
+const clickedOpen: Record<string, boolean> = {};
+
+export const markClickOpened = (nxId: any) => {
+    clickedOpen[String(nxId)] = true;
+};
+
 /**
  * Whether the automatic timer ("auto" and "both") may open the popup now: not
- * when a click already opened it (one copy on screen at a time).
+ * while it's on screen (one copy at a time), and never after a click opened it
+ * on this page, so closing the clicked one with × or Esc keeps it closed.
  */
-export const mayOpenAutomatically = (config: any): boolean => !isOnScreen(config?.nx_id);
+export const mayOpenAutomatically = (config: any): boolean => !isOnScreen(config?.nx_id) && !clickedOpen[String(config?.nx_id)];
 
 /**
  * Whether a visitor's click may open the popup: not while it's on screen,

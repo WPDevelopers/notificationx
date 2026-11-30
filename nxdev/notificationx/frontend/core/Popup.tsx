@@ -12,7 +12,7 @@ import nxHelper from './functions';
 import NXBranding from '../themes/helpers/NXBranding';
 import PopupHeader from './helper/PopupHeader';
 import { nxApplyFilters } from "./hooks";
-import { markOpen, mayOpenAutomatically, returnFocus } from "./clickOpen";
+import { markClickOpened, markOpen, mayOpenAutomatically, returnFocus } from "./clickOpen";
 
 const useMediaQuery = (query: string) => {
     const mediaQuery = window.matchMedia(query);
@@ -244,6 +244,7 @@ const Popup = (props: any) => {
         if (!isVisible) return;
         const unmark = markOpen(settings?.nx_id);
         if (!clickOpened) return unmark;
+        markClickOpened(settings?.nx_id);
         dialogRef.current?.focus?.();
         const onKey = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {

@@ -22,6 +22,8 @@ import { NotificationProvider } from '../../../nxdev/notificationx/frontend/core
 import { normalizeResponse } from '../../../nxdev/notificationx/frontend/core/utils';
 import cookie from 'react-cookies';
 import { rememberSubmit } from '../../../nxdev/notificationx/frontend/core/submitRule';
+import NotificationContainer from '../../../nxdev/notificationx/frontend/core/NotificationContainer';
+import frontendReducer from '../../../nxdev/notificationx/frontend/core/frontendReducer';
 
 const popup = ( extra = {} ) => ( { nx_id: 7, source: 'popup_notification', themes: 'popup_notification_theme-one', ...extra } );
 
@@ -281,23 +283,152 @@ describe( 'the popup', () => {
 	} );
 
 	test( 'an automatic popup is unchanged: waits for its delay, stays closed for the session, no dialog role, Esc does nothing', () => {
-		render( popup( { delay_before: 2 } ) );
-		expect( container.querySelector( '#nx-popup-7' ) ).toBeNull();
+		// Its own id: a click-opened popup above marked 7 as opened by a click on this page.
+		render( popup( { nx_id: 8, delay_before: 2 } ) );
+		expect( container.querySelector( '#nx-popup-8' ) ).toBeNull();
 		act( () => {
 			jest.advanceTimersByTime( 2000 );
 		} );
-		const el = container.querySelector( '#nx-popup-7' );
+		const el = container.querySelector( '#nx-popup-8' );
 		expect( el ).not.toBeNull();
 		expect( el.hasAttribute( 'role' ) ).toBe( false );
 		act( () => {
 			document.dispatchEvent( new KeyboardEvent( 'keydown', { key: 'Escape' } ) );
 			jest.advanceTimersByTime( 400 );
 		} );
-		expect( container.querySelector( '#nx-popup-7' ) ).not.toBeNull();
+		expect( container.querySelector( '#nx-popup-8' ) ).not.toBeNull();
 
 		ReactDOM.unmountComponentAtNode( container );
-		sessionStorage.setItem( 'notificationx_popup_7', 'closed' );
-		const dispatch = render( popup() );
+		sessionStorage.setItem( 'notificationx_popup_8', 'closed' );
+		const dispatch = render( popup( { nx_id: 8 } ) );
 		expect( dispatch ).toHaveBeenCalledWith( { type: 'REMOVE_NOTIFICATION', payload: 'p1' } );
+	} );
+} );
+
+describe( '"both" on the page: the automatic copy and a clicked copy (retest 220-1)', () => {
+	let container;
+	let api;
+	let quiet;
+	beforeEach( () => {
+		jest.useFakeTimers();
+		window.matchMedia = jest.fn( () => ( { matches: false, addEventListener() {}, removeEventListener() {} } ) );
+		window.notificationXArr = [ {} ];
+		container = document.createElement( 'div' );
+		document.body.appendChild( container );
+		sessionStorage.clear();
+		api = {};
+		// Popup's 300 ms close timer runs after the container removed it: React's
+		// dev-only "unmounted component" warning, the same for every closed popup.
+		// Any other error (e.g. a duplicate key) still fails the test.
+		const original = console.error;
+		quiet = jest.spyOn( console, 'error' ).mockImplementation( ( ...args ) => {
+			if ( ! /on an unmounted component/.test( String( args[ 0 ] ) ) ) {
+				original( ...args );
+			}
+		} );
+	} );
+	afterEach( () => {
+		quiet.mockRestore();
+		ReactDOM.unmountComponentAtNode( container );
+		document.body.innerHTML = '';
+		jest.useRealTimers();
+		delete window.matchMedia;
+	} );
+
+	// The real container and reducer, as on the page (useNotificationX.ts adds the copies).
+	const Page = () => {
+		const [ state, dispatch ] = React.useReducer( frontendReducer, { notices: [] } );
+		api.dispatch = dispatch;
+		const value = {
+			rest: { root: '/', namespace: 'notificationx/v1' },
+			state: { is_pro: false },
+			assets: {},
+			dispatch,
+			getNxToRender: ( cb ) => ( state.notices.length ? [ cb( 'center', state.notices ) ] : [] ),
+		};
+		return (
+			<NotificationProvider value={ value }>
+				<NotificationContainer />
+			</NotificationProvider>
+		);
+	};
+	const both = ( id ) => popup( { nx_id: id, type: 'popup', position: 'center', popup_open_on: 'both', delay_before: 4 } );
+	const mount = () => act( () => {
+		ReactDOM.render( <Page />, container );
+	} );
+	const add = ( id, config ) => act( () => {
+		api.dispatch( { type: 'ADD_NOTIFICATION', payload: { id, data: {}, config } } );
+	} );
+	const wait = ( ms ) => act( () => {
+		jest.advanceTimersByTime( ms );
+	} );
+	const copies = ( id ) => container.querySelectorAll( `#nx-popup-${ id }` );
+
+	test( 'a click during the Delay: the clicked popup stays open when the Delay ends, one copy', () => {
+		mount();
+		add( 'auto', both( 41 ) ); // the automatic copy, ~1 s after load, waiting for its Delay
+		wait( 1000 );
+		expect( copies( 41 ) ).toHaveLength( 0 );
+		add( 'click', { ...both( 41 ), nx_click_open: true } ); // the visitor clicks
+		expect( copies( 41 ) ).toHaveLength( 1 );
+		wait( 5000 ); // past the Delay
+		expect( copies( 41 ) ).toHaveLength( 1 );
+		expect( copies( 41 )[ 0 ].getAttribute( 'role' ) ).toBe( 'dialog' ); // still the clicked one
+		expect( document.activeElement ).toBe( copies( 41 )[ 0 ] );
+	} );
+
+	test( 'a click before the automatic copy is added: no automatic copy afterwards', () => {
+		mount();
+		add( 'click', { ...both( 42 ), nx_click_open: true } );
+		expect( mayOpenAutomatically( both( 42 ) ) ).toBe( false ); // useNotificationX's ~1 s timer skips it
+	} );
+
+	test( 'closed with Esc during the Delay: the automatic copy doesn’t open it again', () => {
+		mount();
+		add( 'auto', both( 43 ) );
+		add( 'click', { ...both( 43 ), nx_click_open: true } );
+		act( () => {
+			document.dispatchEvent( new KeyboardEvent( 'keydown', { key: 'Escape' } ) );
+		} );
+		wait( 400 );
+		expect( copies( 43 ) ).toHaveLength( 0 );
+		wait( 5000 );
+		expect( copies( 43 ) ).toHaveLength( 0 );
+		expect( mayOpenAutomatically( both( 43 ) ) ).toBe( false );
+	} );
+
+	test( 'closed with × during the Delay: stays closed', () => {
+		mount();
+		add( 'auto', both( 44 ) );
+		add( 'click', { ...both( 44 ), nx_click_open: true } );
+		const close = copies( 44 )[ 0 ].closest( '.nx-popup-overlay' ).querySelector( '.nx-popup-close' );
+		act( () => {
+			close.click();
+		} );
+		wait( 400 );
+		expect( copies( 44 ) ).toHaveLength( 0 );
+		wait( 5000 );
+		expect( copies( 44 ) ).toHaveLength( 0 );
+	} );
+
+	test( 'no click: opens once after the Delay', () => {
+		mount();
+		add( 'auto', both( 45 ) );
+		wait( 3900 );
+		expect( copies( 45 ) ).toHaveLength( 0 );
+		wait( 200 );
+		expect( copies( 45 ) ).toHaveLength( 1 );
+		expect( copies( 45 )[ 0 ].hasAttribute( 'role' ) ).toBe( false ); // the automatic one
+		wait( 10000 );
+		expect( copies( 45 ) ).toHaveLength( 1 );
+	} );
+
+	test( 'a click while the automatic one is open does nothing', () => {
+		mount();
+		add( 'auto', both( 46 ) );
+		wait( 4000 );
+		expect( copies( 46 ) ).toHaveLength( 1 );
+		expect( mayOpenOnClick( both( 46 ), {} ) ).toBe( false ); // useNotificationX adds no clicked copy
+		expect( copies( 46 ) ).toHaveLength( 1 );
 	} );
 } );
