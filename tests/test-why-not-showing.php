@@ -408,4 +408,11 @@ class Test_Why_Not_Showing extends WP_UnitTestCase {
 		$this->assertSame( 'ok', $this->level( $this->notification( $data + [ 'exit_intent_hide_after_end' => false, 'exit_intent_countdown_end' => '2020-01-01T10:00:00Z' ] ), 'schedule' ), 'Off: the date doesn’t matter.' );
 		$this->assertSame( 'ok', $this->level( $this->notification( $data + [ 'exit_intent_hide_after_end' => true, 'exit_intent_countdown_end' => gmdate( 'c', time() + DAY_IN_SECONDS ) ] ), 'schedule' ) );
 	}
+
+	public function test_browser_keys_include_the_form_submit_record() {
+		$id   = $this->notification();
+		$keys = WhyNotShowing::get_instance()->browser_keys( PostType::get_instance()->get_post( $id ) );
+		$this->assertContains( Helper::submitted_key( $id ), $keys['local'] );
+		$this->assertStringStartsWith( 'notificationx_submitted_', Helper::submitted_key( $id ) );
+	}
 }

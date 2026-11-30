@@ -663,7 +663,8 @@ class WhyNotShowing {
         $exit = 'exit_intent_custom' === ( $post['source'] ?? '' ) ? [ 'notificationx_exit_intent_' . $id . '_' . (string) ( $post['themes'] ?? '' ) ] : [];
         return [
             'cookies' => array_values( array_unique( array_merge( [ $key, 'nx_bar_' . $id ], $exit ) ) ),
-            'local'   => [ $key ],
+            // The "After a Form Submission" record (submitRule.ts).
+            'local'   => [ $key, Helper::submitted_key( $id ) ],
             'session' => array_values( array_unique( array_merge( [ $key, 'notificationx_popup_' . $id ], $exit ) ) ),
         ];
     }
