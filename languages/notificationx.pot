@@ -11181,3 +11181,11 @@ msgstr ""
 #, php-format
 msgid "Essential Blocks could not be installed. Install it from <a href=\"%s\" target=\"_blank\">Plugins → Add Plugin</a>, then pick this design again."
 msgstr ""
+
+#: includes/Extensions/PressBar/PressBar.php:2274
+msgid "You don’t have permission to activate plugins. Ask a site administrator to activate Essential Blocks, then pick this design again."
+msgstr ""
+
+#: includes/Extensions/PressBar/PressBar.php:2275
+msgid "You don’t have permission to install plugins. Ask a site administrator to install and activate Essential Blocks, then pick this design again."
+msgstr ""

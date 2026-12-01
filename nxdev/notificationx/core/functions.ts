@@ -239,7 +239,9 @@ const pluginInstallAlert = (options: any) => {
         denyButtonText: __("Install", "notificationx"),
         ...rest,
         html: message || rest.html,
-        showLoaderOnDeny: true,
+        // No showLoaderOnDeny: it swaps the button for a spinner, which hides
+        // the "Installing Essential Blocks…" text. SweetAlert2 already
+        // disables the buttons while preDeny runs.
         preDeny: () => {
             const denyButton = Swal.getDenyButton();
             if (denyButton && plugin.loading) {
@@ -265,6 +267,14 @@ const pluginInstallAlert = (options: any) => {
                 .catch((err) => {
                     if (denyButton) {
                         denyButton.innerHTML = rest.denyButtonText;
+                    }
+                    // No rights to install or activate plugins: say so, instead
+                    // of telling the user to install it themselves.
+                    if (err?.data?.status === 403 && plugin.no_permission) {
+                        const note = document.createElement("span");
+                        note.textContent = plugin.no_permission;
+                        Swal.showValidationMessage(note.outerHTML);
+                        return false;
                     }
                     // The route's own message (e.g. no permission), as text.
                     const text = document.createElement("span");

@@ -58,6 +58,8 @@ class Test_Bar_Essential_Blocks_Popup extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'Install and activate Essential Blocks', $popup['html'] );
 		// A failed install still points to the Add Plugins screen.
 		$this->assertStringContainsString( 'plugin-install.php?s=Essential+Blocks', $popup['install_plugin']['failed'] );
+		// A user who can't install plugins is sent to an administrator instead.
+		$this->assertStringContainsString( 'Ask a site administrator to install and activate', $popup['install_plugin']['no_permission'] );
 	}
 
 	public function test_installed_but_inactive_offers_activate() {
@@ -67,6 +69,7 @@ class Test_Bar_Essential_Blocks_Popup extends WP_UnitTestCase {
 		$this->assertTrue( $popup['install_plugin']['is_installed'] );
 		$this->assertSame( 'Activate Essential Blocks', $popup['denyButtonText'] );
 		$this->assertStringContainsString( 'Activate Essential Blocks so', $popup['html'] );
+		$this->assertStringContainsString( 'Ask a site administrator to activate', $popup['install_plugin']['no_permission'] );
 	}
 
 	public function test_active_plugin_needs_no_popup() {

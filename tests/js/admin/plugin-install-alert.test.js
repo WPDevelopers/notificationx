@@ -25,6 +25,7 @@ const popup = ( extra = {} ) => ( {
 		loading: 'Installing Essential Blocks…',
 		success: 'Essential Blocks is active. You can import this design now.',
 		failed: 'Essential Blocks could not be installed. Install it from <a href="http://x/wp-admin/plugin-install.php">Plugins → Add Plugin</a>, then pick this design again.',
+		no_permission: 'You don’t have permission to install plugins. Ask a site administrator to install and activate Essential Blocks, then pick this design again.',
 	},
 	...extra,
 } );
@@ -140,6 +141,44 @@ describe( 'proAlert with install_plugin', () => {
 		expect( message.textContent ).toContain( 'Sorry, you are not allowed to do that. <img src=x onerror=alert(1)>' );
 		expect( message.querySelector( 'img' ) ).toBeNull();
 		expect( isOpen() ).toBe( true );
+	} );
+} );
+
+describe( 'proAlert with install_plugin: progress and permissions', () => {
+	it( 'shows the "Installing" text on the disabled button while it installs', async () => {
+		let finish;
+		apiFetch.mockReturnValue( new Promise( ( resolve ) => ( finish = resolve ) ) );
+		proAlert( popup() ).fire();
+		await flush();
+		Swal.getDenyButton().click();
+		await flush();
+
+		const button = Swal.getDenyButton();
+		expect( button.textContent ).toBe( 'Installing Essential Blocks…' );
+		// Still on screen (not swapped for a bare spinner), and not clickable twice.
+		expect( button.style.display ).not.toBe( 'none' );
+		expect( button.disabled ).toBe( true );
+		expect( apiFetch ).toHaveBeenCalledTimes( 1 );
+
+		finish( true );
+		await flush();
+		expect( isOpen() ).toBe( false );
+	} );
+
+	it( 'tells a user without plugin rights to ask an administrator', async () => {
+		apiFetch.mockRejectedValue( { code: 'rest_forbidden', message: 'Sorry, you are not allowed to do that.', data: { status: 403 } } );
+		proAlert( popup() ).fire();
+		await flush();
+		Swal.getDenyButton().click();
+		await flush();
+
+		const message = Swal.getValidationMessage();
+		expect( message.textContent ).toBe( 'You don’t have permission to install plugins. Ask a site administrator to install and activate Essential Blocks, then pick this design again.' );
+		expect( message.textContent ).not.toContain( 'could not be installed' );
+		expect( isOpen() ).toBe( true );
+		// The button is usable again after the refusal.
+		expect( Swal.getDenyButton().disabled ).toBe( false );
+		expect( Swal.getDenyButton().textContent ).toBe( 'Install Essential Blocks' );
 	} );
 } );
 

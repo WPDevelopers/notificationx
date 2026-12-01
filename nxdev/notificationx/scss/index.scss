@@ -71,6 +71,12 @@ body {
     }
 
     .pressbar-gutenberg-theme-popup {
+        // SweetAlert2's -2.7em side margin assumes its own popup padding;
+        // NotificationX's 20 px padding let the message spill outside.
+        .swal2-validation-message {
+            margin: 1em 0 0;
+        }
+
         .swal2-actions {
             gap: 12px;
 

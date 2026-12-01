@@ -2269,6 +2269,10 @@ class PressBar extends Extension {
                     __( 'Essential Blocks could not be installed. Install it from <a href="%s" target="_blank">Plugins → Add Plugin</a>, then pick this design again.', 'notificationx' ),
                     esc_url( admin_url( 'plugin-install.php?s=Essential+Blocks&tab=search&type=term' ) )
                 ),
+                // Shown when the route refuses the request (403): the user can't install or activate plugins.
+                'no_permission' => $is_installed
+                    ? __( 'You don’t have permission to activate plugins. Ask a site administrator to activate Essential Blocks, then pick this design again.', 'notificationx' )
+                    : __( 'You don’t have permission to install plugins. Ask a site administrator to install and activate Essential Blocks, then pick this design again.', 'notificationx' ),
             ),
         );
     }
