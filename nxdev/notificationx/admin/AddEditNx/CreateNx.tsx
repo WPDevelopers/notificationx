@@ -1,7 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import React, { useEffect } from 'react'
 import { FormBuilder, useBuilderContext } from 'quickbuilder';
-import { BuilderTitle, Content, PublishWidget, Sidebar, Instructions, RatingWidget, ProWidget } from '../../components';
+import { BuilderTitle, Content, InstructionLinks, ProWidget, PublishWidget, RatingWidget, Sidebar } from '../../components';
 import PreviewWidget from '../../components/PreviewWidget';
 import { permissionAlert, proAlert, updateGeneratedCSS } from '../../core/functions';
 import { ToastAlert } from '../../core/ToasterMsg';
@@ -96,9 +96,9 @@ const CreateNx = ({ setIsLoading, title, setTitle }) => {
                     context={builderContext}
                 />
                 <PreviewWidget />
-                <Instructions  {...builderContext} />
-                <RatingWidget/>
-                <ProWidget/>
+                <InstructionLinks />
+                <RatingWidget />
+                <ProWidget />
             </Sidebar>
         </>
     )

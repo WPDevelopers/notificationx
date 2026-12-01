@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { CreateNx } from '.';
 import { BuilderProvider, useBuilder } from 'quickbuilder';
 import { isArray } from 'quickbuilder';
-import { WrapperWithLoader } from '../../components';
+import { Instructions, WrapperWithLoader } from '../../components';
 import DashboardHeader from '../Dashboard/DashboardHeader';
 import { builderLogoVars } from '../../components/builderLogos';
 import nxHelper from '../../core/functions';
@@ -86,6 +86,9 @@ const AddNewNotification = (props) => {
                 <WrapperWithLoader isLoading={isLoading}>
                     <CreateNx setIsLoading={setIsLoading} title={title} setTitle={setTitle} />
                 </WrapperWithLoader>
+                {/* Fixed to the bottom of the screen; outside the wrapper, whose
+                    `container` would otherwise anchor it. */}
+                {!isLoading && <Instructions />}
             </div>
         </BuilderProvider>
     )

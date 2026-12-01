@@ -2,7 +2,7 @@ import { __ } from '@wordpress/i18n';
 import React, { useEffect, useState } from 'react'
 import { EditNx } from '.';
 import { BuilderProvider, useBuilder } from 'quickbuilder';
-import { WrapperWithLoader } from '../../components';
+import { Instructions, WrapperWithLoader } from '../../components';
 import DashboardHeader from '../Dashboard/DashboardHeader';
 import { builderLogoVars } from '../../components/builderLogos';
 import nxHelper from '../../core/functions';
@@ -81,6 +81,9 @@ const EditNotification = (props) => {
                 <WrapperWithLoader isLoading={isLoading}>
                     <EditNx id={ID} typeUnavailable={typeUnavailable} setIsUpdated={setIsUpdated} setIsLoading={setIsLoading} title={title} setTitle={setTitle} />
                 </WrapperWithLoader>
+                {/* Fixed to the bottom of the screen; outside the wrapper, whose
+                    `container` would otherwise anchor it. */}
+                {!isLoading && <Instructions />}
             </div>
         </BuilderProvider>
     )

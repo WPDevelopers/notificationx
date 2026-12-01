@@ -289,6 +289,7 @@ $nx-icon-default: nx-mask("%3Ccircle cx='12' cy='12' r='9'/%3E");
         display: flex;
         align-items: flex-start;
         gap: 24px;
+        container: nx-page / inline-size;
 
         @media screen and (max-width: 1100px) {
             flex-direction: column;
@@ -322,6 +323,12 @@ $nx-icon-default: nx-mask("%3Ccircle cx='12' cy='12' r='9'/%3E");
         @media screen and (max-width: 1100px) {
             flex-basis: auto;
             width: auto;
+
+            // Below the form: line up with the step content, beside the
+            // step list.
+            @container nx-page (min-width: 721px) {
+                margin-left: 200px;
+            }
         }
     }
 
@@ -1972,7 +1979,9 @@ $nx-icon-default: nx-mask("%3Ccircle cx='12' cy='12' r='9'/%3E");
 
                     @include nx-field-rows;
 
-                    // Custom CSS: label on its own line, editor full width
+                    // Custom CSS: label on its own line, editor full width.
+                    // The label and editor sit in a badge wrapper without
+                    // Pro, and straight in the row with it.
                     > .wprf-control-wrapper.wprf-name-add_custom_css {
                         flex-direction: column;
                         align-items: stretch;
@@ -1981,29 +1990,41 @@ $nx-icon-default: nx-mask("%3Ccircle cx='12' cy='12' r='9'/%3E");
                             flex-direction: column;
                             align-items: stretch;
                             width: 100%;
+                        }
 
-                            > .wprf-control-label {
-                                position: relative;
-                                flex: none;
-                                width: 100%;
-                                max-width: none;
-                                min-height: 24px;
-                                margin: 0 0 10px;
-                                padding: 0;
+                        > .wprf-control-label,
+                        > .wprf-badge-wrapper > .wprf-control-label {
+                            // The legacy styles hide it below 1540px
+                            display: flex;
+                            align-items: center !important;
+                            position: relative;
+                            flex: none;
+                            width: 100%;
+                            max-width: none;
+                            min-height: 24px;
+                            margin: 0 0 10px;
+                            padding: 0;
 
-                                .wprf-badge {
-                                    top: 50%;
-                                    left: auto;
-                                    right: 0;
-                                    margin: 0;
-                                    transform: translateY(-50%);
-                                }
+                            .wprf-info {
+                                margin-top: 0;
                             }
 
-                            > .wprf-control-field {
-                                width: 100%;
-                                min-height: 0;
+                            .wprf-badge {
+                                top: 50%;
+                                left: auto;
+                                right: 0;
+                                margin: 0;
+                                transform: translateY(-50%);
                             }
+                        }
+
+                        // Not the row's `flex: 1 1 0` + 40px minimum, which
+                        // squeezes the editor to 40px in this column layout
+                        > .wprf-control-field,
+                        > .wprf-badge-wrapper > .wprf-control-field {
+                            flex: none;
+                            width: 100%;
+                            min-height: 0;
                         }
 
                         .wprf-code-viewer,
@@ -2019,6 +2040,111 @@ $nx-icon-default: nx-mask("%3Ccircle cx='12' cy='12' r='9'/%3E");
             > .wprf-control-wrapper.wprf-name-advance_edit + .wprf-control-section {
                 padding-top: 0;
                 border-top: 0;
+            }
+        }
+
+        // Link button border radius: a row like the others, the four sides
+        // in a 2x2 grid ("0 px ... Left")
+        .wprf-control-section.advance_design_section .wprf-control-section.link_button_design .wprf-section-fields .wprf-control-section.nx_bar_border_radius {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            margin: 14px 0 0;
+            padding: 0;
+            border: 0;
+
+            > .wprf-section-title {
+                display: flex;
+                flex: 0 0 100%;
+                align-items: center;
+                min-height: 0;
+                margin: 0 0 8px;
+                padding: 0;
+                background: transparent;
+                border: 0;
+
+                h4 {
+                    margin: 0;
+                    font-size: 14px;
+                    font-weight: 500;
+                    line-height: 20px;
+                    letter-spacing: 0;
+                    text-transform: none;
+                    color: $nx-text;
+                }
+            }
+
+            > .wprf-section-fields {
+                display: grid;
+                flex: 1 1 0;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+                max-width: 400px;
+                min-width: 0;
+                padding: 0;
+                background: transparent;
+
+                > .wprf-control-wrapper {
+                    margin: 0;
+
+                    .wprf-control-field {
+                        width: 100%;
+                        max-width: none;
+
+                        > span {
+                            display: block;
+                            width: 100%;
+                        }
+
+                        input {
+                            box-sizing: border-box;
+                            width: 100%;
+                            max-width: none;
+                            min-height: 40px;
+                            padding: 0 64px 0 12px;
+                            font-size: 14px;
+                            font-weight: 500;
+                            color: $nx-ink;
+                            border: 1px solid $nx-input-border;
+                            border-radius: 8px;
+                            box-shadow: $nx-shadow;
+
+                            &:focus {
+                                border-color: $nx-primary;
+                                box-shadow: $nx-ring;
+                            }
+                        }
+
+                        p.wprf-description {
+                            left: 36px;
+                            top: 50%;
+                            margin: 0;
+                            font-size: 13px;
+                            color: $nx-muted;
+                            transform: translateY(-50%);
+                        }
+
+                        .wprf-help {
+                            right: 12px;
+                            font-size: 13px;
+                            color: $nx-muted;
+                        }
+                    }
+                }
+            }
+
+            // Label column beside the inputs, as in the other rows
+            @container nx-builder (min-width: 641px) {
+                flex-wrap: nowrap;
+
+                > .wprf-section-title {
+                    flex: 0 0 220px;
+                    max-width: 220px;
+                    min-height: 40px;
+                    margin: 0;
+                    padding-right: 16px;
+                    box-sizing: border-box;
+                }
             }
         }
 
@@ -2070,25 +2196,43 @@ $nx-icon-default: nx-mask("%3Ccircle cx='12' cy='12' r='9'/%3E");
     // -----------------------------------------------------------------------
     // Sidebar widgets
     // -----------------------------------------------------------------------
+    $nx-icon-calendar: nx-mask("%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 10h18'/%3E");
+
+    .nx-admin-wrapper .nx-admin-sidebar .nx-admin-sidebar-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+
+        // Below the form on tablets: two columns instead of stretched cards.
+        @media screen and (min-width: 783px) and (max-width: 1100px) {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: start;
+        }
+    }
+
     .nx-admin-wrapper .nx-admin-sidebar .sidebar-widget {
+        margin: 0 !important;
         background: $nx-surface;
         border: 1px solid $nx-border;
         border-radius: $nx-radius;
         box-shadow: $nx-shadow;
         overflow: hidden;
 
-        &:not(:last-of-type) {
-            margin-bottom: 16px;
-        }
-
         &.nx-widget {
             .nx-widget-title {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
                 min-height: 0;
-                padding: 14px 20px;
-                border-bottom: 1px solid #f2f4f7;
+                padding: 14px 18px;
+                border-bottom: 1px solid $nx-border;
                 color: $nx-ink;
 
                 h4 {
+                    margin: 0;
                     font-size: 15px;
                     font-weight: 600;
                     line-height: 22px;
@@ -2098,7 +2242,55 @@ $nx-icon-default: nx-mask("%3Ccircle cx='12' cy='12' r='9'/%3E");
             }
 
             .nx-widget-content {
-                padding: 16px 20px 20px;
+                padding: 16px 18px 18px;
+            }
+        }
+
+        // Active / Inactive switch in the Publish title
+        .nx-admin-status {
+            gap: 8px;
+
+            label {
+                width: 36px;
+                height: 20px;
+                min-height: 20px;
+
+                &::before {
+                    width: 36px;
+                    height: 20px;
+                    background: #d0d5dd;
+                    border-color: #d0d5dd;
+                }
+
+                &::after {
+                    width: 16px;
+                    height: 16px;
+                    top: 2px;
+                    left: 2px;
+                    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.1);
+                }
+            }
+
+            input[type="checkbox"]:checked + label {
+                &::before {
+                    background: $nx-primary;
+                    border-color: $nx-primary;
+                }
+
+                &::after {
+                    left: 18px;
+                }
+            }
+
+            span {
+                font-size: 13px;
+                font-weight: 500;
+                line-height: 20px;
+                color: $nx-muted;
+            }
+
+            input[type="checkbox"]:checked ~ span {
+                color: #067647;
             }
         }
     }
@@ -2106,6 +2298,7 @@ $nx-icon-default: nx-mask("%3Ccircle cx='12' cy='12' r='9'/%3E");
     // Publish
     .nx-admin-wrapper .nx-admin-sidebar .sidebar-widget.nx-widget .nx-widget-content {
         .nx-publish-date-widget {
+            display: flex;
             flex-direction: column;
             align-items: stretch;
             gap: 6px;
@@ -2115,27 +2308,49 @@ $nx-icon-default: nx-mask("%3Ccircle cx='12' cy='12' r='9'/%3E");
                 margin: 0;
                 font-size: 13px;
                 font-weight: 500;
+                line-height: 18px;
                 color: $nx-muted;
+                white-space: normal;
             }
 
-            .wprf-control-wrapper {
+            .wprf-control-wrapper,
+            .wprf-control-field,
+            .wprf-control-datetime {
+                width: 100%;
                 margin: 0;
             }
 
             .wprf-control-datetime {
-                margin-left: 0;
-
                 > .components-button {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 8px;
                     width: 100%;
+                    height: auto;
                     min-height: 40px;
-                    justify-content: flex-start;
                     padding: 0 12px;
                     font-size: 14px;
                     font-weight: 500;
+                    line-height: 20px;
                     color: $nx-ink;
+                    text-align: left;
+                    background: #fff;
                     border: 1px solid $nx-input-border;
                     border-radius: 8px;
                     box-shadow: $nx-shadow;
+
+                    &::after {
+                        content: "";
+                        flex: 0 0 16px;
+                        height: 16px;
+                        background: $nx-muted;
+                        @include nx-mask-icon($nx-icon-calendar, 16px);
+                    }
+
+                    &:hover {
+                        border-color: #98a2b3;
+                    }
                 }
 
                 &:focus-within > .components-button {
@@ -2201,9 +2416,201 @@ $nx-icon-default: nx-mask("%3Ccircle cx='12' cy='12' r='9'/%3E");
         }
     }
 
-    // Instructions
-    .nx-admin-wrapper .nx-admin-sidebar .sidebar-widget.nx-widget.notificationx-instruction .nx-widget-content .nxins-type,
-    .nx-admin-wrapper .nx-admin-sidebar .notificationx-instruction .nx-widget-content {
+    // Instructions bar, fixed to the bottom of the screen (components/
+    // Instructions.tsx). Starts after the WordPress menu; the content lines
+    // up with the page.
+    $nx-icon-book: nx-mask("%3Cpath d='M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z'/%3E%3Cpath d='M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5M9 7h7M9 11h5'/%3E");
+    $nx-icon-chevron-up: nx-mask("%3Cpath d='m6 15 6-6 6 6'/%3E");
+
+    .nx-builder-page:has(> .nx-instructions-bar) {
+        padding-bottom: 80px;
+    }
+
+    .nx-instructions-bar {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 160px;
+        z-index: 99;
+        background: rgba(255, 255, 255, 0.97);
+        border-top: 1px solid $nx-border;
+        box-shadow: 0 -8px 24px -12px rgba(16, 24, 40, 0.16);
+        backdrop-filter: blur(6px);
+
+        .folded & {
+            left: 36px;
+        }
+
+        @media screen and (max-width: 960px) {
+            left: 36px;
+        }
+
+        @media screen and (max-width: 782px) {
+            left: 0;
+        }
+
+        // Side padding is set from the page's edges (Instructions.tsx);
+        // this is the fallback.
+        &__inner {
+            padding: 0 20px;
+        }
+
+        &__head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            min-height: 56px;
+            margin: 0;
+            padding: 8px 0;
+            font-family: inherit;
+            text-align: left;
+            background: none;
+            border: 0;
+            border-radius: 0;
+            box-shadow: none;
+            cursor: pointer;
+
+            &:focus {
+                outline: none;
+            }
+
+            &:focus-visible .nx-instructions-bar__toggle {
+                box-shadow: $nx-ring;
+            }
+
+            &:hover .nx-instructions-bar__toggle {
+                color: $nx-primary-hover;
+                background: #e9e3ff;
+                border-color: #c9bdff;
+            }
+        }
+
+        &__icon {
+            flex: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: $nx-primary-soft;
+
+            &::before {
+                content: "";
+                width: 18px;
+                height: 18px;
+                background: $nx-primary;
+                @include nx-mask-icon($nx-icon-book, 18px);
+            }
+        }
+
+        &__title {
+            flex: none;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 20px;
+            color: $nx-ink;
+        }
+
+        &__summary {
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow: hidden;
+            font-size: 13px;
+            line-height: 20px;
+            color: $nx-muted;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+
+            &::before {
+                content: "";
+                display: inline-block;
+                width: 1px;
+                height: 14px;
+                margin: 0 12px 0 0;
+                vertical-align: -2px;
+                background: $nx-border;
+            }
+
+            @media screen and (max-width: 600px) {
+                display: none;
+            }
+        }
+
+        &__toggle {
+            display: inline-flex;
+            flex: none;
+            align-items: center;
+            gap: 6px;
+            height: 32px;
+            margin-left: auto;
+            padding: 0 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: $nx-primary;
+            background: $nx-primary-soft;
+            border: 1px solid $nx-primary-border;
+            border-radius: 8px;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+            &::after {
+                content: "";
+                width: 14px;
+                height: 14px;
+                background: currentColor;
+                transition: transform 0.2s ease;
+                @include nx-mask-icon($nx-icon-chevron-up, 14px);
+            }
+        }
+
+        &.is-open .nx-instructions-bar__toggle::after {
+            transform: rotate(180deg);
+        }
+
+        &__panel {
+            max-height: min(45vh, 420px);
+            overflow-y: auto;
+            padding: 16px 0 20px;
+            border-top: 1px solid $nx-border;
+
+            &[hidden] {
+                display: none;
+            }
+        }
+    }
+
+    // Open bar: intro on the left, recommended links on the right
+    .nx-instructions-bar .nx-instructions-bar__panel .nxins-cols {
+        @media screen and (min-width: 900px) {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: start;
+            gap: 40px;
+
+            > .nxins-col--links > p.nxins-heading:first-child {
+                margin-top: 0;
+                padding-top: 0;
+                border-top: 0;
+            }
+        }
+
+        > .nxins-col--main > p:last-child {
+            margin-bottom: 0;
+        }
+
+        @media screen and (max-width: 899px) {
+            > .nxins-col--links > p.nxins-heading:first-child {
+                margin-top: 16px;
+            }
+        }
+    }
+
+    // Instructions: intro text, section headings and link rows, in the footer
+    // bar's panel (tagged in components/Instructions.tsx) and the sidebar card
+    // (components/InstructionLinks.tsx), which look the same.
+    .nx-instructions-bar .nx-instructions-bar__panel .nxins-type,
+    .nx-admin-wrapper .nx-admin-sidebar .sidebar-widget.nx-widget.nx-resources-widget .nx-resources-body {
         font-size: 13px;
         line-height: 1.6;
         color: $nx-muted;
@@ -2215,6 +2622,82 @@ $nx-icon-default: nx-mask("%3Ccircle cx='12' cy='12' r='9'/%3E");
             font-weight: 400;
             line-height: 1.6;
             color: $nx-muted;
+        }
+
+        p {
+            margin: 0 0 10px;
+
+            &:last-child {
+                margin-bottom: 0;
+            }
+        }
+
+        p.nxins-empty {
+            display: none;
+        }
+
+        p.nxins-heading {
+            margin: 16px 0 8px;
+            padding-top: 14px;
+            border-top: 1px solid $nx-border;
+
+            strong,
+            b {
+                font-size: 11px;
+                font-weight: 600;
+                line-height: 16px;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                color: $nx-muted;
+            }
+        }
+
+        p.nxins-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin: 0 0 8px;
+            padding: 8px 10px;
+            line-height: 1.5;
+            color: $nx-text;
+            background: #f9fafb;
+            border: 1px solid $nx-border;
+            border-radius: 10px;
+
+            &:last-child {
+                margin-bottom: 0;
+            }
+
+            // Back-to-back rows read as one list.
+            + p.nxins-item {
+                margin-top: 0;
+            }
+        }
+
+        .nxins-item__icon {
+            display: inline-flex;
+            flex: 0 0 24px;
+            align-items: center;
+            justify-content: center;
+            height: 24px;
+            font-size: 13px;
+            line-height: 1;
+            background: #fff;
+            border: 1px solid $nx-border;
+            border-radius: 6px;
+        }
+
+        .nxins-item__text {
+            flex: 1 1 auto;
+            min-width: 0;
+            padding-top: 2px;
+            overflow-wrap: anywhere;
+        }
+
+        // A heading right after the intro: no rule needed above the first
+        // section when the intro is the only text.
+        p.nxins-item + p.nxins-heading {
+            margin-top: 14px;
         }
 
         .instructions-header .title,
@@ -2240,16 +2723,20 @@ $nx-icon-default: nx-mask("%3Ccircle cx='12' cy='12' r='9'/%3E");
         }
     }
 
-    // Rating, help and upgrade cards
+    // Rating and help
     .nx-admin-wrapper .nx-admin-sidebar .sidebar-widget.nx-widget.notificationx-rating-widget {
         background: $nx-surface;
 
         .nx-widget-title {
-            padding: 16px 20px;
-            border-bottom: 1px solid #f2f4f7;
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px 12px;
+            padding: 14px 18px;
 
             h4 {
-                margin-bottom: 8px;
+                margin: 0;
                 font-size: 15px;
                 font-weight: 600;
                 line-height: 22px;
@@ -2257,32 +2744,60 @@ $nx-icon-default: nx-mask("%3Ccircle cx='12' cy='12' r='9'/%3E");
             }
 
             .nx-widget-rating-area {
+                display: flex;
                 gap: 2px;
 
                 svg {
-                    width: 30px;
-                    height: 30px;
+                    width: 20px;
+                    height: 20px;
                 }
             }
 
-            .nx-widget-review-box .review-box {
-                label {
-                    font-size: 13px;
-                    line-height: 18px;
-                    color: $nx-text;
+            .nx-widget-review-box,
+            .review-submitted-box {
+                width: 100%;
+            }
+
+            .nx-widget-review-box {
+                h4 {
+                    margin-bottom: 10px;
                 }
 
-                textarea {
-                    font-size: 13px;
-                    color: $nx-ink;
-                    background: #fff;
-                    border: 1px solid $nx-input-border;
-                    border-radius: 8px;
+                .review-box {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 6px;
+                    margin-bottom: 12px;
 
-                    &:focus {
-                        border-color: $nx-primary;
-                        box-shadow: $nx-ring;
-                        outline: none;
+                    label {
+                        font-size: 13px;
+                        font-weight: 500;
+                        line-height: 18px;
+                        color: $nx-text;
+
+                        span {
+                            color: #d92d20;
+                        }
+                    }
+
+                    textarea {
+                        box-sizing: border-box;
+                        width: 100%;
+                        min-height: 88px;
+                        padding: 10px 12px;
+                        resize: vertical;
+                        font-size: 13px;
+                        line-height: 18px;
+                        color: $nx-ink;
+                        background: #fff;
+                        border: 1px solid $nx-input-border;
+                        border-radius: 8px;
+
+                        &:focus {
+                            border-color: $nx-primary;
+                            box-shadow: $nx-ring;
+                            outline: none;
+                        }
                     }
                 }
             }
@@ -2306,6 +2821,7 @@ $nx-icon-default: nx-mask("%3Ccircle cx='12' cy='12' r='9'/%3E");
 
         .review-submitted-box {
             h5 {
+                margin-bottom: 6px;
                 font-size: 15px;
                 line-height: 22px;
                 color: $nx-ink;
@@ -2316,6 +2832,7 @@ $nx-icon-default: nx-mask("%3Ccircle cx='12' cy='12' r='9'/%3E");
             }
 
             p {
+                margin-bottom: 12px;
                 font-size: 13px;
                 line-height: 1.5;
                 color: $nx-muted;
@@ -2329,36 +2846,191 @@ $nx-icon-default: nx-mask("%3Ccircle cx='12' cy='12' r='9'/%3E");
             }
         }
 
+        // Icon beside the heading and text; the button below spans both.
         .nx-widget-initiate-chat {
-            padding: 16px 20px 20px;
+            display: grid;
+            grid-template-columns: 36px minmax(0, 1fr);
+            align-items: center;
+            column-gap: 12px;
+            padding: 16px 18px 18px;
 
-            svg {
+            > svg {
+                grid-row: 1 / 3;
                 display: block;
-                width: 32px;
-                height: 32px;
-                margin-bottom: 10px;
+                width: 36px;
+                height: 36px;
+                margin: 0;
             }
 
             h5 {
-                margin-bottom: 4px;
-                font-size: 15px;
+                margin: 0;
+                font-size: 14px;
                 font-weight: 600;
-                line-height: 22px;
+                line-height: 20px;
                 color: $nx-ink;
             }
 
             p {
-                margin-bottom: 14px;
+                margin: 0;
                 font-size: 13px;
-                line-height: 1.5;
+                line-height: 18px;
                 color: $nx-muted;
             }
 
             a {
-                @include nx-btn-primary;
+                @include nx-btn-base;
+                grid-column: 1 / -1;
                 width: 100%;
                 box-sizing: border-box;
+                margin-top: 14px;
                 padding: 0 16px;
+                color: $nx-primary;
+                background: $nx-primary-soft;
+                border: 1px solid $nx-primary-border;
+                box-shadow: none;
+
+                &:hover {
+                    color: $nx-primary-hover;
+                    background: #e9e3ff;
+                    border-color: #c9bdff;
+                    box-shadow: none;
+                }
+            }
+        }
+    }
+
+    // Instructions card (components/InstructionLinks.tsx): the footer guide's
+    // text styles (see "Instructions: intro text..."), with one compact box of
+    // links per kind under an icon and label.
+    $nx-icon-arrow-up-right: nx-mask("%3Cpath d='M7 17 17 7M8 7h9v9'/%3E");
+    $nx-resource-tones: (
+        docs: #6a4bff,
+        video: #d92d20,
+        blog: #1570ef,
+        plugin: #079455,
+        integration: #dc6803,
+        link: #475467,
+    );
+
+    .nx-admin-wrapper .nx-admin-sidebar .sidebar-widget.nx-widget.nx-resources-widget {
+        // Hidden for now: the footer bar shows the instructions. Remove this
+        // line to show the card again.
+        display: none !important;
+
+        .nx-widget-content {
+            padding: 16px 18px 18px;
+        }
+
+        .nx-resources-body {
+            > p.nxins-text {
+                margin: 0;
+            }
+
+            p.nxins-heading {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                margin: 12px 0 6px;
+                padding-top: 0;
+                border-top: 0;
+            }
+
+            // One rule, between the intro and the links
+            > p.nxins-text + .nx-resources-group p.nxins-heading {
+                margin-top: 14px;
+                padding-top: 12px;
+                border-top: 1px solid $nx-border;
+            }
+
+            // No rule above the first section when there is no intro
+            > .nx-resources-group:first-child p.nxins-heading {
+                margin-top: 0;
+                padding-top: 0;
+                border-top: 0;
+            }
+        }
+
+        .nx-resources-group {
+            &__icon {
+                display: inline-flex;
+                flex: none;
+
+                svg {
+                    display: block;
+                }
+            }
+
+            @each $kind, $tone in $nx-resource-tones {
+                &--#{$kind} .nx-resources-group__icon {
+                    color: $tone;
+                }
+            }
+
+            &__links {
+                margin: 0;
+                padding: 0;
+                list-style: none;
+                background: #f9fafb;
+                border: 1px solid $nx-border;
+                border-radius: 10px;
+
+                li {
+                    margin: 0;
+                    padding: 6px 10px;
+                    font-size: 13px;
+                    line-height: 18px;
+
+                    + li {
+                        border-top: 1px solid #eef0f3;
+                    }
+                }
+
+                a {
+                    font-size: 13px;
+                    font-weight: 500;
+                    line-height: 18px;
+                    text-decoration: none;
+
+                    &:hover {
+                        text-decoration: none;
+
+                        > span {
+                            text-decoration: underline;
+                            text-underline-offset: 2px;
+                        }
+
+                        .nx-resources-group__last::after {
+                            opacity: 1;
+                            transform: translate(1px, -1px);
+                        }
+                    }
+                }
+            }
+
+            // Arrow right after the last word, kept on its line
+            &__last {
+                white-space: nowrap;
+
+                &::after {
+                    content: "";
+                    display: inline-block;
+                    width: 11px;
+                    height: 11px;
+                    margin-left: 4px;
+                    vertical-align: -1px;
+                    background: currentColor;
+                    opacity: 0.6;
+                    transition: opacity 0.15s ease, transform 0.15s ease;
+                    @include nx-mask-icon($nx-icon-arrow-up-right, 11px);
+                }
+            }
+
+            &__desc {
+                display: block;
+                margin-top: 2px;
+                font-size: 12px;
+                line-height: 17px;
+                color: $nx-muted;
             }
         }
     }
@@ -2367,7 +3039,7 @@ $nx-icon-default: nx-mask("%3Ccircle cx='12' cy='12' r='9'/%3E");
         border-color: #fde7d3;
 
         .nx-widget-content {
-            padding: 16px 20px 18px;
+            padding: 16px 18px 18px;
             border-radius: 0;
             background: linear-gradient(160deg, #fff7ed 0%, #ffffff 60%);
 

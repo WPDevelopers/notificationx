@@ -2,7 +2,7 @@ import { __ } from '@wordpress/i18n';
 import React, { useEffect, useState } from 'react'
 import { FormBuilder, useBuilderContext } from 'quickbuilder';
 import { SourceIcon, DesignIcon, ContentIcon, DisplayIcon, CustomizeIcon, FunctionalIcon, NecessaryIcon, AnalyticsIcon, PerformanceIcon, UncategorizedIcon, ManagerIcon, EditIcon, ScanHistory, DiscoveredCookies } from '../../icons'
-import { BuilderTitle, Content, Instructions, ProWidget, PublishWidget, RatingWidget, Sidebar } from '../../components';
+import { BuilderTitle, Content, InstructionLinks, ProWidget, PublishWidget, RatingWidget, Sidebar } from '../../components';
 import PreviewWidget from '../../components/PreviewWidget';
 import { permissionAlert, proAlert, updateGeneratedCSS } from '../../core/functions';
 
@@ -100,9 +100,9 @@ const EditNx = (props) => {
                     context={builderContext}
                 />
                 <PreviewWidget />
-                <Instructions  {...builderContext} />
-                <RatingWidget/>
-                <ProWidget/>
+                <InstructionLinks />
+                <RatingWidget />
+                <ProWidget />
             </Sidebar>
         </>
     )
