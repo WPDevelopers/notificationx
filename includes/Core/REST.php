@@ -58,6 +58,8 @@ class REST {
         Rest\PreviewPages::get_instance();
 
         add_action('rest_api_init', [$this, 'register_routes']);
+        add_filter('rest_post_dispatch', [$this, 'notice_get_headers'], 10, 3);
+        add_filter('rest_pre_serve_request', [$this, 'send_preflight_max_age'], 20, 4);
         $enable_rest_api = Settings::get_instance()->get('settings.enable_rest_api', false);
         if($enable_rest_api){
             add_action('rest_authentication_errors', [$this, 'rest_authentication_errors'], 999);
@@ -239,6 +241,15 @@ class REST {
         register_rest_route($namespace, '/notice', array(
             array(
                 'methods'             => WP_REST_Server::EDITABLE,
+                'callback'            => array($this, 'notice'),
+                'permission_callback' => '__return_true',
+                'args'                => [],
+            ),
+            // The same request as a GET. A page on another origin (Cross Domain
+            // Notice) sends it this way, because a GET without custom headers
+            // needs no CORS preflight. See notice_get_params().
+            array(
+                'methods'             => WP_REST_Server::READABLE,
                 'callback'            => array($this, 'notice'),
                 'permission_callback' => '__return_true',
                 'args'                => [],
@@ -488,8 +499,151 @@ class REST {
      */
     public function notice($request) {
         $params = $request->get_params();
+        if ( 'GET' === $request->get_method() ) {
+            $params = $this->notice_get_params( $params );
+        }
         return FrontEnd::get_instance()->get_notifications_data( $params );
 
+    }
+
+    /**
+     * Notification ID lists of a `notice` request.
+     */
+    const NOTICE_ID_LISTS = [ 'global', 'active', 'pressbar', 'gdpr', 'popup', 'exit_intent', 'shortcode' ];
+
+    /**
+     * Give the query string of a GET `notice` request the types that the JSON
+     * body of the POST request has.
+     *
+     * A query string holds only strings: `global=12,15`, `all_active=false`.
+     * Read as they are, `"false"` is truthy and `"12,15"` is one ID. After
+     * this the handler gets ID lists as arrays of integers and flags as
+     * booleans, so a GET returns what the same POST returns.
+     *
+     * @param array $params Request parameters.
+     * @return array
+     */
+    public function notice_get_params( $params ) {
+        if ( ! is_array( $params ) ) {
+            return [];
+        }
+        foreach ( self::NOTICE_ID_LISTS as $key ) {
+            if ( isset( $params[ $key ] ) ) {
+                $params[ $key ] = array_values( array_filter( wp_parse_id_list( $params[ $key ] ) ) );
+            }
+        }
+        foreach ( [ 'all_active', 'inline_shortcode', 'addon_scripts' ] as $key ) {
+            if ( isset( $params[ $key ] ) ) {
+                $params[ $key ] = is_scalar( $params[ $key ] ) && rest_sanitize_boolean( $params[ $key ] );
+            }
+        }
+        if ( isset( $params['extra'] ) ) {
+            $extra = is_array( $params['extra'] ) ? $params['extra'] : [];
+            if ( isset( $extra['is_singular'] ) ) {
+                $extra['is_singular'] = is_scalar( $extra['is_singular'] ) && rest_sanitize_boolean( $extra['is_singular'] );
+            }
+            foreach ( [ 'queried_id', 'pid' ] as $key ) {
+                if ( isset( $extra[ $key ] ) ) {
+                    $extra[ $key ] = is_scalar( $extra[ $key ] ) ? absint( $extra[ $key ] ) : 0;
+                }
+            }
+            $params['extra'] = $extra;
+        }
+        return $params;
+    }
+
+    /**
+     * Whether a request is for one of the routes a visitor's browser calls.
+     *
+     * @param \WP_REST_Request $request
+     * @param string[]         $routes Route names without the namespace.
+     * @return bool
+     */
+    private function is_frontend_route( $request, $routes ) {
+        if ( ! $request instanceof \WP_REST_Request ) {
+            return false;
+        }
+        $route = untrailingslashit( (string) $request->get_route() );
+        foreach ( $routes as $name ) {
+            if ( '/' . self::_namespace() . '/' . $name === $route ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Keep a GET `notice` response out of every cache.
+     *
+     * The request counts a view and returns the entries of this moment, as the
+     * POST request does. A cached copy would lose views and show old entries.
+     *
+     * @param \WP_HTTP_Response $response
+     * @param \WP_REST_Server   $server
+     * @param \WP_REST_Request  $request
+     * @return \WP_HTTP_Response
+     */
+    public function notice_get_headers( $response, $server, $request ) {
+        if ( $response instanceof \WP_HTTP_Response
+            && $request instanceof \WP_REST_Request
+            && 'GET' === $request->get_method()
+            && $this->is_frontend_route( $request, [ 'notice' ] ) ) {
+            foreach ( wp_get_nocache_headers() as $name => $value ) {
+                if ( false !== $value ) {
+                    $response->header( $name, $value );
+                }
+            }
+        }
+        return $response;
+    }
+
+    /**
+     * How long a browser may remember the answer to a CORS preflight for the
+     * routes a visitor's browser calls from another origin, in seconds.
+     *
+     * Without `Access-Control-Max-Age` a browser repeats the preflight after 5
+     * seconds, and each one is a full WordPress request. A value of 0 or less
+     * sends no header.
+     *
+     * @param \WP_REST_Request $request
+     * @return int|null Seconds, or null when the request is not such a preflight.
+     */
+    public function preflight_max_age( $request ) {
+        if ( ! $request instanceof \WP_REST_Request
+            || 'OPTIONS' !== $request->get_method()
+            || ! $this->is_frontend_route( $request, [ 'notice', 'analytics' ] ) ) {
+            return null;
+        }
+        /**
+         * Filters the `Access-Control-Max-Age` of the preflight for the
+         * `notice` and `analytics` routes.
+         *
+         * Browsers cap the value: Chrome at 2 hours, Safari at 10 minutes.
+         *
+         * @param int              $seconds Default 600. 0 sends no header.
+         * @param \WP_REST_Request $request
+         */
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $seconds = (int) apply_filters( 'nx_rest_preflight_max_age', 600, $request );
+        return $seconds > 0 ? $seconds : null;
+    }
+
+    /**
+     * Send `Access-Control-Max-Age` with a preflight answer. Runs after core
+     * sent its CORS headers (`rest_send_cors_headers`, priority 10).
+     *
+     * @param bool              $served
+     * @param \WP_HTTP_Response $result
+     * @param \WP_REST_Request  $request
+     * @param \WP_REST_Server   $server
+     * @return bool
+     */
+    public function send_preflight_max_age( $served, $result = null, $request = null, $server = null ) {
+        $seconds = $this->preflight_max_age( $request );
+        if ( null !== $seconds && get_http_origin() && ! headers_sent() ) {
+            header( 'Access-Control-Max-Age: ' . $seconds );
+        }
+        return $served;
     }
 
     public function delete_cookies($request)

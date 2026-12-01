@@ -138,6 +138,22 @@ node tests/e2e/analytics-disabled.js
 
 It creates one temporary Notification Bar ("NX E2E analytics") and deletes it with its views when the run ends. It changes the **Enable Analytics** setting during the run and puts the original value back.
 
+## Cross Domain Notice: one GET, no preflight
+
+[notice-get-cross-domain.js](notice-get-cross-domain.js) checks the GET `/notice` request that a page on another origin sends (issue #214). For a temporary Notification Bar:
+
+- with real requests: GET returns the same body as the POST and each counts one view, the GET answer is marked "do not cache" and allows the calling origin, and the preflight answer for `/notice` and `/analytics` has `Access-Control-Max-Age: 600`;
+- in Chrome: a page on `http://127.0.0.1` with the Cross Domain snippet sends one GET, no `OPTIONS` and no POST, and shows the bar. Its REST root is a local proxy that forwards to the site and records every request, preflights included;
+- against a source without the GET route (the proxy answers 404, as an older NotificationX does) the page falls back to the POST, and the next page view sends no GET;
+- `"notice_method":"POST"` in the snippet keeps the POST, and a page of the site itself still sends a POST.
+
+```bash
+npm run frontend
+node tests/e2e/notice-get-cross-domain.js
+```
+
+It creates one temporary Notification Bar and deletes it with its views, and turns **Enable Analytics** on for the run before putting the original value back. The bar shows on the site's own pages while the script runs. It needs Chrome and uses the same environment variables as the bundle comparison, plus `NX_E2E_PHP_MEMORY` (for example `1G`) if WP-CLI runs out of memory on the site. QA guide: [../../docs/qa-guide/notice-get-cross-domain.md](../../docs/qa-guide/notice-get-cross-domain.md).
+
 ## WooCommerce entries and product state
 
 [woocommerce-entry-visibility.js](woocommerce-entry-visibility.js) checks that WooCommerce sales entries follow the state of their product and that each product is loaded once per request. It needs no browser, but it needs WooCommerce active with at least two published products; it prints `SKIP` otherwise. It creates a sales notification with 40 entries (30 for two published products, 5 for a draft product, 5 for a product that does not exist) and checks that:
