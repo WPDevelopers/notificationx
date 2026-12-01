@@ -45,7 +45,7 @@ class PopupNotification extends Extension {
     /**
      * "When to Open" values.
      *
-     * @since x.x.x
+     * @since 3.4.1
      */
     const OPEN_ON = [ 'auto', 'click', 'both' ];
 
@@ -54,7 +54,7 @@ class PopupNotification extends Extension {
      * IDs only (".offer, #promo"; a bare name is a class). Anything else is
      * dropped, so the front end never runs an arbitrary selector.
      *
-     * @since x.x.x
+     * @since 3.4.1
      * @param mixed $value Typed value.
      * @return string Comma-separated selectors.
      */
@@ -82,7 +82,7 @@ class PopupNotification extends Extension {
      * Whether a visitor's click can open this notification (an Announcement
      * whose "When to Open" is click or both).
      *
-     * @since x.x.x
+     * @since 3.4.1
      * @param array $settings Notification.
      * @return bool
      */
@@ -95,7 +95,7 @@ class PopupNotification extends Extension {
     /**
      * Keep the click trigger settings valid on save.
      *
-     * @since x.x.x
+     * @since 3.4.1
      * @param array $post Row to save.
      * @return array
      */

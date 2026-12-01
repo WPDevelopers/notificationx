@@ -23,7 +23,7 @@ use NotificationX\NotificationX;
 /**
  * @method static WhyNotShowing get_instance($args = null)
  *
- * @since x.x.x
+ * @since 3.4.1
  */
 class WhyNotShowing {
     use GetInstance;
@@ -105,7 +105,7 @@ class WhyNotShowing {
         /**
          * Reasons from add-ons (NotificationX Pro) for their own sources and features.
          *
-         * @since x.x.x
+         * @since 3.4.1
          * @param array[] $reasons Reasons (key, level, title, detail, fix).
          * @param array   $post    Notification.
          */
@@ -436,7 +436,7 @@ class WhyNotShowing {
         /**
          * Sources that render without entries (no "no data" check).
          *
-         * @since x.x.x
+         * @since 3.4.1
          * @param string[] $sources Source ids.
          */
         $without = (array) apply_filters( 'nx_why_not_showing_without_entries', self::WITHOUT_ENTRIES );
