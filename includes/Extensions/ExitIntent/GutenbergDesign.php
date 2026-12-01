@@ -151,13 +151,23 @@ class GutenbergDesign {
      * Name the design after its campaign, so it is recognisable in Templately
      * and the block editor.
      *
+     * The design is the one saved with the campaign (`$post['data']`), not the
+     * submitted one: for a duplicate, own_design_on_save() has replaced the
+     * original's design with a copy, and the original keeps its name.
+     *
      * @param array $post  Saved post.
-     * @param array $data  Saved data.
+     * @param array $data  Submitted data.
      * @param int   $nx_id Campaign ID.
      * @return void
      */
     public function sync_title( $post, $data, $nx_id ) {
-        if ( empty( $data['source'] ) || self::SOURCE !== $data['source'] || empty( $data['gutenberg_id'] ) || ! self::is_design( $data['gutenberg_id'] ) ) {
+        if ( empty( $data['source'] ) || self::SOURCE !== $data['source'] ) {
+            return;
+        }
+        $design = isset( $post['data'] ) && is_array( $post['data'] ) && array_key_exists( 'gutenberg_id', $post['data'] )
+            ? $post['data']['gutenberg_id']
+            : ( isset( $data['gutenberg_id'] ) ? $data['gutenberg_id'] : 0 );
+        if ( empty( $design ) || ! self::is_design( $design ) ) {
             return;
         }
         $title = isset( $post['title'] ) ? trim( wp_strip_all_tags( (string) $post['title'] ) ) : '';
@@ -166,8 +176,8 @@ class GutenbergDesign {
         }
         /* translators: %s: campaign title. */
         $wanted = sprintf( __( 'Design for NotificationX Exit Intent - %s', 'notificationx' ), $title );
-        if ( (string) get_post_field( 'post_title', (int) $data['gutenberg_id'], 'raw' ) !== $wanted ) {
-            wp_update_post( [ 'ID' => (int) $data['gutenberg_id'], 'post_title' => $wanted ] );
+        if ( (string) get_post_field( 'post_title', (int) $design, 'raw' ) !== $wanted ) {
+            wp_update_post( [ 'ID' => (int) $design, 'post_title' => $wanted ] );
         }
     }
 

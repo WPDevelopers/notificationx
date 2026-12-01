@@ -93,6 +93,16 @@ class Test_Exit_Intent_Gutenberg_Lifecycle extends WP_UnitTestCase {
 		$this->assertNotNull( get_post( $copy ), 'Deleting the original leaves the copy.' );
 	}
 
+	public function test_a_duplicate_renames_its_copy_and_leaves_the_original_alone() {
+		$design = $this->design();
+		$this->campaign( $design, array( 'title' => 'GB theme-two' ) );
+		$second = $this->campaign( $design, array( 'title' => 'GB theme-two - Copy' ) );
+		$copy   = (int) $this->linked( $second );
+
+		$this->assertSame( 'Design for NotificationX Exit Intent - GB theme-two', get_post( $design )->post_title, 'The original design keeps its campaign\'s name.' );
+		$this->assertSame( 'Design for NotificationX Exit Intent - GB theme-two - Copy', get_post( $copy )->post_title, 'The copy is named after the duplicate.' );
+	}
+
 	public function test_saving_the_same_campaign_again_keeps_its_design() {
 		$design = $this->design();
 		$nx_id  = $this->campaign( $design );
