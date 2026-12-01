@@ -4,6 +4,7 @@ import { FormBuilder, useBuilderContext } from 'quickbuilder';
 import { SourceIcon, DesignIcon, ContentIcon, DisplayIcon, CustomizeIcon, FunctionalIcon, NecessaryIcon, AnalyticsIcon, PerformanceIcon, UncategorizedIcon, ManagerIcon, EditIcon, ScanHistory, DiscoveredCookies } from '../../icons'
 import { Content, Instructions, ProWidget, PublishWidget, RatingWidget, Sidebar } from '../../components';
 import { permissionAlert, proAlert, updateGeneratedCSS } from '../../core/functions';
+import { ToastAlert } from '../../core/ToasterMsg';
 
 const EditNx = (props) => {
     const { setIsLoading, setIsDelete, id, title, setTitle, setIsUpdated, typeUnavailable } = props;
@@ -28,6 +29,9 @@ const EditNx = (props) => {
         builderContext.registerIcons('tabs', iconLists);
 
         builderContext.registerAlert('pro_alert', proAlert);
+        // Buttons with an `ajax` call report their result through this, as
+        // in the Add New builder (CreateNx).
+        builderContext.registerAlert('toast', ToastAlert);
         builderContext.registerAlert('has_permission_alert', permissionAlert);
 
     }, [])
