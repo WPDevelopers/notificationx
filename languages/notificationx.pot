@@ -11189,3 +11189,597 @@ msgstr ""
 #: includes/Extensions/PressBar/PressBar.php:2275
 msgid "You don’t have permission to install plugins. Ask a site administrator to install and activate Essential Blocks, then pick this design again."
 msgstr ""
+
+#: includes/Core/WhyNotShowing.php:77
+msgid "Notification not found."
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:199
+msgid "Switched on"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:205
+msgid "It’s switched off"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:206
+msgid "Disabled notifications never show. Turn it on with the switch in its row."
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:208
+msgid "Open disabled notifications"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:222
+msgid "Its source isn’t available on this site"
+msgstr ""
+
+#. translators: %s: source name, e.g. Live Visitors.
+#: includes/Core/WhyNotShowing.php:224
+#, php-format
+msgid "Its source (%s) isn’t registered here: it comes from NotificationX Pro, a newer version of it, or a feature that’s off. Install or update NotificationX Pro."
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:226
+#: includes/Core/WhyNotShowing.php:241
+#: includes/Core/WhyNotShowing.php:255
+#: includes/Core/WhyNotShowing.php:313
+msgid "Open Plugins"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:237
+msgid "It needs NotificationX Pro"
+msgstr ""
+
+#. translators: %s: source name, e.g. Zapier.
+#: includes/Core/WhyNotShowing.php:239
+#, php-format
+msgid "%s is a Pro source, and NotificationX Pro isn’t active."
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:252
+msgid "It needs NotificationX Pro, or a newer version of it"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:253
+msgid "Its type or theme is drawn by NotificationX Pro, which is missing or too old on this site."
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:261
+msgid "Everything it needs from NotificationX is here"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:269
+msgid "Open Modules"
+msgstr ""
+
+#. translators: %s: module name, e.g. WooCommerce.
+#: includes/Core/WhyNotShowing.php:281
+#: includes/Core/WhyNotShowing.php:293
+#, php-format
+msgid "The %s module is off"
+msgstr ""
+
+#. translators: %d: number of entries.
+#: includes/Core/WhyNotShowing.php:283
+#, php-format
+msgid "It still shows the %d entry already saved, but gets no new ones until the module is on (NotificationX → Settings → General → Modules)."
+msgid_plural "It still shows the %d entries already saved, but gets no new ones until the module is on (NotificationX → Settings → General → Modules)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Core/WhyNotShowing.php:294
+msgid "Turn the module on in NotificationX → Settings → General → Modules."
+msgstr ""
+
+#. translators: %s: plugin name, e.g. WooCommerce.
+#: includes/Core/WhyNotShowing.php:310
+#, php-format
+msgid "%s isn’t active"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:311
+msgid "This notification gets its data from that plugin. Install and activate it."
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:329
+msgid "Its start time is in the future"
+msgstr ""
+
+#. translators: %s: date and time.
+#: includes/Core/WhyNotShowing.php:331
+#, php-format
+msgid "It was saved with a time in the future and starts at %s. Save it again to start now."
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:332
+msgid "Open the notification"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:340
+msgid "Its end date has passed"
+msgstr ""
+
+#. translators: %s: date and time.
+#: includes/Core/WhyNotShowing.php:342
+#, php-format
+msgid "“Stop Showing After End Date” is on, and the end date (%s) has passed."
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:343
+msgid "Change the end date"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:351
+msgid "It’s outside its schedule right now"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:353
+#: includes/Core/WhyNotShowing.php:356
+msgid "Change the schedule"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:356
+msgid "It shows only during its schedule"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:364
+msgid "Its countdown has ended"
+msgstr ""
+
+#. translators: %s: date and time.
+#: includes/Core/WhyNotShowing.php:366
+#, php-format
+msgid "The countdown ended on %s, and the bar closes when it ends."
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:367
+msgid "Change the countdown"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:373
+msgid "No schedule keeps it hidden now"
+msgstr ""
+
+#. translators: 1: start time, 2: end time.
+#: includes/Core/WhyNotShowing.php:400
+#, php-format
+msgid "Every day from %1$s to %2$s (site time)."
+msgstr ""
+
+#. translators: 1: weekdays, 2: start time, 3: end time.
+#: includes/Core/WhyNotShowing.php:405
+#, php-format
+msgid "On %1$s from %2$s to %3$s (site time)."
+msgstr ""
+
+#. translators: 1: first date, 2: last date, 3: start time, 4: end time.
+#: includes/Core/WhyNotShowing.php:410
+#, php-format
+msgid "From %1$s to %2$s, %3$s to %4$s (site time)."
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:456
+msgid "Check the source"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:463
+msgid "There’s no data to show yet"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:464
+msgid "NotificationX has nothing saved for it yet (for example, no sales, sign-ups or reviews from its source). It appears once there is. Regenerate it from the row menu to fetch past data, where the source allows it."
+msgstr ""
+
+#. translators: %d: number of entries.
+#: includes/Core/WhyNotShowing.php:476
+#, php-format
+msgid "%d entry saved"
+msgid_plural "%d entries saved"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of entries.
+#: includes/Core/WhyNotShowing.php:484
+#, php-format
+msgid "%d entry to show"
+msgid_plural "%d entries to show"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Core/WhyNotShowing.php:494
+msgid "Nothing in the chosen period"
+msgstr ""
+
+#. translators: 1: number of entries, 2: date of the newest entry, 3: start of the period.
+#: includes/Core/WhyNotShowing.php:497
+#, php-format
+msgid "It has %1$d entry, from %2$s, but it shows only entries since %3$s (“Display From The Last”)."
+msgid_plural "It has %1$d entries, the newest from %2$s, but it shows only entries since %3$s (“Display From The Last”)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Core/WhyNotShowing.php:502
+msgid "Change “Display From The Last”"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:511
+msgid "None of its data can be shown"
+msgstr ""
+
+#. translators: %d: number of entries.
+#: includes/Core/WhyNotShowing.php:513
+#, php-format
+msgid "It has %d entry, but its settings filter it out (for example, the products, forms or period it shows)."
+msgid_plural "It has %d entries, but its settings filter them all out (for example, the products, forms or period it shows)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Core/WhyNotShowing.php:551
+msgid "Change “Show On”"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:553
+msgid "It shows only where its shortcode is"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:553
+msgid "“Show On” is set to shortcode only, so it appears only on pages that contain its shortcode."
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:556
+msgid "It’s set to show on selected pages, but none are selected"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:556
+msgid "Pick the locations, or set “Show On” to Show Everywhere."
+msgstr ""
+
+#. translators: %s: list of locations.
+#: includes/Core/WhyNotShowing.php:563
+msgid "It shows only on selected pages"
+msgstr ""
+
+#. translators: %s: list of locations.
+#: includes/Core/WhyNotShowing.php:563
+#, php-format
+msgid "Only on: %s."
+msgstr ""
+
+#. translators: %s: list of locations.
+#: includes/Core/WhyNotShowing.php:565
+msgid "It’s hidden on some pages"
+msgstr ""
+
+#. translators: %s: list of locations.
+#: includes/Core/WhyNotShowing.php:565
+#, php-format
+msgid "Not on: %s."
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:568
+msgid "Shows on every page"
+msgstr ""
+
+#. translators: %s: post IDs.
+#: includes/Core/WhyNotShowing.php:578
+#, php-format
+msgid "posts or pages %s"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:589
+msgid "Only logged-in visitors see it"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:589
+msgid "“Display For” is Logged In User: visitors who aren’t logged in, and you in a private window, don’t see it."
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:589
+#: includes/Core/WhyNotShowing.php:591
+msgid "Change “Display For”"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:591
+msgid "Only logged-out visitors see it"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:591
+msgid "“Display For” is Logged Out User: you don’t see it while logged in. Check in a private window."
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:599
+msgid "logged-out visitors"
+msgstr ""
+
+#. translators: %s: list of user roles.
+#: includes/Core/WhyNotShowing.php:602
+msgid "Only some user roles see it"
+msgstr ""
+
+#. translators: %s: list of user roles.
+#: includes/Core/WhyNotShowing.php:602
+#, php-format
+msgid "Target audience: %s."
+msgstr ""
+
+#. translators: %s: list of user roles.
+#: includes/Core/WhyNotShowing.php:602
+msgid "Change the target audience"
+msgstr ""
+
+#. translators: %s: list of countries.
+#: includes/Core/WhyNotShowing.php:613
+msgid "Only visitors from some countries see it"
+msgstr ""
+
+#. translators: %s: list of countries.
+#: includes/Core/WhyNotShowing.php:613
+#, php-format
+msgid "Countries: %s. Visitors whose country can’t be found still see it."
+msgstr ""
+
+#. translators: %s: list of countries.
+#: includes/Core/WhyNotShowing.php:613
+msgid "Change the countries"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:618
+msgid "Every visitor can see it"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:626
+msgid "desktop"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:627
+msgid "tablet"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:628
+msgid "mobile"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:636
+msgid "Change “Notification Visibility”"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:638
+msgid "It’s hidden on every device"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:638
+msgid "Desktop, Tablet and Mobile are all off under Notification Visibility."
+msgstr ""
+
+#. translators: %s: list of devices.
+#: includes/Core/WhyNotShowing.php:642
+msgid "It’s hidden on some devices"
+msgstr ""
+
+#. translators: %s: list of devices.
+#: includes/Core/WhyNotShowing.php:642
+#, php-format
+msgid "Not on %s."
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:644
+msgid "Shows on desktop, tablet and mobile"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:654
+#: includes/Core/WhyNotShowing.php:662
+msgid "Once closed, it stays closed until the browser is closed"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:654
+msgid "A visitor who closed this popup doesn’t see it again in the same browser session."
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:660
+msgid "Change “Do Not Show Again For”"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:662
+msgid "A visitor who closed it doesn’t see it again in the same browser session. It also needs the visitor to move to leave the page."
+msgstr ""
+
+#. translators: %d: number of days.
+#: includes/Core/WhyNotShowing.php:665
+msgid "Once closed, it waits"
+msgstr ""
+
+#. translators: %d: number of days.
+#: includes/Core/WhyNotShowing.php:665
+#, php-format
+msgid "A visitor who closed it doesn’t see it again for %d day. It also needs the visitor to move to leave the page."
+msgid_plural "A visitor who closed it doesn’t see it again for %d days. It also needs the visitor to move to leave the page."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Core/WhyNotShowing.php:671
+msgid "Change “Bar Reappearance”"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:671
+msgid "Change “Notification Reappearance”"
+msgstr ""
+
+#. translators: %d: number of days.
+#: includes/Core/WhyNotShowing.php:675
+msgid "Once closed, it stays hidden for that visitor"
+msgstr ""
+
+#. translators: %d: number of days.
+#: includes/Core/WhyNotShowing.php:675
+#, php-format
+msgid "A visitor who closes it doesn’t see it again in that browser for %d day."
+msgid_plural "A visitor who closes it doesn’t see it again in that browser for %d days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Core/WhyNotShowing.php:678
+msgid "Once closed, it comes back on the next visit"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:678
+msgid "A visitor who closes it doesn’t see it again until they close the browser and come back."
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:680
+msgid "Closing it hides it only on that page"
+msgstr ""
+
+#. translators: %d: seconds.
+#: includes/Core/WhyNotShowing.php:710
+msgid "It waits a while before appearing"
+msgstr ""
+
+#. translators: %d: seconds.
+#: includes/Core/WhyNotShowing.php:710
+#, php-format
+msgid "The first notification appears %d seconds after the page loads."
+msgstr ""
+
+#. translators: %d: seconds.
+#: includes/Core/WhyNotShowing.php:710
+msgid "Change the timing"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:713
+msgid "It doesn’t loop"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:713
+msgid "Each entry shows once per page view, then it stops until the next page."
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:713
+msgid "Change “Loop Notification”"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:716
+msgid "Appears soon after the page loads"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:744
+msgid "No other notification shares its place"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:751
+msgid "It shares the global queue"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:751
+msgid "Other notifications share its place"
+msgstr ""
+
+#. translators: %s: list of notifications.
+#: includes/Core/WhyNotShowing.php:753
+#, php-format
+msgid "Notifications in the global queue take turns, so it may appear later: %s."
+msgstr ""
+
+#. translators: %s: list of notifications.
+#: includes/Core/WhyNotShowing.php:753
+#, php-format
+msgid "They take turns or stack at the same position, so it may appear later or under another one: %s."
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:755
+msgid "Change the position"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:762
+msgid "A page cache is on"
+msgstr ""
+
+#: includes/Core/WhyNotShowing.php:762
+msgid "Cached pages can keep the old set of notifications until the cache refreshes. After a change, clear the page cache or check in a private window."
+msgstr ""
+
+#: includes/Extensions/PopupNotification/PopupNotification.php:1367
+msgid "When to Open"
+msgstr ""
+
+#: includes/Extensions/PopupNotification/PopupNotification.php:1374
+msgid "Open"
+msgstr ""
+
+#: includes/Extensions/PopupNotification/PopupNotification.php:1380
+msgid "Automatically (after the delay, or on exit intent)"
+msgstr ""
+
+#: includes/Extensions/PopupNotification/PopupNotification.php:1381
+msgid "Only when a visitor clicks"
+msgstr ""
+
+#: includes/Extensions/PopupNotification/PopupNotification.php:1382
+msgid "Automatically and when a visitor clicks"
+msgstr ""
+
+#: includes/Extensions/PopupNotification/PopupNotification.php:1386
+msgid "Click Target"
+msgstr ""
+
+#: includes/Extensions/PopupNotification/PopupNotification.php:1391
+msgid ".open-offer, #promo-button"
+msgstr ""
+
+#: includes/Extensions/PopupNotification/PopupNotification.php:1392
+msgid "A CSS class or ID of the buttons or links that open it (separate several with commas). A link to #nx-popup-ID (this notification’s ID) always opens it too. A click opens it even if the visitor closed it before; Show On and the audience still apply."
+msgstr ""
+
+#: assets/admin/js/admin.js:1
+msgid "Stops it from showing"
+msgstr ""
+
+#: assets/admin/js/admin.js:1
+msgid "Shows only sometimes or somewhere"
+msgstr ""
+
+#: assets/admin/js/admin.js:1
+msgid "Good to know"
+msgstr ""
+
+#: assets/admin/js/admin.js:1
+msgid "Checked and fine"
+msgstr ""
+
+#: assets/admin/js/admin.js:1
+msgid "You closed it in this browser"
+msgstr ""
+
+#: assets/admin/js/admin.js:1
+msgid "It stays hidden for you here; visitors who didn’t close it still see it. To see it again, open the site in a private window."
+msgstr ""
+
+#: assets/admin/js/admin.js:1
+msgid "%d thing stops it from showing"
+msgid_plural "%d things stop it from showing"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/admin/js/admin.js:1
+msgid "Nothing stops it, but it shows only for some visitors, pages or times"
+msgstr ""
+
+#: assets/admin/js/admin.js:1
+msgid "Nothing stops it from showing"
+msgstr ""
+
+#: assets/admin/js/admin.js:1
+msgid "Why isn’t it showing?"
+msgstr ""
+
+#: assets/admin/js/admin.js:1
+msgid "Checking…"
+msgstr ""
+
+#: assets/admin/js/admin.js:1
+msgid "The checks couldn’t run. Reload the page and try again."
+msgstr ""
+
+#: assets/admin/js/admin.js:1
+msgid "These checks only read settings; nothing is changed."
+msgstr ""
