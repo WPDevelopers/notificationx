@@ -35,7 +35,7 @@ Free plugin never talks to OpenAI. It only decides *whether to show* the real UI
 | [nxdev/components/build-with-ai/AIPreviewGenerator.jsx](../../notificationx-pro/nxdev/components/build-with-ai/AIPreviewGenerator.jsx) | Renders a live, styled preview of each preset card (countdown timer, sliding content, button, coupon) using the same markup/classes as the real frontend bar. |
 | [nxdev/components/build-with-ai/NavigationTab.jsx](../../notificationx-pro/nxdev/components/build-with-ai/NavigationTab.jsx) + [common/HistoryModal](../../notificationx-pro/nxdev/components/common/HistoryModal.jsx) | "Start Over" (resets `generated`) and "History" (fetches previously generated preset sets and lets the user re-apply one) controls shown on both tabs. |
 | [includes/Core/REST.php:42-51,76-115](../../notificationx-pro/includes/Core/REST.php#L42-L115) | Registers `POST /notificationx/v1/store-ai-presets` and `GET /notificationx/v1/get-ai-presets`. Both just read/write a single `nx_ai_presets` option (an array of `{prompt, count, presets, time}`, newest first). |
-| [includes/Admin/Settings.php:49-146](../../notificationx-pro/includes/Admin/Settings.php#L49-L146) | Adds the **API Integrations** settings tab: `openai_access_token`, `openai_model` (`gpt-4.1-nano` / `gpt-4o-mini` / `gpt-5.1` / `gpt-5.2`), `openai_temperature`, `openai_max_tokens` (non-GPT-5 models), `openai_max_completion_tokens` (GPT-5 models), and a "Save Settings" button. |
+| [includes/Admin/Settings.php:49-146](../../notificationx-pro/includes/Admin/Settings.php#L49-L146) | Adds the **API Integrations** settings tab: `openai_access_token`, `openai_model` (`gpt-6-luna` default / `gpt-6.1-terra` / `gpt-6.2-sol` / `gpt-5.2`; a saved model OpenAI has shut down or deprecated, e.g. `gpt-4.1-nano`, `gpt-4o-mini`, `gpt-5.1`, is mapped to its replacement by `OpenAiModels::migrate()`), `openai_max_completion_tokens` (shown for every offered model), `openai_temperature` / `openai_max_tokens` (hidden, kept only for an older saved value), and a "Save Settings" button. |
 | [includes/Extensions/PressBar/PressBar.php:47-97](../../notificationx-pro/includes/Extensions/PressBar/PressBar.php#L47-L97) (Pro's `PressBar`, extends the free one) | `connect($params)` — validates the OpenAI key with `GET https://api.openai.com/v1/models` and, if valid, persists all four OpenAI settings via `Settings::set()`. |
 | [includes/Core/Rest/Integration.php:203-220](../includes/Core/Rest/Integration.php#L203-L220) (free plugin) | Generic `POST /notificationx/v1/api-connect` handler — resolves the extension by `source` (here `press_bar`) via `ExtensionFactory` and calls its `connect()` method. Shared by every "Save & Test Connection" style integration in the plugin, not AI-specific. |
 
@@ -103,11 +103,13 @@ If no token is saved, `BuildHeader.jsx` shows an inline warning ("To generate de
               ├── builds a system prompt (functions.js: `system_prompt(numberOfGeneration)`) that instructs
               │     the model to return a JS array of exactly N preset objects in a fixed shape (see §5)
               ├── POST https://api.openai.com/v1/chat/completions
-              │     { model, messages: [system, user=prompt], temperature/max_tokens (or
-              │       max_completion_tokens + reasoning_effort "low", no temperature, for gpt-6* models) }
+              │     { model, messages: [system, user=prompt], max_completion_tokens +
+              │       reasoning_effort "low" and no temperature for gpt-6* models;
+              │       max_completion_tokens + temperature 1 for gpt-5.2 }
               │     — 30s client-side timeout via AbortController
               ├── on non-2xx → maps 401/429/400 to a friendly error string, shown via toast
-              ├── on success → `presets = eval(response.choices[0].message.content)`
+              ├── on success → `presets = eval(stripCodeFence(response.choices[0].message.content))`
+              │     (one Markdown code fence around the whole answer is removed first)
               │     (the model is expected to return a raw JS array literal, not JSON — parsed with eval, not JSON.parse)
               └── on parse success:
                     ├── setSuggestions(presets); setGenerated(true)  → BuildWithAI switches to DesignTab
@@ -179,7 +181,7 @@ Each preset card also renders a full live preview via `AIPreviewGenerator` (same
 ## 8. Notable implementation details / caveats
 
 - **OpenAI calls happen client-side.** The saved API key is sent to the browser (`window.notificationxTabs.settings.savedValues`) and `fetch()`'d straight to `api.openai.com` from `GenerateButton`/`functions.js`. Only the one-time key *validation* (`Settings > API Integrations > Save`) goes through a PHP-side `wp_remote_get`.
-- **Response parsing uses `eval()`**, not `JSON.parse()` — the system prompt explicitly asks for "valid JavaScript syntax", and the code trusts the model's output enough to `eval` it directly (`functions.js:170`).
+- **Response parsing uses `eval()`**, not `JSON.parse()` — the system prompt explicitly asks for "valid JavaScript syntax", and the code trusts the model's output enough to `eval` it directly (`functions.js`, `callOpenAiForPresets()`).
 - **This feature is Notification Bar–specific.** The system prompt hard-codes the NX Bar field schema (`press_content`, `bar_bg_color`, `sliding_content`, …); it isn't a generic "Build With AI" reusable across other Types (Popup, Sales notification, etc.) as it stands today.
 - **Gating is two-layered**: Pro-active check, then a Pro *version* check (`<= 3.0.7`) baked into the free plugin — bump `BuildWithAIVersionCompare`'s threshold if a future Pro release changes the AI payload shape in a backward-incompatible way.
 - **No rate limiting / usage caps** are enforced by the plugin itself beyond whatever OpenAI's account-level limits do; a 429 from OpenAI surfaces as a toast ("Rate limit exceeded. Please try again later.").
