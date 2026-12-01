@@ -227,6 +227,12 @@ Yes. Your data is legally safe and we guarantee to not make use of your data und
 
 == Changelog ==
 
+= 3.4.1 - 01/12/2026 =
+Added: Notification health check.
+Added: Click to open Announcement popup.
+Improved: Essential Blocks installation.
+Few minor bug fixes and improvements.
+
 = 3.4.0 - 24/11/2026 =
 Added: Verified Cards notification themes.
 Added: Card size options for notifications.
