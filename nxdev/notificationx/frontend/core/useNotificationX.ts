@@ -9,6 +9,7 @@ import moment from "moment";
 import usePreviewType from "./usePreviewType";
 import { releaseBarReserve, reservedBarId } from "./barReserve";
 import { loadAddonScripts, needsAddonScripts } from "./addons";
+import { requestNotice } from "./noticeRequest";
 import { isExitIntentPastEnd } from "./exitIntentEnd";
 import { isHiddenBySubmit } from "./submitRule";
 
@@ -226,8 +227,8 @@ const useNotificationX = (props: any) => {
             args.credentials = 'same-origin';
         }
 
-        nxHelper
-        .post(url, data, args)
+        // A page on another origin sends a GET (no CORS preflight); see core/noticeRequest.ts.
+        requestNotice(url, data, props.config.rest, args, nxHelper.post)
         // Add-on scripts must register their filters before the first render.
         .then((response: any) => loadAddonScripts(response?.addon_scripts).then(() => response))
         .then(response => normalizeResponse(response))

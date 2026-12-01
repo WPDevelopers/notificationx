@@ -1,8 +1,13 @@
 # Frontend `/notice` request performance (issue #214)
 
-What issue #214 reported, what was measured, what branch `fix/214-builder-field-names-cache` fixes, and what is still open. Written 2026-11-12.
+What issue #214 reported, what was measured, what has been fixed, and what is still open. Written 2026-11-12, updated 2026-12-01.
 
-Short version: the branch fixes three causes of slowness that the investigation found. It does **not** implement the proposal in the issue (GET, caching, server-side proxy), and none of the issue's acceptance criteria is met yet. Whether the proposal is still needed depends on a measurement after this branch is released.
+Short version:
+
+- Free 3.4.0 (branch `fix/214-builder-field-names-cache`) fixed three causes of slowness inside the request handler.
+- A second measurement on 2026-12-01 showed that the handler is not what a visitor of a Cross Domain Notice page waits for. The wait is two full WordPress requests: the browser's CORS preflight and the POST.
+- Branch `fix/214-notice-get-cross-domain` removes the preflight: a page on another origin sends one GET. See [Step 1](#step-1-one-get-for-pages-on-another-origin).
+- Caching of the response and the server-side proxy from the issue are not built. See [What is left](#what-is-left).
 
 ## The issue
 
@@ -29,7 +34,7 @@ The issue proposed three changes:
 
 ### Production
 
-Requests to api.wpdeveloper.com from outside, alternating between the two kinds, time to first byte:
+Requests to a production source site from outside, on 2026-11-12, alternating between the two kinds, time to first byte:
 
 | Request | Median | Range |
 | --- | --- | --- |
@@ -40,6 +45,37 @@ Requests to api.wpdeveloper.com from outside, alternating between the two kinds,
 - The NotificationX handler costs about 1 s (60%). WordPress boot costs about 0.64 s (40%).
 - The response is 106 KB uncompressed. Most of it is notification settings; the entries are small.
 - The responses were the same from one request to the next, apart from one field: `expire_time` moved forward with each request and always equalled the request time plus 7 days. That field's default is computed when the builder fields are built, so the builder fields were being rebuilt on every request there. See [fix 1](#fix-1-the-field-list-no-longer-depends-on-the-large-builder-cache).
+
+### Production, second measurement (2026-12-01)
+
+The source site still ran free 3.3.5, so these numbers are from before the fixes of 3.4.0.
+
+**What the consuming sites really send.** None of the eight consuming sites sends `all_active`. Each asks for one notification ID. So the "Full" row above is the worst case, not what a visitor triggers.
+
+One notification ID, ten pairs alternating with the empty request, time to first byte:
+
+| Request | Median | Range |
+| --- | --- | --- |
+| Empty | 0.71 s | 0.57–1.17 s |
+| One ID | 0.73 s | 0.64–1.82 s |
+
+- The handler costs about 0.1 s or less for one notification. The response is 19 to 28 KB.
+- The measurement is noisy (single requests ranged from 0.6 to 2.2 s), so "0.1 s or less" is as exact as it gets from outside.
+
+**Where the 0.7 s of an empty request goes.** Probes on one reused connection, six rounds, medians:
+
+| Probe | What runs | Time |
+| --- | --- | --- |
+| Static file from the CDN cache | Edge only | 0.065 s |
+| Static file with a cache-busting query | Origin web server, no PHP | 0.344 s |
+| A PHP file that does not load WordPress | PHP | 0.343 s |
+| Empty `/notice` POST | Full WordPress request | 0.584 s |
+
+- About 0.13 s is the TCP and TLS handshake of a new connection.
+- About 0.28 s is the trip from the load balancer edge to the origin server. This depends on where the visitor is.
+- About 0.24 s is WordPress boot plus REST. Starting PHP costs nothing measurable.
+
+**The preflight.** The runtime sent the request as a POST with `Content-Type: application/json`. From a page on another origin the browser must first ask permission with an `OPTIONS` request (a CORS preflight). The source site answered it in 0.59 s, the same as an empty POST: a second full WordPress request. Its answer had no `Access-Control-Max-Age`, so browsers repeated it after 5 seconds. A visitor therefore waited for about 1.2 to 1.4 s, not 0.7 s.
 
 ### Local
 
@@ -108,14 +144,50 @@ Code: [includes/Core/Analytics.php](../../includes/Core/Analytics.php).
 
 Code: [includes/Extensions/WooCommerce/WooCommerce.php](../../includes/Extensions/WooCommerce/WooCommerce.php). Details: [../extensions/woocommerce.md](../extensions/woocommerce.md).
 
+## Step 1: one GET for pages on another origin
+
+Branch `fix/214-notice-get-cross-domain`. It removes the preflight and changes nothing else.
+
+**Server** ([includes/Core/REST.php](../../includes/Core/REST.php)):
+
+- The `/notice` route also accepts GET. `REST::notice_get_params()` gives the query string the types that the JSON body has (`global=12,15` becomes a list of integers, `all_active=false` becomes `false`), so a GET returns what the same POST returns.
+- A GET counts views inside the request, as the POST does.
+- A GET answer carries WordPress's no-cache headers (`Cache-Control: no-cache, must-revalidate, max-age=0, no-store, private`). A cached copy would lose views and show old entries.
+- The preflight answer for `/notice` and `/analytics` carries `Access-Control-Max-Age: 600` (filter `nx_rest_preflight_max_age`). This helps the requests that are still POSTs: clicks, and runtimes older than this change.
+- The POST route, and what it returns, is unchanged. Origin handling is unchanged: every request still reaches PHP, so an origin allow list on the source site keeps working.
+
+**Runtime** ([nxdev/notificationx/frontend/core/noticeRequest.ts](../../nxdev/notificationx/frontend/core/noticeRequest.ts)):
+
+- When the REST root is on another origin than the page, the request is a GET with the data in the query string and no custom header. The browser sends that without a preflight.
+- On the site itself the request stays a POST. There is no preflight to save there, and a POST is never cached by a host or a cache plugin.
+- A source site that runs an older NotificationX answers the GET with 404. The runtime then sends the POST and remembers that for a day in `localStorage` (`nx_notice_post:<REST root>`). Any other failed GET also falls back to the POST, without being remembered.
+- A URL longer than 1,900 characters (a very long page title) goes by POST.
+- `rest.notice_method` set to `"POST"` or `"GET"` overrides the choice: through the `nx_rest_data` filter, or edited into a pasted snippet.
+
+**Expected effect on a Cross Domain Notice page:** one full WordPress request per page view in place of two. On the measured source site that is about 0.7 s in place of 1.2 to 1.4 s. Not yet measured on production.
+
+**Order of updates.** Consuming sites and the source site may update in any order. A new runtime against an old source site costs one extra request per visitor per day (the 404).
+
+**Known limit.** A host or plugin that caches REST GET answers in spite of `no-store` would lose views and show old entries on consuming pages. Set `notice_method` to `POST` there.
+
+QA guide: [../qa-guide/notice-get-cross-domain.md](../qa-guide/notice-get-cross-domain.md).
+
+### Decisions already taken for the next step
+
+Asked on 2026-12-01, to be built when a cache in front of the source site can cache REST GET answers. Until then they do not apply.
+
+- **Views** move to their own request and are counted when the notifications are fetched, as today.
+- **Origin** stays restricted: the answer names the calling origin with `Vary: Origin`, and the cache must key on `Origin`.
+- **Lifetime** of a cached answer: 60 seconds.
+
 ## How much of the issue is fixed
 
-| From the issue | Status after this branch |
+| From the issue | Status |
 | --- | --- |
-| The request is slow on the source site | **Likely mostly fixed for the handler part (about 1 s of 1.6 s), not yet confirmed.** Fix 1 removes the per-notification rebuild that production's responses show. It must be measured on production after release. |
-| WordPress boot (about 0.64 s per request) | **Not fixed.** Not a plugin problem; only a cache in front of PHP (GET + cache headers) or work on the server removes it. |
+| The request is slow on the source site | **Partly fixed.** 3.4.0 fixed the handler for requests with many notifications (`all_active`). Step 1 removes one of the two WordPress requests a cross-domain page view costs. |
+| WordPress boot (about 0.24 s) and the trip to the origin (about 0.28 s) | **Not fixed.** Only a cache in front of PHP removes them. |
 | No caching of the response | **Not done.** |
-| Route is POST only | **Not done.** |
+| Route is POST only | **Done in step 1** for pages on another origin; without cache headers. |
 | Cross Domain exposes the source site and its payload | **Not done.** |
 | Every page view reaches the source site | **Not done.** |
 
@@ -123,7 +195,7 @@ Acceptance criteria of the issue:
 
 | # | Criterion | Status |
 | --- | --- | --- |
-| 1 | The frontend notice request is a GET with cache headers | Not done |
+| 1 | The frontend notice request is a GET with cache headers | Half done in step 1: a GET for pages on another origin, marked "do not cache" |
 | 2 | Repeated identical requests within the TTL do not run the entries query | Not done |
 | 3 | A new conversion shows within about 1 minute; edited or disabled notifications show on the next request | Still true as today (no cache yet). With HTTP caching the second half cannot hold; see below. |
 | 4 | If a rebuild fails, the last valid data is served | Not done |
@@ -134,16 +206,16 @@ Acceptance criteria of the issue:
 
 In the order it should be decided:
 
-1. **Release this branch and measure production again.** Run the two requests from [Verifying on production](#verifying-on-production). If the full request drops to about the time of the empty one, the handler is no longer the problem and item 2 is probably not needed.
-2. **Internal cache (point 2 of the proposal).** Only if the handler is still slow after item 1. Cache the built entries per notification, and keep view counting and notification selection outside the cache so analytics and targeting behave as they do now. The entries query has no hook for bulk inserts or deletes (`Entries::insert_entries()`, `delete_entries()`), so cache clearing needs those added.
-3. **GET + cache headers (point 1).** The only plugin change that removes the 0.64 s boot, and only on a cache hit. It needs the three problems under [What the proposal breaks as written](#what-the-proposal-breaks-as-written) solved first. A GET route without cache headers can ship earlier: it changes no behaviour and saves the preflight request that every cross-domain POST costs today.
+1. **Update the source site and measure again.** Run the requests from [Verifying on production](#verifying-on-production). The source site needs free 3.4.0 for the handler fixes and the release with step 1 for the GET route.
+2. **Internal cache (point 2 of the proposal).** Probably not needed: one notification costs the handler about 0.1 s. If it is built, cache the built entries per notification, and keep view counting and notification selection outside the cache so analytics and targeting behave as they do now. The entries query has no hook for bulk inserts or deletes (`Entries::insert_entries()`, `delete_entries()`), so cache clearing needs those added.
+3. **Cache headers on the GET (point 1).** The only plugin change that removes the boot and the trip to the origin, and only on a cache hit. It needs a cache in front of the source site that caches REST GET answers and keys on `Origin`, and the three problems under [What the proposal breaks as written](#what-the-proposal-breaks-as-written) solved. The decisions for it are recorded under [Step 1](#decisions-already-taken-for-the-next-step).
 4. **Trim the notification settings in the response.** They are most of the 106 KB. Each field has to be checked against the frontend runtime before it is removed.
 5. **Server-side proxy for Cross Domain (point 3, Pro).** A separate issue. It needs its own decisions: a token, forwarding the visitor's country and device to the source, a path for views and clicks, and what happens when the two sites run different versions.
 
-Needed from other people before items 2, 3 and 5:
+Needed from other people before items 3 and 5:
 
-- **From the api server:** the output of the commands in the [first comment on the issue](https://github.com/WPDevelopers/notificationx/issues/214#issuecomment-6817428445), whether a cache in front of the site can cache a GET route and key on `Origin`, and whether anything on the server restricts REST access by `Origin`.
-- **From the issue's author:** how exact view counts must be once responses are cached, and new wording for criteria 3 and 6.
+- **From the source site's server:** a cache in front of the site that caches a REST GET route and keys on `Origin`. On 2026-12-01 the answer was that this will not be set up for now.
+- **From the issue's author:** new wording for criteria 3 and 6.
 
 ### What the proposal breaks as written
 
@@ -165,10 +237,18 @@ Two acceptance criteria cannot be met as written:
 | 1 | [tests/test-builder-field-names-cache.php](../../tests/test-builder-field-names-cache.php) (12 tests, 2 for networks), [tests/test-builder-fields-cache.php](../../tests/test-builder-fields-cache.php) | [tests/e2e/builder-field-names-cache.js](../../tests/e2e/builder-field-names-cache.js) (13 checks) | [../qa-guide/builder-field-list-cache.md](../qa-guide/builder-field-list-cache.md) |
 | 2 | [tests/test-analytics-disabled.php](../../tests/test-analytics-disabled.php) (8 tests) | [tests/e2e/analytics-disabled.js](../../tests/e2e/analytics-disabled.js) (8 checks) | [../qa-guide/analytics-off-no-views.md](../qa-guide/analytics-off-no-views.md) |
 | 3 | [tests/test-woocommerce-entry-visibility.php](../../tests/test-woocommerce-entry-visibility.php) (15 tests) | [tests/e2e/woocommerce-entry-visibility.js](../../tests/e2e/woocommerce-entry-visibility.js) (9 checks) | [../qa-guide/woocommerce-entry-visibility.md](../qa-guide/woocommerce-entry-visibility.md) |
+| Step 1 | [tests/test-notice-get-route.php](../../tests/test-notice-get-route.php) (12 tests), Jest [tests/js/frontend/notice-request.test.js](../../tests/js/frontend/notice-request.test.js) (25 tests) | [tests/e2e/notice-get-cross-domain.js](../../tests/e2e/notice-get-cross-domain.js) (27 checks, real requests and Chrome) | [../qa-guide/notice-get-cross-domain.md](../qa-guide/notice-get-cross-domain.md) |
 
 How to run the end-to-end scripts: [../../tests/e2e/README.md](../../tests/e2e/README.md).
 
-Results on 2026-11-12:
+Results for step 1 on 2026-12-01:
+
+- PHPUnit, free: 517 tests pass (one is for networks only and is skipped on a single site). 11 of the 12 new tests fail against the code before the change; the twelfth guards that the POST is untouched.
+- PHPUnit, Pro: 301 tests pass. Pro is not changed.
+- Jest: 39 suites, 1,079 tests pass. `npm run check:bundle` passes (`frontend.js` 479.7 KB).
+- [tests/e2e/notice-get-cross-domain.js](../../tests/e2e/notice-get-cross-domain.js): 27 checks pass. In Chrome a page on another origin sends one GET and no preflight.
+
+Results for the three fixes on 2026-11-12:
 
 - PHPUnit, free: 337 tests pass (one is for networks only and is skipped on a single site).
 - PHPUnit, free, as a network (`WP_MULTISITE=1`): 5 failures, the same 5 that `dev` has (4 in `Test_Activation_Insights`, 1 in `Test_Security_Settings_Boundary`). None is new.
@@ -197,6 +277,20 @@ curl -s -o /dev/null -w '%{time_starttransfer}\n' -X POST -H 'Content-Type: appl
 ```
 
 Before the release these were 0.64 s and 1.61 s. The difference between them is the handler.
+
+**One notification, as a consuming site asks for it.** Replace `ID` with a notification ID and `ORIGIN` with the address of a consuming site. Each request counts one view when analytics is on.
+
+```sh
+# Step 1: one GET. Must answer 200 with the notification, and "Cache-Control: ... no-store".
+curl -s -D - -o /dev/null -w '%{time_starttransfer}\n' -H 'Origin: ORIGIN' \
+  'https://SITE/wp-json/notificationx/v1/notice/?frontend=true&global=ID&deviceType=desktop&addon_scripts=1'
+
+# The preflight a POST still needs. Must answer with "Access-Control-Max-Age: 600".
+curl -s -D - -o /dev/null -X OPTIONS -H 'Origin: ORIGIN' -H 'Access-Control-Request-Method: POST' \
+  -H 'Access-Control-Request-Headers: content-type' 'https://SITE/wp-json/notificationx/v1/notice/?frontend=true'
+```
+
+A source site that answers the preflight in its own code or in the web server may not show the `Access-Control-Max-Age` header; add it there.
 
 **Is the builder config still rebuilt on every request?** Send the full request twice, a few seconds apart, and compare `expire_time` in the two responses:
 

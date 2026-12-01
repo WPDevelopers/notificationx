@@ -19,7 +19,7 @@ The runtime is a React app built from [../../nxdev/notificationx/frontend/](../.
 
 From there:
 
-- `useNotificationX` POSTs the bucketed IDs to `POST /notificationx/v1/notice` (handled by `REST::notice()` → `FrontEnd::get_notifications_data()`), receives the resolved notification data, normalizes it (`normalizeResponse` / `normalize` / `normalizePressBar` in `frontend/core/utils.ts`), and holds it in a `useReducer` store.
+- `useNotificationX` sends the bucketed IDs to `/notificationx/v1/notice` (handled by `REST::notice()` → `FrontEnd::get_notifications_data()`): a JSON POST on the site itself, a GET with the same data in the query string from a page on another origin, so the browser sends no CORS preflight ([noticeRequest.ts](../../nxdev/notificationx/frontend/core/noticeRequest.ts); it falls back to the POST when the source site has no GET route). It receives the resolved notification data, normalizes it (`normalizeResponse` / `normalize` / `normalizePressBar` in `frontend/core/utils.ts`), and holds it in a `useReducer` store.
 - `dispatchNotification` pushes `{ id, data, config }` entries into the store at the right moment (interval-timed for feed-style notices, event-triggered for exit-intent on `mouseleave`, immediate for popups).
 - `NotificationContainer` routes each notice to the correct component by `config.type` / `config.position`.
 
