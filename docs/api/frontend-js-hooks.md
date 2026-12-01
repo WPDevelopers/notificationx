@@ -54,10 +54,22 @@ Filters live on the global WordPress registry, `window.wp.hooks`. Register them 
 | `nx_frontend_content_classes` | `Content.tsx`, `.notificationx-content` | `[]` | `config` | Extra content classes. A non-array return is ignored (Pro: `nx-reveal`, progressive reveal). |
 | `nx_frontend_template_params` | `GetTemplate.ts`, after the params are filled and before `nx_frontend_template` | the params | `settings`, `themeName` | The params object to build the rows from. Anything but a plain object is ignored (Pro: Live Effects marks the live time). |
 | `nx_frontend_template_row` | `Theme.tsx`, for each template row before its `{{…}}` tags are filled | the row | `entry`, `config` | The row string to fill. Anything but a string is ignored (Pro: Live Effects drops the time fact when the entry has no time). |
+| `nx_frontend_should_display` | [useNotificationX.ts:236](../../nxdev/notificationx/frontend/core/useNotificationX.ts#L236) through [core/displayFilter.ts](../../nxdev/notificationx/frontend/core/displayFilter.ts), after the `notice` response is normalized and before anything is put into state (free x.x.x) | `true` | `settings` (the merged notification settings), `entry` (cards: the entry data; bars, popups, GDPR and Exit Intent: the item with its `post`) | `false` drops the notification for this visitor; any other value keeps it. See [Keeping a notification from a visitor](#keeping-a-notification-from-a-visitor). |
 
 The motion options these filters serve (the `nx-anim-*` presets, Animation Duration, Progressive reveal, Live Effects) are listed in the builder only when the active NotificationX Pro returns `true` from the PHP filter `nx_pro_motion_features` (`GlobalFields::pro_renders_motion_options()`); an older Pro gets none of them. Without Pro they stay listed, locked.
 
 `nx_frontend_template` also runs in the admin builder, because the admin bundle imports `GetTemplate` for the `nx_adv_template_default` filter ([AddEditNx/index.ts](../../nxdev/notificationx/admin/AddEditNx/index.ts)). An add-on must register that filter in the admin builder as well as on the frontend.
+
+### Keeping a notification from a visitor
+
+`nx_frontend_should_display` (free x.x.x) lets an add-on decide in the browser whether this visitor sees a notification, for conditions the server can't check on a cached page (NotificationX Pro: visitor source conditions).
+
+- It runs once per `notice` response, for every list: active, global and shortcode cards, bars, GDPR, popups and Exit Intent. Cards are checked once per entry; the other kinds once per notification.
+- A notification is dropped only when a filter returns exactly `false`. Nothing has rendered yet, so nothing flashes, and a dropped bar releases its reserved `<head>` space through the usual "no bar on this page" path.
+- A filter that throws is logged and ignored, so the notification shows.
+- The builder preview never runs it: it renders from its own config without a `notice` request.
+- **Detecting support:** older free never calls the filter. PHP: `defined( \NotificationX\FrontEnd\FrontEnd::class . '::SUPPORTS_DISPLAY_FILTER' )`. Browser: `notificationXArr[n].supports.display_filter === true`. An add-on whose conditions must not be ignored should hide those notifications on the server when the constant is missing.
+- On a Cross Domain Notice site the add-on registers the filter from a script it returns through `nx_frontend_addon_scripts`; those scripts load before the first render (see [Cross Domain Notice](#cross-domain-notice)).
 
 ### Verified Cards (`vc-*`)
 
@@ -219,6 +231,7 @@ An existing registry is never replaced. On a WordPress page that dequeued `wp-ho
 ## Tests
 
 - `npm run test:js`: Jest tests in [../../tests/js/](../../tests/js/). They cover each hook's default path (no Discount Alert or Cart Peek rendering in free) and claimed path, the no-registry fallback, a throwing filter, the runtime object, and the add-on loader and registry ([frontend/addons.test.js](../../tests/js/frontend/addons.test.js)). [frontend/vc-addon-hooks.test.js](../../tests/js/frontend/vc-addon-hooks.test.js) covers the three Verified Card add-on hooks.
+- [frontend/display-filter.test.js](../../tests/js/frontend/display-filter.test.js) covers `nx_frontend_should_display`: every list, no filter, a throwing filter, the builder preview and a dropped bar. `vendor/bin/phpunit --filter Test_Display_Filter_Support` ([../../tests/test-display-filter-support.php](../../tests/test-display-filter-support.php)) covers the constant and `supports.display_filter`.
 - `vendor/bin/phpunit --filter Test_VC_Addon_Hooks` ([../../tests/test-vc-addon-hooks.php](../../tests/test-vc-addon-hooks.php)): `nx_vc_theme_keys` and `NOTIFICATIONX_VC_API`.
 - `vendor/bin/phpunit --filter Test_Pro_Separation_Seams` ([../../tests/test-pro-separation-seams.php](../../tests/test-pro-separation-seams.php)): the script dependencies and the Pro version notice.
 - `vendor/bin/phpunit --filter Test_Pro_Code_Removed` ([../../tests/test-pro-code-removed.php](../../tests/test-pro-code-removed.php)): the removed classes, files and Type entry, the Flashing Tab stub icons, the Cart Peek stub without its Type, and the `addon_scripts` list in the `notice` response.
@@ -230,5 +243,6 @@ An existing registry is never replaced. On a WordPress page that dequeued `wp-ho
 - [../../nxdev/notificationx/frontend/core/hooks.ts](../../nxdev/notificationx/frontend/core/hooks.ts)
 - [../../nxdev/notificationx/frontend/core/runtime.ts](../../nxdev/notificationx/frontend/core/runtime.ts)
 - [../../nxdev/notificationx/frontend/core/addons.ts](../../nxdev/notificationx/frontend/core/addons.ts)
+- [../../nxdev/notificationx/frontend/core/displayFilter.ts](../../nxdev/notificationx/frontend/core/displayFilter.ts)
 - [../../includes/FrontEnd/FrontEnd.php](../../includes/FrontEnd/FrontEnd.php)
 - [../../includes/Admin/Admin.php](../../includes/Admin/Admin.php)

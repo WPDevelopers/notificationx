@@ -11,6 +11,7 @@ import { releaseBarReserve, reservedBarId } from "./barReserve";
 import { loadAddonScripts, needsAddonScripts } from "./addons";
 import { isExitIntentPastEnd } from "./exitIntentEnd";
 import { isHiddenBySubmit } from "./submitRule";
+import { filterNotices } from "./displayFilter";
 
 const useNotificationX = (props: any) => {
 
@@ -231,6 +232,8 @@ const useNotificationX = (props: any) => {
         // Add-on scripts must register their filters before the first render.
         .then((response: any) => loadAddonScripts(response?.addon_scripts).then(() => response))
         .then(response => normalizeResponse(response))
+        // Add-ons drop notifications this visitor must not see (displayFilter.ts).
+        .then(response => filterNotices(response, props.config))
         .then((response: any) => {
             // Add Active Notices into State
             if (isMounted.current) {
