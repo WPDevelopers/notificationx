@@ -380,9 +380,11 @@ class REST {
     public function exit_intent_gutenberg_remove( $request ) {
         $gutenberg_id = absint( $request->get_param( 'gutenberg_id' ) );
         // NotificationX access (Role Management) can go to roles that may not
-        // delete other people's posts: only someone who may delete this
-        // design removes it.
-        if ( $gutenberg_id && ! current_user_can( 'delete_post', $gutenberg_id ) ) {
+        // delete other people's posts: a design is removed by its own author
+        // (the user who imported it; Import publishes it, and a Contributor
+        // may not delete published posts) or by someone who may delete it.
+        $own = $gutenberg_id && (int) get_post_field( 'post_author', $gutenberg_id ) === get_current_user_id();
+        if ( $gutenberg_id && ! $own && ! current_user_can( 'delete_post', $gutenberg_id ) ) {
             return new \WP_Error( 'nx_exit_intent_cannot_delete_design', __( 'You are not allowed to delete this design.', 'notificationx' ), array( 'status' => 403 ) );
         }
         return array(

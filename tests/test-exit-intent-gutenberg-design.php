@@ -259,6 +259,18 @@ class Test_Exit_Intent_Gutenberg_Design extends WP_UnitTestCase {
 		$this->assertNotNull( get_post( $design ), 'A role given NotificationX access cannot remove another user\'s design.' );
 	}
 
+	public function test_a_contributor_with_notificationx_access_removes_the_design_they_imported() {
+		$contributor = self::factory()->user->create( array( 'role' => 'contributor' ) );
+		( new WP_User( $contributor ) )->add_cap( 'edit_notificationx' );
+		wp_set_current_user( $contributor );
+		$import = $this->dispatch( '/notificationx/v1/exit-intent/gutenberg/import', array( 'theme_id' => 'theme-one' ) );
+		$design = (int) $import->get_data()['data']['context']['gutenberg_id'];
+		$this->assertSame( 'publish', get_post_status( $design ) );
+		$response = $this->dispatch( '/notificationx/v1/exit-intent/gutenberg/remove', array( 'gutenberg_id' => $design ) );
+		$this->assertTrue( $response->get_data()['success'] );
+		$this->assertNull( get_post( $design ) );
+	}
+
 	public function test_an_author_removes_their_own_design() {
 		$author = self::factory()->user->create( array( 'role' => 'author' ) );
 		( new WP_User( $author ) )->add_cap( 'edit_notificationx' );
