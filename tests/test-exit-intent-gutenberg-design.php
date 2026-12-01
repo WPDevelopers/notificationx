@@ -248,6 +248,27 @@ class Test_Exit_Intent_Gutenberg_Design extends WP_UnitTestCase {
 		$this->assertNotNull( get_post( $id ) );
 	}
 
+	public function test_remove_needs_permission_to_delete_that_design() {
+		$design      = self::factory()->post->create( array( 'post_type' => 'nx_exit_intent_eb', 'post_author' => $this->admin_id ) );
+		$contributor = self::factory()->user->create( array( 'role' => 'contributor' ) );
+		( new WP_User( $contributor ) )->add_cap( 'edit_notificationx' );
+		wp_set_current_user( $contributor );
+		$response = $this->dispatch( '/notificationx/v1/exit-intent/gutenberg/remove', array( 'gutenberg_id' => $design ) );
+		$this->assertSame( 403, $response->get_status() );
+		$this->assertSame( 'nx_exit_intent_cannot_delete_design', $response->get_data()['code'] );
+		$this->assertNotNull( get_post( $design ), 'A role given NotificationX access cannot remove another user\'s design.' );
+	}
+
+	public function test_an_author_removes_their_own_design() {
+		$author = self::factory()->user->create( array( 'role' => 'author' ) );
+		( new WP_User( $author ) )->add_cap( 'edit_notificationx' );
+		$design = self::factory()->post->create( array( 'post_type' => 'nx_exit_intent_eb', 'post_author' => $author ) );
+		wp_set_current_user( $author );
+		$response = $this->dispatch( '/notificationx/v1/exit-intent/gutenberg/remove', array( 'gutenberg_id' => $design ) );
+		$this->assertTrue( $response->get_data()['success'] );
+		$this->assertNull( get_post( $design ) );
+	}
+
 	public function test_remove_needs_edit_notificationx() {
 		$id = self::factory()->post->create( array( 'post_type' => 'nx_exit_intent_eb' ) );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );

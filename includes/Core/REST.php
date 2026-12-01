@@ -378,8 +378,15 @@ class REST {
      * @return array
      */
     public function exit_intent_gutenberg_remove( $request ) {
+        $gutenberg_id = absint( $request->get_param( 'gutenberg_id' ) );
+        // NotificationX access (Role Management) can go to roles that may not
+        // delete other people's posts: only someone who may delete this
+        // design removes it.
+        if ( $gutenberg_id && ! current_user_can( 'delete_post', $gutenberg_id ) ) {
+            return new \WP_Error( 'nx_exit_intent_cannot_delete_design', __( 'You are not allowed to delete this design.', 'notificationx' ), array( 'status' => 403 ) );
+        }
         return array(
-            'success' => GutenbergDesign::get_instance()->remove( $request->get_param( 'gutenberg_id' ) ),
+            'success' => GutenbergDesign::get_instance()->remove( $gutenberg_id ),
         );
     }
 
