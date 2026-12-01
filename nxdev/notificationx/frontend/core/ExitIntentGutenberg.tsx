@@ -16,7 +16,8 @@ import { loadAssets } from './LoadAssets';
  * - A dialog: role="dialog", aria-modal, labelled; focus moves in on open and
  *   back on close; Tab stays inside; Escape closes.
  * - A link to `#nx-close` inside the design closes the popup like the ×.
- * - The wheel scrolls a long design inside the popup and never the page behind.
+ * - The wheel scrolls a long design inside the popup and never the page behind;
+ *   a scroll box or textarea inside the design scrolls itself.
  * - Width and corner radius come from the design's outer Group block.
  * - The text uses the page's font (pageFontFamily), as in the block editor,
  *   not the Open Sans the notification cards use.
@@ -44,6 +45,29 @@ export const pageFontFamily = (): string => {
     } catch ( e ) {
         return '';
     }
+};
+
+/**
+ * Whether an element inside the design (between `from` and `stop`, not `stop`
+ * itself) can still scroll in the wheel's direction: a scroll box, a long
+ * textarea, a wide table. The popup then lets the browser scroll it, instead
+ * of scrolling the whole design.
+ */
+export const scrollsItself = ( from: EventTarget | null, stop: Element | null, dx: number, dy: number ): boolean => {
+    for ( let el = from as HTMLElement | null; el && el !== stop; el = el.parentElement ) {
+        if ( el.nodeType !== 1 ) continue;
+        const style = window.getComputedStyle( el );
+        const textarea = el.tagName === 'TEXTAREA';
+        if ( dy ) {
+            const scrollable = ( textarea || style.overflowY === 'auto' || style.overflowY === 'scroll' ) && el.scrollHeight > el.clientHeight;
+            if ( scrollable && ( dy < 0 ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1 ) ) return true;
+        }
+        if ( dx ) {
+            const scrollable = ( textarea || style.overflowX === 'auto' || style.overflowX === 'scroll' ) && el.scrollWidth > el.clientWidth;
+            if ( scrollable && ( dx < 0 ? el.scrollLeft > 0 : el.scrollLeft + el.clientWidth < el.scrollWidth - 1 ) ) return true;
+        }
+    }
+    return false;
 };
 
 export const blockAssetsOnPage = ( gutenbergId: any ): boolean => {
@@ -157,6 +181,9 @@ const ExitIntentGutenberg = ( { settings: s, showClose, closeStyle, overlayClass
             if ( e.ctrlKey ) return; // pinch-zoom
             const body = bodyRef.current;
             const inBody = !! body && body.contains( e.target as Node );
+            // A box inside the design that can still scroll this way scrolls
+            // itself (review): the browser does it, and stops at its end.
+            if ( inBody && scrollsItself( e.target, body, e.deltaX, e.deltaY ) ) return;
             const max = body ? body.scrollHeight - body.clientHeight : 0;
             const step = e.deltaMode === 1 ? 16 : e.deltaMode === 2 && body ? body.clientHeight : 1;
             const scroll = () => {

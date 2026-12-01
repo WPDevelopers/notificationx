@@ -277,6 +277,62 @@ describe( 'Wheel', () => {
 		expect( body.scrollTop ).toBe( 300 );
 	} );
 
+	describe( 'a scroll box inside the design scrolls itself (review)', () => {
+		const box = ( tag = 'div', style = 'overflow-y:auto' ) => {
+			const body = dialog().querySelector( '.nx-exit-intent-gutenberg-body' );
+			sizes( body, 1300, 860 );
+			const el = document.createElement( tag );
+			el.setAttribute( 'style', style );
+			const inner = document.createElement( 'span' );
+			el.appendChild( inner );
+			body.appendChild( el );
+			return { body, el, inner };
+		};
+
+		it( 'a box that can still scroll down gets the wheel; the design stays put', () => {
+			render();
+			const { body, el, inner } = box();
+			sizes( el, 600, 200 );
+			const e = wheel( inner, 100 );
+			expect( e.defaultPrevented ).toBe( false );
+			expect( body.scrollTop ).toBe( 0 );
+		} );
+
+		it( 'at its end, the wheel goes back to scrolling the design', () => {
+			render();
+			const { body, el } = box();
+			sizes( el, 600, 200 );
+			el.scrollTop = 400;
+			expect( wheel( el, 100 ).defaultPrevented ).toBe( true );
+			expect( body.scrollTop ).toBe( 100 );
+			el.scrollTop = 0;
+			expect( wheel( el, -100 ).defaultPrevented ).toBe( true );
+		} );
+
+		it( 'a long textarea scrolls itself', () => {
+			render();
+			const { el } = box( 'textarea', '' );
+			sizes( el, 500, 100 );
+			expect( wheel( el, 50 ).defaultPrevented ).toBe( false );
+		} );
+
+		it( 'a wide box scrolls sideways', () => {
+			render();
+			const { el } = box( 'div', 'overflow-x:auto' );
+			Object.defineProperty( el, 'scrollWidth', { configurable: true, value: 900 } );
+			Object.defineProperty( el, 'clientWidth', { configurable: true, value: 300 } );
+			expect( wheel( el, 0, { deltaX: 80 } ).defaultPrevented ).toBe( false );
+		} );
+
+		it( 'a box without overflow is not a scroll box', () => {
+			render();
+			const { body, el } = box( 'div', '' );
+			sizes( el, 600, 200 );
+			expect( wheel( el, 100 ).defaultPrevented ).toBe( true );
+			expect( body.scrollTop ).toBe( 100 );
+		} );
+	} );
+
 	it( 'leaves pinch-zoom alone', () => {
 		render();
 		expect( wheel( dialog(), 100, { ctrlKey: true } ).defaultPrevented ).toBe( false );
