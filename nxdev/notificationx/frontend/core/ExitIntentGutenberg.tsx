@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { __ } from '@wordpress/i18n';
 import { loadAssets } from './LoadAssets';
 
@@ -13,7 +13,8 @@ import { loadAssets } from './LoadAssets';
  *   Otherwise (cached page, builder preview, share link) they are copied from
  *   the design's permalink first, and the popup stays hidden until then (8 s at
  *   most), so it never shows unstyled. Same fallback as the Gutenberg bar.
- * - A dialog: role="dialog", aria-modal, labelled; focus moves in on open and
+ * - A dialog: role="dialog", aria-modal, labelled by the design's first
+ *   heading (designLabel), else "Popup"; focus moves in on open and
  *   back on close; Tab stays inside; Escape closes.
  * - A link to `#nx-close` inside the design closes the popup like the ×.
  * - The wheel scrolls a long design inside the popup and never the page behind;
@@ -68,6 +69,23 @@ export const scrollsItself = ( from: EventTarget | null, stop: Element | null, d
         }
     }
     return false;
+};
+
+/**
+ * The dialog's accessible name: the design's first heading, as visitors see
+ * it. Never the campaign title, which is the admin's internal name ("GB
+ * coupon"). Parsed with DOMParser, so nothing in the design loads or runs.
+ * Empty when the design has no heading.
+ */
+export const designLabel = ( html: any ): string => {
+    if ( ! html || typeof html !== 'string' || typeof DOMParser === 'undefined' ) return '';
+    try {
+        const doc = new DOMParser().parseFromString( html, 'text/html' );
+        const heading = doc.querySelector( 'h1, h2, h3, h4, h5, h6' );
+        return heading ? ( heading.textContent || '' ).replace( /\s+/g, ' ' ).trim().slice( 0, 150 ) : '';
+    } catch ( e ) {
+        return '';
+    }
 };
 
 export const blockAssetsOnPage = ( gutenbergId: any ): boolean => {
@@ -216,6 +234,7 @@ const ExitIntentGutenberg = ( { settings: s, showClose, closeStyle, overlayClass
         }
     };
 
+    const label = useMemo( () => designLabel( s.gutenberg_html ), [ s.gutenberg_html ] );
     const layout = s.gutenberg_layout || {};
     const wrapStyle: React.CSSProperties = {};
     if ( layout.width ) ( wrapStyle as any )[ '--nx-exit-width' ] = layout.width;
@@ -242,7 +261,7 @@ const ExitIntentGutenberg = ( { settings: s, showClose, closeStyle, overlayClass
                 style={ wrapStyle }
                 role="dialog"
                 aria-modal="true"
-                aria-label={ s.title || __( 'Popup', 'notificationx' ) }
+                aria-label={ label || __( 'Popup', 'notificationx' ) }
                 tabIndex={ -1 }
                 aria-busy={ ready ? undefined : true }
             >

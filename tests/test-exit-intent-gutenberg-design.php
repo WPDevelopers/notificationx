@@ -124,6 +124,12 @@ class Test_Exit_Intent_Gutenberg_Design extends WP_UnitTestCase {
 		}
 	}
 
+	public function test_free_shipping_continue_shopping_closes_the_popup() {
+		$seed = GutenbergDesign::read_seed( 'theme-four' );
+		$this->assertMatchesRegularExpression( '#<a [^>]*href="\#nx-close"[^>]*>Continue shopping</a>#', $seed['content'] );
+		$this->assertMatchesRegularExpression( '#<a [^>]*href="\#"[^>]*>View cart</a>#', $seed['content'], 'View cart is left for the admin to link.' );
+	}
+
 	/**
 	 * @dataProvider seed_provider
 	 */

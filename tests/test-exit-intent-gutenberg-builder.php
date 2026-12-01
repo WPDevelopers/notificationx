@@ -136,6 +136,7 @@ class Test_Exit_Intent_Gutenberg_Builder extends WP_UnitTestCase {
 		$this->assertSame( '/notificationx/v1/exit-intent/gutenberg/import', $import['ajax']['api'] );
 		$this->assertSame( array( 'theme_id' => '@gutenberg_exit_theme' ), $import['ajax']['data'] );
 		$this->assertArrayNotHasKey( 'hideSwal', $import['ajax'], 'A failed import must show its message.' );
+		$this->assertSame( 'Importing…', $import['text']['loading'], 'One ellipsis character, as elsewhere in the builder.' );
 		$this->assertSame( 'display_tab', $modal['confirm_button']['fields'][1]['trigger'][0]['action']['config.active'] );
 
 		$options = $modal['body']['fields']['themes']['options'];

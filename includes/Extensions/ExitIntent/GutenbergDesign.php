@@ -776,7 +776,7 @@ class GutenbergDesign {
                         'text'    => [
                             'normal'  => __( 'Import', 'notificationx' ),
                             'saved'   => __( 'Import', 'notificationx' ),
-                            'loading' => __( 'Importing...', 'notificationx' ),
+                            'loading' => __( 'Importing…', 'notificationx' ),
                         ],
                         // No hideSwal: a failed import shows its message.
                         'ajax'    => [

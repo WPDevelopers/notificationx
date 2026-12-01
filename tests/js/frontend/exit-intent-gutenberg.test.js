@@ -91,7 +91,7 @@ describe( 'Gutenberg Exit Intent popup', () => {
 		const d = dialog();
 		expect( d.getAttribute( 'role' ) ).toBe( 'dialog' );
 		expect( d.getAttribute( 'aria-modal' ) ).toBe( 'true' );
-		expect( d.getAttribute( 'aria-label' ) ).toBe( 'Coupon popup' );
+		expect( d.getAttribute( 'aria-label' ) ).toBe( 'Wait! Here’s 10% off' );
 		expect( d.style.getPropertyValue( '--nx-exit-width' ) ).toBe( '520px' );
 		expect( d.style.getPropertyValue( '--nx-exit-radius' ) ).toBe( '16px' );
 		expect( d.querySelector( '.nx-exit-intent-gutenberg-body h2' ).textContent ).toBe( 'Wait! Here’s 10% off' );
@@ -99,6 +99,16 @@ describe( 'Gutenberg Exit Intent popup', () => {
 		const close = d.querySelector( 'button.nx-exit-intent-close' );
 		expect( close.getAttribute( 'type' ) ).toBe( 'button' );
 		expect( close.getAttribute( 'aria-label' ) ).toBe( 'Close' );
+	} );
+
+	it( 'screen readers hear the design\'s first heading, never the campaign\'s internal name (review)', () => {
+		render( { title: 'GB coupon', gutenberg_html: '<div class="wp-block-group"><p>Intro</p><h3>  Free\n shipping today </h3><h2>Later</h2></div>' } );
+		expect( dialog().getAttribute( 'aria-label' ) ).toBe( 'Free shipping today' );
+	} );
+
+	it( 'a design without a heading is labelled "Popup"', () => {
+		render( { title: 'GB coupon', gutenberg_html: '<div class="wp-block-group"><p>Only text</p></div>' } );
+		expect( dialog().getAttribute( 'aria-label' ) ).toBe( 'Popup' );
 	} );
 
 	it( 'the design uses the page\'s font, as in the block editor (review 3)', () => {
