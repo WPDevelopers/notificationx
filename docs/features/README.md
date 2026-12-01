@@ -17,3 +17,4 @@ Deep dives on specific NotificationX product features — the cross-cutting flow
 | [deactivation-feedback-form.md](deactivation-feedback-form.md) | The "Sorry to see you go" dialog on the Plugins screen: markup, stacking above the admin menu and admin bar, shared ids with other WPDeveloper plugins, fix history. |
 | [builder-preview.md](builder-preview.md) | The builder Preview popup: page picker, open in new tab, the add-on toolbar slot, trusted server-side settings, preview analytics. |
 | [why-not-showing.md](why-not-showing.md) | "Why isn't it showing?" in the All NotificationX row menu: the checks, their levels and fix links, the admin's own browser check, the REST route and the add-on filter. |
+| [click-open-popup.md](click-open-popup.md) | Click-open popup: an Announcement opens on a visitor's click (When to Open, Click Target, `#nx-popup-<id>` links), even if closed before; keyboard, focus, Show On. |
