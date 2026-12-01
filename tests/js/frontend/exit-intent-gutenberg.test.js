@@ -101,6 +101,21 @@ describe( 'Gutenberg Exit Intent popup', () => {
 		expect( close.getAttribute( 'aria-label' ) ).toBe( 'Close' );
 	} );
 
+	it( 'the design uses the page\'s font, as in the block editor (review 3)', () => {
+		document.body.style.fontFamily = 'Manrope, sans-serif';
+		try {
+			render();
+			expect( dialog().style.getPropertyValue( '--nx-exit-font' ) ).toBe( 'Manrope, sans-serif' );
+		} finally {
+			document.body.style.fontFamily = '';
+		}
+	} );
+
+	it( 'without a page font, no font is set (the stylesheet falls back to inherit)', () => {
+		render();
+		expect( dialog().style.getPropertyValue( '--nx-exit-font' ) ).toBe( '' );
+	} );
+
 	it( 'moves focus to the close button and gives it back on close', () => {
 		render();
 		expect( document.activeElement ).toBe( dialog().querySelector( '.nx-exit-intent-close' ) );

@@ -59,6 +59,10 @@ describe.each( [ 'frontend.css', 'crossSite.css' ] )( '%s', ( file ) => {
 		expect( body ).toContain( 'border-radius:var(--nx-exit-radius,0)' );
 	} );
 
+	it( 'the design\'s text uses the page font, not the cards\' Open Sans (review 3)', () => {
+		expect( decls( all, '.nx-exit-intent-gutenberg .nx-exit-intent-gutenberg-body' ) ).toContain( 'font-family:var(--nx-exit-font,inherit)' );
+	} );
+
 	it( 'the × uses logical properties, so it moves to the left in RTL', () => {
 		const close = decls( all, '.nx-exit-intent-gutenberg .nx-exit-intent-close' );
 		expect( close ).toContain( 'inset-inline-end:-16px' );

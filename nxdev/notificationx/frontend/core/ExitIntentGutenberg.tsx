@@ -18,6 +18,8 @@ import { loadAssets } from './LoadAssets';
  * - A link to `#nx-close` inside the design closes the popup like the ×.
  * - The wheel scrolls a long design inside the popup and never the page behind.
  * - Width and corner radius come from the design's outer Group block.
+ * - The text uses the page's font (pageFontFamily), as in the block editor,
+ *   not the Open Sans the notification cards use.
  * - Show / Hide animations (exitIntentMotion.ts): the card and backdrop
  *   classes go on only once the design is shown, so an entrance never plays
  *   while the popup waits for its assets.
@@ -26,6 +28,23 @@ import { loadAssets } from './LoadAssets';
  */
 
 export const ASSETS_TIMEOUT = 8000;
+
+/**
+ * The page's own text font: what the block editor shows the design in.
+ *
+ * The popup renders inside `#notificationx-frontend`, which sets Open Sans for
+ * the cards, so without this the design's text would not use the theme's font.
+ * Block themes and classic themes both set it on `body`. Fonts picked in the
+ * design itself (Typography settings) are on the blocks and still win.
+ */
+export const pageFontFamily = (): string => {
+    if ( typeof window === 'undefined' || typeof document === 'undefined' || ! document.body ) return '';
+    try {
+        return ( window.getComputedStyle( document.body ).fontFamily || '' ).trim();
+    } catch ( e ) {
+        return '';
+    }
+};
 
 export const blockAssetsOnPage = ( gutenbergId: any ): boolean => {
     const id = parseInt( gutenbergId, 10 );
@@ -48,6 +67,12 @@ type Props = {
 
 const ExitIntentGutenberg = ( { settings: s, showClose, closeStyle, overlayClass, backdropClass = '', cardClass = '', cardStyle, onShown, onClose }: Props ) => {
     const [ ready, setReady ] = useState( () => ! s.gutenberg_url || blockAssetsOnPage( s.gutenberg_id ) );
+    // Read once the popup shows, after the design's block assets (which may
+    // bring the theme's global styles) are on the page.
+    const [ font, setFont ] = useState( '' );
+    useEffect( () => {
+        if ( ready ) setFont( pageFontFamily() );
+    }, [ ready ] );
     const dialogRef = useRef<HTMLDivElement | null>( null );
     const bodyRef = useRef<HTMLDivElement | null>( null );
     const closeRef = useRef( onClose );
@@ -168,6 +193,7 @@ const ExitIntentGutenberg = ( { settings: s, showClose, closeStyle, overlayClass
     const wrapStyle: React.CSSProperties = {};
     if ( layout.width ) ( wrapStyle as any )[ '--nx-exit-width' ] = layout.width;
     if ( layout.radius ) ( wrapStyle as any )[ '--nx-exit-radius' ] = layout.radius;
+    if ( font ) ( wrapStyle as any )[ '--nx-exit-font' ] = font;
     if ( ! ready ) wrapStyle.visibility = 'hidden';
     if ( ready && cardStyle ) Object.assign( wrapStyle, cardStyle );
 

@@ -711,6 +711,9 @@
     outline: none;
 
     .nx-exit-intent-gutenberg-body {
+        // The page's font, as in the block editor (set by ExitIntentGutenberg.tsx);
+        // the container's Open Sans is for the notification cards.
+        font-family: var(--nx-exit-font, inherit);
         // Long designs scroll inside the popup instead of being cut off.
         max-height: calc(100vh - 32px);
         max-height: calc(100dvh - 32px);
