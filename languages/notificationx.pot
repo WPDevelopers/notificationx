@@ -11783,3 +11783,9 @@ msgstr ""
 #: assets/admin/js/admin.js:1
 msgid "These checks only read settings; nothing is changed."
 msgstr ""
+
+#. translators: %s: Plugins screen URL.
+#: includes/Extensions/PressBar/PressBar.php:2270
+#, php-format
+msgid "Essential Blocks could not be activated. Activate it from <a href=\"%s\" target=\"_blank\">Plugins</a>, then pick this design again."
+msgstr ""

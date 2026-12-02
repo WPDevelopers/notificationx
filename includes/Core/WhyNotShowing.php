@@ -450,7 +450,7 @@ class WhyNotShowing {
         }
 
         global $wpdb;
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- A count and a date, read-only, admin-only.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- A count and a date, read-only, admin-only; the table name is ours, nx_id is bound with %d.
         $row   = $wpdb->get_row( $wpdb->prepare( 'SELECT COUNT(*) AS total, MAX(created_at) AS newest FROM ' . Database::$table_entries . ' WHERE nx_id = %d', (int) $post['nx_id'] ), ARRAY_A );
         $total = (int) ( $row['total'] ?? 0 );
         $fix   = self::builder_fix( $post, 'source_tab', __( 'Check the source', 'notificationx' ) );
@@ -723,7 +723,15 @@ class WhyNotShowing {
      */
     public function check_slot( $post ) {
         // Inline notifications sit in the page's content, not in a corner.
-        if ( in_array( $post['source'] ?? '', [ 'gdpr_notification', 'flashing_tab' ], true ) || $this->is_inline( $post ) ) {
+        /**
+         * Sources that never sit in a corner, so they take no turns there
+         * (for example NotificationX Pro's Order Soon, inside the product page).
+         *
+         * @since 3.4.1
+         * @param string[] $sources Source ids.
+         */
+        $not_in_corner = (array) apply_filters( 'nx_why_not_showing_not_in_corner', [ 'gdpr_notification', 'flashing_tab' ] );
+        if ( in_array( $post['source'] ?? '', $not_in_corner, true ) || $this->is_inline( $post ) ) {
             return [];
         }
         $id       = (int) $post['nx_id'];
@@ -731,7 +739,7 @@ class WhyNotShowing {
         $queue    = ! empty( $post['global_queue'] );
         $others   = [];
         foreach ( PostType::get_instance()->get_posts( [ 'enabled' => true ] ) as $other ) {
-            if ( (int) $other['nx_id'] === $id || in_array( $other['source'] ?? '', [ 'gdpr_notification', 'flashing_tab' ], true ) || $this->is_inline( $other ) ) {
+            if ( (int) $other['nx_id'] === $id || in_array( $other['source'] ?? '', $not_in_corner, true ) || $this->is_inline( $other ) ) {
                 continue;
             }
             $same = $queue ? ! empty( $other['global_queue'] ) : ( empty( $other['global_queue'] ) && '' !== $position && ( $other['position'] ?? '' ) === $position && $this->is_bar( $other ) === $this->is_bar( $post ) );
