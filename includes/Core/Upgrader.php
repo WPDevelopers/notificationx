@@ -25,11 +25,31 @@ class Upgrader {
     protected $database;
 
     /**
+     * Option holding the newest plugin version that has run on this site.
+     *
+     * Written only when the running version is newer than the stored one.
+     * While an update is being rolled out, servers with the old and the new
+     * version share one database; a marker that every version overwrites with
+     * its own number never settles, and each write re-ran the upgrade steps
+     * on the next request of the other side (NotificationX Pro issue #80).
+     */
+    const VERSION_OPTION = 'nx_free_installed_version';
+
+    /**
+     * The marker of the versions before VERSION_OPTION existed. They overwrite
+     * it with their own number whenever it differs, so this code must leave it
+     * alone: it is read to seed VERSION_OPTION and written only when missing.
+     */
+    const LEGACY_VERSION_OPTION = 'nx_free_version';
+
+    /**
      * Initially Invoked when initialized.
      */
     public function __construct() {
         $this->database  = Database::get_instance();
-        $nx_free_version = $this->database->get_option('nx_free_version');
+        $stored_version  = $this->database->get_option( self::VERSION_OPTION );
+        // A site updated from a version without VERSION_OPTION has only the legacy marker.
+        $nx_free_version = $stored_version ? $stored_version : $this->database->get_option( self::LEGACY_VERSION_OPTION );
         $nx_db_version   = $this->database->get_option('nx_db_version');
 
         // Backward compatibility: installs that already ran NotificationX
@@ -54,7 +74,9 @@ class Upgrader {
         }
 
         $_is_table_created = false;
-        if ($nx_db_version === false || $nx_db_version != Database::$version) {
+        // Only for an older schema: a server still on the previous plugin
+        // version must not run this again because a newer one already did.
+        if ($nx_db_version === false || version_compare( $nx_db_version, Database::$version, '<' )) {
             try {
                 Database::get_instance()->Create_DB();
                 $this->database->update_option('nx_db_version', Database::$version, 'no');
@@ -73,20 +95,25 @@ class Upgrader {
                 // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- deliberate failure logging, not debug output.
                 error_log('NX: Migration Failed');
             }
-            $this->database->update_option( 'nx_free_version', NOTIFICATIONX_VERSION, 'no' );
+            $this->record_version();
+            $stored_version = NOTIFICATIONX_VERSION;
         } elseif(!$nx_free_version && $_is_table_created ){
-            $this->database->update_option( 'nx_free_version', NOTIFICATIONX_VERSION, 'no' );
+            $this->record_version();
+            $stored_version = NOTIFICATIONX_VERSION;
         }
         if ( version_compare($nx_free_version, '2.8.0', '<=') ) {
             $this->migrate_for_donation();
         }
-        if ($nx_free_version !== NOTIFICATIONX_VERSION) {
+        if ( ! $stored_version || version_compare( $stored_version, NOTIFICATIONX_VERSION, '<' ) ) {
             // The onboarding Setup Wizard is only launched for new users on fresh
             // activation (handled by the activation redirect in NotificationX.php).
             // Existing users updating the plugin should NOT be sent through the
             // wizard again, so we only bump the stored version here.
-            $this->database->update_option( 'nx_free_version', NOTIFICATIONX_VERSION, 'no' );
-            $this->clear_transient();
+            //
+            // Never on a newer stored version (see VERSION_OPTION). The builder
+            // cache is not cleared here: its key holds the plugin version, so
+            // the new version does not read what the old one cached.
+            $this->record_version();
         }
 
         // Decide the corner spacing default once. Only a fresh install (no stored
@@ -101,8 +128,30 @@ class Upgrader {
         }
     }
 
+    /**
+     * Store the running version as the newest that has run on this site.
+     *
+     * @return void
+     */
+    protected function record_version() {
+        $this->database->update_option( self::VERSION_OPTION, NOTIFICATIONX_VERSION, 'no' );
+        // After a downgrade, a site without the legacy marker would look like
+        // a first install to the older version. Add it once; an existing value
+        // belongs to the versions that still write it.
+        if ( ! $this->database->get_option( self::LEGACY_VERSION_OPTION ) ) {
+            $this->database->update_option( self::LEGACY_VERSION_OPTION, NOTIFICATIONX_VERSION, 'no' );
+        }
+    }
+
+    /**
+     * Clear the cached builder fields and the field list derived from them.
+     * NotificationX::clear_builder_cache() does the work, through the action
+     * delete_transient() fires for this name.
+     *
+     * @return void
+     */
     public function clear_transient(){
-        delete_transient('nx_builder_fields');
+        delete_transient( NotificationX::BUILDER_FIELDS_TRANSIENT );
     }
 
     public function migrate_for_donation() {
