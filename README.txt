@@ -227,7 +227,7 @@ Yes. Your data is legally safe and we guarantee to not make use of your data und
 
 == Changelog ==
 
-= 3.4.1 - 01/12/2026 =
+= 3.4.1 - 02/12/2026 =
 Added: Notification health check.
 Added: Click to open Announcement popup.
 Improved: Essential Blocks installation.
