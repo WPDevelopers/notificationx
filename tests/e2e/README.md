@@ -43,6 +43,8 @@ For each scenario in [scenarios.php](scenarios.php), once with each bundle:
 
 Off-site requests (analytics, fonts, CDNs) are logged but aborted, so timing and rendering are deterministic.
 
+Each run waits 9 seconds after load, then until the scenario's notification is in the page and its web fonts have loaded, before it reads the DOM and takes the screenshot. A popup shows about 9 seconds after load, so a fixed wait alone caught it half-rendered.
+
 The exit code is 1 if any scenario differs. When a difference is intended (for example a CSS fix), review the PNGs and HTML dumps in `tests/e2e/out/` (git-ignored) by hand.
 
 ## Adding a scenario

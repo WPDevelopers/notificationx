@@ -50,6 +50,11 @@ const OUT = path.join( __dirname, 'out' );
 const PAGE_URL = `${ SITE_URL }/?nx-e2e=1`;
 const SITE_HOST = new URL( SITE_URL ).host;
 const WAIT_MS = 9000; // Notifications default to a 5 s delay, plus the preview round-trip.
+// What a scenario shows. The run waits for one of these after WAIT_MS, and
+// records when each first appeared.
+const SHOWN = [ '.nx-gdpr', '.notification-item', '.nx-bar', '.nx-popup-overlay' ];
+const SHOWN_TIMEOUT_MS = 15000;
+const SETTLE_MS = 500; // Fonts are in and the frozen animations have painted.
 
 // Button to click after the notification appears, per scenario.
 const ACTIONS = {
@@ -141,11 +146,11 @@ async function render( browser, auth, scenario, name, bundle, variant ) {
 		return req.continue();
 	} );
 
-	await page.evaluateOnNewDocument( ( css ) => {
+	await page.evaluateOnNewDocument( ( css, selectors ) => {
 		window.__nxFirstSeen = {};
 		const t0 = performance.now();
 		const watch = () => {
-			for ( const sel of [ '.nx-gdpr', '.notification-item', '.nx-bar', '.nx-popup-overlay' ] ) {
+			for ( const sel of selectors ) {
 				if ( ! window.__nxFirstSeen[ sel ] && document.querySelector( sel ) ) {
 					window.__nxFirstSeen[ sel ] = Math.round( performance.now() - t0 );
 				}
@@ -158,10 +163,16 @@ async function render( browser, auth, scenario, name, bundle, variant ) {
 			style.textContent = css;
 			document.head.appendChild( style );
 		} );
-	}, FREEZE_CSS );
+	}, FREEZE_CSS, SHOWN );
 
 	await page.goto( PAGE_URL, { waitUntil: 'load', timeout: 60000 } );
 	await new Promise( ( r ) => setTimeout( r, WAIT_MS ) );
+	// A popup shows about 9 s after load, right when the fixed wait ends. Without
+	// the next three steps the DOM dump was sometimes taken before it appeared
+	// and the screenshot after it, with its web font still loading.
+	await page.waitForSelector( SHOWN.join( ', ' ), { timeout: SHOWN_TIMEOUT_MS } ).catch( () => {} );
+	await page.evaluate( () => document.fonts.ready.then( () => true ) );
+	await new Promise( ( r ) => setTimeout( r, SETTLE_MS ) );
 
 	let clicked = null;
 	if ( ACTIONS[ name ] ) {

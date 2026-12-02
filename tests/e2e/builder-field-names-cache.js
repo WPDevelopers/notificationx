@@ -75,7 +75,7 @@ const notice = () =>
 // Field defaults that hold the time the builder fields were built ("in 7
 // days"). A notification with no stored value gets the default, so these
 // change whenever the fields are rebuilt, with or without this change.
-const BUILD_TIME_DEFAULTS = [ 'expire_time', 'countdown_start_date', 'countdown_end_date' ];
+const BUILD_TIME_DEFAULTS = [ 'expire_time', 'countdown_start_date', 'countdown_end_date', 'exit_intent_countdown_end' ];
 
 /** The response without the build-time defaults. */
 const withoutBuildTime = ( body ) =>
