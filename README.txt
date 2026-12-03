@@ -228,9 +228,9 @@ Yes. Your data is legally safe and we guarantee to not make use of your data und
 == Changelog ==
 
 = 3.4.1 - 03/12/2026 =
-Added: Notification health check.
+Added: Option to Check Notification's health.
 Added: Click to open Announcement popup.
-Improved: Essential Blocks installation.
+Improved: Essential Blocks installation Process.
 Few minor bug fixes and improvements.
 
 = 3.4.0 - 24/11/2026 =
