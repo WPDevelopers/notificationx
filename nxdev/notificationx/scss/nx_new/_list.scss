@@ -293,26 +293,12 @@ $nx-list-check: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'
             thead tr > td:first-child,
             tbody tr > td:first-child {
                 display: table-cell;
-                width: 20px !important;
                 padding-right: 0;
                 padding-left: 20px;
             }
 
-            // Narrower fixed columns than the Dashboard: the checkbox column
-            // takes room, and the title needs space at 1280px.
-            thead tr > td {
-                &:nth-child(4) { width: 60px !important; }
-                &:nth-child(5) { width: 124px !important; }
-                &:nth-child(6) { width: 90px !important; }
-                &:nth-child(7) { width: 150px !important; }
-                &:nth-child(8) { width: 56px !important; }
-            }
-
-            @media screen and (max-width: 1100px) {
-                thead tr > td:nth-child(3),
-                tbody tr > td:nth-child(3) {
-                    display: none;
-                }
+            thead tr > td.nx-col-select {
+                width: 20px !important;
             }
 
             thead tr > td:last-child,

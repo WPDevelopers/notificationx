@@ -81,14 +81,12 @@ const Integration = ({props, context, onTotalsChange}: { props: any; context: an
                 <Fragment>
                   <thead>
                     <tr>
-                      <td className="nx-dash-table__select"></td>
-                      <td>{__("NotificationX Title", 'notificationx')}</td>
-                      <td>{__("Preview", 'notificationx')}</td>
-                      <td>{__("Status", 'notificationx')}</td>
-                      <td>{__("Type", 'notificationx')}</td>
-                      <td>{__("Stats", 'notificationx')}</td>
-                      <td>{__("Date", 'notificationx')}</td>
-                      <td>{__("Action", 'notificationx')}</td>
+                      <td className="nx-col-select nx-dash-table__select"></td>
+                      <td className="nx-col-preview">{__("Preview", 'notificationx')}</td>
+                      <td className="nx-col-title">{__("NotificationX Title", 'notificationx')}</td>
+                      <td className="nx-col-stats">{__("Stats", 'notificationx')}</td>
+                      <td className="nx-col-status">{__("Status", 'notificationx')}</td>
+                      <td className="nx-col-action">{__("Action", 'notificationx')}</td>
                     </tr>
                   </thead>
                   <tbody>

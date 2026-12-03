@@ -5,7 +5,7 @@ import nxHelper, { getAlert, permissionAlert, proAlert } from "../core/functions
 import nxToast from "../core/ToasterMsg";
 import { getIn } from 'quickbuilder';
 import { sprintf, __ } from "@wordpress/i18n";
-import { ThemePreview } from "../components";
+import NxIcon from "../components/NxIcon";
 // @ts-ignore
 import {
     __experimentalGetSettings,
@@ -115,100 +115,141 @@ const SingleNotificationX = ({
     //     setChecked(_checked);
     // }, [_checked])
 
+    const isOn = item.enabled === true || !!Number(item.enabled);
+    const isScheduled = isInTheFuture(updated_at.format());
+    const fullDate = date(settings?.formats?.datetime, updated_at, undefined);
+    const editLink = { pathname: '/admin.php', search: `?page=nx-edit&id=${id}` };
+    const isPopup = item?.source === 'popup_notification';
+
     return (
         <tr
             className={classNames({
                 disabled: disabled,
             })}
         >
-            <td>
+            <td className="nx-col-select">
                 <div className="nx-item-selector">
                     <input type="checkbox" name={`check-${id}`} id={`check-${id}`} checked={checked || false} onChange={onChecked} />
                 </div>
             </td>
-            <td>
-                <div className="nx-admin-title">
-                    <strong>
-                    <Link to={{
-                            pathname: '/admin.php',
-                            search: `?page=nx-edit&id=${id}`,
-                        }}>{title || id}</Link>
-                    </strong>
+            <td className="nx-col-preview">
+                <Link className="nx-row-preview" to={editLink} tabIndex={-1} aria-hidden="true">
+                    {item?.preview
+                        ? <img src={item.preview} alt="" />
+                        : <NxIcon name="bell" size={22} />}
+                </Link>
+            </td>
+            <td className="nx-col-title">
+                <div className="nx-row-name">
+                    <div className="nx-admin-title">
+                        <strong>
+                            <Link to={editLink}>{title || id}</Link>
+                        </strong>
+                    </div>
+                    <span className="nx-admin-type" title={item?.source_label}>
+                        {item?.type_label || item?.source_label || item.type}
+                    </span>
+                    <div className="nx-admin-date" title={fullDate}>
+                        <NxIcon name="clock" size={13} strokeWidth={2} />
+                        <span>
+                            {isScheduled
+                                // translators: %s: date and time the notification is scheduled for.
+                                ? sprintf(__("Scheduled for %s", "notificationx"), fullDate)
+                                // translators: %s: how long ago the notification was published, e.g. "3 hours ago".
+                                : sprintf(__("Published %s", "notificationx"), updated_at.fromNow())}
+                        </span>
+                    </div>
                 </div>
             </td>
-            <td>
-                <ThemePreview name={item.themes} preview={item?.preview} />
-            </td>
-            <td>
-                <Toggle
-                    id={id}
-                    name="_nx_meta_active_check"
-                    value={item.enabled}
-                    source={item.source}
-                    onChange={toggleStatus}
-                />
-            </td>
-            <td>
-                <div className="nx-admin-type" title={item?.source_label}>
-                    {item?.type_label || item?.source_label || item.type}
-                </div>
-            </td>
-            <td>
+            <td className="nx-col-stats">
                 <div className="nx-admin-stats">
-                    {item?.source != 'popup_notification' && (
+                    {!isPopup && (
                         <>
-                             <NavLink
-                                title={sprintf(__("%s clicks", "notificationx"), (item?.clicks || 0))}
+                            <NavLink
+                                className="nx-row-stat"
+                                // translators: %s: Number of views for a Notification Alert.
+                                title={sprintf(__("%s views", "notificationx"), (item?.views || 0))}
                                 to={{
                                     pathname: '/admin.php',
                                     search  : "?page=nx-analytics&comparison=views&nx=" + id,
                                 }}>
-                                    {/* translators: %d: Number of views for a Notification Alert. */}
-                                    {sprintf(__("%s views", "notificationx"), (item?.views || 0))}
+                                <span className="nx-row-stat__icon is-views"><NxIcon name="eye" size={14} strokeWidth={2} /></span>
+                                <span className="nx-row-stat__body">
+                                    <b>{item?.views || 0}</b>
+                                    <span>{__("Views", "notificationx")}</span>
+                                </span>
                             </NavLink>
-                        </>
-                    )}
-                    {item?.source === 'popup_notification' && (
-                        <>
                             <NavLink
-                                title={sprintf(__("%s entries", "notificationx"), (item?.entries || 0))}
+                                className="nx-row-stat"
+                                // translators: %s: Number of clicks for a Notification Alert.
+                                title={sprintf(__("%s clicks", "notificationx"), (item?.clicks || 0))}
                                 to={{
                                     pathname: '/admin.php',
-                                    search: `?page=nx-settings&tab=entries&notification_id=${id}`,
+                                    search  : "?page=nx-analytics&comparison=clicks&nx=" + id,
                                 }}>
-                                {/* translators: %d: Number of entries for a Popup Notification. */}
-                                {sprintf(__("%s entries", "notificationx"), (item?.entries || 0))}
+                                <span className="nx-row-stat__icon is-clicks"><NxIcon name="pointer" size={14} strokeWidth={2} /></span>
+                                <span className="nx-row-stat__body">
+                                    <b>{item?.clicks || 0}</b>
+                                    <span>{__("Clicks", "notificationx")}</span>
+                                </span>
                             </NavLink>
                         </>
                     )}
+                    {isPopup && (
+                        <NavLink
+                            className="nx-row-stat"
+                            to={{
+                                pathname: '/admin.php',
+                                search: `?page=nx-settings&tab=entries&notification_id=${id}`,
+                            }}>
+                            <span className="nx-row-stat__icon is-entries"><NxIcon name="inbox" size={14} strokeWidth={2} /></span>
+                            <span className="nx-row-stat__body">
+                                <b>{item?.entries || 0}</b>
+                                <span>{__("Entries", "notificationx")}</span>
+                            </span>
+                        </NavLink>
+                    )}
                 </div>
             </td>
-            <td>
-                <div className="nx-admin-date">
-                    {isInTheFuture(updated_at.format())
-                        ? __("Scheduled For", "notificationx")
-                        : __("Published", "notificationx")}
-                    <br />
-                    <span className="nx-admin-publish-date">
-                        {date(
-                            settings?.formats?.datetime,
-                            updated_at,
-                            undefined
-                        )}
+            <td className="nx-col-status">
+                <div className="nx-row-status">
+                    <span className={`nx-status-pill ${isOn ? 'is-on' : 'is-off'}`}>
+                        {isOn ? __("On", "notificationx") : __("Off", "notificationx")}
                     </span>
+                    <Toggle
+                        id={id}
+                        name="_nx_meta_active_check"
+                        value={item.enabled}
+                        source={item.source}
+                        onChange={toggleStatus}
+                    />
                 </div>
             </td>
-            <td>
-                <SingleNotificationAction
-                    getNotice={getNotice}
-                    updateNotice={updateNotice}
-                    id={id}
-                    regenerate={item?.can_regenerate}
-                    enabled={item.enabled}
-                    setTotalItems={setTotalItems}
-                    setReload={setReload}
-                    {...item}
-                />
+            <td className="nx-col-action">
+                <div className="nx-row-actions">
+                    <div className="nx-row-actions__buttons">
+                        <Link className="nx-row-btn nx-row-btn--primary" to={editLink}>
+                            {__("Customize", "notificationx")}
+                        </Link>
+                        {isPopup
+                            ? <NavLink className="nx-row-btn" to={{ pathname: '/admin.php', search: `?page=nx-settings&tab=entries&notification_id=${id}` }}>
+                                {__("Entries", "notificationx")}
+                              </NavLink>
+                            : <NavLink className="nx-row-btn" to={{ pathname: '/admin.php', search: "?page=nx-analytics&comparison=views&nx=" + id }}>
+                                {__("Analytics", "notificationx")}
+                              </NavLink>}
+                    </div>
+                    <SingleNotificationAction
+                        getNotice={getNotice}
+                        updateNotice={updateNotice}
+                        id={id}
+                        regenerate={item?.can_regenerate}
+                        enabled={item.enabled}
+                        setTotalItems={setTotalItems}
+                        setReload={setReload}
+                        {...item}
+                    />
+                </div>
             </td>
         </tr>
     );

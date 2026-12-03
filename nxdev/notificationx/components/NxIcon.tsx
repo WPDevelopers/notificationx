@@ -184,6 +184,12 @@ const ICONS: Record<string, React.ReactNode> = {
     circle: <circle cx="12" cy="12" r="9" />,
     "chevron-right": <path d="m9 18 6-6-6-6" />,
     stop: <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" />,
+    clock: (
+        <>
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+        </>
+    ),
     pencil: (
         <>
             <path d="M12 20h9" />

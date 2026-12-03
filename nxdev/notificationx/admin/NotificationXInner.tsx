@@ -33,16 +33,14 @@ const NotificationXInner = ({ filteredNotice, setFilteredNotice, getNotice, upda
                 <table className="notificationx-list nx-dash-table">
                     <thead>
                         <tr>
-                        <td>
+                        <td className="nx-col-select">
                             <div className="nx-all-selector"><input type="checkbox" checked={checkAll} onChange={selectAll} name="nx_all" id="" /></div>
                         </td>
-                            <td>{__("NotificationX Title", 'notificationx')}</td>
-                            <td>{__("Preview", 'notificationx')}</td>
-                            <td>{__("Status", 'notificationx')}</td>
-                            <td>{__("Type", 'notificationx')}</td>
-                            <td>{__("Stats", 'notificationx')}</td>
-                            <td>{__("Date", 'notificationx')}</td>
-                            <td>{__("Action", 'notificationx')}</td>
+                            <td className="nx-col-preview">{__("Preview", 'notificationx')}</td>
+                            <td className="nx-col-title">{__("NotificationX Title", 'notificationx')}</td>
+                            <td className="nx-col-stats">{__("Stats", 'notificationx')}</td>
+                            <td className="nx-col-status">{__("Status", 'notificationx')}</td>
+                            <td className="nx-col-action">{__("Action", 'notificationx')}</td>
                         </tr>
                     </thead>
                     <tbody>
