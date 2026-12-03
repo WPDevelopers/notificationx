@@ -4,7 +4,7 @@ Where NotificationX keeps its data. As of the current schema (`Database::$versio
 
 ## Custom tables (`nx_posts`, `nx_entries`, `nx_stats`)
 
-`Database::Create_DB()` builds three tables via `dbDelta`, each prefixed with the site's `$wpdb->prefix`:
+`Database::Create_DB()` builds three tables via `dbDelta`, each prefixed with the site's `$wpdb->prefix`. It runs again on updates, so it must change nothing on tables that already exist: declare every column the way `SHOW COLUMNS` prints it (`tinyint(1)`, not `BOOLEAN`), or `dbDelta` sends an `ALTER TABLE` on every call. [tests/test-database-schema.php](../../tests/test-database-schema.php) checks this; background in [../features/rolling-updates.md](../features/rolling-updates.md).
 
 ### `{prefix}nx_posts` — the notifications
 
@@ -43,7 +43,7 @@ The column-format map (used on insert/update) is `PostType::$format`.
 | `custom_contents` | list of array rows | As for repeaters |
 | `custom_ids`, `taxonomy_ids` | string | As for text fields |
 
-The field types come from the cached builder config (`nx_builder_fields` transient, cleared on settings save and on upgrade). The last four keys are in `NotificationX::GUARDED_FIELDS` and are coerced even when a module that declares them was off when the cache was built.
+The field types come from the cached builder config (see [the field list cache](#the-field-list-cache), cleared on settings save). The last four keys are in `NotificationX::GUARDED_FIELDS` and are coerced even when a module that declares them was off when the cache was built.
 
 Tests: [tests/test-field-type-normalization.php](../../tests/test-field-type-normalization.php), [tests/test-inline-location.php](../../tests/test-inline-location.php).
 
@@ -55,17 +55,22 @@ That list comes from the builder fields, which are large: about 840 KB serialize
 
 | Transient | Holds | Size | Read by |
 | --- | --- | --- | --- |
-| `nx_builder_fields` | The whole builder config (`GlobalFields::tabs()`) | about 840 KB | The admin builder, through `NotificationX::get_tab()` |
-| `nx_builder_field_names` | The field list derived from it | about 90 KB | `get_field_names()`, so every notification read |
-| `nx_builder_fields_pro` | The state the two above were built for (Pro version, Elementor, Essential Blocks) | a few bytes | Both, to drop a stale cache |
+| `nx_builder_fields_<key>` | The whole builder config (`GlobalFields::tabs()`) | about 840 KB | The admin builder, through `NotificationX::get_tab()` |
+| `nx_builder_field_names_<key>` | The field list derived from it | about 90 KB | `get_field_names()`, so every notification read |
 
-`get_field_names()` loads the list once per request and keeps it in memory, per site ID so a request that switches sites on a network never mixes lists. The front end never reads `nx_builder_fields`.
+`<key>` is 12 hex characters made from what the config was built from: the free plugin version, the environment (NotificationX Pro version, whether Elementor and Essential Blocks are installed and active) and the option `nx_builder_cache_generation`, which counts how often the cache was cleared. `NotificationX::builder_fields_key()` and `field_names_key()` return the two names.
+
+The state is part of the name on purpose. A site that is being updated one server at a time has two plugin versions answering against one database. Each version reads and writes its own pair; neither deletes the other's. Before, a different version or environment was answered by deleting the cache, and two versions then deleted and rewrote about 1 MB on every request for as long as both were live ([../features/rolling-updates.md](../features/rolling-updates.md)). A pair that no version reads any more expires after a day.
+
+`get_field_names()` loads the list once per request and keeps it in memory, per site ID so a request that switches sites on a network never mixes lists, and only while the key is unchanged. The front end never reads the large value.
 
 This matters when a store cannot keep the large value, for example an object cache with a 1 MB item limit. `set_transient()` then fails silently and every read finds nothing. Before the split, each notification read rebuilt the whole builder config: in a local test with 3 notifications the `/notice` handler took 579 ms instead of 10 ms. Now the small list is kept, and when nothing can be kept at all the config is rebuilt once per request, not once per notification.
 
 Rules when you touch this:
 
-- Clear the cache with `delete_transient( 'nx_builder_fields' )`, as before. `NotificationX::forget_field_names()` is hooked to `delete_transient_nx_builder_fields` and `set_transient_nx_builder_fields`, so the field list follows. Never write `nx_builder_field_names` yourself.
+- Clear the cache with `delete_transient( 'nx_builder_fields' )`, as before, or with `NotificationX::get_instance()->clear_builder_cache()`. Nothing is stored under the bare name; `clear_builder_cache()` is hooked to the `delete_transient_nx_builder_fields` action that WordPress fires for it. It deletes the current pair and raises `nx_builder_cache_generation`, so a pair kept for another version or environment is not served again either.
+- Clear it when something the config is built from changes that is **not** part of the key: stored settings, module toggles. Do not clear it because the plugin version or the environment differs from last time; that is what the key is for.
+- Never read or write the two transients by a fixed name. Ask for the key.
 - Some field defaults hold the time the config was built (`expire_time`, the countdown dates: "in 7 days"). A notification with no stored value for them gets the default, so those values change whenever the config is rebuilt. A response whose `expire_time` moves on every request is a sign that the cache is not being kept.
 - `NX_DEBUG` rebuilds the config on every call and skips both the in-memory copy and the field list transient.
 
@@ -119,13 +124,13 @@ Each notification row references its design post via an `elementor_id` (or simil
 
 Plugin settings are delegated to the `wpdeveloper/lib-settings` package, initialized in the root singleton with `key=notificationx`, `store=options`, `auto_commit=true` ([../../includes/NotificationX.php](../../includes/NotificationX.php)). Settings therefore live in the standard `wp_options` table under the `notificationx` option, accessed via `Settings::get_instance()->get('settings.…')` / `->set(…)`.
 
-Module activation is settings-driven: each Type/Extension declares a `$module` key, and a module toggled off in settings is never registered. A handful of bookkeeping options are also written directly to `wp_options` — `nx_db_version`, `nx_free_version`, `nx_admin_notice_close`, `notificationx_milestone_level`, `nx_initial_popup_dismissed`, and the legacy `notificationx_settings` / `notificationx_data` (pre-migration).
+Module activation is settings-driven: each Type/Extension declares a `$module` key, and a module toggled off in settings is never registered. A handful of bookkeeping options are also written directly to `wp_options` — `nx_db_version`, `nx_free_installed_version` (and `nx_free_version`, the same marker under the name older versions use), `nx_builder_cache_generation`, `nx_admin_notice_close`, `notificationx_milestone_level`, `nx_initial_popup_dismissed`, and the legacy `notificationx_settings` / `notificationx_data` (pre-migration).
 
 ## Migrations & upgrades
 
 Two classes handle schema and data transitions, both driven by [../../includes/Core/Upgrader.php](../../includes/Core/Upgrader.php) on every load (see [plugin-lifecycle.md](plugin-lifecycle.md)):
 
-- **Schema** — when `nx_db_version` ≠ `Database::$version`, `Create_DB()` re-runs (`dbDelta` is additive/idempotent) and the option is updated.
+- **Schema** — when `nx_db_version` is missing or older than `Database::$version`, `Create_DB()` re-runs and the option is updated. A newer stored value is left alone: it means a server with a newer plugin version shares this database.
 - **Legacy data** — [../../includes/Core/Migration.php](../../includes/Core/Migration.php) runs once for sites coming from `< 2.0.0`. It reads the old `post_type = 'notificationx'` rows and their `_nx_meta_*` post meta, maps each legacy Type (`conversions`, `comments`, `reviews`, `download_stats`, `press_bar`, `form`, `email_subscription`, `page_analytics`, `custom`, …) into the new `nx_posts`/`nx_entries`/`nx_stats` shape, and re-schedules crons for pull-based sources. Old options (`notificationx_settings`, `notificationx_data`) are migrated into the new settings store; the destructive delete of the old CPT rows is currently left commented out.
 - **Point fixes** — e.g. `Upgrader::migrate_for_donation()` rewrites a donation template tag for sites `<= 2.8.0`.
 

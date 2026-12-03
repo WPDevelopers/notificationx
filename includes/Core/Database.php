@@ -53,6 +53,21 @@ class Database {
         return self::$query;
     }
 
+    /**
+     * Create the tables, or bring existing ones up to these definitions.
+     *
+     * Write every column the way MySQL reports it back (`SHOW COLUMNS`), so
+     * that dbDelta() finds no difference on an existing table and sends no
+     * ALTER TABLE. `BOOLEAN` is stored as `tinyint(1)`; declaring it as
+     * BOOLEAN altered `nx_posts` twice on every call, and an ALTER waits for,
+     * and blocks, every other query on the table (NotificationX Pro issue
+     * #80). tests/test-database-schema.php fails on any such difference.
+     *
+     * Do not raise self::$version for a change that dbDelta() applies by
+     * itself.
+     *
+     * @return void
+     */
     public function Create_DB() {
         $charset_collate = $this->wpdb->get_charset_collate();
         $table_posts     = self::$table_posts;
@@ -82,8 +97,8 @@ class Database {
                 source varchar(55) default NULL,
                 theme varchar(55) default NULL,
                 is_inline varchar(255) default NULL,
-                global_queue BOOLEAN default false,
-                enabled BOOLEAN default false,
+                global_queue tinyint(1) default 0,
+                enabled tinyint(1) default 0,
                 data longtext,
                 created_at TIMESTAMP NOT NULL,
                 updated_at TIMESTAMP NOT NULL,
