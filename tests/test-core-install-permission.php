@@ -16,12 +16,13 @@ use NotificationX\CoreInstaller;
 class Test_Core_Install_Permission extends WP_UnitTestCase {
 
 	const ROUTE   = '/notificationx/v1/core-install';
-	const DUMMY   = 'nx-test-core-install';
 	const MISSING = 'nx-test-core-missing';
 
 	protected $api_calls = 0;
 	protected $active;
+	protected $dummy;
 	protected $dummy_dir;
+	protected $dummy_made = false;
 
 	public function set_up() {
 		parent::set_up();
@@ -34,22 +35,36 @@ class Test_Core_Install_Permission extends WP_UnitTestCase {
 		add_filter( 'nx_core_install_plugins', array( $this, 'allow_test_plugins' ) );
 		add_filter( 'plugins_api', array( $this, 'no_download' ), 10, 3 );
 
-		// A header-only plugin, so activation has a real file to load.
-		$this->dummy_dir = WP_PLUGIN_DIR . '/' . self::DUMMY;
-		wp_mkdir_p( $this->dummy_dir );
-		file_put_contents( $this->dummy_dir . '/' . self::DUMMY . '.php', "<?php\n/*\n * Plugin Name: NX test core install\n */\n" );
+		// A header-only plugin with a name unique to this run, so activation
+		// has a real file to load. Removed in tear_down(), or at shutdown if
+		// the run stops early.
+		$this->dummy     = 'nx-test-core-install-' . strtolower( wp_generate_password( 10, false ) );
+		$this->dummy_dir = WP_PLUGIN_DIR . '/' . $this->dummy;
+		if ( ! file_exists( $this->dummy_dir ) && wp_mkdir_p( $this->dummy_dir ) ) {
+			file_put_contents( $this->dummy_dir . '/' . $this->dummy . '.php', "<?php\n/*\n * Plugin Name: NX test core install\n */\n" );
+			$this->dummy_made = true;
+			register_shutdown_function( array( $this, 'remove_dummy' ) );
+		}
 		wp_cache_delete( 'plugins', 'plugins' );
 	}
 
-	public function tear_down() {
-		update_option( 'active_plugins', $this->active );
-		$file = $this->dummy_dir . '/' . self::DUMMY . '.php';
+	public function remove_dummy() {
+		if ( ! $this->dummy_made ) {
+			return;
+		}
+		$file = $this->dummy_dir . '/' . $this->dummy . '.php';
 		if ( is_file( $file ) ) {
 			unlink( $file );
 		}
 		if ( is_dir( $this->dummy_dir ) ) {
 			rmdir( $this->dummy_dir );
 		}
+		$this->dummy_made = false;
+	}
+
+	public function tear_down() {
+		update_option( 'active_plugins', $this->active );
+		$this->remove_dummy();
 		wp_cache_delete( 'plugins', 'plugins' );
 		remove_filter( 'nx_core_install_plugins', array( $this, 'allow_test_plugins' ) );
 		remove_filter( 'plugins_api', array( $this, 'no_download' ), 10 );
@@ -59,7 +74,7 @@ class Test_Core_Install_Permission extends WP_UnitTestCase {
 	}
 
 	public function allow_test_plugins( $plugins ) {
-		$plugins[ self::DUMMY ]   = self::DUMMY . '.php';
+		$plugins[ $this->dummy ]   = $this->dummy . '.php';
 		$plugins[ self::MISSING ] = self::MISSING . '.php';
 		return $plugins;
 	}
@@ -72,7 +87,7 @@ class Test_Core_Install_Permission extends WP_UnitTestCase {
 	// ------------------------------------------------------------------ helpers
 
 	protected function installed( $extra = array() ) {
-		return array_merge( array( 'slug' => self::DUMMY, 'file' => self::DUMMY . '.php' ), $extra );
+		return array_merge( array( 'slug' => $this->dummy, 'file' => $this->dummy . '.php' ), $extra );
 	}
 
 	protected function missing( $extra = array() ) {
@@ -88,7 +103,7 @@ class Test_Core_Install_Permission extends WP_UnitTestCase {
 	}
 
 	protected function is_active() {
-		return in_array( self::DUMMY . '/' . self::DUMMY . '.php', (array) get_option( 'active_plugins', array() ), true );
+		return in_array( $this->dummy . '/' . $this->dummy . '.php', (array) get_option( 'active_plugins', array() ), true );
 	}
 
 	protected function deactivate() {
@@ -187,12 +202,12 @@ class Test_Core_Install_Permission extends WP_UnitTestCase {
 
 		add_filter( 'nx_core_install_plugins', array( $this, 'allow_test_plugins' ) );
 		$bad = array(
-			'file of another plugin' => array( 'slug' => self::DUMMY, 'file' => 'other.php' ),
-			'parent folder in slug'  => array( 'slug' => '../' . self::DUMMY, 'file' => self::DUMMY . '.php' ),
-			'folder in file'         => array( 'slug' => self::DUMMY, 'file' => '../' . self::DUMMY . '.php' ),
-			'upper-case slug'        => array( 'slug' => strtoupper( self::DUMMY ), 'file' => self::DUMMY . '.php' ),
+			'file of another plugin' => array( 'slug' => $this->dummy, 'file' => 'other.php' ),
+			'parent folder in slug'  => array( 'slug' => '../' . $this->dummy, 'file' => $this->dummy . '.php' ),
+			'folder in file'         => array( 'slug' => $this->dummy, 'file' => '../' . $this->dummy . '.php' ),
+			'upper-case slug'        => array( 'slug' => strtoupper( $this->dummy ), 'file' => $this->dummy . '.php' ),
 			'no slug or file'        => array(),
-			'arrays'                 => array( 'slug' => array( self::DUMMY ), 'file' => array( 'x' ) ),
+			'arrays'                 => array( 'slug' => array( $this->dummy ), 'file' => array( 'x' ) ),
 		);
 		foreach ( $bad as $label => $params ) {
 			$this->assert_nothing_happened( $this->post( array_merge( $params, array( 'is_installed' => true ) ) ), 400, $label );
@@ -270,7 +285,7 @@ class Test_Core_Install_Permission extends WP_UnitTestCase {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 
 		remove_filter( 'nx_core_install_plugins', array( $this, 'allow_test_plugins' ) );
-		$this->assertSame( 'nx_plugin_not_allowed', $installer->install_allowed_plugin( self::DUMMY, self::DUMMY . '.php' )->get_error_code() );
+		$this->assertSame( 'nx_plugin_not_allowed', $installer->install_allowed_plugin( $this->dummy, $this->dummy . '.php' )->get_error_code() );
 		add_filter( 'nx_core_install_plugins', array( $this, 'allow_test_plugins' ) );
 
 		add_filter( 'file_mod_allowed', '__return_false' );
@@ -279,7 +294,47 @@ class Test_Core_Install_Permission extends WP_UnitTestCase {
 		$this->assertSame( 0, $this->api_calls );
 		$this->assertFalse( $this->is_active() );
 
-		$this->assertTrue( $installer->install_allowed_plugin( self::DUMMY, self::DUMMY . '.php' ) );
+		$this->assertTrue( $installer->install_allowed_plugin( $this->dummy, $this->dummy . '.php' ) );
 		$this->assertTrue( $this->is_active() );
+	}
+
+	public function test_file_changes_are_checked_even_if_the_capability_says_yes() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		// Some code grants install_plugins regardless; the installer still checks file changes.
+		$grant = function ( $caps, $cap ) {
+			return 'install_plugins' === $cap ? array( 'install_plugins' ) : $caps;
+		};
+		add_filter( 'map_meta_cap', $grant, 99, 2 );
+		add_filter( 'file_mod_allowed', '__return_false' );
+		$this->assertTrue( current_user_can( 'install_plugins' ) );
+
+		$response = $this->post( $this->missing() );
+		remove_filter( 'file_mod_allowed', '__return_false' );
+		remove_filter( 'map_meta_cap', $grant, 99 );
+
+		$this->assert_nothing_happened( $response, 403, 'file changes off' );
+	}
+
+	public function test_a_plugin_found_installed_is_never_downloaded() {
+		// Listed as installed, but its file is gone: activating fails, nothing is downloaded.
+		$this->login( 'subscriber', array( 'activate_plugins' ) );
+		wp_cache_set( 'plugins', array( '' => array( self::MISSING . '/' . self::MISSING . '.php' => array( 'Name' => 'Gone' ) ) ), 'plugins' );
+
+		$response = $this->post( $this->missing( array( 'is_installed' => true ) ) );
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertFalse( $response->get_data() );
+		$this->assertSame( 0, $this->api_calls );
+	}
+
+	public function test_a_per_plugin_activation_rule_is_respected() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$basename = $this->dummy . '/' . $this->dummy . '.php';
+		$deny     = function ( $caps, $cap, $user_id, $args ) use ( $basename ) {
+			return ( 'activate_plugin' === $cap && isset( $args[0] ) && $basename === $args[0] ) ? array( 'do_not_allow' ) : $caps;
+		};
+		add_filter( 'map_meta_cap', $deny, 10, 4 );
+
+		$this->assert_nothing_happened( $this->post( $this->installed() ), 403, 'per-plugin rule' );
+		remove_filter( 'map_meta_cap', $deny, 10 );
 	}
 }

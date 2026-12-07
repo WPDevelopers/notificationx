@@ -105,8 +105,8 @@ class CoreInstaller {
      * Installs (when missing) and activates one allowed plugin.
      *
      * Whether the plugin is installed is read on the server. Activating needs
-     * `activate_plugins`; installing also needs `install_plugins` with file
-     * changes allowed on the site.
+     * `activate_plugins` (and `activate_plugin` for this plugin); installing
+     * also needs `install_plugins` with file changes allowed on the site.
      *
      * @param string $slug Plugin folder.
      * @param string $file Main plugin file.
@@ -116,22 +116,25 @@ class CoreInstaller {
         $slug    = is_string( $slug ) ? $slug : '';
         $file    = is_string( $file ) ? $file : '';
         $allowed = self::allowed_plugins();
-        if ( ! preg_match( '/^[a-z0-9-]+$/', $slug ) || ! preg_match( '/^[A-Za-z0-9_-]+\.php$/', $file ) || ! isset( $allowed[ $slug ] ) || $allowed[ $slug ] !== $file ) {
+        if ( ! preg_match( '/^[a-z0-9-]+\z/', $slug ) || ! preg_match( '/^[A-Za-z0-9_-]+\.php\z/', $file ) || ! isset( $allowed[ $slug ] ) || $allowed[ $slug ] !== $file ) {
             return new \WP_Error( 'nx_plugin_not_allowed', __( 'This plugin can\'t be installed from here.', 'notificationx' ), array( 'status' => 400 ) );
         }
 
         include_once ABSPATH . 'wp-admin/includes/plugin.php';
         $plugin_basename = $slug . '/' . $file;
         $installed       = array_key_exists( $plugin_basename, get_plugins() );
+        $can_activate    = current_user_can( 'activate_plugins' ) && current_user_can( 'activate_plugin', $plugin_basename );
         $can_install     = current_user_can( 'install_plugins' ) && wp_is_file_mod_allowed( 'capability_install_plugins' );
-        if ( ! current_user_can( 'activate_plugins' ) || ( ! $installed && ! $can_install ) ) {
+        if ( ! $can_activate || ( ! $installed && ! $can_install ) ) {
             return new \WP_Error( 'nx_plugin_no_permission', __( 'You don\'t have permission to install or activate this plugin.', 'notificationx' ), array( 'status' => 403 ) );
         }
 
-        if ( $installed && is_plugin_active( $plugin_basename ) ) {
-            return true;
+        if ( $installed ) {
+            // Already installed: only activate, never download.
+            $result = is_plugin_active( $plugin_basename ) ? null : activate_plugin( $plugin_basename );
+        } else {
+            $result = $this->install_plugin( $slug, $file );
         }
-        $result = $this->install_plugin( $slug, $file );
 
         return is_wp_error( $result ) ? $result : true;
     }

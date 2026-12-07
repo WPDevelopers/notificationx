@@ -57,6 +57,7 @@ class Test_Core_Install_Ajax extends WP_Ajax_UnitTestCase {
 	public function test_a_plugin_that_is_not_on_the_list_is_refused() {
 		$response = $this->call( 'hello-dolly', 'hello.php' );
 		$this->assertFalse( $response['success'] );
+		$this->assertSame( 'This plugin can\'t be installed from here.', $response['data'] );
 		$this->assertSame( 0, $this->api_calls );
 	}
 
@@ -66,6 +67,24 @@ class Test_Core_Install_Ajax extends WP_Ajax_UnitTestCase {
 		remove_filter( 'file_mod_allowed', '__return_false' );
 
 		$this->assertFalse( $response['success'] );
+		$this->assertSame( 'You don\'t have permission to install or activate this plugin.', $response['data'] );
+		$this->assertSame( 0, $this->api_calls );
+	}
+
+	public function test_manage_options_alone_is_not_enough() {
+		// Like a multisite site admin without the network Plugins menu.
+		$remove = function ( $caps ) {
+			$caps['activate_plugins'] = false;
+			$caps['install_plugins']  = false;
+			return $caps;
+		};
+		add_filter( 'user_has_cap', $remove );
+		$this->assertTrue( current_user_can( 'manage_options' ) );
+		$response = $this->call( self::MISSING, self::MISSING . '.php' );
+		remove_filter( 'user_has_cap', $remove );
+
+		$this->assertFalse( $response['success'] );
+		$this->assertSame( 'You don\'t have permission to install or activate this plugin.', $response['data'] );
 		$this->assertSame( 0, $this->api_calls );
 	}
 
