@@ -1250,7 +1250,7 @@ class FrontEnd {
             'alt' => $alt_title,
         ];
 
-        if ($settings['show_default_image']) {
+        if (!empty($settings['show_default_image'])) {
             if (!empty($settings['image_url']['url'])) {
                 $image_size = (string) Settings::get_instance()->get('settings.notification_image_size', '100_100');
                 $image_size = explode('_', $image_size);
