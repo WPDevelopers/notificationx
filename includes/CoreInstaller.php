@@ -76,10 +76,64 @@ class CoreInstaller {
             wp_send_json_error(__('You don\'t have set any slug and file name to install the plugins', 'notificationx'));
         }
 
-        $plugin_status = $this->install_plugin($plugin_slug, $plugin_file);
+        $plugin_status = $this->install_allowed_plugin( $plugin_slug, $plugin_file );
         $this->fail_on_error($plugin_status);
 
         wp_send_json_success();
+    }
+
+    /**
+     * Plugins the admin screens may install or activate: slug => main file.
+     *
+     * Elementor (Notification Bar and Exit Intent Elementor designs) and
+     * Essential Blocks (Notification Bar Gutenberg designs).
+     *
+     * @return array
+     */
+    public static function allowed_plugins() {
+        $defaults = array(
+            'elementor'        => 'elementor.php',
+            'essential-blocks' => 'essential-blocks.php',
+        );
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $plugins = apply_filters( 'nx_core_install_plugins', $defaults );
+
+        return is_array( $plugins ) ? $plugins : array();
+    }
+
+    /**
+     * Installs (when missing) and activates one allowed plugin.
+     *
+     * Whether the plugin is installed is read on the server. Activating needs
+     * `activate_plugins`; installing also needs `install_plugins` with file
+     * changes allowed on the site.
+     *
+     * @param string $slug Plugin folder.
+     * @param string $file Main plugin file.
+     * @return true|\WP_Error
+     */
+    public function install_allowed_plugin( $slug, $file ) {
+        $slug    = is_string( $slug ) ? $slug : '';
+        $file    = is_string( $file ) ? $file : '';
+        $allowed = self::allowed_plugins();
+        if ( ! preg_match( '/^[a-z0-9-]+$/', $slug ) || ! preg_match( '/^[A-Za-z0-9_-]+\.php$/', $file ) || ! isset( $allowed[ $slug ] ) || $allowed[ $slug ] !== $file ) {
+            return new \WP_Error( 'nx_plugin_not_allowed', __( 'This plugin can\'t be installed from here.', 'notificationx' ), array( 'status' => 400 ) );
+        }
+
+        include_once ABSPATH . 'wp-admin/includes/plugin.php';
+        $plugin_basename = $slug . '/' . $file;
+        $installed       = array_key_exists( $plugin_basename, get_plugins() );
+        $can_install     = current_user_can( 'install_plugins' ) && wp_is_file_mod_allowed( 'capability_install_plugins' );
+        if ( ! current_user_can( 'activate_plugins' ) || ( ! $installed && ! $can_install ) ) {
+            return new \WP_Error( 'nx_plugin_no_permission', __( 'You don\'t have permission to install or activate this plugin.', 'notificationx' ), array( 'status' => 403 ) );
+        }
+
+        if ( $installed && is_plugin_active( $plugin_basename ) ) {
+            return true;
+        }
+        $result = $this->install_plugin( $slug, $file );
+
+        return is_wp_error( $result ) ? $result : true;
     }
 
     /**
