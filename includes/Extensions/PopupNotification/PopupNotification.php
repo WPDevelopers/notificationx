@@ -8,6 +8,7 @@
 
 namespace NotificationX\Extensions\Popup;
 
+use NotificationX\Admin\Entries;
 use NotificationX\Admin\InfoTooltipManager;
 use NotificationX\Core\PostType;
 use NotificationX\Core\Helper;
@@ -33,6 +34,30 @@ class PopupNotification extends Extension {
     public $doc_link        = 'https://notificationx.com/docs/how-to-show-announcement-using-notificationx/';
     public $types           = 'popup';
     public $module          = 'modules_popup';
+
+    /**
+     * Form submissions one visitor may send to one popup per window
+     * (filter `nx_popup_submit_rate_limit`; 0 or less turns the limit off).
+     */
+    const SUBMIT_RATE_LIMIT = 30;
+
+    /**
+     * Length of that window in seconds (filter `nx_popup_submit_rate_window`).
+     */
+    const SUBMIT_RATE_WINDOW = 600;
+
+    /**
+     * Longest value kept for each submitted field, in characters
+     * (filter `nx_popup_submit_max_lengths`). Longer values are cut, except
+     * the email: a longer email is dropped and the rest is kept.
+     */
+    const SUBMIT_MAX_LENGTHS = array(
+        'message' => 5000,
+        'name'    => 255,
+        'title'   => 500,
+        'email'   => 254,
+        'theme'   => 100,
+    );
 
     /**
      * Initially Invoked when initialized.
@@ -1215,29 +1240,45 @@ class PopupNotification extends Extension {
             ], 404);
         }
 
+        // The route is public: limit how often one visitor can submit to one
+        // popup. Nothing is saved and no email is sent while the limit applies.
+        $retry_after = $this->submit_rate_limited( (int) $id );
+        if ( $retry_after > 0 ) {
+            $response = new \WP_REST_Response(
+                array(
+                    'success' => false,
+                    'message' => __( 'Too many submissions. Please try again later.', 'notificationx' ),
+                ),
+                429
+            );
+            $response->header( 'Retry-After', (string) $retry_after );
+            return $response;
+        }
+
         // Prepare entry data
         $data = [
-            'title' => ! empty( $params['title'] ) ? $params['title'] : __('Popup Submission', 'notificationx'),
+            'title'     => ! empty( $params['title'] ) ? $this->submit_cut( $params['title'], 'title' ) : __( 'Popup Submission', 'notificationx' ),
             'timestamp' => time(),
         ];
 
-        // Add email if provided
-        if (!empty($params['email'])) {
+        // Add email if provided. An email longer than the limit can't be real:
+        // it is dropped, and the rest of the submission is kept.
+        if ( ! empty( $params['email'] ) && mb_strlen( (string) $params['email'], 'UTF-8' ) <= $this->submit_max_length( 'email' ) ) {
             $data['email'] = $params['email'];
         }
 
         // Add message if provided
         if (!empty($params['message'])) {
-            $data['message'] = $params['message'];
+            $data['message'] = $this->submit_cut( $params['message'], 'message' );
         }
 
         if (!empty($params['name'])) {
-            $data['name'] = $params['name'];
+            $data['name'] = $this->submit_cut( $params['name'], 'name' );
         }
 
         // Add theme information
         if (!empty($params['theme'])) {
-            $data['theme'] = $params['theme'];
+            $data['theme'] = $this->submit_cut( $params['theme'], 'theme' );
         }
 
         // Add IP address
@@ -1253,13 +1294,147 @@ class PopupNotification extends Extension {
             'data'      => $data,
         ];
 
-        // Save the entry
-        $this->update_notification($entry);
+        // Save the entry. Form submissions are leads, not display data, so they
+        // are kept out of the Cache Limit clean-up.
+        $this->save_submission( $entry, $notificationx );
 
         return new \WP_REST_Response([
             'success' => true,
             'message' => __('Submission saved successfully', 'notificationx'),
         ], 200);
+    }
+
+    /**
+     * Save one popup / exit-intent form submission.
+     *
+     * Same as Extension::update_notification() (the `nx_can_entry_{$this->id}`
+     * filter still decides), but without the Cache Limit clean-up
+     * (Limiter): the Cache Limit trims display data such as sales and reviews,
+     * and must never remove leads. Owners delete or export leads on the
+     * Feedback Entries screen.
+     *
+     * @param array $entry Entry to insert.
+     * @param array $post  The notification the entry belongs to.
+     * @return int|false Insert result, or false when a filter refused the entry.
+     */
+    protected function save_submission( $entry, $post ) {
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $can_entry = apply_filters( "nx_can_entry_{$this->id}", true, $entry, $post );
+        if ( ! $can_entry ) {
+            return false;
+        }
+        return Entries::get_instance()->insert_entry( $entry );
+    }
+
+    /**
+     * Count one form submission from this visitor to this popup.
+     *
+     * A fixed window per visitor address and popup, kept in a transient.
+     * Requests that arrive at the same moment may let one extra submission
+     * through; that is acceptable here.
+     *
+     * @param int $nx_id Notification ID.
+     * @return int 0 when the submission may go ahead, otherwise the seconds until it may be sent again.
+     */
+    protected function submit_rate_limited( $nx_id ) {
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $limit = (int) apply_filters( 'nx_popup_submit_rate_limit', self::SUBMIT_RATE_LIMIT, $nx_id );
+        if ( $limit <= 0 ) {
+            return 0;
+        }
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $window = max( 1, (int) apply_filters( 'nx_popup_submit_rate_window', self::SUBMIT_RATE_WINDOW, $nx_id ) );
+        $key    = self::submit_rate_key( self::submit_address_group( self::submit_client_ip() ), $nx_id );
+        $now    = time();
+        $state  = get_transient( $key );
+        if ( ! is_array( $state ) || empty( $state['start'] ) || $now - (int) $state['start'] >= $window || $now < (int) $state['start'] ) {
+            $state = array(
+                'count' => 0,
+                'start' => $now,
+            );
+        }
+        $left = max( 1, (int) $state['start'] + $window - $now );
+        if ( (int) $state['count'] >= $limit ) {
+            return $left;
+        }
+        $state['count'] = (int) $state['count'] + 1;
+        set_transient( $key, $state, $left );
+        return 0;
+    }
+
+    /**
+     * The visitor address used to rate-limit form submissions.
+     *
+     * `REMOTE_ADDR` is the only value a visitor can't set. Sites behind a proxy
+     * or CDN that doesn't pass the real address on can supply it with the
+     * `nx_popup_submit_client_ip` filter.
+     *
+     * @return string
+     */
+    public static function submit_client_ip() {
+        $ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        return (string) apply_filters( 'nx_popup_submit_client_ip', $ip );
+    }
+
+    /**
+     * The group an address is counted in: an IPv4 address on its own (also
+     * when written as an IPv4-mapped IPv6 address), an IPv6 address by its
+     * /64 network, since one home or device usually holds a whole /64.
+     *
+     * @param string $ip Visitor address.
+     * @return string
+     */
+    public static function submit_address_group( $ip ) {
+        $ip = trim( (string) $ip );
+        if ( ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ) {
+            return $ip;
+        }
+        $bin = inet_pton( $ip );
+        if ( false === $bin || 16 !== strlen( $bin ) ) {
+            return $ip;
+        }
+        if ( str_repeat( "\0", 10 ) . "\xff\xff" === substr( $bin, 0, 12 ) ) {
+            return inet_ntop( substr( $bin, 12 ) );
+        }
+        return inet_ntop( substr( $bin, 0, 8 ) . str_repeat( "\0", 8 ) ) . '/64';
+    }
+
+    /**
+     * Transient name for one address group and popup. The address is hashed,
+     * so it is never stored in the options table.
+     *
+     * @param string $group Address group (see submit_address_group()).
+     * @param int    $nx_id Notification ID.
+     * @return string
+     */
+    public static function submit_rate_key( $group, $nx_id ) {
+        return 'nx_popup_submit_' . md5( wp_hash( $group . '|' . (int) $nx_id ) );
+    }
+
+    /**
+     * Longest value kept for a submitted field, in characters.
+     *
+     * @param string $field message, name, title, email or theme.
+     * @return int
+     */
+    protected function submit_max_length( $field ) {
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $lengths = apply_filters( 'nx_popup_submit_max_lengths', self::SUBMIT_MAX_LENGTHS );
+        $length  = is_array( $lengths ) && isset( $lengths[ $field ] ) ? (int) $lengths[ $field ] : 0;
+        return $length > 0 ? $length : self::SUBMIT_MAX_LENGTHS[ $field ];
+    }
+
+    /**
+     * Cut a submitted value to its field's length, counting characters (a
+     * multibyte character is never split).
+     *
+     * @param mixed  $value Submitted value.
+     * @param string $field Field name.
+     * @return string
+     */
+    protected function submit_cut( $value, $field ) {
+        return mb_substr( (string) $value, 0, $this->submit_max_length( $field ), 'UTF-8' );
     }
 
 

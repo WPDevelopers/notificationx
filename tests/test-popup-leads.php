@@ -1,0 +1,545 @@
+<?php
+/**
+ * Popup and exit-intent form submissions (`POST /notificationx/v1/popup-submit`).
+ *
+ * - Submissions are leads: they are kept out of the Cache Limit clean-up.
+ *   Display entries keep the Cache Limit, and the oldest go first.
+ * - The public route is rate-limited per visitor address and popup (IPv6 by
+ *   /64). Over the limit the reply is a 429 with the usual body, nothing is
+ *   saved and no email is sent. Every number is filterable; 0 turns it off.
+ * - Long values are trimmed; a too-long email is dropped and the lead kept.
+ *
+ * @package Notificationx
+ */
+
+use NotificationX\Admin\Entries;
+use NotificationX\Admin\EntriesMailReceiver;
+use NotificationX\Admin\Settings;
+use NotificationX\Core\Database;
+use NotificationX\Core\Limiter;
+use NotificationX\Core\PostType;
+use NotificationX\Core\REST;
+use NotificationX\Extensions\Popup\PopupNotification;
+
+class Test_Popup_Leads extends WP_UnitTestCase {
+
+	/**
+	 * @var WP_REST_Server
+	 */
+	protected $server;
+
+	/**
+	 * Cache Limit before the test.
+	 *
+	 * @var mixed
+	 */
+	protected $cache_limit;
+
+	public function setUp(): void {
+		parent::setUp();
+
+		REST::get_instance();
+
+		global $wp_rest_server;
+		$wp_rest_server = new WP_REST_Server();
+		$this->server   = $wp_rest_server;
+		do_action( 'rest_api_init' );
+
+		// The route is public; every request here is anonymous.
+		wp_set_current_user( 0 );
+		$_SERVER['REMOTE_ADDR'] = '192.0.2.10';
+		unset( $_SERVER['HTTP_X_FORWARDED_FOR'], $_SERVER['HTTP_CLIENT_IP'] );
+
+		$this->cache_limit = Settings::get_instance()->get( 'settings.cache_limit', 100 );
+		$this->reset_entry_count_memo();
+	}
+
+	public function tearDown(): void {
+		Settings::get_instance()->set( 'settings.cache_limit', $this->cache_limit );
+		unset( $_SERVER['HTTP_X_FORWARDED_FOR'], $_SERVER['HTTP_CLIENT_IP'] );
+		global $wp_rest_server;
+		$wp_rest_server = null;
+		parent::tearDown();
+	}
+
+	/**
+	 * Entries::count() keeps its first result for the whole PHP process; give
+	 * each test a fresh one.
+	 */
+	protected function reset_entry_count_memo() {
+		$property = new ReflectionProperty( Entries::class, 'count' );
+		$property->setAccessible( true );
+		$property->setValue( Entries::get_instance(), array() );
+	}
+
+	protected function create_notification( $type, $source, $theme, $enabled = true ) {
+		$saved = PostType::get_instance()->save_post(
+			array(
+				'type'    => $type,
+				'source'  => $source,
+				'themes'  => $theme,
+				'enabled' => $enabled,
+				'title'   => "popup leads test {$source}",
+			)
+		);
+		$this->assertNotEmpty( $saved['nx_id'] );
+		return (int) $saved['nx_id'];
+	}
+
+	protected function popup( $enabled = true ) {
+		return $this->create_notification( 'popup', 'popup_notification', 'popup_notification_theme-four', $enabled );
+	}
+
+	protected function exit_intent( $enabled = true ) {
+		return $this->create_notification( 'exit_intent', 'exit_intent_custom', 'exit_intent_custom_theme-one', $enabled );
+	}
+
+	protected function submit( $nx_id, $params = array() ) {
+		$request = new WP_REST_Request( 'POST', '/notificationx/v1/popup-submit' );
+		$params  = array_merge(
+			array(
+				'nx_id'   => $nx_id,
+				'message' => 'Hello',
+			),
+			$params
+		);
+		foreach ( $params as $key => $value ) {
+			$request->set_param( $key, $value );
+		}
+		return $this->server->dispatch( $request );
+	}
+
+	/**
+	 * Insert `$count` entries for a notification and return their IDs.
+	 */
+	protected function seed( $nx_id, $source, $count ) {
+		global $wpdb;
+		$ids = array();
+		for ( $i = 1; $i <= $count; $i++ ) {
+			Entries::get_instance()->insert_entry(
+				array(
+					'nx_id'     => $nx_id,
+					'source'    => $source,
+					'entry_key' => "{$source}_{$nx_id}_{$i}",
+					'data'      => array(
+						'title'     => "Entry {$i}",
+						'timestamp' => time(),
+					),
+				)
+			);
+			$ids[] = (int) $wpdb->insert_id;
+		}
+		return $ids;
+	}
+
+	protected function entry_ids( $nx_id ) {
+		global $wpdb;
+		return array_map(
+			'intval',
+			$wpdb->get_col( $wpdb->prepare( "SELECT entry_id FROM {$wpdb->prefix}nx_entries WHERE nx_id = %d ORDER BY entry_id", $nx_id ) )
+		);
+	}
+
+	protected function latest_data( $nx_id ) {
+		global $wpdb;
+		return maybe_unserialize(
+			$wpdb->get_var( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}nx_entries WHERE nx_id = %d ORDER BY entry_id DESC LIMIT 1", $nx_id ) )
+		);
+	}
+
+	protected function limit_to( $limit ) {
+		add_filter(
+			'nx_popup_submit_rate_limit',
+			function () use ( $limit ) {
+				return $limit;
+			}
+		);
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Leads and the Cache Limit
+	 * ------------------------------------------------------------------ */
+
+	public function test_popup_leads_are_kept_past_the_cache_limit() {
+		Settings::get_instance()->set( 'settings.cache_limit', 5 );
+		$nx_id  = $this->popup();
+		$seeded = $this->seed( $nx_id, 'popup_notification', 5 );
+
+		for ( $i = 0; $i < 3; $i++ ) {
+			$this->assertSame( 200, $this->submit( $nx_id )->get_status() );
+		}
+
+		$ids = $this->entry_ids( $nx_id );
+		$this->assertCount( 8, $ids );
+		$this->assertSame( array(), array_values( array_diff( $seeded, $ids ) ), 'No earlier lead may be removed.' );
+	}
+
+	public function test_exit_intent_leads_are_kept_past_the_cache_limit() {
+		Settings::get_instance()->set( 'settings.cache_limit', 5 );
+		$nx_id  = $this->exit_intent();
+		$seeded = $this->seed( $nx_id, 'exit_intent_custom', 5 );
+
+		$this->assertSame( 200, $this->submit( $nx_id, array( 'email' => 'jane@example.org' ) )->get_status() );
+
+		$ids = $this->entry_ids( $nx_id );
+		$this->assertCount( 6, $ids );
+		$this->assertSame( array(), array_values( array_diff( $seeded, $ids ) ) );
+	}
+
+	public function test_disabled_popup_is_still_accepted_and_its_leads_kept() {
+		Settings::get_instance()->set( 'settings.cache_limit', 5 );
+		$nx_id = $this->popup( false );
+		$this->seed( $nx_id, 'popup_notification', 5 );
+
+		$response = $this->submit( $nx_id );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertTrue( $response->get_data()['success'] );
+		$this->assertCount( 6, $this->entry_ids( $nx_id ) );
+	}
+
+	public function test_display_entries_keep_the_cache_limit_oldest_first() {
+		Settings::get_instance()->set( 'settings.cache_limit', 5 );
+		$nx_id  = $this->create_notification( 'notification_bar', 'press_bar', 'press_bar_theme-one' );
+		$seeded = $this->seed( $nx_id, 'press_bar', 6 );
+
+		$queries = array();
+		add_filter(
+			'query',
+			function ( $query ) use ( &$queries ) {
+				if ( 0 === strpos( ltrim( $query ), 'DELETE' ) ) {
+					$queries[] = $query;
+				}
+				return $query;
+			}
+		);
+		// Two new entries on top of six, with a limit of five: three go.
+		Limiter::get_instance()->remove( $nx_id, 2 );
+
+		$this->assertSame( array_slice( $seeded, 3 ), $this->entry_ids( $nx_id ) );
+		$this->assertCount( 1, $queries );
+		$this->assertStringContainsString( 'ORDER BY `entry_id` ASC', $queries[0] );
+		$this->assertStringContainsString( 'LIMIT 3', $queries[0] );
+	}
+
+	public function test_delete_order_accepts_only_a_plain_column() {
+		global $wpdb;
+		$nx_id = $this->create_notification( 'notification_bar', 'press_bar', 'press_bar_theme-one' );
+		$this->seed( $nx_id, 'press_bar', 3 );
+
+		$queries = array();
+		add_filter(
+			'query',
+			function ( $query ) use ( &$queries ) {
+				if ( 0 === strpos( ltrim( $query ), 'DELETE' ) ) {
+					$queries[] = $query;
+				}
+				return $query;
+			}
+		);
+		$deleted = Database::get_instance()->delete_posts( Database::$table_entries, array( 'nx_id' => $nx_id ), 1, 'entry_id, nx_id' );
+		Database::get_instance()->delete_posts( Database::$table_entries, array( 'nx_id' => $nx_id ), 1, 'entry_id desc' );
+
+		$this->assertSame( 1, $deleted );
+		$this->assertStringNotContainsString( 'ORDER BY', $queries[0] );
+		$this->assertStringContainsString( 'ORDER BY `entry_id` DESC', $queries[1] );
+		$this->assertCount( 1, $this->entry_ids( $nx_id ) );
+	}
+
+	public function test_can_entry_filter_still_decides() {
+		$nx_id = $this->popup();
+		$seen  = array();
+		add_filter(
+			'nx_can_entry_popup_notification',
+			function ( $can, $entry, $post ) use ( &$seen ) {
+				$seen = array( $entry, $post );
+				return false;
+			},
+			10,
+			3
+		);
+
+		$response = $this->submit( $nx_id );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertTrue( $response->get_data()['success'] );
+		$this->assertSame( array(), $this->entry_ids( $nx_id ) );
+		$this->assertSame( $nx_id, (int) $seen[0]['nx_id'] );
+		$this->assertSame( 'popup_notification', $seen[0]['source'] );
+		$this->assertSame( 'popup_notification', $seen[1]['source'] );
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Rate limit
+	 * ------------------------------------------------------------------ */
+
+	public function test_rate_limit_allows_thirty_then_answers_429() {
+		$nx_id = $this->popup();
+
+		for ( $i = 0; $i < 30; $i++ ) {
+			$this->assertSame( 200, $this->submit( $nx_id )->get_status(), "Submission {$i}" );
+		}
+		$response = $this->submit( $nx_id );
+
+		$this->assertSame( 429, $response->get_status() );
+		$this->assertSame( array( 'success', 'message' ), array_keys( $response->get_data() ) );
+		$this->assertFalse( $response->get_data()['success'] );
+		$this->assertIsString( $response->get_data()['message'] );
+		$headers = $response->get_headers();
+		$this->assertArrayHasKey( 'Retry-After', $headers );
+		$this->assertGreaterThan( 0, (int) $headers['Retry-After'] );
+		$this->assertLessThanOrEqual( 600, (int) $headers['Retry-After'] );
+		$this->assertCount( 30, $this->entry_ids( $nx_id ) );
+	}
+
+	public function test_rate_limited_submission_saves_nothing_and_sends_no_email() {
+		$this->limit_to( 1 );
+		$nx_id = $this->popup();
+
+		$mails = 0;
+		add_filter(
+			'pre_wp_mail',
+			function () use ( &$mails ) {
+				++$mails;
+				return true;
+			}
+		);
+		$inserted = 0;
+		add_action(
+			'nx_after_entry_inserted',
+			function () use ( &$inserted ) {
+				++$inserted;
+			}
+		);
+		// What "Entries mail" hooks when it is switched on.
+		add_action( 'nx_after_entry_inserted', array( EntriesMailReceiver::get_instance(), 'notify_on_entry' ) );
+
+		$this->assertSame( 200, $this->submit( $nx_id )->get_status() );
+		$this->assertSame( 1, $mails );
+		$this->assertSame( 1, $inserted );
+
+		$this->assertSame( 429, $this->submit( $nx_id )->get_status() );
+		$this->assertSame( 1, $mails, 'No email for a refused submission.' );
+		$this->assertSame( 1, $inserted );
+		$this->assertCount( 1, $this->entry_ids( $nx_id ) );
+	}
+
+	public function test_rate_limit_is_per_popup() {
+		$this->limit_to( 1 );
+		$first  = $this->popup();
+		$second = $this->exit_intent( false );
+
+		$this->assertSame( 200, $this->submit( $first )->get_status() );
+		$this->assertSame( 429, $this->submit( $first )->get_status() );
+		$this->assertSame( 200, $this->submit( $second )->get_status() );
+	}
+
+	public function test_rate_limit_is_per_address() {
+		$this->limit_to( 1 );
+		$nx_id = $this->popup();
+
+		$this->assertSame( 200, $this->submit( $nx_id )->get_status() );
+		$this->assertSame( 429, $this->submit( $nx_id )->get_status() );
+
+		$_SERVER['REMOTE_ADDR'] = '192.0.2.11';
+		$this->assertSame( 200, $this->submit( $nx_id )->get_status() );
+	}
+
+	public function test_forwarded_headers_do_not_change_the_address() {
+		$this->limit_to( 1 );
+		$nx_id = $this->popup();
+
+		$this->assertSame( 200, $this->submit( $nx_id )->get_status() );
+
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = '198.51.100.20';
+		$_SERVER['HTTP_CLIENT_IP']       = '198.51.100.21';
+		$this->assertSame( 429, $this->submit( $nx_id )->get_status() );
+	}
+
+	public function test_rate_limit_starts_again_after_the_window() {
+		$this->limit_to( 1 );
+		$nx_id = $this->popup();
+
+		$this->assertSame( 200, $this->submit( $nx_id )->get_status() );
+		$this->assertSame( 429, $this->submit( $nx_id )->get_status() );
+
+		// Move the stored window into the past.
+		$key = PopupNotification::submit_rate_key( '192.0.2.10', $nx_id );
+		set_transient(
+			$key,
+			array(
+				'count' => 1,
+				'start' => time() - 601,
+			),
+			60
+		);
+		$this->assertSame( 200, $this->submit( $nx_id )->get_status() );
+	}
+
+	public function test_rate_limit_numbers_are_filterable() {
+		$nx_id = $this->popup();
+		$args  = array();
+		add_filter(
+			'nx_popup_submit_rate_limit',
+			function ( $limit, $id ) use ( &$args ) {
+				$args[] = array( $limit, $id );
+				return 2;
+			},
+			10,
+			2
+		);
+		add_filter(
+			'nx_popup_submit_rate_window',
+			function () {
+				return 50;
+			}
+		);
+
+		$this->assertSame( 200, $this->submit( $nx_id )->get_status() );
+		$this->assertSame( 200, $this->submit( $nx_id )->get_status() );
+		$response = $this->submit( $nx_id );
+
+		$this->assertSame( 429, $response->get_status() );
+		$this->assertLessThanOrEqual( 50, (int) $response->get_headers()['Retry-After'] );
+		$this->assertSame( array( 30, $nx_id ), $args[0], 'The filter gets the default and the popup ID.' );
+	}
+
+	public function test_a_limit_of_zero_turns_the_rate_limit_off() {
+		$this->limit_to( 0 );
+		$nx_id = $this->popup();
+
+		for ( $i = 0; $i < 35; $i++ ) {
+			$this->assertSame( 200, $this->submit( $nx_id )->get_status(), "Submission {$i}" );
+		}
+		$this->assertCount( 35, $this->entry_ids( $nx_id ) );
+	}
+
+	public function test_client_address_is_filterable() {
+		$this->limit_to( 1 );
+		$nx_id = $this->popup();
+		$n     = 0;
+		add_filter(
+			'nx_popup_submit_client_ip',
+			function ( $ip ) use ( &$n ) {
+				++$n;
+				return '203.0.113.' . $n;
+			}
+		);
+
+		$this->assertSame( 200, $this->submit( $nx_id )->get_status() );
+		$this->assertSame( 200, $this->submit( $nx_id )->get_status(), 'A proxy filter decides the address.' );
+	}
+
+	public function test_ipv6_addresses_are_grouped_by_64() {
+		$this->assertSame( '2001:db8:1:2::/64', PopupNotification::submit_address_group( '2001:db8:1:2:aaaa::1' ) );
+		$this->assertSame( '2001:db8:1:2::/64', PopupNotification::submit_address_group( '2001:DB8:1:2:FFFF:1:2:3' ) );
+		$this->assertSame( '2001:db8:1:3::/64', PopupNotification::submit_address_group( '2001:db8:1:3::1' ) );
+		$this->assertSame( '192.0.2.5', PopupNotification::submit_address_group( '192.0.2.5' ) );
+		$this->assertSame( '192.0.2.5', PopupNotification::submit_address_group( '::ffff:192.0.2.5' ), 'IPv4-mapped addresses count as IPv4.' );
+		$this->assertSame( '', PopupNotification::submit_address_group( '' ) );
+
+		$this->limit_to( 1 );
+		$nx_id = $this->popup();
+
+		$_SERVER['REMOTE_ADDR'] = '2001:db8:1:2::1';
+		$this->assertSame( 200, $this->submit( $nx_id )->get_status() );
+		$_SERVER['REMOTE_ADDR'] = '2001:db8:1:2:ffff::9';
+		$this->assertSame( 429, $this->submit( $nx_id )->get_status(), 'Same /64.' );
+		$_SERVER['REMOTE_ADDR'] = '2001:db8:1:3::1';
+		$this->assertSame( 200, $this->submit( $nx_id )->get_status(), 'Another /64.' );
+	}
+
+	public function test_other_types_are_refused_and_not_counted() {
+		$this->limit_to( 1 );
+		$bar = $this->create_notification( 'notification_bar', 'press_bar', 'press_bar_theme-one' );
+
+		$this->assertSame( 404, $this->submit( $bar )->get_status() );
+		$this->assertSame( 404, $this->submit( $bar )->get_status(), 'A refused request is not rate-limited.' );
+		$this->assertSame( 404, $this->submit( 999999 )->get_status() );
+		$this->assertSame( array(), $this->entry_ids( $bar ) );
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Length caps
+	 * ------------------------------------------------------------------ */
+
+	public function test_long_fields_are_trimmed() {
+		$nx_id = $this->popup();
+
+		$response = $this->submit(
+			$nx_id,
+			array(
+				'message' => str_repeat( 'é', 6000 ),
+				'name'    => str_repeat( 'n', 300 ),
+				'title'   => str_repeat( 't', 600 ),
+				'theme'   => str_repeat( 'h', 150 ),
+			)
+		);
+
+		$this->assertSame( 200, $response->get_status() );
+		$data = $this->latest_data( $nx_id );
+		$this->assertSame( str_repeat( 'é', 5000 ), $data['message'] );
+		$this->assertSame( 255, mb_strlen( $data['name'] ) );
+		$this->assertSame( 500, mb_strlen( $data['title'] ) );
+		$this->assertSame( 100, mb_strlen( $data['theme'] ) );
+	}
+
+	public function test_short_fields_are_unchanged() {
+		$nx_id = $this->popup();
+
+		$this->submit(
+			$nx_id,
+			array(
+				'message' => 'Hello there',
+				'name'    => 'Jane',
+				'title'   => 'Join us',
+				'email'   => 'jane@example.org',
+				'theme'   => 'popup_notification_theme-four',
+			)
+		);
+
+		$data = $this->latest_data( $nx_id );
+		$this->assertSame( 'Hello there', $data['message'] );
+		$this->assertSame( 'Jane', $data['name'] );
+		$this->assertSame( 'Join us', $data['title'] );
+		$this->assertSame( 'jane@example.org', $data['email'] );
+		$this->assertSame( 'popup_notification_theme-four', $data['theme'] );
+	}
+
+	public function test_long_email_is_dropped_and_the_lead_kept() {
+		$nx_id = $this->popup();
+		$long  = str_repeat( 'a', 243 ) . '@example.org'; // 255 characters.
+		$fits  = str_repeat( 'a', 242 ) . '@example.org'; // 254 characters.
+
+		$response = $this->submit(
+			$nx_id,
+			array(
+				'email'   => $long,
+				'message' => 'Keep me',
+			)
+		);
+
+		$this->assertSame( 200, $response->get_status() );
+		$data = $this->latest_data( $nx_id );
+		$this->assertArrayNotHasKey( 'email', $data );
+		$this->assertSame( 'Keep me', $data['message'] );
+
+		$this->submit( $nx_id, array( 'email' => $fits ) );
+		$this->assertSame( $fits, $this->latest_data( $nx_id )['email'] );
+	}
+
+	public function test_lengths_are_filterable() {
+		$nx_id = $this->popup();
+		add_filter(
+			'nx_popup_submit_max_lengths',
+			function ( $lengths ) {
+				$lengths['message'] = 10;
+				return $lengths;
+			}
+		);
+
+		$this->submit( $nx_id, array( 'message' => str_repeat( 'm', 40 ) ) );
+
+		$this->assertSame( 10, mb_strlen( $this->latest_data( $nx_id )['message'] ) );
+	}
+}

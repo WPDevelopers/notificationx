@@ -63,8 +63,13 @@ For the form-capture themes, submitting the popup's form POSTs to the shared
 `handle_popup_submission()`), which delegates to
 `PopupNotification::handle_popup_submission()`. That method builds an entry
 (`title`, `timestamp`, optional `email`/`message`/`name`/`theme`, IP) and calls
-`Extension::update_notification()` to persist it, tagging the entry with the post's
+`save_submission()` to persist it, tagging the entry with the post's
 own `source` (so exit-intent conversions of an Announcement aren't mis-tagged).
+`save_submission()` applies the same `nx_can_entry_popup_notification` filter as
+`Extension::update_notification()` but skips the Cache Limit clean-up (`Limiter`):
+submissions are leads and are never removed by the Cache Limit. The route is
+rate-limited per visitor address and popup, and long values are trimmed; see
+[the REST endpoints doc](../api/rest-endpoints.md) (`/popup-submit` limits).
 `Popup::form_sources()` treats `popup_notification` as one of its two sources
 (alongside `exit_intent_custom`) for the Feedback Entries screen (list/search/
 delete/bulk-delete/export, all in `includes/Core/Rest/Popup.php`).

@@ -159,7 +159,8 @@ class Entries {
         if (!is_array($where__or_nx_id)) {
             $where__or_nx_id = ['nx_id' => $where__or_nx_id];
         }
-        $results = Database::get_instance()->delete_posts(Database::$table_entries, $where__or_nx_id, $limit);
+        // With a limit (the Cache Limit clean-up), the oldest entries go first.
+        $results = Database::get_instance()->delete_posts( Database::$table_entries, $where__or_nx_id, $limit, 'entry_id ASC' );
         // @todo add action.
         return $results;
     }
