@@ -35,6 +35,13 @@ class Test_Popup_Leads extends WP_UnitTestCase {
 	 */
 	protected $cache_limit;
 
+	/**
+	 * $_SERVER values the tests change, restored afterwards.
+	 *
+	 * @var array
+	 */
+	protected $server_vars = array();
+
 	public function setUp(): void {
 		parent::setUp();
 
@@ -47,6 +54,9 @@ class Test_Popup_Leads extends WP_UnitTestCase {
 
 		// The route is public; every request here is anonymous.
 		wp_set_current_user( 0 );
+		foreach ( array( 'REMOTE_ADDR', 'HTTP_X_FORWARDED_FOR', 'HTTP_CLIENT_IP' ) as $key ) {
+			$this->server_vars[ $key ] = isset( $_SERVER[ $key ] ) ? $_SERVER[ $key ] : null;
+		}
 		$_SERVER['REMOTE_ADDR'] = '192.0.2.10';
 		unset( $_SERVER['HTTP_X_FORWARDED_FOR'], $_SERVER['HTTP_CLIENT_IP'] );
 
@@ -56,7 +66,13 @@ class Test_Popup_Leads extends WP_UnitTestCase {
 
 	public function tearDown(): void {
 		Settings::get_instance()->set( 'settings.cache_limit', $this->cache_limit );
-		unset( $_SERVER['HTTP_X_FORWARDED_FOR'], $_SERVER['HTTP_CLIENT_IP'] );
+		foreach ( $this->server_vars as $key => $value ) {
+			if ( null === $value ) {
+				unset( $_SERVER[ $key ] );
+			} else {
+				$_SERVER[ $key ] = $value;
+			}
+		}
 		global $wp_rest_server;
 		$wp_rest_server = null;
 		parent::tearDown();
@@ -213,7 +229,9 @@ class Test_Popup_Leads extends WP_UnitTestCase {
 				return $query;
 			}
 		);
-		// Two new entries on top of six, with a limit of five: three go.
+		// Two new entries on top of six, with a limit of five: three go. MySQL
+		// usually removes the lowest IDs even without an order, so the SQL
+		// check below is what proves the order is asked for.
 		Limiter::get_instance()->remove( $nx_id, 2 );
 
 		$this->assertSame( array_slice( $seeded, 3 ), $this->entry_ids( $nx_id ) );
