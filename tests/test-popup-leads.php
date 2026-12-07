@@ -478,6 +478,37 @@ class Test_Popup_Leads extends WP_UnitTestCase {
 	}
 
 	/* ---------------------------------------------------------------------
+	 * Front end
+	 * ------------------------------------------------------------------ */
+
+	public function test_notice_route_does_not_load_form_entries() {
+		global $wpdb;
+		$popup = $this->popup();
+		$this->seed( $popup, 'popup_notification', 3 );
+		$bar = $this->create_notification( 'notification_bar', 'press_bar', 'press_bar_theme-one' );
+		$this->seed( $bar, 'press_bar', 1 );
+
+		$selects = array();
+		add_filter(
+			'query',
+			function ( $query ) use ( &$selects, $wpdb ) {
+				if ( 0 === strpos( ltrim( $query ), 'SELECT' ) && false !== strpos( $query, "{$wpdb->prefix}nx_entries" ) ) {
+					$selects[] = $query;
+				}
+				return $query;
+			}
+		);
+		$result = \NotificationX\FrontEnd\FrontEnd::get_instance()->get_notifications_data( array( 'active' => array( $popup, $bar ) ) );
+
+		$this->assertArrayNotHasKey( $popup, $result['active'], 'A popup has no entries to show.' );
+		$this->assertNotEmpty( $selects, 'Entries of other sources are still loaded.' );
+		foreach ( $selects as $query ) {
+			$this->assertStringNotContainsString( 'nx_id = ' . $popup, $query );
+		}
+		$this->assertStringContainsString( 'nx_id = ' . $bar, implode( "\n", $selects ) );
+	}
+
+	/* ---------------------------------------------------------------------
 	 * Length caps
 	 * ------------------------------------------------------------------ */
 
