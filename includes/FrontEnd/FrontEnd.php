@@ -17,6 +17,7 @@ use NotificationX\NotificationX;
 use NotificationX\Core\Locations;
 use NotificationX\Core\PostType;
 use NotificationX\Core\REST;
+use NotificationX\Core\SettingsSanitizer;
 use NotificationX\GetInstance;
 use NotificationX\Extensions\PressBar\PressBar;
 use NotificationX\Extensions\Popup\PopupNotification;
@@ -1454,6 +1455,14 @@ class FrontEnd {
             foreach ($ignore_props as $prop) {
                 if (isset($post[$prop])) {
                     unset($post[$prop]);
+                }
+            }
+        }
+        // Links the browser receives must use an allowed URL scheme, whoever saved them.
+        if ( is_array( $post ) ) {
+            foreach ( SettingsSanitizer::get_instance()->url_keys() as $url_key ) {
+                if ( isset( $post[ $url_key ] ) ) {
+                    $post[ $url_key ] = SettingsSanitizer::clean_url( $post[ $url_key ] );
                 }
             }
         }

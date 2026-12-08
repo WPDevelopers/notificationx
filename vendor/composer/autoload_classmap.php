@@ -71,6 +71,7 @@ return array(
     'NotificationX\\Core\\Rest\\PreviewPages' => $baseDir . '/includes/Core/Rest/PreviewPages.php',
     'NotificationX\\Core\\Rule' => $baseDir . '/includes/Core/Rule.php',
     'NotificationX\\Core\\Rules' => $baseDir . '/includes/Core/Rules.php',
+    'NotificationX\\Core\\SettingsSanitizer' => $baseDir . '/includes/Core/SettingsSanitizer.php',
     'NotificationX\\Core\\SetupWizard' => $baseDir . '/includes/Core/SetupWizard.php',
     'NotificationX\\Core\\Targeting' => $baseDir . '/includes/Core/Targeting.php',
     'NotificationX\\Core\\Upgrader' => $baseDir . '/includes/Core/Upgrader.php',

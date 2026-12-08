@@ -259,6 +259,10 @@ class PostType {
         // filters below.
         $data = NotificationX::get_instance()->normalize_field_types( $data );
 
+        // Users without unfiltered_html: keep only safe HTML, links and CSS,
+        // before the nx_save_post filters below see the settings.
+        $data = SettingsSanitizer::get_instance()->sanitize_settings( $data );
+
         $title = isset( $data['title'] ) ? $data['title'] : '';
         unset( $data['title'] );
 

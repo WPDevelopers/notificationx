@@ -1,0 +1,555 @@
+<?php
+/**
+ * Notification settings saved by users without the unfiltered_html capability.
+ *
+ * PostType::save_post() passes their settings through SettingsSanitizer:
+ * markup keeps only the HTML allowed in post content (plus iframes), links keep
+ * only allowed URL schemes, custom CSS loses `<`, GDPR cookie scripts are
+ * removed, colours lose `{ } ; < >` and titles lose their tags. Users with
+ * unfiltered_html and saves without a user are stored as sent. The front end
+ * checks the URL scheme of every link it sends, and WPML translations get the
+ * same HTML and link rules.
+ *
+ * The tests use a harmless custom element (`<nx-qa-mark>`) and an unknown URL
+ * scheme (`nxqa:`) as markers.
+ *
+ * @package Notificationx
+ */
+
+namespace Elementor {
+	if ( ! class_exists( '\Elementor\Widget_Base' ) ) {
+		/**
+		 * Minimal stand-in so FormWidget can be loaded without Elementor.
+		 */
+		abstract class Widget_Base {
+			public function __construct( $data = array(), $args = null ) {}
+		}
+	}
+}
+
+namespace {
+
+use NotificationX\Core\PostType;
+use NotificationX\Core\REST;
+use NotificationX\Core\SettingsSanitizer;
+use NotificationX\FrontEnd\FrontEnd;
+use NotificationX\ThirdParty\WPML;
+
+class Test_Settings_Sanitizer extends WP_UnitTestCase {
+
+	const MARK = '<nx-qa-mark>m</nx-qa-mark>';
+
+	/**
+	 * @var WP_REST_Server
+	 */
+	protected $server;
+
+	/**
+	 * @var int Author given edit_notificationx (no unfiltered_html).
+	 */
+	protected $author;
+
+	/**
+	 * @var int Administrator (has unfiltered_html on a single site).
+	 */
+	protected $admin;
+
+	public function setUp(): void {
+		parent::setUp();
+
+		REST::get_instance();
+		global $wp_rest_server;
+		$wp_rest_server = new WP_REST_Server();
+		$this->server   = $wp_rest_server;
+		do_action( 'rest_api_init' );
+
+		$this->author = self::factory()->user->create( array( 'role' => 'author' ) );
+		$author       = get_user_by( 'id', $this->author );
+		$author->add_cap( 'edit_notificationx' );
+		$author->add_cap( 'read_notificationx' );
+
+		$this->admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		get_user_by( 'id', $this->admin )->add_cap( 'edit_notificationx' );
+	}
+
+	public function tearDown(): void {
+		global $wp_rest_server;
+		$wp_rest_server = null;
+		unset( $_GET['frontend'] );
+		wp_set_current_user( 0 );
+		parent::tearDown();
+	}
+
+	protected function bar( $extra = array() ) {
+		return array_merge(
+			array(
+				'type'    => 'notification_bar',
+				'source'  => 'press_bar',
+				'themes'  => 'press_bar_theme-one',
+				'enabled' => false,
+				'title'   => 'Bar',
+			),
+			$extra
+		);
+	}
+
+	protected function stored( $nx_id ) {
+		global $wpdb;
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT title, data FROM {$wpdb->prefix}nx_posts WHERE nx_id = %d", $nx_id ), ARRAY_A );
+		$data          = maybe_unserialize( $row['data'] );
+		$data['_title'] = $row['title'];
+		return $data;
+	}
+
+	protected function save_as( $user_id, $data ) {
+		wp_set_current_user( $user_id );
+		$saved = PostType::get_instance()->save_post( $data );
+		return $this->stored( $saved['nx_id'] );
+	}
+
+	protected function clean( $data ) {
+		wp_set_current_user( $this->author );
+		return SettingsSanitizer::get_instance()->sanitize_settings( $data );
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Who is sanitised
+	 * ------------------------------------------------------------------- */
+
+	public function test_only_logged_in_users_without_unfiltered_html_are_sanitised() {
+		$sanitizer = SettingsSanitizer::get_instance();
+
+		wp_set_current_user( 0 );
+		$this->assertFalse( $sanitizer->should_sanitize(), 'No user (cron, WP-CLI).' );
+
+		wp_set_current_user( $this->admin );
+		$this->assertFalse( $sanitizer->should_sanitize(), 'Administrator with unfiltered_html.' );
+
+		wp_set_current_user( $this->author );
+		$this->assertTrue( $sanitizer->should_sanitize(), 'Author without unfiltered_html.' );
+	}
+
+	public function test_administrator_without_unfiltered_html_is_sanitised() {
+		$deny = function ( $caps, $cap ) {
+			return 'unfiltered_html' === $cap ? array( 'do_not_allow' ) : $caps;
+		};
+		add_filter( 'map_meta_cap', $deny, 10, 2 );
+		$stored = $this->save_as( $this->admin, $this->bar( array( 'press_content' => '<p>ok</p>' . self::MARK ) ) );
+		remove_filter( 'map_meta_cap', $deny, 10 );
+
+		$this->assertSame( '<p>ok</p>m', $stored['press_content'] );
+	}
+
+	public function test_admin_save_is_stored_as_sent() {
+		$data   = $this->bar(
+			array(
+				'press_content'  => '<p>ok</p>' . self::MARK,
+				'button_url'     => 'nxqa://x',
+				'add_custom_css' => '.a{color:red}</style>' . self::MARK,
+				'title'          => 'Bar ' . self::MARK,
+			)
+		);
+		$stored = $this->save_as( $this->admin, $data );
+
+		$this->assertSame( $data['press_content'], $stored['press_content'] );
+		$this->assertSame( $data['button_url'], $stored['button_url'] );
+		$this->assertSame( $data['add_custom_css'], $stored['add_custom_css'] );
+		$this->assertSame( $data['title'], $stored['_title'] );
+	}
+
+	public function test_save_without_a_user_is_stored_as_sent() {
+		$data   = $this->bar(
+			array(
+				'press_content'  => '<p>ok</p>' . self::MARK,
+				'add_custom_css' => '.a{}</style>' . self::MARK,
+			)
+		);
+		$stored = $this->save_as( 0, $data );
+
+		$this->assertSame( $data['press_content'], $stored['press_content'] );
+		$this->assertSame( $data['add_custom_css'], $stored['add_custom_css'] );
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Field categories
+	 * ------------------------------------------------------------------- */
+
+	public function test_html_fields_keep_only_allowed_html() {
+		$clean = $this->clean(
+			array(
+				'press_content'     => '<p><strong>Sale</strong> <a href="https://example.com/">now</a></p>' . self::MARK,
+				'advanced_template' => '<span>{{name}}</span>' . self::MARK,
+				'popup_content'     => '<p>Hi</p>' . self::MARK,
+				'close_button_icon' => self::MARK,
+			)
+		);
+
+		$this->assertSame( '<p><strong>Sale</strong> <a href="https://example.com/">now</a></p>m', $clean['press_content'] );
+		$this->assertSame( '<span>{{name}}</span>m', $clean['advanced_template'] );
+		$this->assertSame( '<p>Hi</p>m', $clean['popup_content'] );
+		$this->assertSame( 'm', $clean['close_button_icon'] );
+	}
+
+	public function test_repeater_rows_are_sanitised() {
+		$clean = $this->clean(
+			array(
+				'sliding_content'        => array( array( 'title' => '<b>One</b>' . self::MARK ) ),
+				'popup_content_repeater' => array( array( 'repeater_title' => self::MARK, 'repeater_subtitle' => 'Plain' ) ),
+				'custom_contents'        => array(
+					array(
+						'title' => 'Item' . self::MARK,
+						'link'  => 'nxqa://x',
+						'name'  => 'Sam',
+					),
+					array(
+						'title' => 'Item',
+						'link'  => 'https://example.com/item',
+					),
+				),
+			)
+		);
+
+		$this->assertSame( '<b>One</b>m', $clean['sliding_content'][0]['title'] );
+		$this->assertSame( 'm', $clean['popup_content_repeater'][0]['repeater_title'] );
+		$this->assertSame( 'Plain', $clean['popup_content_repeater'][0]['repeater_subtitle'] );
+		$this->assertSame( 'Itemm', $clean['custom_contents'][0]['title'] );
+		$this->assertSame( '', $clean['custom_contents'][0]['link'] );
+		$this->assertSame( 'Sam', $clean['custom_contents'][0]['name'] );
+		$this->assertSame( 'https://example.com/item', $clean['custom_contents'][1]['link'] );
+	}
+
+	public function test_unregistered_and_add_on_keys_get_the_generic_rule() {
+		// Keys the builder field list doesn't know (e.g. fields added by Pro).
+		$clean = $this->clean(
+			array(
+				'nx_qa_unknown_key'    => '<em>x</em>' . self::MARK,
+				'offer_description'    => 'Deal' . self::MARK,
+				'ft_theme_one_message' => 'Tab' . self::MARK,
+				'nested_group'         => array( 'inner' => array( 'deep' => self::MARK ) ),
+			)
+		);
+
+		$this->assertSame( '<em>x</em>m', $clean['nx_qa_unknown_key'] );
+		$this->assertSame( 'Dealm', $clean['offer_description'] );
+		$this->assertSame( 'Tabm', $clean['ft_theme_one_message'] );
+		$this->assertSame( 'm', $clean['nested_group']['inner']['deep'] );
+	}
+
+	public function test_plain_text_without_markup_is_unchanged() {
+		$data  = array(
+			'button_text'   => 'Tom & Jerry',
+			'coupon_text'   => '50% off, 2 > 1',
+			'popup_title'   => 'Quotes "and" apostrophes\'',
+			'number_value'  => 5,
+			'toggle_value'  => true,
+			'empty_value'   => '',
+		);
+		$clean = $this->clean( $data );
+
+		$this->assertSame( $data, $clean );
+	}
+
+	public function test_iframe_allowlist() {
+		$clean = $this->clean(
+			array(
+				'popup_content' => '<iframe src="https://www.youtube.com/embed/qa" width="560" height="315" title="Video" frameborder="0" allow="autoplay" allowfullscreen name="qa"></iframe>',
+				'press_content' => '<iframe src="nxqa://x"></iframe>',
+			)
+		);
+
+		$this->assertStringContainsString( 'src="https://www.youtube.com/embed/qa"', $clean['popup_content'] );
+		$this->assertStringContainsString( 'allowfullscreen', $clean['popup_content'] );
+		$this->assertStringContainsString( 'width="560"', $clean['popup_content'] );
+		$this->assertStringNotContainsString( 'name=', $clean['popup_content'], 'Attributes not on the list are removed.' );
+		$this->assertStringNotContainsString( 'nxqa', $clean['press_content'], 'Only allowed URL schemes may be an iframe source.' );
+	}
+
+	public function test_popup_theme_two_default_content_survives() {
+		// Popup theme two's default content is a YouTube embed.
+		$youtube = '<iframe width="560" height="315" src="https://www.youtube.com/embed/dw176Jmk74M" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+		$clean   = $this->clean( array( 'popup_content' => $youtube ) );
+
+		$this->assertSame( $youtube, $clean['popup_content'] );
+	}
+
+	/**
+	 * @dataProvider url_provider
+	 */
+	public function test_url_schemes( $url, $expected ) {
+		$clean = $this->clean(
+			array(
+				'button_url'                   => $url,
+				'popup_button_url'             => $url,
+				'exit_intent_button_url'       => $url,
+				'link'                         => $url,
+				'custom_url'                   => $url,
+				'gdpr_cookies_policy_link_url' => $url,
+				'preference_google_Link_url'   => $url,
+				'exit_intent_t4_video_url'     => $url,
+			)
+		);
+		foreach ( $clean as $key => $value ) {
+			$this->assertSame( $expected, $value, $key );
+		}
+	}
+
+	public function url_provider() {
+		return array(
+			'https'                   => array( 'https://example.com/a?b=1#c', 'https://example.com/a?b=1#c' ),
+			'http'                    => array( 'http://example.com', 'http://example.com' ),
+			'protocol-relative'       => array( '//example.com/x', '//example.com/x' ),
+			'relative path'           => array( '/shop/', '/shop/' ),
+			'dot relative'            => array( './page', './page' ),
+			'bare domain'             => array( 'example.com/sale', 'example.com/sale' ),
+			'query only'              => array( '?ref=bar', '?ref=bar' ),
+			'mailto'                  => array( 'mailto:team@example.com', 'mailto:team@example.com' ),
+			'tel'                     => array( 'tel:+123', 'tel:+123' ),
+			'unknown scheme'          => array( 'nxqa://x', '' ),
+			'unknown scheme with //'  => array( 'nxqa://x//y', '' ),
+			'encoded colon'           => array( 'nxqa&#58;//x', '' ),
+			'mixed case'              => array( 'NxQa://x', '' ),
+			'empty'                   => array( '', '' ),
+		);
+	}
+
+	public function test_custom_css_loses_angle_brackets_only() {
+		$clean = $this->clean(
+			array(
+				'add_custom_css' => '.nx-bar > .inner{color:red}</style>' . self::MARK,
+			)
+		);
+
+		$this->assertSame( '.nx-bar > .inner{color:red}/style>nx-qa-mark>m/nx-qa-mark>', $clean['add_custom_css'] );
+		$this->assertStringNotContainsString( '<', $clean['add_custom_css'] );
+	}
+
+	public function test_gdpr_cookie_scripts_are_removed() {
+		$row   = array(
+			'cookies_id'         => 'qa',
+			'domain'             => 'example.com',
+			'duration'           => '1 day',
+			'description'        => 'Cookie',
+			'is_add_script'      => true,
+			'load_inside'        => 'head',
+			'script_url_pattern' => self::MARK,
+		);
+		$clean = $this->clean(
+			array(
+				'necessary_cookie_lists' => array( $row ),
+				'analytics_cookie_lists' => array( $row ),
+			)
+		);
+
+		foreach ( array( 'necessary_cookie_lists', 'analytics_cookie_lists' ) as $list ) {
+			$this->assertSame( '', $clean[ $list ][0]['script_url_pattern'], $list );
+			$this->assertSame( 'qa', $clean[ $list ][0]['cookies_id'] );
+			$this->assertSame( 'head', $clean[ $list ][0]['load_inside'] );
+		}
+	}
+
+	public function test_admin_gdpr_cookie_scripts_are_kept() {
+		$data   = array(
+			'type'                   => 'gdpr',
+			'source'                 => 'gdpr_notification',
+			'themes'                 => 'gdpr_theme-light-one',
+			'enabled'                => false,
+			'title'                  => 'GDPR',
+			'necessary_cookie_lists' => array( array( 'cookies_id' => 'qa', 'script_url_pattern' => self::MARK ) ),
+		);
+		$stored = $this->save_as( $this->admin, $data );
+
+		$this->assertSame( self::MARK, $stored['necessary_cookie_lists'][0]['script_url_pattern'] );
+	}
+
+	public function test_colour_values_cannot_add_css_rules() {
+		$clean = $this->clean(
+			array(
+				'text_color'                    => '#fff;}' . self::MARK,
+				'popup_email_placeholder_color' => 'red}{',
+				'bar_bg_color'                  => 'linear-gradient(90deg, #94F9FC 0%, #E2DAFE 100%)',
+				'bg_color'                      => 'rgba(0, 0, 0, 0.5)',
+			)
+		);
+
+		$this->assertSame( '#fffnx-qa-markm/nx-qa-mark', $clean['text_color'] );
+		$this->assertSame( 'red', $clean['popup_email_placeholder_color'] );
+		$this->assertSame( 'linear-gradient(90deg, #94F9FC 0%, #E2DAFE 100%)', $clean['bar_bg_color'] );
+		$this->assertSame( 'rgba(0, 0, 0, 0.5)', $clean['bg_color'] );
+	}
+
+	public function test_title_loses_tags() {
+		$stored = $this->save_as( $this->author, $this->bar( array( 'title' => 'Summer ' . self::MARK ) ) );
+		$this->assertSame( 'Summer m', $stored['_title'] );
+
+		$stored = $this->save_as( $this->author, $this->bar( array( 'title' => 'Tom & Jerry 50%' ) ) );
+		$this->assertSame( 'Tom & Jerry 50%', $stored['_title'] );
+	}
+
+	public function test_rules_filter_adds_keys() {
+		$add = function ( $rules ) {
+			$rules['url'][] = 'nx_qa_link';
+			$rules['css'][] = 'nx_qa_css';
+			return $rules;
+		};
+		add_filter( 'nx_settings_sanitize_rules', $add );
+		$clean = $this->clean(
+			array(
+				'nx_qa_link' => 'nxqa://x',
+				'nx_qa_css'  => 'a{}</style>',
+			)
+		);
+		remove_filter( 'nx_settings_sanitize_rules', $add );
+
+		$this->assertSame( '', $clean['nx_qa_link'] );
+		$this->assertSame( 'a{}/style>', $clean['nx_qa_css'] );
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Through the REST routes
+	 * ------------------------------------------------------------------- */
+
+	public function test_rest_create_and_update_as_author_store_clean_values() {
+		wp_set_current_user( $this->author );
+
+		$request = new WP_REST_Request( 'POST', '/notificationx/v1/nx' );
+		$request->set_header( 'content-type', 'application/json' );
+		$request->set_body(
+			wp_json_encode(
+				$this->bar(
+					array(
+						'title'          => 'Bar ' . self::MARK,
+						'press_content'  => '<p>ok</p>' . self::MARK,
+						'button_url'     => 'nxqa://x//y',
+						'add_custom_css' => '.a{}</style>',
+					)
+				)
+			)
+		);
+		$response = $this->server->dispatch( $request );
+		$this->assertSame( 200, $response->get_status() );
+		$data  = $response->get_data();
+		$nx_id = $data['nx_id'];
+
+		$stored = $this->stored( $nx_id );
+		$this->assertSame( 'Bar m', $stored['_title'] );
+		$this->assertSame( '<p>ok</p>m', $stored['press_content'] );
+		$this->assertSame( '', $stored['button_url'] );
+		$this->assertSame( '.a{}/style>', $stored['add_custom_css'] );
+		$this->assertSame( '<p>ok</p>m', $data['press_content'], 'The response carries the stored values.' );
+
+		$request = new WP_REST_Request( 'PUT', '/notificationx/v1/nx/' . $nx_id );
+		$request->set_header( 'content-type', 'application/json' );
+		$request->set_body(
+			wp_json_encode(
+				$this->bar(
+					array(
+						'nx_id'         => $nx_id,
+						'press_content' => '<p>two</p>' . self::MARK,
+						'button_url'    => 'https://example.com/',
+					)
+				)
+			)
+		);
+		$response = $this->server->dispatch( $request );
+		$this->assertSame( 200, $response->get_status() );
+
+		$stored = $this->stored( $nx_id );
+		$this->assertSame( '<p>two</p>m', $stored['press_content'] );
+		$this->assertSame( 'https://example.com/', $stored['button_url'] );
+	}
+
+	public function test_author_resave_of_admin_notification_is_cleaned() {
+		$admin_bar = $this->save_as( $this->admin, $this->bar( array( 'press_content' => '<p>ok</p>' . self::MARK ) ) );
+		$this->assertSame( '<p>ok</p>' . self::MARK, $admin_bar['press_content'] );
+
+		$resave          = $admin_bar;
+		$resave['title'] = $admin_bar['_title'];
+		unset( $resave['_title'] );
+		$stored = $this->save_as( $this->author, $resave );
+
+		$this->assertSame( '<p>ok</p>m', $stored['press_content'] );
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Output side and translations
+	 * ------------------------------------------------------------------- */
+
+	public function test_frontend_checks_link_schemes_for_everyone() {
+		$post = FrontEnd::get_instance()->filtered_post(
+			array(
+				'nx_id'                        => 1,
+				'button_url'                   => 'nxqa://x//y',
+				'popup_button_url'             => 'nxqa://x',
+				'gdpr_cookies_policy_link_url' => 'https://example.com/policy',
+				'exit_intent_button_url'       => '/checkout',
+			),
+			array()
+		);
+
+		$this->assertSame( '', $post['button_url'] );
+		$this->assertSame( '', $post['popup_button_url'] );
+		$this->assertSame( 'https://example.com/policy', $post['gdpr_cookies_policy_link_url'] );
+		$this->assertSame( '/checkout', $post['exit_intent_button_url'] );
+	}
+
+	public function test_wpml_translations_are_sanitised() {
+		$wpml = WPML::get_instance();
+
+		$this->assertSame( '<p>Hola</p>m', $wpml->clean_translation( 'press_content', '<p>Hi</p>', '<p>Hola</p>' . self::MARK ) );
+		$this->assertSame( '', $wpml->clean_translation( 'button_url', 'https://example.com', 'nxqa://x' ) );
+		$this->assertSame( 'https://example.es', $wpml->clean_translation( 'button_url', 'https://example.com', 'https://example.es' ) );
+		$this->assertSame( '<p>Hi</p>' . self::MARK, $wpml->clean_translation( 'press_content', '<p>Hi</p>' . self::MARK, '<p>Hi</p>' . self::MARK ), 'An untranslated value is returned as stored.' );
+
+		// End to end through translate_values() with a stand-in for WPML's filter.
+		$translate = function ( $value, $key ) {
+			$map = array(
+				'press_content' => '<p>Hola</p>' . self::MARK,
+				'button_url'    => 'nxqa://x',
+			);
+			return isset( $map[ $key ] ) ? $map[ $key ] : $value;
+		};
+		add_filter( 'wpml_translate_string', $translate, 10, 2 );
+		$_GET['frontend'] = '1';
+		$post             = $wpml->translate_values(
+			array(
+				'nx_id'         => 1,
+				'title'         => 'Bar',
+				'source'        => 'press_bar',
+				'type'          => 'notification_bar',
+				'themes'        => 'press_bar_theme-one',
+				'press_content' => '<p>Hi</p>',
+				'button_url'    => 'https://example.com',
+			)
+		);
+		remove_filter( 'wpml_translate_string', $translate, 10 );
+
+		$this->assertSame( '<p>Hola</p>m', $post['press_content'] );
+		$this->assertSame( '', $post['button_url'] );
+	}
+
+	public function test_elementor_form_widget_escapes_campaign_titles() {
+		$this->save_as(
+			$this->admin,
+			array(
+				'type'    => 'popup',
+				'source'  => 'popup_notification',
+				'themes'  => 'popup_notification_theme-one',
+				'enabled' => false,
+				'title'   => 'Spring ' . self::MARK,
+			)
+		);
+
+		require_once dirname( __DIR__ ) . '/includes/Extensions/Elementor/FormWidget.php';
+		$class  = new ReflectionClass( '\NotificationX\Extensions\Elementor\FormWidget' );
+		$widget = $class->newInstanceWithoutConstructor();
+		$method = $class->getMethod( 'get_nx_campaigns' );
+		$method->setAccessible( true );
+		$options = $method->invoke( $widget );
+
+		$labels = implode( '|', $options );
+		$this->assertStringContainsString( 'Spring &lt;nx-qa-mark&gt;m&lt;/nx-qa-mark&gt; (Popup)', $labels );
+		$this->assertStringNotContainsString( '<nx-qa-mark>', $labels );
+	}
+}
+
+}
