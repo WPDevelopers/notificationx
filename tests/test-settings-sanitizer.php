@@ -611,7 +611,7 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 
 	public function test_scheme_is_found_after_unicode_spaces_and_format_characters() {
 		$this->block_marker_scheme();
-		$prefixes = array( "\u{00A0}", "\u{FEFF}", "\u{2003}", "\u{200B}", "\u{3000}", "\u{00A0}\u{FEFF} " );
+		$prefixes = array( "\u{00A0}", "\u{FEFF}", "\u{2003}", "\u{200B}", "\u{3000}", "\u{2028}", "\u{2029}", "\u{1680}", "\u{00A0}\u{FEFF} " );
 		foreach ( $prefixes as $prefix ) {
 			$link = $prefix . 'nxqa://x';
 			$this->assertSame( 'nxqa', SettingsSanitizer::url_scheme( $link ), bin2hex( $prefix ) );
@@ -634,6 +634,9 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 		$this->assertSame( '', SettingsSanitizer::guard_url( '[nxqa]:x' ), 'Fails closed on other characters before the colon.' );
 		$this->assertSame( '/events?t=10:30', SettingsSanitizer::guard_url( '/events?t=10:30' ) );
 		$this->assertSame( 'https://example.com/nxqa:1', SettingsSanitizer::guard_url( 'https://example.com/nxqa:1' ) );
+		foreach ( array( '/nxqa:2024', '#nxqa:intro', '?nxqa:x', './nxqa:x' ) as $relative ) {
+			$this->assertSame( $relative, SettingsSanitizer::guard_url( $relative ), 'Relative links have no scheme.' );
+		}
 	}
 
 	public function test_blocked_schemes_filter_input_is_cleaned() {
@@ -694,6 +697,7 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 		$this->assertSame( '', $wpml->clean_translation( 'button_url', 'https://example.com', 'whatsapp://send' ), 'A translation cannot bring in a new app scheme.' );
 		$this->assertSame( 'whatsapp://send?text=Hola', $wpml->clean_translation( 'button_url', 'whatsapp://send?text=Hi', 'whatsapp://send?text=Hola' ), "The original link's own scheme is kept." );
 		$this->assertSame( '/es/oferta', $wpml->clean_translation( 'button_url', 'https://example.com', '/es/oferta' ) );
+		$this->assertSame( '', $wpml->clean_translation( 'button_url', 'nxqa://a', 'nxqa://b' ), 'The same scheme is still dropped when it is blocked.' );
 
 		$this->assertSame( '<p>Hola</p>m', $wpml->clean_translation( 'press_content', '<p>Hi</p>', '<p>Hola</p>' . self::MARK ) );
 		$this->assertSame( '', $wpml->clean_translation( 'button_url', 'https://example.com', 'nxqa://x' ) );

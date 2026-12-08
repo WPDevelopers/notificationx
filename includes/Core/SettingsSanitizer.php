@@ -342,9 +342,14 @@ class SettingsSanitizer {
         }
         if ( 'output' === $mode ) {
             $blocked = self::blocked_url_schemes();
-            // Also fail closed on any other character before the first colon.
+            // Also fail closed on any other character before the first colon,
+            // except in relative links (`/`, `#`, `?`, `.`), which have no scheme.
+            $lead   = (string) preg_replace( '/^[\x00-\x20\x7F\p{Z}\p{Cf}]+/u', '', $url );
             $colon  = strpos( $url, ':' );
-            $prefix = false === $colon ? '' : self::ascii_lower( preg_replace( '/[^A-Za-z0-9+.\-]+/', '', substr( $url, 0, $colon ) ) );
+            $prefix = '';
+            if ( false !== $colon && ( '' === $lead || ! in_array( $lead[0], array( '/', '#', '?', '.' ), true ) ) ) {
+                $prefix = self::ascii_lower( preg_replace( '/[^A-Za-z0-9+.\-]+/', '', substr( $url, 0, $colon ) ) );
+            }
             if ( in_array( $scheme, $blocked, true ) || ( '' !== $prefix && in_array( $prefix, $blocked, true ) ) ) {
                 return '';
             }
