@@ -70,6 +70,10 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 
 		$this->admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
 		get_user_by( 'id', $this->admin )->add_cap( 'edit_notificationx' );
+		if ( is_multisite() ) {
+			// On a network only super admins have unfiltered_html.
+			grant_super_admin( $this->admin );
+		}
 	}
 
 	public function tearDown(): void {
@@ -77,6 +81,10 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 		$wp_rest_server = null;
 		unset( $_GET['frontend'] );
 		wp_set_current_user( 0 );
+		// Forget rules cached while a test filter was active.
+		$rules = new ReflectionProperty( SettingsSanitizer::class, 'rules' );
+		$rules->setAccessible( true );
+		$rules->setValue( SettingsSanitizer::get_instance(), null );
 		parent::tearDown();
 	}
 
@@ -296,6 +304,12 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 	public function url_provider() {
 		return array(
 			'https'                   => array( 'https://example.com/a?b=1#c', 'https://example.com/a?b=1#c' ),
+			'uppercase scheme'        => array( 'HTTPS://example.com/', 'HTTPS://example.com/' ),
+			'leading space'           => array( ' https://example.com/', ' https://example.com/' ),
+			'space after tel:'        => array( 'tel: +123', 'tel: +123' ),
+			'colon in query'          => array( '/events?t=10:30', '/events?t=10:30' ),
+			'colon in fragment'       => array( '#a:b', '#a:b' ),
+			'colon in query only'     => array( '?t=10:30', '?t=10:30' ),
 			'http'                    => array( 'http://example.com', 'http://example.com' ),
 			'protocol-relative'       => array( '//example.com/x', '//example.com/x' ),
 			'relative path'           => array( '/shop/', '/shop/' ),
@@ -308,8 +322,42 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 			'unknown scheme with //'  => array( 'nxqa://x//y', '' ),
 			'encoded colon'           => array( 'nxqa&#58;//x', '' ),
 			'mixed case'              => array( 'NxQa://x', '' ),
+			'tab inside scheme'       => array( "nx\tqa://x", '' ),
+			'encoded letter'          => array( '&#x6e;xqa://x', '' ),
 			'empty'                   => array( '', '' ),
 		);
+	}
+
+	public function test_link_lists_and_objects() {
+		$media = new stdClass();
+		$media->id  = 7;
+		$media->url = 'nxqa://x';
+		$clean = $this->clean(
+			array(
+				'custom_contents'       => array( array( 'link' => array( 'nxqa://x' ) ) ),
+				'button_url'            => array( 'https://example.com' ),
+				'image_url'             => array( 'id' => 5, 'url' => 'https://example.com/a.png' ),
+				'exit_intent_image_url' => $media,
+			)
+		);
+
+		$this->assertSame( '', $clean['custom_contents'][0]['link'], 'A list under a link key is not a link.' );
+		$this->assertSame( '', $clean['button_url'] );
+		$this->assertSame( array( 'id' => 5, 'url' => 'https://example.com/a.png' ), $clean['image_url'] );
+		$this->assertSame( array( 'id' => 7, 'url' => '' ), $clean['exit_intent_image_url'], 'Objects are cleaned as arrays.' );
+	}
+
+	public function test_text_with_a_lone_angle_bracket_is_kept() {
+		$data  = array(
+			'button_text' => 'Orders <$50 ship free',
+			'coupon_text' => '2 < 3 & 4 > 1',
+			'popup_title' => '<3 Tom & Jerry',
+		);
+		$clean = $this->clean( $data );
+		$this->assertSame( $data, $clean );
+
+		$stored = $this->save_as( $this->author, $this->bar( array( 'title' => 'Spend <$50' ) ) );
+		$this->assertSame( 'Spend <$50', $stored['_title'] );
 	}
 
 	public function test_custom_css_loses_angle_brackets_only() {
@@ -490,6 +538,12 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 		$this->assertSame( '', $post['popup_button_url'] );
 		$this->assertSame( 'https://example.com/policy', $post['gdpr_cookies_policy_link_url'] );
 		$this->assertSame( '/checkout', $post['exit_intent_button_url'] );
+
+		$post = FrontEnd::get_instance()->filtered_post(
+			array( 'exit_intent_image_url' => array( 'id' => 1, 'url' => 'nxqa://x' ) ),
+			array()
+		);
+		$this->assertSame( '', $post['exit_intent_image_url']['url'] );
 	}
 
 	public function test_wpml_translations_are_sanitised() {
@@ -498,6 +552,7 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 		$this->assertSame( '<p>Hola</p>m', $wpml->clean_translation( 'press_content', '<p>Hi</p>', '<p>Hola</p>' . self::MARK ) );
 		$this->assertSame( '', $wpml->clean_translation( 'button_url', 'https://example.com', 'nxqa://x' ) );
 		$this->assertSame( 'https://example.es', $wpml->clean_translation( 'button_url', 'https://example.com', 'https://example.es' ) );
+		$this->assertSame( 'Barra m', $wpml->clean_translation( 'title', 'Bar', 'Barra ' . self::MARK ), 'Translated titles lose their tags, as on save.' );
 		$this->assertSame( '<p>Hi</p>' . self::MARK, $wpml->clean_translation( 'press_content', '<p>Hi</p>' . self::MARK, '<p>Hi</p>' . self::MARK ), 'An untranslated value is returned as stored.' );
 
 		// End to end through translate_values() with a stand-in for WPML's filter.

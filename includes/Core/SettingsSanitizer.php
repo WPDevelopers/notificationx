@@ -18,7 +18,7 @@ use NotificationX\NotificationX;
  * through sanitize_settings() before they are stored:
  *
  * - text that contains markup keeps only the HTML allowed in post content
- *   (wp_kses_post(), plus iframes with an http or https source);
+ *   (wp_kses_post(), plus iframes whose source uses an allowed URL scheme);
  * - link fields keep only URLs whose scheme is in wp_allowed_protocols();
  * - custom CSS loses every `<`;
  * - GDPR cookie scripts are removed;
@@ -130,9 +130,16 @@ class SettingsSanitizer {
         $rules = $this->get_rules();
         $key   = (string) $key;
 
+        if ( is_object( $value ) ) {
+            $value = get_object_vars( $value );
+        }
         if ( is_array( $value ) ) {
             foreach ( $value as $child_key => $child ) {
                 $value[ $child_key ] = $this->clean_value( $child_key, $child );
+            }
+            // A link key holding a list or an object: see clean_url().
+            if ( in_array( $key, $rules['url'], true ) ) {
+                $value = self::clean_url( $value );
             }
             return $value;
         }
@@ -155,33 +162,67 @@ class SettingsSanitizer {
     }
 
     /**
-     * Keep only the HTML allowed in post content, plus iframes. Text without
-     * `<` cannot hold a tag and is returned as typed.
+     * Keep only the HTML allowed in post content, plus iframes. Text in which
+     * no `<` starts a tag (followed by a letter, `/`, `!` or `?`) is returned
+     * as typed, so "Orders <$50" or "Tom & Jerry" are not changed.
      *
      * @param string $value Text to check.
      * @return string
      */
     public function clean_html( $value ) {
-        if ( false === strpos( $value, '<' ) ) {
+        if ( ! self::has_tag( $value ) ) {
             return $value;
         }
         return wp_kses( $value, $this->allowed_html() );
     }
 
     /**
-     * Return the URL when its scheme is allowed (or it has none, like a
-     * relative or protocol-relative link), otherwise an empty string. The URL
-     * is not rewritten, so links keep working as they did.
+     * Whether a `<` in the text can start markup.
+     *
+     * @param string $value Text to check.
+     * @return bool
+     */
+    public static function has_tag( $value ) {
+        return (bool) preg_match( '#<[a-zA-Z/!?]#', $value );
+    }
+
+    /**
+     * Return the link when its URL scheme is in wp_allowed_protocols() or it
+     * has none (relative, protocol-relative, `#`, `?` or a bare domain);
+     * otherwise an empty string. The scheme is found the way browsers find
+     * it: case-insensitive, after entities are decoded and control characters
+     * and spaces are removed. The link itself is not rewritten.
+     *
+     * A list or object under a link key keeps its `url` child, checked the
+     * same way (media fields store `{id, url}`); without one it becomes ''.
      *
      * @param mixed $url Link as stored.
      * @return mixed
      */
     public static function clean_url( $url ) {
+        if ( is_object( $url ) ) {
+            $url = get_object_vars( $url );
+        }
+        if ( is_array( $url ) ) {
+            if ( array_key_exists( 'url', $url ) ) {
+                $url['url'] = self::clean_url( $url['url'] );
+                return $url;
+            }
+            return '';
+        }
         if ( ! is_string( $url ) || '' === $url ) {
             return $url;
         }
-        $checked = wp_kses_bad_protocol( wp_kses_no_null( $url ), wp_allowed_protocols() );
-        return $checked === $url ? $url : '';
+
+        $probe = html_entity_decode( wp_kses_no_null( $url ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+        $probe = preg_replace( '/[\x00-\x20\x7F]+/', '', $probe );
+        if ( '' === $probe || in_array( $probe[0], array( '/', '#', '?', '.' ), true ) ) {
+            return $url;
+        }
+        if ( preg_match( '/^([a-z][a-z0-9+.\-]*):/i', $probe, $match ) ) {
+            return in_array( strtolower( $match[1] ), wp_allowed_protocols(), true ) ? $url : '';
+        }
+        return $url;
     }
 
     /**
@@ -201,7 +242,7 @@ class SettingsSanitizer {
      * @return string
      */
     public function clean_title( $title ) {
-        if ( false === strpos( $title, '<' ) ) {
+        if ( ! self::has_tag( $title ) ) {
             return $title;
         }
         return trim( wp_strip_all_tags( $title ) );

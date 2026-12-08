@@ -230,7 +230,10 @@ class WPML {
             return $translated;
         }
         $sanitizer = SettingsSanitizer::get_instance();
-        $value     = $sanitizer->clean_html( $translated );
+        if ( 'title' === (string) $key ) {
+            return $sanitizer->clean_title( $translated );
+        }
+        $value = $sanitizer->clean_html( $translated );
         if ( in_array( (string) $key, $sanitizer->url_keys(), true ) ) {
             $value = SettingsSanitizer::clean_url( $value );
         }
