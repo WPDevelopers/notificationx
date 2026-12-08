@@ -64,6 +64,11 @@ class SettingsSanitizer {
     const BLOCKED_URL_SCHEMES = array( 'javascript', 'vbscript', 'data', 'livescript', 'mocha' );
 
     /**
+     * Blocked schemes the `nx_blocked_url_schemes` filter cannot remove.
+     */
+    const ALWAYS_BLOCKED_URL_SCHEMES = array( 'javascript', 'vbscript', 'data' );
+
+    /**
      * Keys holding CSS that is added to the page.
      */
     const CSS_KEYS = array( 'add_custom_css' );
@@ -232,25 +237,77 @@ class SettingsSanitizer {
          */
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
         $schemes = apply_filters( 'nx_blocked_url_schemes', self::BLOCKED_URL_SCHEMES );
-        return is_array( $schemes ) ? array_map( 'strtolower', array_map( 'strval', $schemes ) ) : self::BLOCKED_URL_SCHEMES;
+        if ( ! is_array( $schemes ) ) {
+            $schemes = self::BLOCKED_URL_SCHEMES;
+        }
+        $clean = array();
+        foreach ( $schemes as $scheme ) {
+            if ( ! is_scalar( $scheme ) ) {
+                continue;
+            }
+            $scheme = self::ascii_lower( rtrim( trim( (string) $scheme ), ':' ) );
+            if ( '' !== $scheme ) {
+                $clean[] = $scheme;
+            }
+        }
+        return array_values( array_unique( array_merge( self::ALWAYS_BLOCKED_URL_SCHEMES, $clean ) ) );
     }
 
     /**
-     * The URL scheme of a link, found the way browsers find it: after
-     * entities are decoded and control characters and spaces are removed,
+     * Check a translated link: keep it when its scheme is allowed for saves,
+     * or is the scheme of the original (stored) link, and is not blocked.
+     *
+     * @param mixed $original   Stored link.
+     * @param mixed $translated Translated link.
+     * @return mixed
+     */
+    public static function clean_translated_url( $original, $translated ) {
+        if ( ! is_string( $translated ) ) {
+            return $translated;
+        }
+        $scheme = self::url_scheme( $translated );
+        if ( null === $scheme ) {
+            return '';
+        }
+        $same_scheme = is_string( $original ) && self::url_scheme( $original ) === $scheme;
+        if ( '' !== $scheme && ! $same_scheme && ! in_array( $scheme, wp_allowed_protocols(), true ) ) {
+            return '';
+        }
+        return self::guard_url( $translated );
+    }
+
+    /**
+     * Lower-case ASCII letters only, whatever the server locale.
+     *
+     * @param string $value Text.
+     * @return string
+     */
+    protected static function ascii_lower( $value ) {
+        return strtr( $value, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz' );
+    }
+
+    /**
+     * The URL scheme of a link, found the way browsers and front-end code
+     * find it: after entities are decoded and control characters, spaces
+     * (Unicode ones too) and invisible format characters are removed,
      * case-insensitive. Relative links (`/`, `#`, `?`, `.`) have none.
      *
      * @param string $url Link.
-     * @return string Lower-case scheme, or '' when there is none.
+     * @return string|null Lower-case scheme, '' when there is none, or null
+     *                     when the text is not valid UTF-8.
      */
     public static function url_scheme( $url ) {
         $probe = html_entity_decode( wp_kses_no_null( $url ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
         $probe = preg_replace( '/[\x00-\x20\x7F]+/', '', $probe );
+        $probe = preg_replace( '/[\p{Z}\p{Cf}]+/u', '', $probe );
+        if ( null === $probe ) {
+            return null;
+        }
         if ( '' === $probe || in_array( $probe[0], array( '/', '#', '?', '.' ), true ) ) {
             return '';
         }
-        if ( preg_match( '/^([a-z][a-z0-9+.\-]*):/i', $probe, $match ) ) {
-            return strtolower( $match[1] );
+        if ( preg_match( '/^([A-Za-z][A-Za-z0-9+.\-]*):/', $probe, $match ) ) {
+            return self::ascii_lower( $match[1] );
         }
         return '';
     }
@@ -280,11 +337,21 @@ class SettingsSanitizer {
         }
 
         $scheme = self::url_scheme( $url );
-        if ( '' === $scheme ) {
-            return $url;
+        if ( null === $scheme ) {
+            return '';
         }
         if ( 'output' === $mode ) {
-            return in_array( $scheme, self::blocked_url_schemes(), true ) ? '' : $url;
+            $blocked = self::blocked_url_schemes();
+            // Also fail closed on any other character before the first colon.
+            $colon  = strpos( $url, ':' );
+            $prefix = false === $colon ? '' : self::ascii_lower( preg_replace( '/[^A-Za-z0-9+.\-]+/', '', substr( $url, 0, $colon ) ) );
+            if ( in_array( $scheme, $blocked, true ) || ( '' !== $prefix && in_array( $prefix, $blocked, true ) ) ) {
+                return '';
+            }
+            return $url;
+        }
+        if ( '' === $scheme ) {
+            return $url;
         }
         return in_array( $scheme, wp_allowed_protocols(), true ) ? $url : '';
     }

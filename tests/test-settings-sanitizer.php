@@ -609,6 +609,51 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 		$this->assertSame( 'nxqa://x', SettingsSanitizer::guard_url( 'nxqa://x' ) );
 	}
 
+	public function test_scheme_is_found_after_unicode_spaces_and_format_characters() {
+		$this->block_marker_scheme();
+		$prefixes = array( "\u{00A0}", "\u{FEFF}", "\u{2003}", "\u{200B}", "\u{3000}", "\u{00A0}\u{FEFF} " );
+		foreach ( $prefixes as $prefix ) {
+			$link = $prefix . 'nxqa://x';
+			$this->assertSame( 'nxqa', SettingsSanitizer::url_scheme( $link ), bin2hex( $prefix ) );
+			$this->assertSame( '', SettingsSanitizer::guard_url( $link ), 'Front end: ' . bin2hex( $prefix ) );
+			$this->assertSame( '', SettingsSanitizer::clean_url( $link ), 'Save: ' . bin2hex( $prefix ) );
+		}
+		$this->assertSame( "\u{00A0}https://example.com", SettingsSanitizer::clean_url( "\u{00A0}https://example.com" ) );
+		$this->assertSame( '', SettingsSanitizer::guard_url( "nx\u{200B}qa://x" ), 'Invisible characters inside the scheme.' );
+	}
+
+	public function test_link_that_is_not_valid_utf8_is_dropped() {
+		$link = "\xFF" . 'https://example.com';
+		$this->assertNull( SettingsSanitizer::url_scheme( $link ) );
+		$this->assertSame( '', SettingsSanitizer::guard_url( $link ) );
+		$this->assertSame( '', SettingsSanitizer::clean_url( $link ) );
+	}
+
+	public function test_text_before_the_colon_is_checked_too() {
+		$this->block_marker_scheme();
+		$this->assertSame( '', SettingsSanitizer::guard_url( '[nxqa]:x' ), 'Fails closed on other characters before the colon.' );
+		$this->assertSame( '/events?t=10:30', SettingsSanitizer::guard_url( '/events?t=10:30' ) );
+		$this->assertSame( 'https://example.com/nxqa:1', SettingsSanitizer::guard_url( 'https://example.com/nxqa:1' ) );
+	}
+
+	public function test_blocked_schemes_filter_input_is_cleaned() {
+		$replace = function () {
+			return array( ' NXQA: ', new stdClass(), array( 'x' ), '', 5 );
+		};
+		add_filter( 'nx_blocked_url_schemes', $replace );
+		$schemes = SettingsSanitizer::blocked_url_schemes();
+		remove_filter( 'nx_blocked_url_schemes', $replace );
+
+		$this->assertSame( array( 'javascript', 'vbscript', 'data', 'nxqa', '5' ), $schemes, 'Bad entries are skipped and the base list cannot be removed.' );
+
+		$not_a_list = function () {
+			return 'nxqa';
+		};
+		add_filter( 'nx_blocked_url_schemes', $not_a_list );
+		$this->assertSame( SettingsSanitizer::BLOCKED_URL_SCHEMES, SettingsSanitizer::blocked_url_schemes() );
+		remove_filter( 'nx_blocked_url_schemes', $not_a_list );
+	}
+
 	public function test_url_scheme() {
 		$this->assertSame( 'https', SettingsSanitizer::url_scheme( 'HTTPS://example.com' ) );
 		$this->assertSame( 'whatsapp', SettingsSanitizer::url_scheme( ' whatsapp://send' ) );
@@ -646,7 +691,9 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 	public function test_wpml_translations_are_sanitised() {
 		$wpml = WPML::get_instance();
 		$this->block_marker_scheme();
-		$this->assertSame( 'whatsapp://send', $wpml->clean_translation( 'button_url', 'https://example.com', 'whatsapp://send' ), 'Translated links follow the front-end rule.' );
+		$this->assertSame( '', $wpml->clean_translation( 'button_url', 'https://example.com', 'whatsapp://send' ), 'A translation cannot bring in a new app scheme.' );
+		$this->assertSame( 'whatsapp://send?text=Hola', $wpml->clean_translation( 'button_url', 'whatsapp://send?text=Hi', 'whatsapp://send?text=Hola' ), "The original link's own scheme is kept." );
+		$this->assertSame( '/es/oferta', $wpml->clean_translation( 'button_url', 'https://example.com', '/es/oferta' ) );
 
 		$this->assertSame( '<p>Hola</p>m', $wpml->clean_translation( 'press_content', '<p>Hi</p>', '<p>Hola</p>' . self::MARK ) );
 		$this->assertSame( '', $wpml->clean_translation( 'button_url', 'https://example.com', 'nxqa://x' ) );
