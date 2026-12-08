@@ -6,12 +6,13 @@
  * markup keeps only the HTML allowed in post content (plus iframes), links keep
  * only allowed URL schemes, custom CSS loses `<`, GDPR cookie scripts are
  * removed, colours lose `{ } ; < >` and titles lose their tags. Users with
- * unfiltered_html and saves without a user are stored as sent. The front end
- * checks the URL scheme of every link it sends, and WPML translations get the
- * same HTML and link rules.
+ * unfiltered_html and saves without a user are stored as sent. For everyone,
+ * the front end drops links with a blocked URL scheme (app links stay), and
+ * WPML translations get the HTML and title rules and the front-end link rule.
  *
  * The tests use a harmless custom element (`<nx-qa-mark>`) and an unknown URL
- * scheme (`nxqa:`) as markers.
+ * scheme (`nxqa:`) as markers; front-end tests add `nxqa` to the blocked
+ * schemes through the `nx_blocked_url_schemes` filter.
  *
  * @package Notificationx
  */
@@ -522,7 +523,102 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 	 * Output side and translations
 	 * ------------------------------------------------------------------- */
 
+	/**
+	 * Treat the marker scheme `nxqa:` as blocked, like the default blocked schemes.
+	 */
+	protected function block_marker_scheme() {
+		add_filter( 'nx_blocked_url_schemes', array( $this, 'add_marker_scheme' ) );
+	}
+
+	public function add_marker_scheme( $schemes ) {
+		$schemes[] = 'nxqa';
+		return $schemes;
+	}
+
+	public function app_link_provider() {
+		return array(
+			'whatsapp'     => array( 'whatsapp://send?text=Hi' ),
+			'viber'        => array( 'viber://chat?number=123' ),
+			'telegram'     => array( 'tg://resolve?domain=example' ),
+			'skype'        => array( 'skype:example?call' ),
+			'android'      => array( 'intent://scan/#Intent;scheme=example;end' ),
+			'messenger'    => array( 'fb-messenger://user-thread/1' ),
+			'maps'         => array( 'geo:0,0?q=Dhaka' ),
+			'unknown'      => array( 'nxqa://x' ),
+		);
+	}
+
+	/**
+	 * @dataProvider app_link_provider
+	 */
+	public function test_frontend_keeps_admin_app_links( $link ) {
+		$stored = $this->save_as(
+			$this->admin,
+			$this->bar(
+				array(
+					'button_url'       => $link,
+					'popup_button_url' => $link,
+					'custom_url'       => $link,
+				)
+			)
+		);
+		$this->assertSame( $link, $stored['button_url'], 'Administrators save app links as typed.' );
+
+		$post = FrontEnd::get_instance()->filtered_post( $stored, array() );
+		$this->assertSame( $link, $post['button_url'] );
+		$this->assertSame( $link, $post['popup_button_url'] );
+		$this->assertSame( $link, $post['custom_url'] );
+	}
+
+	/**
+	 * @dataProvider app_link_provider
+	 */
+	public function test_restricted_save_still_allows_only_wordpress_schemes( $link ) {
+		$stored = $this->save_as( $this->author, $this->bar( array( 'button_url' => $link ) ) );
+		$this->assertSame( '', $stored['button_url'] );
+	}
+
+	public function test_frontend_drops_default_blocked_schemes() {
+		$this->assertSame( array( 'javascript', 'vbscript', 'data', 'livescript', 'mocha' ), SettingsSanitizer::blocked_url_schemes() );
+
+		foreach ( SettingsSanitizer::blocked_url_schemes() as $scheme ) {
+			foreach ( array( $scheme, strtoupper( $scheme ) ) as $written ) {
+				$link = $written . ':nxqa';
+				$post = FrontEnd::get_instance()->filtered_post(
+					array(
+						'button_url'            => $link,
+						'link'                  => $link,
+						'exit_intent_image_url' => array( 'id' => 1, 'url' => $link ),
+					),
+					array()
+				);
+				$this->assertSame( '', $post['button_url'], $written );
+				$this->assertSame( '', $post['link'], $written );
+				$this->assertSame( '', $post['exit_intent_image_url']['url'], $written );
+			}
+		}
+	}
+
+	public function test_blocked_schemes_filter() {
+		$this->block_marker_scheme();
+		$this->assertSame( '', SettingsSanitizer::guard_url( 'nxqa://x' ) );
+		$this->assertSame( '', SettingsSanitizer::guard_url( "nx\tqa://x" ), 'Found the way browsers read it.' );
+		$this->assertSame( '', SettingsSanitizer::guard_url( 'NXQA&#58;//x' ) );
+		remove_filter( 'nx_blocked_url_schemes', array( $this, 'add_marker_scheme' ) );
+
+		$this->assertSame( 'nxqa://x', SettingsSanitizer::guard_url( 'nxqa://x' ) );
+	}
+
+	public function test_url_scheme() {
+		$this->assertSame( 'https', SettingsSanitizer::url_scheme( 'HTTPS://example.com' ) );
+		$this->assertSame( 'whatsapp', SettingsSanitizer::url_scheme( ' whatsapp://send' ) );
+		$this->assertSame( '', SettingsSanitizer::url_scheme( '/events?t=10:30' ) );
+		$this->assertSame( '', SettingsSanitizer::url_scheme( '#a:b' ) );
+		$this->assertSame( '', SettingsSanitizer::url_scheme( 'example.com/sale' ) );
+	}
+
 	public function test_frontend_checks_link_schemes_for_everyone() {
+		$this->block_marker_scheme();
 		$post = FrontEnd::get_instance()->filtered_post(
 			array(
 				'nx_id'                        => 1,
@@ -544,10 +640,13 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 			array()
 		);
 		$this->assertSame( '', $post['exit_intent_image_url']['url'] );
+		remove_filter( 'nx_blocked_url_schemes', array( $this, 'add_marker_scheme' ) );
 	}
 
 	public function test_wpml_translations_are_sanitised() {
 		$wpml = WPML::get_instance();
+		$this->block_marker_scheme();
+		$this->assertSame( 'whatsapp://send', $wpml->clean_translation( 'button_url', 'https://example.com', 'whatsapp://send' ), 'Translated links follow the front-end rule.' );
 
 		$this->assertSame( '<p>Hola</p>m', $wpml->clean_translation( 'press_content', '<p>Hi</p>', '<p>Hola</p>' . self::MARK ) );
 		$this->assertSame( '', $wpml->clean_translation( 'button_url', 'https://example.com', 'nxqa://x' ) );
@@ -577,6 +676,7 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 			)
 		);
 		remove_filter( 'wpml_translate_string', $translate, 10 );
+		remove_filter( 'nx_blocked_url_schemes', array( $this, 'add_marker_scheme' ) );
 
 		$this->assertSame( '<p>Hola</p>m', $post['press_content'] );
 		$this->assertSame( '', $post['button_url'] );

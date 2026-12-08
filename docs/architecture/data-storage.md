@@ -64,9 +64,11 @@ Several settings are shown as HTML (bar content, popup content, the advanced tem
 
 - Users with `unfiltered_html` and saves without a logged-in user (cron, WP-CLI) are stored as sent.
 - Every save is checked, like WordPress core does for post content: when such a user re-saves a notification an administrator wrote, the administrator's markup and GDPR scripts are filtered too.
-- Values stored before this check are not changed. For everyone, `FrontEnd::filtered_post()` checks the URL scheme of the link keys in the settings the browser receives. Entry links are not checked there, including the copy of `custom_url` that Pro puts into each entry's `link`; Pro's inline shortcode escapes its own links.
-- WPML translations never pass through `save_post()`; `ThirdParty\WPML::translate_values()` gives a translated value the same HTML, link and title rules.
-- Filters: `nx_settings_sanitize_rules` (add link, CSS or code keys) and `nx_settings_allowed_html` (the allowed HTML).
+- Values stored before this check are not changed.
+- For everyone, `FrontEnd::filtered_post()` runs `SettingsSanitizer::guard_url()` on the link keys in the settings the browser receives. This check is lenient: it removes only links whose scheme is on the blocked list (`javascript`, `vbscript`, `data`, `livescript`, `mocha`; filter `nx_blocked_url_schemes`), so links to apps saved by administrators (`whatsapp:`, `viber:`, `tg:`, `skype:`, `intent:` and the like) keep working. The strict list above (`wp_allowed_protocols()`, filterable with core's `kses_allowed_protocols`) applies only when a user without `unfiltered_html` saves. Both use one scheme parser, `SettingsSanitizer::url_scheme()`.
+- Entry links are not checked there, including the copy of `custom_url` that Pro puts into each entry's `link`; Pro's inline shortcode escapes its own links.
+- WPML translations never pass through `save_post()`; `ThirdParty\WPML::translate_values()` gives a translated value the save-time HTML and title rules and the front-end link rule (the translator may be an administrator).
+- Filters: `nx_settings_sanitize_rules` (add link, CSS or code keys), `nx_settings_allowed_html` (the allowed HTML) and `nx_blocked_url_schemes` (schemes the front end removes).
 
 Tests: [tests/test-settings-sanitizer.php](../../tests/test-settings-sanitizer.php).
 

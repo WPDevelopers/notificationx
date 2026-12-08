@@ -217,8 +217,8 @@ class WPML {
     /**
      * Translations are entered in WPML, often by translators without
      * unfiltered_html, and never pass through PostType::save_post(). Give a
-     * translated value the same HTML and link rules, for every visitor; the
-     * original value is returned unchanged.
+     * translated value the save-time HTML and title rules and the front-end
+     * link rule, for every visitor; the original value is returned unchanged.
      *
      * @param string $key        Field key.
      * @param mixed  $original   Stored value.
@@ -235,7 +235,9 @@ class WPML {
         }
         $value = $sanitizer->clean_html( $translated );
         if ( in_array( (string) $key, $sanitizer->url_keys(), true ) ) {
-            $value = SettingsSanitizer::clean_url( $value );
+            // Shown to every visitor and possibly entered by an administrator:
+            // the front-end rule (no blocked scheme), as for stored settings.
+            $value = SettingsSanitizer::guard_url( $value );
         }
         return $value;
     }

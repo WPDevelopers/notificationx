@@ -66,6 +66,7 @@ These are how a plugin (Pro or third-party) adds new Types, Extensions, sources,
 | `nx_get_posts` | The full list of notifications ([PostType.php:401](../../includes/Core/PostType.php#L401)). | `$posts`, `$context` |
 | `nx_settings_sanitize_rules` | Keys checked as links (`url`), CSS (`css`) or code (`code`) when a user without `unfiltered_html` saves a notification. The `url` list is also checked for everyone in the settings the front end receives. Read once per save or request ([SettingsSanitizer.php](../../includes/Core/SettingsSanitizer.php), [data-storage.md](../architecture/data-storage.md#settings-from-users-without-unfiltered_html)). | `$rules` |
 | `nx_settings_allowed_html` | HTML those users may store in notification settings (post-content HTML plus `iframe`). | `$allowed` |
+| `nx_blocked_url_schemes` | URL schemes removed from notification links before they reach the browser, for everyone (default `javascript`, `vbscript`, `data`, `livescript`, `mocha`). Other schemes, such as app links, are kept ([SettingsSanitizer.php](../../includes/Core/SettingsSanitizer.php)). | `$schemes` |
 | `nx_can_enable` | Whether a source can be enabled/published ([PostType.php:344](../../includes/Core/PostType.php#L344)). | `$return`, `$source`, `$rest` |
 | `nx_theme_preview_{source}` | Theme preview image URL ([PostType.php:505](../../includes/Core/PostType.php#L505)). | `$url`, `$post` |
 

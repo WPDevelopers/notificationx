@@ -1458,11 +1458,11 @@ class FrontEnd {
                 }
             }
         }
-        // Links the browser receives must use an allowed URL scheme, whoever saved them.
+        // Links the browser receives must not use a blocked URL scheme, whoever saved them.
         if ( is_array( $post ) ) {
             foreach ( SettingsSanitizer::get_instance()->url_keys() as $url_key ) {
                 if ( isset( $post[ $url_key ] ) ) {
-                    $post[ $url_key ] = SettingsSanitizer::clean_url( $post[ $url_key ] );
+                    $post[ $url_key ] = SettingsSanitizer::guard_url( $post[ $url_key ] );
                 }
             }
         }

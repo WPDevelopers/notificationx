@@ -28,7 +28,8 @@ use NotificationX\NotificationX;
  * Saves without a logged-in user (cron, WP-CLI) are left as they are: every
  * route that reaches save_post() needs a logged-in user with the NotificationX
  * capability. Values already stored are not cleaned; FrontEnd::filtered_post()
- * also runs clean_url() on the link settings the browser receives, for everyone.
+ * runs guard_url() on the link settings the browser receives, for everyone:
+ * that check only removes blocked schemes, so administrators' app links stay.
  *
  * @method static SettingsSanitizer get_instance($args = null)
  */
@@ -55,6 +56,12 @@ class SettingsSanitizer {
         'exit_intent_image_url',
         'image_url',
     );
+
+    /**
+     * URL schemes the front end never sends to the browser in a link
+     * (filter `nx_blocked_url_schemes`).
+     */
+    const BLOCKED_URL_SCHEMES = array( 'javascript', 'vbscript', 'data', 'livescript', 'mocha' );
 
     /**
      * Keys holding CSS that is added to the page.
@@ -187,25 +194,83 @@ class SettingsSanitizer {
     }
 
     /**
-     * Return the link when its URL scheme is in wp_allowed_protocols() or it
-     * has none (relative, protocol-relative, `#`, `?` or a bare domain);
-     * otherwise an empty string. The scheme is found the way browsers find
-     * it: case-insensitive, after entities are decoded and control characters
-     * and spaces are removed. The link itself is not rewritten.
-     *
-     * A list or object under a link key keeps its `url` child, checked the
-     * same way (media fields store `{id, url}`); without one it becomes ''.
+     * Save-time link check for users without unfiltered_html (strict): keep
+     * the link when its URL scheme is in wp_allowed_protocols() or it has
+     * none (relative, protocol-relative, `#`, `?` or a bare domain);
+     * otherwise return an empty string. See check_url().
      *
      * @param mixed $url Link as stored.
      * @return mixed
      */
     public static function clean_url( $url ) {
+        return self::check_url( $url, 'save' );
+    }
+
+    /**
+     * Front-end link check for everyone (lenient): drop the link only when its
+     * URL scheme is on the blocked list (blocked_url_schemes()), so links to
+     * apps (messaging, calls, maps) saved by administrators keep working.
+     *
+     * @param mixed $url Link as stored.
+     * @return mixed
+     */
+    public static function guard_url( $url ) {
+        return self::check_url( $url, 'output' );
+    }
+
+    /**
+     * URL schemes the browser must never receive in a link, whoever saved it:
+     * schemes that run code or load inline content.
+     *
+     * @return string[] Lower-case scheme names.
+     */
+    public static function blocked_url_schemes() {
+        /**
+         * URL schemes removed from notification links before they reach the browser.
+         *
+         * @param string[] $schemes Lower-case scheme names.
+         */
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $schemes = apply_filters( 'nx_blocked_url_schemes', self::BLOCKED_URL_SCHEMES );
+        return is_array( $schemes ) ? array_map( 'strtolower', array_map( 'strval', $schemes ) ) : self::BLOCKED_URL_SCHEMES;
+    }
+
+    /**
+     * The URL scheme of a link, found the way browsers find it: after
+     * entities are decoded and control characters and spaces are removed,
+     * case-insensitive. Relative links (`/`, `#`, `?`, `.`) have none.
+     *
+     * @param string $url Link.
+     * @return string Lower-case scheme, or '' when there is none.
+     */
+    public static function url_scheme( $url ) {
+        $probe = html_entity_decode( wp_kses_no_null( $url ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+        $probe = preg_replace( '/[\x00-\x20\x7F]+/', '', $probe );
+        if ( '' === $probe || in_array( $probe[0], array( '/', '#', '?', '.' ), true ) ) {
+            return '';
+        }
+        if ( preg_match( '/^([a-z][a-z0-9+.\-]*):/i', $probe, $match ) ) {
+            return strtolower( $match[1] );
+        }
+        return '';
+    }
+
+    /**
+     * Shared link check. A list or object under a link key keeps its `url`
+     * child, checked the same way (media fields store `{id, url}`); without
+     * one it becomes ''. The link itself is never rewritten.
+     *
+     * @param mixed  $url  Link as stored.
+     * @param string $mode `save` (allowed schemes only) or `output` (no blocked scheme).
+     * @return mixed
+     */
+    protected static function check_url( $url, $mode ) {
         if ( is_object( $url ) ) {
             $url = get_object_vars( $url );
         }
         if ( is_array( $url ) ) {
             if ( array_key_exists( 'url', $url ) ) {
-                $url['url'] = self::clean_url( $url['url'] );
+                $url['url'] = self::check_url( $url['url'], $mode );
                 return $url;
             }
             return '';
@@ -214,15 +279,14 @@ class SettingsSanitizer {
             return $url;
         }
 
-        $probe = html_entity_decode( wp_kses_no_null( $url ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-        $probe = preg_replace( '/[\x00-\x20\x7F]+/', '', $probe );
-        if ( '' === $probe || in_array( $probe[0], array( '/', '#', '?', '.' ), true ) ) {
+        $scheme = self::url_scheme( $url );
+        if ( '' === $scheme ) {
             return $url;
         }
-        if ( preg_match( '/^([a-z][a-z0-9+.\-]*):/i', $probe, $match ) ) {
-            return in_array( strtolower( $match[1] ), wp_allowed_protocols(), true ) ? $url : '';
+        if ( 'output' === $mode ) {
+            return in_array( $scheme, self::blocked_url_schemes(), true ) ? '' : $url;
         }
-        return $url;
+        return in_array( $scheme, wp_allowed_protocols(), true ) ? $url : '';
     }
 
     /**
