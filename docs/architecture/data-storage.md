@@ -55,8 +55,8 @@ Several settings are shown as HTML (bar content, popup content, the advanced tem
 
 | Values | Rule |
 | --- | --- |
-| Any string that contains `<`, at any depth (HTML fields, repeater rows, unknown keys) | `wp_kses()` with the post-content HTML plus `iframe` (`src` limited to allowed URL schemes). Text without `<` is stored as typed. |
-| Link keys (`button_url`, `popup_button_url`, `exit_intent_button_url`, `link`, `custom_url`, `gdpr_cookies_policy_link_url`, `preference_google_Link_url`, `exit_intent_t4_video_url`, `exit_intent_image_url`, `image_url`), at any depth | Kept only when the URL scheme is in `wp_allowed_protocols()` or there is none (relative, protocol-relative, bare domain); otherwise emptied. The URL is not rewritten. |
+| Any string in which a `<` starts a tag (followed by a letter, `/`, `!` or `?`), at any depth (HTML fields, repeater rows, unknown keys) | `wp_kses()` with the post-content HTML plus `iframe` (`src` limited to allowed URL schemes). Other text, such as "Orders <$50" or "Tom & Jerry", is stored as typed. |
+| Link keys (`button_url`, `popup_button_url`, `exit_intent_button_url`, `link`, `custom_url`, `gdpr_cookies_policy_link_url`, `preference_google_Link_url`, `exit_intent_t4_video_url`), at any depth, and the `url` of the media keys `exit_intent_image_url` and `image_url` | Kept only when the URL scheme is in `wp_allowed_protocols()` or there is none (relative, protocol-relative, `#`, `?`, bare domain); otherwise emptied. The scheme is read as browsers read it (any case, entities decoded, spaces and control characters ignored). The URL is not rewritten. A list under a link key is emptied. |
 | `add_custom_css` | Every `<` is removed. |
 | GDPR cookie list `script_url_pattern` | Emptied. |
 | Colour fields (`colorpicker`, `gradientpicker`, keys ending in `_color`) | `{ } ; < >` are removed. |
@@ -64,8 +64,8 @@ Several settings are shown as HTML (bar content, popup content, the advanced tem
 
 - Users with `unfiltered_html` and saves without a logged-in user (cron, WP-CLI) are stored as sent.
 - Every save is checked, like WordPress core does for post content: when such a user re-saves a notification an administrator wrote, the administrator's markup and GDPR scripts are filtered too.
-- Values stored before this check are not changed. `FrontEnd::filtered_post()` checks the URL scheme of the link keys in the settings the browser receives, for everyone.
-- WPML translations never pass through `save_post()`; `ThirdParty\WPML::translate_values()` gives a translated value the same HTML and link rules.
+- Values stored before this check are not changed. For everyone, `FrontEnd::filtered_post()` checks the URL scheme of the link keys in the settings the browser receives. Entry links are not checked there, including the copy of `custom_url` that Pro puts into each entry's `link`; Pro's inline shortcode escapes its own links.
+- WPML translations never pass through `save_post()`; `ThirdParty\WPML::translate_values()` gives a translated value the same HTML, link and title rules.
 - Filters: `nx_settings_sanitize_rules` (add link, CSS or code keys) and `nx_settings_allowed_html` (the allowed HTML).
 
 Tests: [tests/test-settings-sanitizer.php](../../tests/test-settings-sanitizer.php).
