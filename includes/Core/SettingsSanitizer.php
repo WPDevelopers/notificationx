@@ -19,9 +19,11 @@ use NotificationX\NotificationX;
  *
  * - text that contains markup keeps only the HTML allowed in post content
  *   (wp_kses_post(), plus iframes whose source uses an allowed URL scheme);
- * - link fields keep only URLs whose scheme is in wp_allowed_protocols();
+ * - link fields keep only URLs whose scheme is in wp_allowed_protocols() or
+ *   is a common app link scheme (save_url_schemes());
  * - custom CSS loses every `<`;
- * - GDPR cookie scripts are removed;
+ * - GDPR cookie scripts are removed, unless an update sends back a script
+ *   already stored at the same field path of the same notification;
  * - colour values lose `{ } ; < >`;
  * - the title loses its tags.
  *
@@ -69,6 +71,12 @@ class SettingsSanitizer {
     const ALWAYS_BLOCKED_URL_SCHEMES = array( 'javascript', 'vbscript', 'data' );
 
     /**
+     * App link schemes users without unfiltered_html may save, on top of
+     * wp_allowed_protocols() (filter `nx_allowed_app_url_schemes`).
+     */
+    const APP_URL_SCHEMES = array( 'whatsapp', 'viber', 'tg', 'skype', 'fb-messenger' );
+
+    /**
      * Keys holding CSS that is added to the page.
      */
     const CSS_KEYS = array( 'add_custom_css' );
@@ -82,6 +90,13 @@ class SettingsSanitizer {
      * Builder field types holding a colour.
      */
     const COLOR_FIELD_TYPES = array( 'colorpicker', 'gradientpicker' );
+
+    /**
+     * Stored code values of the notification being updated, by field path.
+     *
+     * @var array
+     */
+    protected $stored_code = array();
 
     /**
      * The rules, filterable so add-ons can name their own keys.
@@ -103,15 +118,29 @@ class SettingsSanitizer {
     /**
      * Sanitise a notification's settings for the current user.
      *
-     * @param array $data Settings as sent by the builder, REST or MCP.
+     * Code fields (GDPR cookie scripts) are emptied, except that on an update
+     * a script identical to one already stored at the same field path of the
+     * same notification is kept (rows are matched by content, not position).
+     * Every other field is cleaned on every save. Values stored before this
+     * check are not cleaned.
+     *
+     * @param array      $data   Settings as sent by the builder, REST or MCP.
+     * @param array|null $stored The notification's stored settings (raw row)
+     *                           on an update; null on a create.
      * @return array
      */
-    public function sanitize_settings( $data ) {
+    public function sanitize_settings( $data, $stored = null ) {
         if ( ! is_array( $data ) || ! $this->should_sanitize() ) {
             return $data;
         }
         // Read the filtered rules once per save.
-        $this->rules = null;
+        $this->rules       = null;
+        $this->stored_code = array();
+        if ( is_array( $stored ) ) {
+            foreach ( $stored as $key => $value ) {
+                $this->collect_stored_code( (string) $key, $value, (string) $key );
+            }
+        }
 
         if ( isset( $data['title'] ) && is_string( $data['title'] ) ) {
             $data['title'] = $this->clean_title( $data['title'] );
@@ -128,26 +157,64 @@ class SettingsSanitizer {
             }
             $data[ $key ] = $this->clean_value( $key, $value );
         }
+        $this->stored_code = array();
         return $data;
+    }
+
+    /**
+     * Path of a child value: `key[*]` for list items, `key.child` otherwise.
+     *
+     * @param string     $path      Parent path.
+     * @param string|int $child_key Child key.
+     * @return string
+     */
+    protected static function child_path( $path, $child_key ) {
+        return is_int( $child_key ) ? $path . '[*]' : $path . '.' . $child_key;
+    }
+
+    /**
+     * Remember the stored code values (GDPR cookie scripts) by field path.
+     *
+     * @param string $key   Value's key.
+     * @param mixed  $value Stored value.
+     * @param string $path  Field path.
+     * @return void
+     */
+    protected function collect_stored_code( $key, $value, $path ) {
+        if ( is_object( $value ) ) {
+            $value = get_object_vars( $value );
+        }
+        if ( is_array( $value ) ) {
+            foreach ( $value as $child_key => $child ) {
+                $this->collect_stored_code( (string) $child_key, $child, self::child_path( $path, $child_key ) );
+            }
+            return;
+        }
+        $rules = $this->get_rules();
+        if ( is_string( $value ) && '' !== $value && in_array( $key, $rules['code'], true ) ) {
+            $this->stored_code[ $path ][] = $value;
+        }
     }
 
     /**
      * Sanitise one value by its key, recursing into rows and groups.
      *
-     * @param string|int $key   The value's key.
-     * @param mixed      $value The value.
+     * @param string|int  $key   The value's key.
+     * @param mixed       $value The value.
+     * @param string|null $path  The value's field path (defaults to the key).
      * @return mixed
      */
-    public function clean_value( $key, $value ) {
+    public function clean_value( $key, $value, $path = null ) {
         $rules = $this->get_rules();
         $key   = (string) $key;
+        $path  = null === $path ? $key : (string) $path;
 
         if ( is_object( $value ) ) {
             $value = get_object_vars( $value );
         }
         if ( is_array( $value ) ) {
             foreach ( $value as $child_key => $child ) {
-                $value[ $child_key ] = $this->clean_value( $child_key, $child );
+                $value[ $child_key ] = $this->clean_value( $child_key, $child, self::child_path( $path, $child_key ) );
             }
             // A link key holding a list or an object: see clean_url().
             if ( in_array( $key, $rules['url'], true ) ) {
@@ -160,7 +227,8 @@ class SettingsSanitizer {
         }
 
         if ( in_array( $key, $rules['code'], true ) ) {
-            return '';
+            $kept = isset( $this->stored_code[ $path ] ) && in_array( $value, $this->stored_code[ $path ], true );
+            return $kept ? $value : '';
         }
         if ( in_array( $key, $rules['css'], true ) ) {
             return str_replace( '<', '', $value );
@@ -240,17 +308,7 @@ class SettingsSanitizer {
         if ( ! is_array( $schemes ) ) {
             $schemes = self::BLOCKED_URL_SCHEMES;
         }
-        $clean = array();
-        foreach ( $schemes as $scheme ) {
-            if ( ! is_scalar( $scheme ) ) {
-                continue;
-            }
-            $scheme = self::ascii_lower( rtrim( trim( (string) $scheme ), ':' ) );
-            if ( '' !== $scheme ) {
-                $clean[] = $scheme;
-            }
-        }
-        return array_values( array_unique( array_merge( self::ALWAYS_BLOCKED_URL_SCHEMES, $clean ) ) );
+        return array_values( array_unique( array_merge( self::ALWAYS_BLOCKED_URL_SCHEMES, self::clean_scheme_list( $schemes ) ) ) );
     }
 
     /**
@@ -270,10 +328,48 @@ class SettingsSanitizer {
             return '';
         }
         $same_scheme = is_string( $original ) && self::url_scheme( $original ) === $scheme;
-        if ( '' !== $scheme && ! $same_scheme && ! in_array( $scheme, wp_allowed_protocols(), true ) ) {
+        if ( '' !== $scheme && ! $same_scheme && ! in_array( $scheme, self::save_url_schemes(), true ) ) {
             return '';
         }
         return self::guard_url( $translated );
+    }
+
+    /**
+     * Schemes a user without unfiltered_html may save in a link:
+     * wp_allowed_protocols() plus the app link schemes, never a blocked one.
+     *
+     * @return string[] Lower-case scheme names.
+     */
+    public static function save_url_schemes() {
+        /**
+         * App link schemes users without unfiltered_html may save in notification links.
+         *
+         * @param string[] $schemes Lower-case scheme names.
+         */
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $apps    = apply_filters( 'nx_allowed_app_url_schemes', self::APP_URL_SCHEMES );
+        $schemes = array_merge( self::clean_scheme_list( wp_allowed_protocols() ), self::clean_scheme_list( is_array( $apps ) ? $apps : self::APP_URL_SCHEMES ) );
+        return array_values( array_diff( array_unique( $schemes ), self::blocked_url_schemes() ) );
+    }
+
+    /**
+     * Trim, lower-case (ASCII) and drop a trailing `:` from each scalar entry.
+     *
+     * @param array $schemes Scheme names.
+     * @return string[]
+     */
+    protected static function clean_scheme_list( $schemes ) {
+        $clean = array();
+        foreach ( (array) $schemes as $scheme ) {
+            if ( ! is_scalar( $scheme ) ) {
+                continue;
+            }
+            $scheme = self::ascii_lower( rtrim( trim( (string) $scheme ), ':' ) );
+            if ( '' !== $scheme ) {
+                $clean[] = $scheme;
+            }
+        }
+        return $clean;
     }
 
     /**
@@ -358,7 +454,7 @@ class SettingsSanitizer {
         if ( '' === $scheme ) {
             return $url;
         }
-        return in_array( $scheme, wp_allowed_protocols(), true ) ? $url : '';
+        return in_array( $scheme, self::save_url_schemes(), true ) ? $url : '';
     }
 
     /**

@@ -261,7 +261,14 @@ class PostType {
 
         // Users without unfiltered_html: keep only safe HTML, links and CSS,
         // before the nx_save_post filters below see the settings.
-        $data = SettingsSanitizer::get_instance()->sanitize_settings( $data );
+        $sanitizer = SettingsSanitizer::get_instance();
+        $stored    = null;
+        if ( ! empty( $data['nx_id'] ) && $sanitizer->should_sanitize() ) {
+            // The raw stored row (no read filters), to keep unchanged GDPR scripts.
+            $row    = Database::get_instance()->get_post( Database::$table_posts, $data['nx_id'], 'data' );
+            $stored = ( $row && is_array( $row['data'] ) ) ? $row['data'] : null;
+        }
+        $data = $sanitizer->sanitize_settings( $data, $stored );
 
         $title = isset( $data['title'] ) ? $data['title'] : '';
         unset( $data['title'] );

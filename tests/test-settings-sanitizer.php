@@ -106,6 +106,7 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 		global $wpdb;
 		$row = $wpdb->get_row( $wpdb->prepare( "SELECT title, data FROM {$wpdb->prefix}nx_posts WHERE nx_id = %d", $nx_id ), ARRAY_A );
 		$data          = maybe_unserialize( $row['data'] );
+		$data['nx_id']  = (int) $nx_id;
 		$data['_title'] = $row['title'];
 		return $data;
 	}
@@ -396,6 +397,214 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 		}
 	}
 
+	/* ---------------------------------------------------------------------
+	 * GDPR scripts on updates by users without unfiltered_html
+	 * ------------------------------------------------------------------- */
+
+	protected function gdpr( $extra = array() ) {
+		return array_merge(
+			array(
+				'type'    => 'gdpr',
+				'source'  => 'gdpr_notification',
+				'themes'  => 'gdpr_theme-light-one',
+				'enabled' => false,
+				'title'   => 'GDPR',
+			),
+			$extra
+		);
+	}
+
+	protected function cookie_row( $id, $script ) {
+		return array(
+			'cookies_id'         => $id,
+			'is_add_script'      => true,
+			'load_inside'        => 'head',
+			'script_url_pattern' => $script,
+		);
+	}
+
+	/**
+	 * An administrator's GDPR notification with three scripts in two lists.
+	 */
+	protected function admin_gdpr() {
+		$a = '<nx-qa-mark>a</nx-qa-mark>';
+		$b = '<nx-qa-mark>b</nx-qa-mark>';
+		$c = '<nx-qa-mark>c</nx-qa-mark>';
+		$stored = $this->save_as(
+			$this->admin,
+			$this->gdpr(
+				array(
+					'necessary_cookie_lists' => array( $this->cookie_row( 'one', $a ), $this->cookie_row( 'two', $b ) ),
+					'analytics_cookie_lists' => array( $this->cookie_row( 'three', $c ) ),
+				)
+			)
+		);
+		return array( $stored, $a, $b, $c );
+	}
+
+	/**
+	 * The stored settings as a builder update would send them back.
+	 */
+	protected function resend( $stored ) {
+		$data          = $stored;
+		$data['title'] = $stored['_title'];
+		unset( $data['_title'] );
+		return $data;
+	}
+
+	protected function update_as_author( $data ) {
+		wp_set_current_user( $this->author );
+		$request = new WP_REST_Request( 'PUT', '/notificationx/v1/nx/' . $data['nx_id'] );
+		$request->set_header( 'content-type', 'application/json' );
+		$request->set_body( wp_json_encode( $data ) );
+		$response = $this->server->dispatch( $request );
+		$this->assertSame( 200, $response->get_status() );
+		return $this->stored( $data['nx_id'] );
+	}
+
+	public function test_unchanged_gdpr_scripts_are_kept_on_update() {
+		list( $stored, $a, $b, $c ) = $this->admin_gdpr();
+
+		$data                        = $this->resend( $stored );
+		$data['gdpr_cookies_policy_link_url'] = 'https://example.com/policy';
+		$after                       = $this->update_as_author( $data );
+
+		$this->assertSame( $a, $after['necessary_cookie_lists'][0]['script_url_pattern'] );
+		$this->assertSame( $b, $after['necessary_cookie_lists'][1]['script_url_pattern'] );
+		$this->assertSame( $c, $after['analytics_cookie_lists'][0]['script_url_pattern'] );
+		$this->assertSame( 'https://example.com/policy', $after['gdpr_cookies_policy_link_url'] );
+	}
+
+	public function test_changed_gdpr_script_is_emptied() {
+		list( $stored, $a, $b ) = $this->admin_gdpr();
+
+		$data = $this->resend( $stored );
+		$data['necessary_cookie_lists'][0]['script_url_pattern'] = $a . ' ';
+		$data['necessary_cookie_lists'][] = $this->cookie_row( 'new', '<nx-qa-mark>new</nx-qa-mark>' );
+		$after = $this->update_as_author( $data );
+
+		$this->assertSame( '', $after['necessary_cookie_lists'][0]['script_url_pattern'], 'Changed.' );
+		$this->assertSame( $b, $after['necessary_cookie_lists'][1]['script_url_pattern'], 'Unchanged.' );
+		$this->assertSame( '', $after['necessary_cookie_lists'][2]['script_url_pattern'], 'New.' );
+	}
+
+	public function test_gdpr_rows_reordered_deleted_or_duplicated_keep_their_scripts() {
+		list( $stored, $a, $b ) = $this->admin_gdpr();
+
+		$data = $this->resend( $stored );
+		// Reorder, delete one, and duplicate one inside the same list (accepted).
+		$data['necessary_cookie_lists'] = array(
+			$stored['necessary_cookie_lists'][1],
+			$stored['necessary_cookie_lists'][1],
+		);
+		$after = $this->update_as_author( $data );
+
+		$this->assertCount( 2, $after['necessary_cookie_lists'] );
+		$this->assertSame( $b, $after['necessary_cookie_lists'][0]['script_url_pattern'] );
+		$this->assertSame( $b, $after['necessary_cookie_lists'][1]['script_url_pattern'] );
+	}
+
+	public function test_gdpr_script_moved_to_another_list_or_field_is_emptied() {
+		list( $stored, $a ) = $this->admin_gdpr();
+
+		$data = $this->resend( $stored );
+		$data['functional_cookie_lists'] = array( $this->cookie_row( 'moved', $a ) );
+		$data['analytics_cookie_lists'][] = $this->cookie_row( 'moved', $a );
+		$data['necessary_cookie_lists'][0]['nested'] = array( 'script_url_pattern' => $a );
+		$after = $this->update_as_author( $data );
+
+		$this->assertSame( '', $after['functional_cookie_lists'][0]['script_url_pattern'] );
+		$this->assertSame( '', $after['analytics_cookie_lists'][1]['script_url_pattern'] );
+		$this->assertSame( '', $after['necessary_cookie_lists'][0]['nested']['script_url_pattern'], 'A deeper path is another field.' );
+		$this->assertSame( $a, $after['necessary_cookie_lists'][0]['script_url_pattern'] );
+	}
+
+	public function test_gdpr_script_from_another_notification_is_emptied() {
+		list( $first, $a ) = $this->admin_gdpr();
+		$second            = $this->save_as( $this->admin, $this->gdpr( array( 'necessary_cookie_lists' => array( $this->cookie_row( 'x', '<nx-qa-mark>x</nx-qa-mark>' ) ) ) ) );
+
+		$data = $this->resend( $second );
+		$data['necessary_cookie_lists'][] = $this->cookie_row( 'copied', $a );
+		$after = $this->update_as_author( $data );
+
+		$this->assertSame( '<nx-qa-mark>x</nx-qa-mark>', $after['necessary_cookie_lists'][0]['script_url_pattern'] );
+		$this->assertSame( '', $after['necessary_cookie_lists'][1]['script_url_pattern'] );
+	}
+
+	public function test_gdpr_scripts_are_emptied_on_create_import_and_duplicate() {
+		list( $stored, $a ) = $this->admin_gdpr();
+
+		// Create, and the builder's Duplicate (the copy is POSTed without nx_id).
+		wp_set_current_user( $this->author );
+		$copy = $this->resend( $stored );
+		unset( $copy['nx_id'] );
+		$request = new WP_REST_Request( 'POST', '/notificationx/v1/nx' );
+		$request->set_header( 'content-type', 'application/json' );
+		$request->set_body( wp_json_encode( $copy ) );
+		$data = $this->server->dispatch( $request )->get_data();
+		$this->assertSame( '', $this->stored( $data['nx_id'] )['necessary_cookie_lists'][0]['script_url_pattern'], 'Create / Duplicate.' );
+
+		// Import (ImportExport drops the file's nx_id).
+		$import = new WP_REST_Request( 'POST', '/notificationx/v1/import' );
+		$import->set_param( 'import', wp_json_encode( array( 'notifications' => array( $this->resend( $stored ) ) ) ) );
+		\NotificationX\Admin\ImportExport::get_instance()->import( $import );
+		global $wpdb;
+		$imported = (int) $wpdb->get_var( "SELECT MAX(nx_id) FROM {$wpdb->prefix}nx_posts" );
+		$this->assertNotSame( (int) $stored['nx_id'], $imported );
+		$this->assertSame( '', $this->stored( $imported )['necessary_cookie_lists'][0]['script_url_pattern'], 'Import.' );
+
+		// MCP Duplicate by a user with manage_options but no unfiltered_html.
+		$deny = function ( $caps, $cap ) {
+			return 'unfiltered_html' === $cap ? array( 'do_not_allow' ) : $caps;
+		};
+		add_filter( 'map_meta_cap', $deny, 10, 2 );
+		wp_set_current_user( $this->admin );
+		$ability = new \NotificationX\Abilities\Manage\DuplicateNotification();
+		$result  = $ability->execute( array( 'nx_id' => (int) $stored['nx_id'] ) );
+		remove_filter( 'map_meta_cap', $deny, 10 );
+		$this->assertNotWPError( $result );
+		$this->assertSame( '', $this->stored( $result['nx_id'] )['necessary_cookie_lists'][0]['script_url_pattern'], 'MCP Duplicate.' );
+		$this->assertSame( $a, $this->stored( $stored['nx_id'] )['necessary_cookie_lists'][0]['script_url_pattern'], 'The original is untouched.' );
+	}
+
+	public function test_gdpr_scripts_compare_with_the_raw_stored_row() {
+		list( $stored, $a ) = $this->admin_gdpr();
+
+		// A read filter (as WPML or an add-on might add) must not change what counts as stored.
+		$read = function ( $post ) {
+			if ( isset( $post['necessary_cookie_lists'][0]['script_url_pattern'] ) ) {
+				$post['necessary_cookie_lists'][0]['script_url_pattern'] = 'filtered';
+			}
+			return $post;
+		};
+		add_filter( 'nx_get_post', $read );
+		$data = $this->resend( $stored );
+		$data['necessary_cookie_lists'][1]['script_url_pattern'] = 'filtered';
+		$after = $this->update_as_author( $data );
+		remove_filter( 'nx_get_post', $read );
+
+		$this->assertSame( $a, $after['necessary_cookie_lists'][0]['script_url_pattern'] );
+		$this->assertSame( '', $after['necessary_cookie_lists'][1]['script_url_pattern'] );
+	}
+
+	public function test_gdpr_values_saved_before_the_fix_are_not_cleaned() {
+		// A value stored before this check (simulated with a save that has no user):
+		// it stays as stored, and an unchanged restricted re-save keeps it.
+		$stored = $this->save_as( 0, $this->gdpr( array( 'necessary_cookie_lists' => array( $this->cookie_row( 'old', '<nx-qa-mark>old</nx-qa-mark>' ) ) ) ) );
+		$this->assertSame( '<nx-qa-mark>old</nx-qa-mark>', $stored['necessary_cookie_lists'][0]['script_url_pattern'] );
+
+		$after = $this->update_as_author( $this->resend( $stored ) );
+		$this->assertSame( '<nx-qa-mark>old</nx-qa-mark>', $after['necessary_cookie_lists'][0]['script_url_pattern'] );
+	}
+
+	public function test_other_fields_are_still_cleaned_on_every_save() {
+		$stored = $this->save_as( $this->admin, $this->bar( array( 'press_content' => '<p>ok</p>' . self::MARK, 'add_custom_css' => '.a{}</style>' ) ) );
+		$after  = $this->update_as_author( $this->resend( $stored ) );
+
+		$this->assertSame( '<p>ok</p>m', $after['press_content'] );
+		$this->assertSame( '.a{}/style>', $after['add_custom_css'] );
+	}
+
 	public function test_admin_gdpr_cookie_scripts_are_kept() {
 		$data   = array(
 			'type'                   => 'gdpr',
@@ -570,12 +779,53 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 		$this->assertSame( $link, $post['custom_url'] );
 	}
 
+	public function restricted_link_provider() {
+		return array(
+			'whatsapp'      => array( 'whatsapp://send?text=Hi', true ),
+			'viber'         => array( 'viber://chat?number=123', true ),
+			'telegram'      => array( 'tg://resolve?domain=example', true ),
+			'skype'         => array( 'skype:example?call', true ),
+			'messenger'     => array( 'fb-messenger://user-thread/1', true ),
+			'uppercase app' => array( 'WhatsApp://send', true ),
+			'space prefix'  => array( "\u{00A0}tg://resolve", true ),
+			'android'       => array( 'intent://scan/#Intent;scheme=example;end', false ),
+			'maps'          => array( 'geo:0,0?q=Dhaka', false ),
+			'unknown'       => array( 'nxqa://x', false ),
+			'https'         => array( 'https://example.com/', true ),
+			'tel'           => array( 'tel:+123', true ),
+		);
+	}
+
 	/**
-	 * @dataProvider app_link_provider
+	 * Users without unfiltered_html: WordPress's schemes plus common app links.
+	 *
+	 * @dataProvider restricted_link_provider
 	 */
-	public function test_restricted_save_still_allows_only_wordpress_schemes( $link ) {
+	public function test_restricted_save_allows_wordpress_and_app_schemes( $link, $kept ) {
 		$stored = $this->save_as( $this->author, $this->bar( array( 'button_url' => $link ) ) );
-		$this->assertSame( '', $stored['button_url'] );
+		$this->assertSame( $kept ? $link : '', $stored['button_url'] );
+	}
+
+	public function test_app_scheme_list_is_filterable_but_never_allows_blocked_schemes() {
+		$this->assertSame( array( 'whatsapp', 'viber', 'tg', 'skype', 'fb-messenger' ), SettingsSanitizer::APP_URL_SCHEMES );
+		$this->assertNotContains( 'intent', SettingsSanitizer::save_url_schemes() );
+
+		$this->block_marker_scheme();
+		$apps = function ( $schemes ) {
+			$schemes[] = ' GEO: ';
+			$schemes[] = 'nxqa';
+			$schemes[] = new stdClass();
+			return $schemes;
+		};
+		add_filter( 'nx_allowed_app_url_schemes', $apps );
+		$this->assertSame( 'geo:0,0', SettingsSanitizer::clean_url( 'geo:0,0' ) );
+		$this->assertSame( '', SettingsSanitizer::clean_url( 'nxqa://x' ), 'A blocked scheme is never allowed.' );
+		foreach ( SettingsSanitizer::ALWAYS_BLOCKED_URL_SCHEMES as $scheme ) {
+			$this->assertNotContains( $scheme, SettingsSanitizer::save_url_schemes() );
+		}
+		remove_filter( 'nx_allowed_app_url_schemes', $apps );
+
+		$this->assertSame( '', SettingsSanitizer::clean_url( 'geo:0,0' ) );
 	}
 
 	public function test_frontend_drops_default_blocked_schemes() {
@@ -694,7 +944,9 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 	public function test_wpml_translations_are_sanitised() {
 		$wpml = WPML::get_instance();
 		$this->block_marker_scheme();
-		$this->assertSame( '', $wpml->clean_translation( 'button_url', 'https://example.com', 'whatsapp://send' ), 'A translation cannot bring in a new app scheme.' );
+		$this->assertSame( '', $wpml->clean_translation( 'button_url', 'https://example.com', 'geo:0,0' ), 'A translation cannot bring in a scheme that is not allowed for saves.' );
+		$this->assertSame( 'whatsapp://send', $wpml->clean_translation( 'button_url', 'https://example.com', 'whatsapp://send' ), 'App link schemes allowed for saves are allowed.' );
+		$this->assertSame( 'geo:1,1', $wpml->clean_translation( 'button_url', 'geo:0,0', 'geo:1,1' ), "The original link's own scheme is kept." );
 		$this->assertSame( 'whatsapp://send?text=Hola', $wpml->clean_translation( 'button_url', 'whatsapp://send?text=Hi', 'whatsapp://send?text=Hola' ), "The original link's own scheme is kept." );
 		$this->assertSame( '/es/oferta', $wpml->clean_translation( 'button_url', 'https://example.com', '/es/oferta' ) );
 		$this->assertSame( '', $wpml->clean_translation( 'button_url', 'nxqa://a', 'nxqa://b' ), 'The same scheme is still dropped when it is blocked.' );
