@@ -258,7 +258,7 @@ class Database {
      * @param string $table_name Table name.
      * @param array  $wheres     Column => value conditions.
      * @param int    $limit      Maximum number of rows to delete.
-     * @param string $order_by   Optional "column" or "column ASC|DESC"; anything else is ignored.
+     * @param string $order_by   Optional "column [ASC|DESC]", or several separated by commas; anything else is ignored.
      * @return int|false
      */
     public function delete_posts_limit( $table_name, $wheres, $limit, $order_by = '' ) {
@@ -266,12 +266,34 @@ class Database {
         $query  = "DELETE FROM `$table_name` ";
         $query .= $this->get_where_query( $wheres );
         // Without an ORDER BY, MySQL may delete any matching rows.
-        if ( is_string( $order_by ) && preg_match( '/^`?([A-Za-z_][A-Za-z0-9_]*)`?(?:\s+(ASC|DESC))?$/i', trim( $order_by ), $order ) ) {
-            $query .= " ORDER BY `{$order[1]}` " . ( isset( $order[2] ) ? strtoupper( $order[2] ) : 'ASC' );
+        $order = $this->order_by_clause( $order_by );
+        if ( '' !== $order ) {
+            $query .= " ORDER BY $order";
         }
         $query .= " LIMIT $limit";
         // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.NotPrepared -- False positive: the query is prepared via $this->wpdb->prepare(), which this sniff does not recognise, and only $wpdb->prefix table names are interpolated. Audited 2026-07-16.
         return $this->wpdb->query( $query );
+    }
+
+    /**
+     * Build a safe ORDER BY list from "column [ASC|DESC]" items separated by
+     * commas. Only plain column names are accepted; any other value gives ''.
+     *
+     * @param string $order_by Requested order.
+     * @return string Clause without the ORDER BY keywords, or ''.
+     */
+    protected function order_by_clause( $order_by ) {
+        if ( ! is_string( $order_by ) || '' === trim( $order_by ) ) {
+            return '';
+        }
+        $parts = array();
+        foreach ( explode( ',', $order_by ) as $item ) {
+            if ( ! preg_match( '/^`?([A-Za-z_][A-Za-z0-9_]*)`?(?:\s+(ASC|DESC))?$/i', trim( $item ), $m ) ) {
+                return '';
+            }
+            $parts[] = "`{$m[1]}` " . ( isset( $m[2] ) ? strtoupper( $m[2] ) : 'ASC' );
+        }
+        return implode( ', ', $parts );
     }
 
     public function serialize_data( $post ) {

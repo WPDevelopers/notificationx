@@ -136,8 +136,9 @@ class Test_Popup_Leads extends WP_UnitTestCase {
 
 	/**
 	 * Insert `$count` entries for a notification and return their IDs.
+	 * `$timestamps` optionally gives each entry its own time, in insert order.
 	 */
-	protected function seed( $nx_id, $source, $count ) {
+	protected function seed( $nx_id, $source, $count, $timestamps = array() ) {
 		global $wpdb;
 		$ids = array();
 		for ( $i = 1; $i <= $count; $i++ ) {
@@ -148,7 +149,7 @@ class Test_Popup_Leads extends WP_UnitTestCase {
 					'entry_key' => "{$source}_{$nx_id}_{$i}",
 					'data'      => array(
 						'title'     => "Entry {$i}",
-						'timestamp' => time(),
+						'timestamp' => isset( $timestamps[ $i - 1 ] ) ? $timestamps[ $i - 1 ] : time(),
 					),
 				)
 			);
@@ -225,8 +226,11 @@ class Test_Popup_Leads extends WP_UnitTestCase {
 
 	public function test_display_entries_keep_the_cache_limit_oldest_first() {
 		Settings::get_instance()->set( 'settings.cache_limit', 5 );
-		$nx_id  = $this->create_notification( 'notification_bar', 'press_bar', 'press_bar_theme-one' );
-		$seeded = $this->seed( $nx_id, 'press_bar', 6 );
+		$nx_id = $this->create_notification( 'notification_bar', 'press_bar', 'press_bar_theme-one' );
+		// Like a first load of orders: the newest is inserted first, so the
+		// lowest entry ID holds the newest time.
+		$now    = time();
+		$seeded = $this->seed( $nx_id, 'press_bar', 6, array( $now - 100, $now - 200, $now - 300, $now - 400, $now - 500, $now - 600 ) );
 
 		$queries = array();
 		add_filter(
@@ -238,21 +242,30 @@ class Test_Popup_Leads extends WP_UnitTestCase {
 				return $query;
 			}
 		);
-		// Two new entries on top of six, with a limit of five: three go. MySQL
-		// usually removes the lowest IDs even without an order, so the SQL
-		// check below is what proves the order is asked for.
+		// Two new entries on top of six, with a limit of five: the three
+		// oldest by time go, which here are the highest IDs.
 		Limiter::get_instance()->remove( $nx_id, 2 );
 
-		$this->assertSame( array_slice( $seeded, 3 ), $this->entry_ids( $nx_id ) );
+		$this->assertSame( array_slice( $seeded, 0, 3 ), $this->entry_ids( $nx_id ) );
 		$this->assertCount( 1, $queries );
-		$this->assertStringContainsString( 'ORDER BY `entry_id` ASC', $queries[0] );
+		$this->assertStringContainsString( 'ORDER BY `created_at` ASC, `entry_id` ASC', $queries[0] );
 		$this->assertStringContainsString( 'LIMIT 3', $queries[0] );
 	}
 
-	public function test_delete_order_accepts_only_a_plain_column() {
-		global $wpdb;
+	public function test_entries_with_the_same_time_go_lowest_id_first() {
+		Settings::get_instance()->set( 'settings.cache_limit', 3 );
+		$nx_id  = $this->create_notification( 'notification_bar', 'press_bar', 'press_bar_theme-one' );
+		$same   = time() - 100;
+		$seeded = $this->seed( $nx_id, 'press_bar', 4, array( $same, $same, $same, $same ) );
+
+		Limiter::get_instance()->remove( $nx_id, 1 );
+
+		$this->assertSame( array_slice( $seeded, 2 ), $this->entry_ids( $nx_id ) );
+	}
+
+	public function test_delete_order_accepts_only_plain_columns() {
 		$nx_id = $this->create_notification( 'notification_bar', 'press_bar', 'press_bar_theme-one' );
-		$this->seed( $nx_id, 'press_bar', 3 );
+		$this->seed( $nx_id, 'press_bar', 6 );
 
 		$queries = array();
 		add_filter(
@@ -264,12 +277,20 @@ class Test_Popup_Leads extends WP_UnitTestCase {
 				return $query;
 			}
 		);
-		$deleted = Database::get_instance()->delete_posts( Database::$table_entries, array( 'nx_id' => $nx_id ), 1, 'entry_id, nx_id' );
-		Database::get_instance()->delete_posts( Database::$table_entries, array( 'nx_id' => $nx_id ), 1, 'entry_id desc' );
+		$db      = Database::get_instance();
+		$table   = Database::$table_entries;
+		$deleted = $db->delete_posts( $table, array( 'nx_id' => $nx_id ), 1, 'RAND()' );
+		$db->delete_posts( $table, array( 'nx_id' => $nx_id ), 1, 'entry_id DESC LIMIT 5' );
+		$db->delete_posts( $table, array( 'nx_id' => $nx_id ), 1, 'entry_id,' );
+		$db->delete_posts( $table, array( 'nx_id' => $nx_id ), 1, 'entry_id desc' );
+		$db->delete_posts( $table, array( 'nx_id' => $nx_id ), 1, 'created_at, entry_id DESC' );
 
 		$this->assertSame( 1, $deleted );
 		$this->assertStringNotContainsString( 'ORDER BY', $queries[0] );
-		$this->assertStringContainsString( 'ORDER BY `entry_id` DESC', $queries[1] );
+		$this->assertStringNotContainsString( 'ORDER BY', $queries[1] );
+		$this->assertStringNotContainsString( 'ORDER BY', $queries[2] );
+		$this->assertStringContainsString( 'ORDER BY `entry_id` DESC LIMIT 1', $queries[3] );
+		$this->assertStringContainsString( 'ORDER BY `created_at` ASC, `entry_id` DESC LIMIT 1', $queries[4] );
 		$this->assertCount( 1, $this->entry_ids( $nx_id ) );
 	}
 
