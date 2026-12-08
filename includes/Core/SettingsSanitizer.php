@@ -18,7 +18,7 @@ use NotificationX\NotificationX;
  * through sanitize_settings() before they are stored:
  *
  * - text that contains markup keeps only the HTML allowed in post content
- *   (wp_kses_post(), plus iframes whose source uses an allowed URL scheme);
+ *   (wp_kses_post(), plus https iframes from an allowlist of video hosts);
  * - link fields keep only URLs whose scheme is in wp_allowed_protocols() or
  *   is a common app link scheme (save_url_schemes());
  * - custom CSS loses every `<`;
@@ -69,6 +69,12 @@ class SettingsSanitizer {
      * Blocked schemes the `nx_blocked_url_schemes` filter cannot remove.
      */
     const ALWAYS_BLOCKED_URL_SCHEMES = array( 'javascript', 'vbscript', 'data' );
+
+    /**
+     * Video hosts users without unfiltered_html may embed in an iframe
+     * (filter `nx_allowed_iframe_hosts`).
+     */
+    const IFRAME_HOSTS = array( 'www.youtube.com', 'youtube.com', 'www.youtube-nocookie.com', 'youtube-nocookie.com', 'player.vimeo.com' );
 
     /**
      * App link schemes users without unfiltered_html may save, on top of
@@ -257,9 +263,10 @@ class SettingsSanitizer {
     }
 
     /**
-     * Keep only the HTML allowed in post content, plus iframes. Text in which
-     * no `<` starts a tag (followed by a letter, `/`, `!` or `?`) is returned
-     * as typed, so "Orders <$50" or "Tom & Jerry" are not changed.
+     * Keep only the HTML allowed in post content, plus iframes from the video
+     * host allowlist (see iframe_allowed()). Text in which no `<` starts a
+     * tag (followed by a letter, `/`, `!` or `?`) is returned as typed, so
+     * "Orders <$50" or "Tom & Jerry" are not changed.
      *
      * @param string $value Text to check.
      * @return string
@@ -268,7 +275,85 @@ class SettingsSanitizer {
         if ( ! self::has_tag( $value ) ) {
             return $value;
         }
-        return wp_kses( $value, $this->allowed_html() );
+        $value = wp_kses( $value, $this->allowed_html() );
+        if ( false === stripos( $value, '<iframe' ) ) {
+            return $value;
+        }
+        // wp_kses() output has no `>` inside a tag, so `[^>]*` spans one opening tag.
+        $value = preg_replace_callback(
+            '#<iframe\b([^>]*)>(?:.*?</iframe\s*>)?#is',
+            array( $this, 'filter_iframe' ),
+            $value
+        );
+        return null === $value ? '' : $value;
+    }
+
+    /**
+     * Keep an iframe whose source is on the video host allowlist; remove it
+     * (with its closing tag) otherwise.
+     *
+     * @param array $found preg_replace_callback() match: [0] the element, [1] its attributes.
+     * @return string
+     */
+    protected function filter_iframe( $found ) {
+        $src = '';
+        foreach ( wp_kses_hair( $found[1], wp_allowed_protocols() ) as $attr ) {
+            if ( 'src' === self::ascii_lower( $attr['name'] ) ) {
+                $src = $attr['value'];
+            }
+        }
+        return self::iframe_allowed( $src ) ? $found[0] : '';
+    }
+
+    /**
+     * Whether an iframe source is allowed for users without unfiltered_html:
+     * https or protocol-relative, on a host from iframe_hosts() (exact match,
+     * any case).
+     *
+     * @param string $src Iframe source as stored.
+     * @return bool
+     */
+    public static function iframe_allowed( $src ) {
+        if ( ! is_string( $src ) ) {
+            return false;
+        }
+        $src = html_entity_decode( $src, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+        // No spaces, control characters or backslashes anywhere: browsers read those differently.
+        if ( '' === $src || preg_match( '/[\s\x00-\x1F\x7F\\\\]/', $src ) ) {
+            return false;
+        }
+        if ( 0 === strpos( $src, '//' ) ) {
+            $src = 'https:' . $src;
+        } elseif ( 'https' !== self::url_scheme( $src ) ) {
+            return false;
+        }
+        $host = wp_parse_url( $src, PHP_URL_HOST );
+        if ( ! is_string( $host ) || '' === $host ) {
+            return false;
+        }
+        return in_array( self::ascii_lower( $host ), self::iframe_hosts(), true );
+    }
+
+    /**
+     * Video hosts users without unfiltered_html may embed in an iframe.
+     *
+     * @return string[] Lower-case host names.
+     */
+    public static function iframe_hosts() {
+        /**
+         * Hosts users without unfiltered_html may embed in notification iframes (exact host names).
+         *
+         * @param string[] $hosts Host names.
+         */
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $hosts = apply_filters( 'nx_allowed_iframe_hosts', self::IFRAME_HOSTS );
+        $clean = array();
+        foreach ( is_array( $hosts ) ? $hosts : self::IFRAME_HOSTS as $host ) {
+            if ( is_scalar( $host ) && '' !== trim( (string) $host ) ) {
+                $clean[] = self::ascii_lower( trim( (string) $host ) );
+            }
+        }
+        return array_values( array_unique( $clean ) );
     }
 
     /**
@@ -507,8 +592,9 @@ class SettingsSanitizer {
     }
 
     /**
-     * HTML allowed for these users: post content plus iframes. wp_kses()
-     * already limits `src` to the allowed URL schemes.
+     * HTML allowed for these users: post content plus iframes. clean_html()
+     * then keeps an iframe only when its source is on the video host
+     * allowlist (iframe_allowed()).
      *
      * @return array
      */

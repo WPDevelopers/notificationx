@@ -277,6 +277,83 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'nxqa', $clean['press_content'], 'Only allowed URL schemes may be an iframe source.' );
 	}
 
+	public function iframe_host_provider() {
+		return array(
+			'youtube www'             => array( 'https://www.youtube.com/embed/qa', true ),
+			'youtube'                 => array( 'https://youtube.com/embed/qa', true ),
+			'youtube-nocookie www'    => array( 'https://www.youtube-nocookie.com/embed/qa', true ),
+			'youtube-nocookie'        => array( 'https://youtube-nocookie.com/embed/qa', true ),
+			'vimeo player'            => array( 'https://player.vimeo.com/video/1', true ),
+			'protocol-relative'       => array( '//www.youtube.com/embed/qa', true ),
+			'upper-case host'         => array( 'https://WWW.YouTube.com/embed/qa', true ),
+			'upper-case scheme'       => array( 'HTTPS://player.vimeo.com/video/1', true ),
+			'query with amp'          => array( 'https://www.youtube.com/embed/qa?a=1&amp;b=2', true ),
+			'other https host'        => array( 'https://example.com/page', false ),
+			'look-alike host'         => array( 'https://youtube.com.example.org/embed/qa', false ),
+			'sub-domain of host'      => array( 'https://qa.player.vimeo.com/video/1', false ),
+			'vimeo main site'         => array( 'https://vimeo.com/1', false ),
+			'user info before host'   => array( 'https://www.youtube.com@example.com/', false ),
+			'http'                    => array( 'http://www.youtube.com/embed/qa', false ),
+			'other allowed scheme'    => array( 'ftp://www.youtube.com/qa', false ),
+			'relative'                => array( '/embed/qa', false ),
+			'space in source'         => array( 'https://www.youtube.com /embed/qa', false ),
+		);
+	}
+
+	/**
+	 * @dataProvider iframe_host_provider
+	 */
+	public function test_iframe_video_host_allowlist( $src, $kept ) {
+		$clean = $this->clean( array( 'popup_content' => '<p>Before</p><iframe src="' . $src . '" width="560"></iframe><p>After</p>' ) );
+
+		if ( $kept ) {
+			$this->assertStringContainsString( '<iframe', $clean['popup_content'] );
+			$this->assertStringContainsString( 'src="', $clean['popup_content'] );
+		} else {
+			$this->assertSame( '<p>Before</p><p>After</p>', $clean['popup_content'], 'The whole iframe is removed.' );
+		}
+	}
+
+	public function test_iframe_without_source_is_removed() {
+		$clean = $this->clean(
+			array(
+				'popup_content' => '<p>A</p><iframe width="560"></iframe><p>B</p>',
+				'press_content' => '<iframe src=""></iframe>Text',
+			)
+		);
+		$this->assertSame( '<p>A</p><p>B</p>', $clean['popup_content'] );
+		$this->assertSame( 'Text', $clean['press_content'] );
+	}
+
+	public function test_iframe_hosts_filter() {
+		$this->assertSame( array( 'www.youtube.com', 'youtube.com', 'www.youtube-nocookie.com', 'youtube-nocookie.com', 'player.vimeo.com' ), SettingsSanitizer::IFRAME_HOSTS );
+
+		$add = function ( $hosts ) {
+			$hosts[] = ' Video.Example.COM ';
+			$hosts[] = new stdClass();
+			return $hosts;
+		};
+		add_filter( 'nx_allowed_iframe_hosts', $add );
+		$clean = $this->clean( array( 'popup_content' => '<iframe src="https://video.example.com/embed/1"></iframe>' ) );
+		remove_filter( 'nx_allowed_iframe_hosts', $add );
+		$this->assertStringContainsString( 'src="https://video.example.com/embed/1"', $clean['popup_content'] );
+
+		$clean = $this->clean( array( 'popup_content' => '<iframe src="https://video.example.com/embed/1"></iframe>' ) );
+		$this->assertSame( '', $clean['popup_content'] );
+	}
+
+	public function test_wpml_translated_iframes_follow_the_host_allowlist() {
+		$wpml = WPML::get_instance();
+		$this->assertSame( '<p>Hola</p>', $wpml->clean_translation( 'press_content', '<p>Hi</p>', '<p>Hola</p><iframe src="https://example.com/page"></iframe>' ) );
+		$this->assertStringContainsString( 'player.vimeo.com', $wpml->clean_translation( 'press_content', '<p>Hi</p>', '<iframe src="https://player.vimeo.com/video/1"></iframe>' ) );
+	}
+
+	public function test_admin_iframes_are_stored_as_sent() {
+		$html   = '<iframe src="https://example.com/page"></iframe>';
+		$stored = $this->save_as( $this->admin, $this->bar( array( 'press_content' => $html ) ) );
+		$this->assertSame( $html, $stored['press_content'] );
+	}
+
 	public function test_popup_theme_two_default_content_survives() {
 		// Popup theme two's default content is a YouTube embed.
 		$youtube = '<iframe width="560" height="315" src="https://www.youtube.com/embed/dw176Jmk74M" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
