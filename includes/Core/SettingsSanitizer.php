@@ -136,9 +136,24 @@ class SettingsSanitizer {
         // Read the filtered rules once per save.
         $this->rules       = null;
         $this->stored_code = array();
+        try {
+            return $this->sanitize_settings_with( $data, $stored );
+        } finally {
+            $this->stored_code = array();
+        }
+    }
+
+    /**
+     * The body of sanitize_settings(), with the stored code index filled.
+     *
+     * @param array      $data   Settings.
+     * @param array|null $stored Stored settings or null.
+     * @return array
+     */
+    protected function sanitize_settings_with( $data, $stored ) {
         if ( is_array( $stored ) ) {
             foreach ( $stored as $key => $value ) {
-                $this->collect_stored_code( (string) $key, $value, (string) $key );
+                $this->collect_stored_code( (string) $key, $value, self::child_path( '', (string) $key ) );
             }
         }
 
@@ -155,21 +170,21 @@ class SettingsSanitizer {
                 $data[ $key ] = $this->clean_color( $value );
                 continue;
             }
-            $data[ $key ] = $this->clean_value( $key, $value );
+            $data[ $key ] = $this->clean_value( $key, $value, self::child_path( '', (string) $key ) );
         }
-        $this->stored_code = array();
         return $data;
     }
 
     /**
-     * Path of a child value: `key[*]` for list items, `key.child` otherwise.
+     * Path of a child value: `[*]` for list items, `.` plus the hex-encoded
+     * key otherwise, so no key can spell another path.
      *
-     * @param string     $path      Parent path.
+     * @param string     $path      Parent path ('' at the top).
      * @param string|int $child_key Child key.
      * @return string
      */
     protected static function child_path( $path, $child_key ) {
-        return is_int( $child_key ) ? $path . '[*]' : $path . '.' . $child_key;
+        return is_int( $child_key ) ? $path . '[*]' : $path . '.' . bin2hex( (string) $child_key );
     }
 
     /**
@@ -207,7 +222,7 @@ class SettingsSanitizer {
     public function clean_value( $key, $value, $path = null ) {
         $rules = $this->get_rules();
         $key   = (string) $key;
-        $path  = null === $path ? $key : (string) $path;
+        $path  = null === $path ? self::child_path( '', $key ) : (string) $path;
 
         if ( is_object( $value ) ) {
             $value = get_object_vars( $value );
@@ -268,8 +283,8 @@ class SettingsSanitizer {
 
     /**
      * Save-time link check for users without unfiltered_html (strict): keep
-     * the link when its URL scheme is in wp_allowed_protocols() or it has
-     * none (relative, protocol-relative, `#`, `?` or a bare domain);
+     * the link when its URL scheme is in save_url_schemes() (WordPress's
+     * allowed protocols plus common app link schemes) or it has none (relative, protocol-relative, `#`, `?` or a bare domain);
      * otherwise return an empty string. See check_url().
      *
      * @param mixed $url Link as stored.

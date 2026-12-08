@@ -4,8 +4,11 @@
  *
  * PostType::save_post() passes their settings through SettingsSanitizer:
  * markup keeps only the HTML allowed in post content (plus iframes), links keep
- * only allowed URL schemes, custom CSS loses `<`, GDPR cookie scripts are
- * removed, colours lose `{ } ; < >` and titles lose their tags. Users with
+ * only WordPress's URL schemes and common app link schemes, custom CSS loses
+ * `<`, GDPR cookie scripts are removed unless an update sends back a script
+ * already stored at the same field path of the same notification, colours lose
+ * `{ } ; < >` and titles lose their tags. Values saved before these checks are
+ * not cleaned. Users with
  * unfiltered_html and saves without a user are stored as sent. For everyone,
  * the front end drops links with a blocked URL scheme (app links stay), and
  * WPML translations get the HTML and title rules and the front-end link rule.
@@ -545,12 +548,13 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 		$this->assertSame( '', $this->stored( $data['nx_id'] )['necessary_cookie_lists'][0]['script_url_pattern'], 'Create / Duplicate.' );
 
 		// Import (ImportExport drops the file's nx_id).
+		global $wpdb;
+		$before = (int) $wpdb->get_var( "SELECT MAX(nx_id) FROM {$wpdb->prefix}nx_posts" );
 		$import = new WP_REST_Request( 'POST', '/notificationx/v1/import' );
 		$import->set_param( 'import', wp_json_encode( array( 'notifications' => array( $this->resend( $stored ) ) ) ) );
 		\NotificationX\Admin\ImportExport::get_instance()->import( $import );
-		global $wpdb;
 		$imported = (int) $wpdb->get_var( "SELECT MAX(nx_id) FROM {$wpdb->prefix}nx_posts" );
-		$this->assertNotSame( (int) $stored['nx_id'], $imported );
+		$this->assertGreaterThan( $before, $imported, 'The import created a new notification.' );
 		$this->assertSame( '', $this->stored( $imported )['necessary_cookie_lists'][0]['script_url_pattern'], 'Import.' );
 
 		// MCP Duplicate by a user with manage_options but no unfiltered_html.
@@ -565,6 +569,35 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 		$this->assertNotWPError( $result );
 		$this->assertSame( '', $this->stored( $result['nx_id'] )['necessary_cookie_lists'][0]['script_url_pattern'], 'MCP Duplicate.' );
 		$this->assertSame( $a, $this->stored( $stored['nx_id'] )['necessary_cookie_lists'][0]['script_url_pattern'], 'The original is untouched.' );
+	}
+
+	public function test_gdpr_scripts_are_not_kept_when_nx_id_is_not_plain_digits() {
+		list( $stored, $a ) = $this->admin_gdpr();
+
+		$data          = $this->resend( $stored );
+		$data['nx_id'] = (string) $stored['nx_id'];
+		$after         = $this->update_as_author( $data );
+		$this->assertSame( $a, $after['necessary_cookie_lists'][0]['script_url_pattern'], 'A numeric string is fine.' );
+
+		$data          = $this->resend( $after );
+		$data['nx_id'] = $stored['nx_id'] . '.0';
+		wp_set_current_user( $this->author );
+		PostType::get_instance()->save_post( $data );
+		$after = $this->stored( $stored['nx_id'] );
+		$this->assertSame( '', $after['necessary_cookie_lists'][0]['script_url_pattern'], 'Any other form: nothing is kept.' );
+	}
+
+	public function test_made_up_keys_cannot_match_a_stored_script_path() {
+		list( $stored, $a ) = $this->admin_gdpr();
+
+		$data = $this->resend( $stored );
+		$data['necessary_cookie_lists[*]']               = array( 'script_url_pattern' => $a );
+		$data['necessary_cookie_lists']['0.script_url_pattern'] = $a;
+		$after = $this->update_as_author( $data );
+
+		$this->assertSame( '', $after['necessary_cookie_lists[*]']['script_url_pattern'] );
+		$this->assertSame( 'a', $after['necessary_cookie_lists']['0.script_url_pattern'], 'Not a script field: the HTML rule removes the markup.' );
+		$this->assertSame( $a, $after['necessary_cookie_lists'][0]['script_url_pattern'] );
 	}
 
 	public function test_gdpr_scripts_compare_with_the_raw_stored_row() {
