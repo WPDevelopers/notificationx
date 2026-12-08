@@ -1352,9 +1352,14 @@ class PopupNotification extends Extension {
             $hit = self::submit_count_in_cache( $key, $window );
         } else {
             $hit = self::submit_count_in_db( $key, $window );
+            if ( false === $hit ) {
+                // The counter row stayed locked by submissions arriving at the
+                // same moment: refuse this one for a few seconds.
+                return min( $window, 10 );
+            }
             if ( null === $hit ) {
-                // The database refused the statement (e.g. not MySQL/MariaDB):
-                // count with a plain transient, which isn't atomic.
+                // The database can't run the statement (e.g. not MySQL or
+                // MariaDB): count with a plain transient, which isn't atomic.
                 $hit = self::submit_count_in_transient( $key, $window );
             }
         }
@@ -1377,16 +1382,24 @@ class PopupNotification extends Extension {
     public static function submit_count_in_cache( $key, $window ) {
         $group = 'nx_popup_submit';
         $now   = time();
-        wp_cache_add( $key . '_start', $now, $group, $window );
         if ( wp_cache_add( $key, 1, $group, $window ) ) {
-            $count = 1;
-        } else {
-            $count = wp_cache_incr( $key, 1, $group );
-            if ( false === $count ) {
-                // The counter expired between the two calls: start again.
-                wp_cache_set( $key, 1, $group, $window );
-                $count = 1;
-            }
+            // A new window: its start is stored with the counter.
+            wp_cache_set( $key . '_start', $now, $group, $window );
+            return array(
+                'count' => 1,
+                'start' => $now,
+            );
+        }
+        $count = wp_cache_incr( $key, 1, $group );
+        if ( false === $count || (int) $count <= 1 ) {
+            // The counter expired between the two calls. Some caches (Redis)
+            // then create it again without an expiry: set it with one.
+            wp_cache_set( $key, 1, $group, $window );
+            wp_cache_set( $key . '_start', $now, $group, $window );
+            return array(
+                'count' => 1,
+                'start' => $now,
+            );
         }
         $start = (int) wp_cache_get( $key . '_start', $group );
         return array(
@@ -1399,64 +1412,81 @@ class PopupNotification extends Extension {
      * Add one to the counter in the options table, in a single statement.
      *
      * The row holds "count|start". The statement either starts a new window
-     * or adds one to the count, and hands this submission's own count back
-     * through LAST_INSERT_ID(expr). The rows are named like transients, so
-     * WordPress' daily clean-up of expired transients removes them.
+     * or adds one to the count, using the database clock, and hands this
+     * submission's own count back through LAST_INSERT_ID(expr), which wpdb
+     * reads into $wpdb->insert_id on the same connection. The rows are named
+     * like transients, so WordPress' daily clean-up of expired transients
+     * removes them.
      *
      * @param string $key    Counter name (see submit_rate_key()).
      * @param int    $window Window length in seconds.
-     * @return array|null `count` and `start`, or null when the statement failed.
+     * @return array|false|null `count` and `start`; false when the row stayed
+     *                          locked; null when the database can't run the statement.
      */
     public static function submit_count_in_db( $key, $window ) {
         global $wpdb;
-        $now  = time();
-        $name = '_transient_' . $key;
-        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- An atomic counter has to be one statement; it is never cached.
-        $affected = $wpdb->query(
-            $wpdb->prepare(
-                "INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')
-                ON DUPLICATE KEY UPDATE option_value = CONCAT(
-                    LAST_INSERT_ID( IF( SUBSTRING_INDEX( option_value, '|', -1 ) + %d <= %d OR SUBSTRING_INDEX( option_value, '|', -1 ) > %d, 1, SUBSTRING_INDEX( option_value, '|', 1 ) + 1 ) ),
-                    '|',
-                    IF( SUBSTRING_INDEX( option_value, '|', -1 ) + %d <= %d OR SUBSTRING_INDEX( option_value, '|', -1 ) > %d, %d, SUBSTRING_INDEX( option_value, '|', -1 ) )
-                )",
-                $name,
-                '1|' . $now,
-                $window,
-                $now,
-                $now,
-                $window,
-                $now,
-                $now,
-                $now
-            )
+        $name    = '_transient_' . $key;
+        $expired = "SUBSTRING_INDEX( option_value, '|', -1 ) + %d <= UNIX_TIMESTAMP() OR SUBSTRING_INDEX( option_value, '|', -1 ) > UNIX_TIMESTAMP()";
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.NotPrepared -- An atomic counter has to be one statement. $expired is a fixed SQL fragment holding one %d, used twice (so two replacements), and $sql is the prepared statement.
+        $sql = $wpdb->prepare(
+            "INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, CONCAT( '1|', UNIX_TIMESTAMP() ), 'no')
+            ON DUPLICATE KEY UPDATE option_value = CONCAT(
+                LAST_INSERT_ID( IF( {$expired}, 1, SUBSTRING_INDEX( option_value, '|', 1 ) + 1 ) ),
+                '|',
+                IF( {$expired}, UNIX_TIMESTAMP(), SUBSTRING_INDEX( option_value, '|', -1 ) )
+            )",
+            $name,
+            $window,
+            $window
         );
+        // A burst can make submissions wait on the same row; try once more.
+        for ( $try = 0; $try < 2; $try++ ) {
+            $affected = $wpdb->query( $sql );
+            if ( false !== $affected ) {
+                break;
+            }
+            if ( ! self::is_lock_error( $wpdb->last_error ) ) {
+                return null;
+            }
+        }
         if ( false === $affected ) {
-            return null;
+            return false;
         }
         // 1 row affected: a new row; 2: an existing row was updated.
-        $count = 1 === (int) $affected ? 1 : (int) $wpdb->get_var( 'SELECT LAST_INSERT_ID()' );
+        $count = 1 === (int) $affected ? 1 : (int) $wpdb->insert_id;
+        $value = explode( '|', (string) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name ) ) );
+        if ( $count < 1 ) {
+            // A database layer that doesn't report the value: use the stored count.
+            $count = max( 1, (int) $value[0] );
+        }
+        $start = isset( $value[1] ) && (int) $value[1] > 0 ? (int) $value[1] : time();
         if ( 1 === $count ) {
             // A new window: let WordPress' expired-transient clean-up find the row.
             $wpdb->query(
                 $wpdb->prepare(
                     "INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no') ON DUPLICATE KEY UPDATE option_value = %s",
                     '_transient_timeout_' . $key,
-                    (string) ( $now + $window ),
-                    (string) ( $now + $window )
+                    (string) ( $start + $window ),
+                    (string) ( $start + $window )
                 )
             );
-            $start = $now;
-        } else {
-            $value = (string) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name ) );
-            $parts = explode( '|', $value );
-            $start = isset( $parts[1] ) ? (int) $parts[1] : $now;
         }
-        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.NotPrepared
         return array(
             'count' => $count,
-            'start' => $start > 0 ? $start : $now,
+            'start' => $start,
         );
+    }
+
+    /**
+     * Whether a database error is a deadlock or a lock wait timeout.
+     *
+     * @param string $error $wpdb->last_error.
+     * @return bool
+     */
+    public static function is_lock_error( $error ) {
+        $error = (string) $error;
+        return false !== stripos( $error, 'deadlock' ) || false !== stripos( $error, 'lock wait timeout' );
     }
 
     /**

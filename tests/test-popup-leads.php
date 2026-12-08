@@ -69,6 +69,8 @@ class Test_Popup_Leads extends WP_UnitTestCase {
 
 		$this->cache_limit = Settings::get_instance()->get( 'settings.cache_limit', 100 );
 		$this->ext_cache   = (bool) wp_using_ext_object_cache();
+		// The database counter, unless a test asks for the cache one.
+		wp_using_ext_object_cache( false );
 		$this->reset_entry_count_memo();
 	}
 
@@ -512,13 +514,17 @@ class Test_Popup_Leads extends WP_UnitTestCase {
 	}
 
 	public function test_db_counter_counts_each_submission_in_one_statement() {
-		$key        = PopupNotification::submit_rate_key( '192.0.2.50', 7 );
-		$statements = 0;
+		$key               = PopupNotification::submit_rate_key( '192.0.2.50', 7 );
+		$statements        = 0;
+		$selects_insert_id = 0;
 		add_filter(
 			'query',
-			function ( $query ) use ( &$statements, $key ) {
+			function ( $query ) use ( &$statements, &$selects_insert_id, $key ) {
 				if ( false !== strpos( $query, 'LAST_INSERT_ID(' ) && false !== strpos( $query, "'_transient_{$key}'" ) ) {
 					++$statements;
+				}
+				if ( 0 === stripos( ltrim( $query ), 'SELECT LAST_INSERT_ID' ) ) {
+					++$selects_insert_id;
 				}
 				return $query;
 			}
@@ -531,6 +537,7 @@ class Test_Popup_Leads extends WP_UnitTestCase {
 		$this->assertSame( array( 1, 2, 3 ), array( $first['count'], $second['count'], $third['count'] ) );
 		$this->assertSame( $first['start'], $third['start'] );
 		$this->assertSame( 3, $statements, 'One counting statement per submission.' );
+		$this->assertSame( 0, $selects_insert_id, 'The count comes from the statement itself.' );
 		$this->assertSame( '3|' . $first['start'], $this->counter_row( $key ) );
 		$this->assertSame( (string) ( $first['start'] + 600 ), get_option( '_transient_timeout_' . $key ), 'WordPress can clean the row up.' );
 		global $wpdb;
@@ -601,6 +608,59 @@ class Test_Popup_Leads extends WP_UnitTestCase {
 
 		$this->assertSame( array( 1, 2, 1 ), array( $first['count'], $second['count'], $again['count'] ) );
 		$this->assertSame( $first['start'], $second['start'] );
+	}
+
+	public function test_a_locked_counter_is_tried_twice_then_refused() {
+		global $wpdb;
+		$this->limit_to( 30 );
+		$nx_id    = $this->popup();
+		$attempts = 0;
+		// A database whose counter row stays locked (the error names a deadlock).
+		add_filter(
+			'query',
+			function ( $query ) use ( &$attempts ) {
+				if ( false !== strpos( $query, 'LAST_INSERT_ID( IF' ) ) {
+					++$attempts;
+					return 'SELECT * FROM `Deadlock found when trying to get lock`';
+				}
+				return $query;
+			}
+		);
+		$suppress = $wpdb->suppress_errors( true );
+
+		$response = $this->submit( $nx_id );
+
+		$wpdb->suppress_errors( $suppress );
+		$this->assertSame( 2, $attempts );
+		$this->assertSame( 429, $response->get_status() );
+		$this->assertLessThanOrEqual( 10, (int) $response->get_headers()['Retry-After'] );
+		$this->assertSame( array(), $this->entry_ids( $nx_id ) );
+	}
+
+	public function test_lock_errors_are_recognised() {
+		$this->assertTrue( PopupNotification::is_lock_error( 'Deadlock found when trying to get lock; try restarting transaction' ) );
+		$this->assertTrue( PopupNotification::is_lock_error( 'Lock wait timeout exceeded; try restarting transaction' ) );
+		$this->assertFalse( PopupNotification::is_lock_error( "Table 'x' doesn't exist" ) );
+		$this->assertFalse( PopupNotification::is_lock_error( '' ) );
+	}
+
+	/**
+	 * A persistent cache like Redis: when the counter expired between add()
+	 * and incr(), incr() creates it again with no expiry and returns 1.
+	 */
+	public function test_cache_counter_gets_its_expiry_back_after_an_expiry_race() {
+		global $wp_object_cache;
+		$original        = $wp_object_cache;
+		$wp_object_cache = new NX_Test_Redis_Like_Cache();
+		$key             = PopupNotification::submit_rate_key( '192.0.2.53', 7 );
+
+		$hit = PopupNotification::submit_count_in_cache( $key, 600 );
+
+		$sets            = $wp_object_cache->sets;
+		$wp_object_cache = $original;
+		$this->assertSame( 1, $hit['count'] );
+		$this->assertContains( array( $key, 1, 600 ), $sets, 'The counter is set again with the window as expiry.' );
+		$this->assertContains( array( $key . '_start', $hit['start'], 600 ), $sets );
 	}
 
 	public function test_falls_back_when_the_counting_statement_fails() {
@@ -737,5 +797,35 @@ class Test_Popup_Leads extends WP_UnitTestCase {
 		$this->submit( $nx_id, array( 'message' => str_repeat( 'm', 40 ) ) );
 
 		$this->assertSame( 10, mb_strlen( $this->latest_data( $nx_id )['message'] ) );
+	}
+}
+
+/**
+ * Object cache double for test_cache_counter_gets_its_expiry_back_after_an_expiry_race().
+ */
+if ( ! class_exists( 'NX_Test_Redis_Like_Cache' ) ) {
+	class NX_Test_Redis_Like_Cache extends WP_Object_Cache {
+		public $sets = array();
+
+		public function add( $key, $data, $group = 'default', $expire = 0 ) {
+			if ( 'nx_popup_submit' === $group && false === strpos( $key, '_start' ) ) {
+				return false; // The counter still existed for add().
+			}
+			return parent::add( $key, $data, $group, $expire );
+		}
+
+		public function incr( $key, $offset = 1, $group = 'default' ) {
+			if ( 'nx_popup_submit' === $group ) {
+				return 1; // ...and had expired for incr(), which made a new one.
+			}
+			return parent::incr( $key, $offset, $group );
+		}
+
+		public function set( $key, $data, $group = 'default', $expire = 0 ) {
+			if ( 'nx_popup_submit' === $group ) {
+				$this->sets[] = array( $key, $data, (int) $expire );
+			}
+			return parent::set( $key, $data, $group, $expire );
+		}
 	}
 }

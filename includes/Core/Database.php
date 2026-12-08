@@ -242,7 +242,7 @@ class Database {
      * @param string $table_name Table name.
      * @param array  $wheres     Column => value conditions.
      * @param int    $limit      Delete at most this many rows (0: no limit).
-     * @param string $order_by   With a limit: which rows go first, as "column" or "column ASC|DESC".
+     * @param string $order_by   With a limit: which rows go first, as "column [ASC|DESC]", or several separated by commas.
      * @return int|false
      */
     public function delete_posts( $table_name, $wheres, $limit = 0, $order_by = '' ) {
