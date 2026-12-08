@@ -1329,9 +1329,11 @@ class PopupNotification extends Extension {
     /**
      * Count one form submission from this visitor to this popup.
      *
-     * A fixed window per visitor address and popup, kept in a transient.
-     * Requests that arrive at the same moment may let one extra submission
-     * through; that is acceptable here.
+     * A fixed window per visitor address and popup that starts with the first
+     * submission. The counter is increased atomically (one SQL statement, or
+     * wp_cache_incr() with a persistent object cache), so submissions that
+     * arrive at the same moment can't get past the limit. Every submission
+     * counts, refused ones too; that doesn't make the window longer.
      *
      * @param int $nx_id Notification ID.
      * @return int 0 when the submission may go ahead, otherwise the seconds until it may be sent again.
@@ -1345,21 +1347,140 @@ class PopupNotification extends Extension {
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
         $window = max( 1, (int) apply_filters( 'nx_popup_submit_rate_window', self::SUBMIT_RATE_WINDOW, $nx_id ) );
         $key    = self::submit_rate_key( self::submit_address_group( self::submit_client_ip() ), $nx_id );
-        $now    = time();
-        $state  = get_transient( $key );
+
+        if ( wp_using_ext_object_cache() ) {
+            $hit = self::submit_count_in_cache( $key, $window );
+        } else {
+            $hit = self::submit_count_in_db( $key, $window );
+            if ( null === $hit ) {
+                // The database refused the statement (e.g. not MySQL/MariaDB):
+                // count with a plain transient, which isn't atomic.
+                $hit = self::submit_count_in_transient( $key, $window );
+            }
+        }
+        if ( $hit['count'] <= $limit ) {
+            return 0;
+        }
+        return max( 1, $hit['start'] + $window - time() );
+    }
+
+    /**
+     * Add one to the counter in a persistent object cache.
+     *
+     * In a window, only the first submission's wp_cache_add() succeeds, and
+     * wp_cache_incr() is atomic in persistent caches.
+     *
+     * @param string $key    Counter name (see submit_rate_key()).
+     * @param int    $window Window length in seconds.
+     * @return array `count` (this submission's number in the window) and `start` (window start).
+     */
+    public static function submit_count_in_cache( $key, $window ) {
+        $group = 'nx_popup_submit';
+        $now   = time();
+        wp_cache_add( $key . '_start', $now, $group, $window );
+        if ( wp_cache_add( $key, 1, $group, $window ) ) {
+            $count = 1;
+        } else {
+            $count = wp_cache_incr( $key, 1, $group );
+            if ( false === $count ) {
+                // The counter expired between the two calls: start again.
+                wp_cache_set( $key, 1, $group, $window );
+                $count = 1;
+            }
+        }
+        $start = (int) wp_cache_get( $key . '_start', $group );
+        return array(
+            'count' => (int) $count,
+            'start' => $start > 0 ? $start : $now,
+        );
+    }
+
+    /**
+     * Add one to the counter in the options table, in a single statement.
+     *
+     * The row holds "count|start". The statement either starts a new window
+     * or adds one to the count, and hands this submission's own count back
+     * through LAST_INSERT_ID(expr). The rows are named like transients, so
+     * WordPress' daily clean-up of expired transients removes them.
+     *
+     * @param string $key    Counter name (see submit_rate_key()).
+     * @param int    $window Window length in seconds.
+     * @return array|null `count` and `start`, or null when the statement failed.
+     */
+    public static function submit_count_in_db( $key, $window ) {
+        global $wpdb;
+        $now  = time();
+        $name = '_transient_' . $key;
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- An atomic counter has to be one statement; it is never cached.
+        $affected = $wpdb->query(
+            $wpdb->prepare(
+                "INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')
+                ON DUPLICATE KEY UPDATE option_value = CONCAT(
+                    LAST_INSERT_ID( IF( SUBSTRING_INDEX( option_value, '|', -1 ) + %d <= %d OR SUBSTRING_INDEX( option_value, '|', -1 ) > %d, 1, SUBSTRING_INDEX( option_value, '|', 1 ) + 1 ) ),
+                    '|',
+                    IF( SUBSTRING_INDEX( option_value, '|', -1 ) + %d <= %d OR SUBSTRING_INDEX( option_value, '|', -1 ) > %d, %d, SUBSTRING_INDEX( option_value, '|', -1 ) )
+                )",
+                $name,
+                '1|' . $now,
+                $window,
+                $now,
+                $now,
+                $window,
+                $now,
+                $now,
+                $now
+            )
+        );
+        if ( false === $affected ) {
+            return null;
+        }
+        // 1 row affected: a new row; 2: an existing row was updated.
+        $count = 1 === (int) $affected ? 1 : (int) $wpdb->get_var( 'SELECT LAST_INSERT_ID()' );
+        if ( 1 === $count ) {
+            // A new window: let WordPress' expired-transient clean-up find the row.
+            $wpdb->query(
+                $wpdb->prepare(
+                    "INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no') ON DUPLICATE KEY UPDATE option_value = %s",
+                    '_transient_timeout_' . $key,
+                    (string) ( $now + $window ),
+                    (string) ( $now + $window )
+                )
+            );
+            $start = $now;
+        } else {
+            $value = (string) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name ) );
+            $parts = explode( '|', $value );
+            $start = isset( $parts[1] ) ? (int) $parts[1] : $now;
+        }
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        return array(
+            'count' => $count,
+            'start' => $start > 0 ? $start : $now,
+        );
+    }
+
+    /**
+     * Fallback counter in a transient (read, then write; not atomic).
+     *
+     * @param string $key    Counter name (see submit_rate_key()).
+     * @param int    $window Window length in seconds.
+     * @return array `count` and `start`.
+     */
+    public static function submit_count_in_transient( $key, $window ) {
+        $now   = time();
+        $state = get_transient( $key . '_fallback' );
         if ( ! is_array( $state ) || empty( $state['start'] ) || $now - (int) $state['start'] >= $window || $now < (int) $state['start'] ) {
             $state = array(
                 'count' => 0,
                 'start' => $now,
             );
         }
-        $left = max( 1, (int) $state['start'] + $window - $now );
-        if ( (int) $state['count'] >= $limit ) {
-            return $left;
-        }
         $state['count'] = (int) $state['count'] + 1;
-        set_transient( $key, $state, $left );
-        return 0;
+        set_transient( $key . '_fallback', $state, max( 1, (int) $state['start'] + $window - $now ) );
+        return array(
+            'count' => $state['count'],
+            'start' => (int) $state['start'],
+        );
     }
 
     /**
@@ -1401,15 +1522,15 @@ class PopupNotification extends Extension {
     }
 
     /**
-     * Transient name for one address group and popup. The address is hashed,
-     * so it is never stored in the options table.
+     * Counter name for one address group and popup (used as a transient or
+     * object-cache key). The address is hashed, so it is never stored.
      *
      * @param string $group Address group (see submit_address_group()).
      * @param int    $nx_id Notification ID.
      * @return string
      */
     public static function submit_rate_key( $group, $nx_id ) {
-        return 'nx_popup_submit_' . md5( wp_hash( $group . '|' . (int) $nx_id ) );
+        return 'nx_popup_submit_rl_' . md5( wp_hash( $group . '|' . (int) $nx_id ) );
     }
 
     /**

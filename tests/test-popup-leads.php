@@ -42,6 +42,13 @@ class Test_Popup_Leads extends WP_UnitTestCase {
 	 */
 	protected $server_vars = array();
 
+	/**
+	 * wp_using_ext_object_cache() before the test.
+	 *
+	 * @var bool
+	 */
+	protected $ext_cache;
+
 	public function setUp(): void {
 		parent::setUp();
 
@@ -61,11 +68,13 @@ class Test_Popup_Leads extends WP_UnitTestCase {
 		unset( $_SERVER['HTTP_X_FORWARDED_FOR'], $_SERVER['HTTP_CLIENT_IP'] );
 
 		$this->cache_limit = Settings::get_instance()->get( 'settings.cache_limit', 100 );
+		$this->ext_cache   = (bool) wp_using_ext_object_cache();
 		$this->reset_entry_count_memo();
 	}
 
 	public function tearDown(): void {
 		Settings::get_instance()->set( 'settings.cache_limit', $this->cache_limit );
+		wp_using_ext_object_cache( $this->ext_cache );
 		foreach ( $this->server_vars as $key => $value ) {
 			if ( null === $value ) {
 				unset( $_SERVER[ $key ] );
@@ -382,16 +391,11 @@ class Test_Popup_Leads extends WP_UnitTestCase {
 		$this->assertSame( 429, $this->submit( $nx_id )->get_status() );
 
 		// Move the stored window into the past.
+		global $wpdb;
 		$key = PopupNotification::submit_rate_key( '192.0.2.10', $nx_id );
-		set_transient(
-			$key,
-			array(
-				'count' => 1,
-				'start' => time() - 601,
-			),
-			60
-		);
+		$wpdb->update( $wpdb->options, array( 'option_value' => '2|' . ( time() - 601 ) ), array( 'option_name' => '_transient_' . $key ) );
 		$this->assertSame( 200, $this->submit( $nx_id )->get_status() );
+		$this->assertSame( 429, $this->submit( $nx_id )->get_status(), 'A new window has the same limit.' );
 	}
 
 	public function test_rate_limit_numbers_are_filterable() {
@@ -475,6 +479,128 @@ class Test_Popup_Leads extends WP_UnitTestCase {
 		$this->assertSame( 404, $this->submit( $bar )->get_status(), 'A refused request is not rate-limited.' );
 		$this->assertSame( 404, $this->submit( 999999 )->get_status() );
 		$this->assertSame( array(), $this->entry_ids( $bar ) );
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Rate-limit counters
+	 * ------------------------------------------------------------------ */
+
+	protected function counter_row( $key ) {
+		global $wpdb;
+		return $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", '_transient_' . $key ) );
+	}
+
+	public function test_db_counter_counts_each_submission_in_one_statement() {
+		$key        = PopupNotification::submit_rate_key( '192.0.2.50', 7 );
+		$statements = 0;
+		add_filter(
+			'query',
+			function ( $query ) use ( &$statements, $key ) {
+				if ( false !== strpos( $query, 'LAST_INSERT_ID(' ) && false !== strpos( $query, "'_transient_{$key}'" ) ) {
+					++$statements;
+				}
+				return $query;
+			}
+		);
+
+		$first  = PopupNotification::submit_count_in_db( $key, 600 );
+		$second = PopupNotification::submit_count_in_db( $key, 600 );
+		$third  = PopupNotification::submit_count_in_db( $key, 600 );
+
+		$this->assertSame( array( 1, 2, 3 ), array( $first['count'], $second['count'], $third['count'] ) );
+		$this->assertSame( $first['start'], $third['start'] );
+		$this->assertSame( 3, $statements, 'One counting statement per submission.' );
+		$this->assertSame( '3|' . $first['start'], $this->counter_row( $key ) );
+		$this->assertSame( (string) ( $first['start'] + 600 ), get_option( '_transient_timeout_' . $key ), 'WordPress can clean the row up.' );
+		global $wpdb;
+		$rows = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_nx\\_popup\\_submit\\_rl\\_%'" );
+		$this->assertSame( 1, $rows, 'The pattern used below finds a counter row.' );
+	}
+
+	public function test_db_counter_starts_a_new_window_when_the_old_one_ended() {
+		global $wpdb;
+		$key = PopupNotification::submit_rate_key( '192.0.2.51', 7 );
+		PopupNotification::submit_count_in_db( $key, 600 );
+		PopupNotification::submit_count_in_db( $key, 600 );
+
+		$wpdb->update( $wpdb->options, array( 'option_value' => '9|' . ( time() - 600 ) ), array( 'option_name' => '_transient_' . $key ) );
+		$past = PopupNotification::submit_count_in_db( $key, 600 );
+
+		$wpdb->update( $wpdb->options, array( 'option_value' => '9|' . ( time() + 3600 ) ), array( 'option_name' => '_transient_' . $key ) );
+		$future = PopupNotification::submit_count_in_db( $key, 600 );
+
+		$this->assertSame( 1, $past['count'], 'An ended window starts again.' );
+		$this->assertSame( 1, $future['count'], 'A start in the future (clock change) starts again.' );
+		$this->assertLessThanOrEqual( time(), $future['start'] );
+	}
+
+	public function test_refused_submissions_do_not_make_the_window_longer() {
+		$this->limit_to( 1 );
+		$nx_id = $this->popup();
+		$key   = PopupNotification::submit_rate_key( '192.0.2.10', $nx_id );
+
+		$this->assertSame( 200, $this->submit( $nx_id )->get_status() );
+		$start = explode( '|', $this->counter_row( $key ) )[1];
+		for ( $i = 0; $i < 3; $i++ ) {
+			$response = $this->submit( $nx_id );
+			$this->assertSame( 429, $response->get_status() );
+		}
+
+		$this->assertSame( $start, explode( '|', $this->counter_row( $key ) )[1] );
+		$this->assertLessThanOrEqual( 600, (int) $response->get_headers()['Retry-After'] );
+		$this->assertCount( 1, $this->entry_ids( $nx_id ) );
+	}
+
+	public function test_persistent_object_cache_counter_is_used_when_available() {
+		global $wpdb;
+		wp_using_ext_object_cache( true );
+		$this->limit_to( 2 );
+		$nx_id = $this->popup();
+
+		$codes = array();
+		for ( $i = 0; $i < 3; $i++ ) {
+			$codes[] = $this->submit( $nx_id )->get_status();
+		}
+		$response = $this->submit( $nx_id );
+
+		$this->assertSame( array( 200, 200, 429 ), $codes );
+		$this->assertLessThanOrEqual( 600, (int) $response->get_headers()['Retry-After'] );
+		$rows = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_nx\\_popup\\_submit\\_rl\\_%'" );
+		$this->assertSame( 0, $rows, 'No options rows with a persistent cache.' );
+		$this->assertCount( 2, $this->entry_ids( $nx_id ) );
+	}
+
+	public function test_cache_counter_counts_and_starts_again_after_expiry() {
+		$key = PopupNotification::submit_rate_key( '192.0.2.52', 7 );
+
+		$first  = PopupNotification::submit_count_in_cache( $key, 600 );
+		$second = PopupNotification::submit_count_in_cache( $key, 600 );
+		wp_cache_delete( $key, 'nx_popup_submit' );
+		$again = PopupNotification::submit_count_in_cache( $key, 600 );
+
+		$this->assertSame( array( 1, 2, 1 ), array( $first['count'], $second['count'], $again['count'] ) );
+		$this->assertSame( $first['start'], $second['start'] );
+	}
+
+	public function test_falls_back_when_the_counting_statement_fails() {
+		global $wpdb;
+		$this->limit_to( 1 );
+		$nx_id = $this->popup();
+		// A database that refuses the statement.
+		add_filter(
+			'query',
+			function ( $query ) {
+				return false !== strpos( $query, 'LAST_INSERT_ID( IF' ) ? 'SELECT nx_counter_unavailable(' : $query;
+			}
+		);
+		$suppress = $wpdb->suppress_errors( true );
+
+		$codes = array( $this->submit( $nx_id )->get_status(), $this->submit( $nx_id )->get_status() );
+
+		$wpdb->suppress_errors( $suppress );
+		$this->assertSame( array( 200, 429 ), $codes );
+		$key = PopupNotification::submit_rate_key( '192.0.2.10', $nx_id );
+		$this->assertSame( 2, get_transient( $key . '_fallback' )['count'] );
 	}
 
 	/* ---------------------------------------------------------------------
