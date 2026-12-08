@@ -7,8 +7,8 @@
  * only WordPress's URL schemes and common app link schemes, custom CSS loses
  * `<`, GDPR cookie scripts are removed unless an update sends back a script
  * already stored at the same field path of the same notification, colours lose
- * `{ } ; < >` and titles lose their tags. Values saved before these checks are
- * not cleaned. Users with
+ * `{ } ; < >` and titles lose their tags. Values already stored are not changed
+ * until the notification is saved again. Users with
  * unfiltered_html and saves without a user are stored as sent. For everyone,
  * the front end drops links with a blocked URL scheme (app links stay), and
  * WPML translations get the HTML and title rules and the front-end link rule.
@@ -573,18 +573,20 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 
 	public function test_gdpr_scripts_are_not_kept_when_nx_id_is_not_plain_digits() {
 		list( $stored, $a ) = $this->admin_gdpr();
-
-		$data          = $this->resend( $stored );
-		$data['nx_id'] = (string) $stored['nx_id'];
-		$after         = $this->update_as_author( $data );
+		$data               = $this->resend( $stored );
+		$data['nx_id']      = (string) $stored['nx_id'];
+		$after              = $this->update_as_author( $data );
 		$this->assertSame( $a, $after['necessary_cookie_lists'][0]['script_url_pattern'], 'A numeric string is fine.' );
 
-		$data          = $this->resend( $after );
-		$data['nx_id'] = $stored['nx_id'] . '.0';
-		wp_set_current_user( $this->author );
-		PostType::get_instance()->save_post( $data );
-		$after = $this->stored( $stored['nx_id'] );
-		$this->assertSame( '', $after['necessary_cookie_lists'][0]['script_url_pattern'], 'Any other form: nothing is kept.' );
+		foreach ( array( 'leading zero' => '0%d', 'decimal' => '%d.0', 'trailing newline' => "%d\n" ) as $form => $pattern ) {
+			list( $stored, $a ) = $this->admin_gdpr();
+			$data               = $this->resend( $stored );
+			$data['nx_id']      = sprintf( $pattern, $stored['nx_id'] );
+			wp_set_current_user( $this->author );
+			PostType::get_instance()->save_post( $data );
+			$after = $this->stored( $stored['nx_id'] );
+			$this->assertSame( '', $after['necessary_cookie_lists'][0]['script_url_pattern'], $form . ': nothing is kept.' );
+		}
 	}
 
 	public function test_made_up_keys_cannot_match_a_stored_script_path() {
@@ -592,6 +594,7 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 
 		$data = $this->resend( $stored );
 		$data['necessary_cookie_lists[*]']               = array( 'script_url_pattern' => $a );
+		// A key that only looks like a path: not a script field, so the HTML rule applies.
 		$data['necessary_cookie_lists']['0.script_url_pattern'] = $a;
 		$after = $this->update_as_author( $data );
 

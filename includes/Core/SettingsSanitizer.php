@@ -284,8 +284,9 @@ class SettingsSanitizer {
     /**
      * Save-time link check for users without unfiltered_html (strict): keep
      * the link when its URL scheme is in save_url_schemes() (WordPress's
-     * allowed protocols plus common app link schemes) or it has none (relative, protocol-relative, `#`, `?` or a bare domain);
-     * otherwise return an empty string. See check_url().
+     * allowed protocols plus common app link schemes) or it has none
+     * (relative, protocol-relative, `#`, `?` or a bare domain); otherwise
+     * return an empty string. See check_url().
      *
      * @param mixed $url Link as stored.
      * @return mixed
