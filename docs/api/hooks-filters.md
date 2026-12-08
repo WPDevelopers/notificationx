@@ -64,6 +64,8 @@ These are how a plugin (Pro or third-party) adds new Types, Extensions, sources,
 | `nx_save_post` / `nx_save_post_{source}` | Post array just before it is written ([PostType.php:184-185](../../includes/Core/PostType.php#L184)). | `$post`, `$data`, `$nx_id` |
 | `nx_get_post` / `nx_get_post_{source}` | A single notification when read back ([PostType.php:202-203](../../includes/Core/PostType.php#L202), [:386-388](../../includes/Core/PostType.php#L386)). Context-dependent 2nd arg. | `$data` (`, $context`) |
 | `nx_get_posts` | The full list of notifications ([PostType.php:401](../../includes/Core/PostType.php#L401)). | `$posts`, `$context` |
+| `nx_settings_sanitize_rules` | Keys checked as links (`url`), CSS (`css`) or code (`code`) when a user without `unfiltered_html` saves a notification ([SettingsSanitizer.php](../../includes/Core/SettingsSanitizer.php), [data-storage.md](../architecture/data-storage.md#settings-from-users-without-unfiltered_html)). | `$rules` |
+| `nx_settings_allowed_html` | HTML those users may store in notification settings (post-content HTML plus `iframe`). | `$allowed` |
 | `nx_can_enable` | Whether a source can be enabled/published ([PostType.php:344](../../includes/Core/PostType.php#L344)). | `$return`, `$source`, `$rest` |
 | `nx_theme_preview_{source}` | Theme preview image URL ([PostType.php:505](../../includes/Core/PostType.php#L505)). | `$url`, `$post` |
 

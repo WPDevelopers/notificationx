@@ -47,6 +47,29 @@ The field types come from the cached builder config (`nx_builder_fields` transie
 
 Tests: [tests/test-field-type-normalization.php](../../tests/test-field-type-normalization.php), [tests/test-inline-location.php](../../tests/test-inline-location.php).
 
+#### Settings from users without `unfiltered_html`
+
+Several settings are shown as HTML (bar content, popup content, the advanced template), used as links, or added to the page's CSS. WordPress lets only users with the `unfiltered_html` capability store raw markup. Others can still have the NotificationX capabilities: site administrators on a multisite network, roles given "Who can create notification" in Pro, and every user when `DISALLOW_UNFILTERED_HTML` is set.
+
+[`Core\SettingsSanitizer`](../../includes/Core/SettingsSanitizer.php) handles their saves. `PostType::save_post()` calls it right after `normalize_field_types()`, before the `nx_save_post` filters, so REST, the builder, Import and MCP saves are all covered.
+
+| Values | Rule |
+| --- | --- |
+| Any string that contains `<`, at any depth (HTML fields, repeater rows, unknown keys) | `wp_kses()` with the post-content HTML plus `iframe` (`src` limited to allowed URL schemes). Text without `<` is stored as typed. |
+| Link keys (`button_url`, `popup_button_url`, `exit_intent_button_url`, `link`, `custom_url`, `gdpr_cookies_policy_link_url`, `preference_google_Link_url`, `exit_intent_t4_video_url`, `exit_intent_image_url`, `image_url`), at any depth | Kept only when the URL scheme is in `wp_allowed_protocols()` or there is none (relative, protocol-relative, bare domain); otherwise emptied. The URL is not rewritten. |
+| `add_custom_css` | Every `<` is removed. |
+| GDPR cookie list `script_url_pattern` | Emptied. |
+| Colour fields (`colorpicker`, `gradientpicker`, keys ending in `_color`) | `{ } ; < >` are removed. |
+| The title | Tags are removed. |
+
+- Users with `unfiltered_html` and saves without a logged-in user (cron, WP-CLI) are stored as sent.
+- Every save is checked, like WordPress core does for post content: when such a user re-saves a notification an administrator wrote, the administrator's markup and GDPR scripts are filtered too.
+- Values stored before this check are not changed. `FrontEnd::filtered_post()` checks the URL scheme of the link keys in the settings the browser receives, for everyone.
+- WPML translations never pass through `save_post()`; `ThirdParty\WPML::translate_values()` gives a translated value the same HTML and link rules.
+- Filters: `nx_settings_sanitize_rules` (add link, CSS or code keys) and `nx_settings_allowed_html` (the allowed HTML).
+
+Tests: [tests/test-settings-sanitizer.php](../../tests/test-settings-sanitizer.php).
+
 #### The field list cache
 
 `normalize_post()` runs for every notification that is read, on the front end too (each `/notice` request and each page that lists active notifications). It needs the name, type, default and `multiple` flag of every builder field: `NotificationX::get_field_names()`.
