@@ -234,7 +234,8 @@ class WPML {
         if ( 'title' === (string) $key ) {
             return $sanitizer->clean_title( $translated );
         }
-        $value = $sanitizer->clean_html( $translated );
+        // Embeds the original already has are kept (an administrator may have added them).
+        $value = $sanitizer->clean_html( $translated, SettingsSanitizer::iframe_sources( $original ) );
         if ( in_array( (string) $key, $sanitizer->url_keys(), true ) ) {
             // Allowed schemes, or the original link's own scheme (which passed
             // the save rules), and never a blocked one.

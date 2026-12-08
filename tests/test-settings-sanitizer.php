@@ -297,6 +297,11 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 			'other allowed scheme'    => array( 'ftp://www.youtube.com/qa', false ),
 			'relative'                => array( '/embed/qa', false ),
 			'space in source'         => array( 'https://www.youtube.com /embed/qa', false ),
+			'port'                    => array( 'https://www.youtube.com:443/embed/qa', true ),
+			'protocol-relative port'  => array( '//player.vimeo.com:443/video/1', false ), // wp_kses() rewrites this source.
+			'user info after port'    => array( 'https://www.youtube.com:443@example.com/', false ),
+			'host after fragment'     => array( 'https://example.com#@www.youtube.com/', false ),
+			'host after query'        => array( 'https://example.com?@www.youtube.com/', false ),
 		);
 	}
 
@@ -307,11 +312,51 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 		$clean = $this->clean( array( 'popup_content' => '<p>Before</p><iframe src="' . $src . '" width="560"></iframe><p>After</p>' ) );
 
 		if ( $kept ) {
-			$this->assertStringContainsString( '<iframe', $clean['popup_content'] );
-			$this->assertStringContainsString( 'src="', $clean['popup_content'] );
+			// wp_kses() writes the scheme in lower case.
+			$expected = preg_replace( '#^HTTPS:#', 'https:', $src );
+			$this->assertSame( '<p>Before</p><iframe src="' . $expected . '" width="560"></iframe><p>After</p>', $clean['popup_content'] );
 		} else {
 			$this->assertSame( '<p>Before</p><p>After</p>', $clean['popup_content'], 'The whole iframe is removed.' );
 		}
+	}
+
+	public function test_iframe_with_two_sources_or_srcdoc_is_refused() {
+		$this->assertFalse( SettingsSanitizer::iframe_tag_allowed( ' SRC="https://example.com/a" src="https://www.youtube.com/embed/qa"' ) );
+		$this->assertTrue( SettingsSanitizer::iframe_tag_allowed( ' src="https://www.youtube.com/embed/qa"' ) );
+
+		foreach ( array(
+			'<iframe SRC="https://example.com/a" src="https://www.youtube.com/embed/qa"></iframe>',
+			'<iframe src="https://www.youtube.com/embed/qa" SRC="https://example.com/a"></iframe>',
+		) as $html ) {
+			$clean = $this->clean( array( 'popup_content' => $html ) );
+			$this->assertStringNotContainsString( 'example.com', $clean['popup_content'], $html );
+		}
+
+		$srcdoc = function ( $allowed ) {
+			$allowed['iframe']['srcdoc'] = true;
+			return $allowed;
+		};
+		add_filter( 'nx_settings_allowed_html', $srcdoc );
+		$clean = $this->clean( array( 'popup_content' => '<iframe src="https://www.youtube.com/embed/qa" srcdoc="qa"></iframe>' ) );
+		remove_filter( 'nx_settings_allowed_html', $srcdoc );
+		$this->assertSame( '', $clean['popup_content'] );
+	}
+
+	public function test_iframe_removal_keeps_comments_and_other_markup_balanced() {
+		$clean = $this->clean(
+			array(
+				'popup_content' => '<!-- <iframe src="https://example.com/a"></iframe> --><p>After</p><iframe src="https://www.youtube.com/embed/qa"></iframe><p>End</p>',
+				'press_content' => '<p>A</p><iframe src="https://example.com/a"><p>B</p><iframe src="https://www.youtube.com/embed/qa"></iframe><p>C</p>',
+				'advanced_template' => '<p>A</p><iframe src="https://example.com/a"><p>Not closed</p>',
+			)
+		);
+
+		$this->assertStringContainsString( '<p>After</p><iframe src="https://www.youtube.com/embed/qa"></iframe><p>End</p>', $clean['popup_content'] );
+		$this->assertSame( substr_count( $clean['popup_content'], '<!--' ), substr_count( $clean['popup_content'], '-->' ), 'Comments stay balanced.' );
+		$this->assertStringNotContainsString( 'example.com', $clean['popup_content'] );
+		$this->assertStringNotContainsString( 'example.com', $clean['press_content'] );
+		$this->assertStringContainsString( '<iframe src="https://www.youtube.com/embed/qa"></iframe><p>C</p>', $clean['press_content'] );
+		$this->assertSame( '<p>A</p><p>Not closed</p>', $clean['advanced_template'] );
 	}
 
 	public function test_iframe_without_source_is_removed() {
@@ -346,6 +391,12 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 		$wpml = WPML::get_instance();
 		$this->assertSame( '<p>Hola</p>', $wpml->clean_translation( 'press_content', '<p>Hi</p>', '<p>Hola</p><iframe src="https://example.com/page"></iframe>' ) );
 		$this->assertStringContainsString( 'player.vimeo.com', $wpml->clean_translation( 'press_content', '<p>Hi</p>', '<iframe src="https://player.vimeo.com/video/1"></iframe>' ) );
+
+		// An embed the original (saved by an administrator) already has is kept in the translation.
+		$original   = '<p>Map</p><iframe src="https://maps.example.com/embed?q=1&amp;z=2"></iframe>';
+		$translated = '<p>Mapa</p><iframe src="https://maps.example.com/embed?q=1&amp;z=2"></iframe>';
+		$this->assertSame( $translated, $wpml->clean_translation( 'press_content', $original, $translated ) );
+		$this->assertSame( '<p>Mapa</p>', $wpml->clean_translation( 'press_content', $original, '<p>Mapa</p><iframe src="https://maps.example.com/embed?q=2"></iframe>' ), 'A different source is not kept.' );
 	}
 
 	public function test_admin_iframes_are_stored_as_sent() {
@@ -356,7 +407,7 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 
 	public function test_popup_theme_two_default_content_survives() {
 		// Popup theme two's default content is a YouTube embed.
-		$youtube = '<iframe width="560" height="315" src="https://www.youtube.com/embed/dw176Jmk74M" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+		$youtube = '<iframe width="560" height="315" src="https://www.youtube.com/embed/dw176Jmk74M?si=3suUqkCkQuYQrh2G" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
 		$clean   = $this->clean( array( 'popup_content' => $youtube ) );
 
 		$this->assertSame( $youtube, $clean['popup_content'] );

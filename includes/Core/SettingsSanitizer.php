@@ -18,7 +18,8 @@ use NotificationX\NotificationX;
  * through sanitize_settings() before they are stored:
  *
  * - text that contains markup keeps only the HTML allowed in post content
- *   (wp_kses_post(), plus https iframes from an allowlist of video hosts);
+ *   (wp_kses_post(), plus iframes from an allowlist of video hosts, https
+ *   or protocol-relative);
  * - link fields keep only URLs whose scheme is in wp_allowed_protocols() or
  *   is a common app link scheme (save_url_schemes());
  * - custom CSS loses every `<`;
@@ -268,10 +269,12 @@ class SettingsSanitizer {
      * tag (followed by a letter, `/`, `!` or `?`) is returned as typed, so
      * "Orders <$50" or "Tom & Jerry" are not changed.
      *
-     * @param string $value Text to check.
+     * @param string   $value       Text to check.
+     * @param string[] $kept_srcs   Iframe sources kept even when not on the
+     *                              allowlist (WPML: the original's own embeds).
      * @return string
      */
-    public function clean_html( $value ) {
+    public function clean_html( $value, $kept_srcs = array() ) {
         if ( ! self::has_tag( $value ) ) {
             return $value;
         }
@@ -279,36 +282,83 @@ class SettingsSanitizer {
         if ( false === stripos( $value, '<iframe' ) ) {
             return $value;
         }
-        // wp_kses() output has no `>` inside a tag, so `[^>]*` spans one opening tag.
+        $kept_srcs = array_map( array( __CLASS__, 'decode_src' ), (array) $kept_srcs );
+        $filter    = function ( $found ) use ( $kept_srcs ) {
+            return SettingsSanitizer::iframe_tag_allowed( $found[1], $kept_srcs ) ? $found[0] : '';
+        };
+        // wp_kses() output has no `>` inside a tag, so `[^>]*` spans one opening
+        // tag. A refused iframe is removed with its closing tag only when no
+        // comment boundary or other iframe lies between them; otherwise only
+        // the opening tag is removed (a stray closing tag is ignored).
         $value = preg_replace_callback(
-            '#<iframe\b([^>]*)>(?:.*?</iframe\s*>)?#is',
-            array( $this, 'filter_iframe' ),
+            '#<iframe\b([^>]*)>(?:(?:(?!<iframe\b|</iframe|<!--|-->).)*?</iframe\s*>)?#is',
+            $filter,
             $value
         );
         return null === $value ? '' : $value;
     }
 
     /**
-     * Keep an iframe whose source is on the video host allowlist; remove it
-     * (with its closing tag) otherwise.
+     * Whether an iframe's attributes may stay: exactly one `src` (any case),
+     * no `srcdoc`, and the source is on the allowlist or in $kept_srcs.
      *
-     * @param array $found preg_replace_callback() match: [0] the element, [1] its attributes.
-     * @return string
+     * @param string   $attributes The opening tag's attributes (wp_kses() output).
+     * @param string[] $kept_srcs  Decoded sources kept anyway.
+     * @return bool
      */
-    protected function filter_iframe( $found ) {
-        $src = '';
-        foreach ( wp_kses_hair( $found[1], wp_allowed_protocols() ) as $attr ) {
-            if ( 'src' === self::ascii_lower( $attr['name'] ) ) {
-                $src = $attr['value'];
+    public static function iframe_tag_allowed( $attributes, $kept_srcs = array() ) {
+        $srcs = array();
+        foreach ( wp_kses_hair( $attributes, wp_allowed_protocols() ) as $attr ) {
+            $name = self::ascii_lower( $attr['name'] );
+            if ( 'srcdoc' === $name ) {
+                return false;
+            }
+            if ( 'src' === $name ) {
+                $srcs[] = $attr['value'];
             }
         }
-        return self::iframe_allowed( $src ) ? $found[0] : '';
+        if ( 1 !== count( $srcs ) ) {
+            return false;
+        }
+        return self::iframe_allowed( $srcs[0] ) || ( '' !== $srcs[0] && in_array( self::decode_src( $srcs[0] ), $kept_srcs, true ) );
+    }
+
+    /**
+     * The `src` of each iframe in some HTML (the first `src` per iframe).
+     *
+     * @param string $html HTML.
+     * @return string[] Decoded sources.
+     */
+    public static function iframe_sources( $html ) {
+        $srcs = array();
+        if ( ! is_string( $html ) || ! preg_match_all( '#<iframe\b([^>]*)>#i', $html, $tags ) ) {
+            return $srcs;
+        }
+        foreach ( $tags[1] as $attributes ) {
+            foreach ( wp_kses_hair( $attributes, wp_allowed_protocols() ) as $attr ) {
+                if ( 'src' === self::ascii_lower( $attr['name'] ) ) {
+                    $srcs[] = self::decode_src( $attr['value'] );
+                    break;
+                }
+            }
+        }
+        return $srcs;
+    }
+
+    /**
+     * Decode entities in an attribute value.
+     *
+     * @param string $src Attribute value.
+     * @return string
+     */
+    protected static function decode_src( $src ) {
+        return html_entity_decode( (string) $src, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
     }
 
     /**
      * Whether an iframe source is allowed for users without unfiltered_html:
-     * https or protocol-relative, on a host from iframe_hosts() (exact match,
-     * any case).
+     * https or protocol-relative, with the host right after `//` (no user
+     * name, optional port) on iframe_hosts() (exact match, any case).
      *
      * @param string $src Iframe source as stored.
      * @return bool
@@ -317,21 +367,16 @@ class SettingsSanitizer {
         if ( ! is_string( $src ) ) {
             return false;
         }
-        $src = html_entity_decode( $src, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+        $src = self::decode_src( $src );
         // No spaces, control characters or backslashes anywhere: browsers read those differently.
         if ( '' === $src || preg_match( '/[\s\x00-\x1F\x7F\\\\]/', $src ) ) {
             return false;
         }
-        if ( 0 === strpos( $src, '//' ) ) {
-            $src = 'https:' . $src;
-        } elseif ( 'https' !== self::url_scheme( $src ) ) {
+        // Matched here rather than with parse_url(), which some PHP 5.6/7.0 builds read differently.
+        if ( ! preg_match( '#^(?:[Hh][Tt][Tt][Pp][Ss]:)?//([A-Za-z0-9.\-]+)(?::[0-9]*)?(?:[/?\#]|$)#', $src, $host ) ) {
             return false;
         }
-        $host = wp_parse_url( $src, PHP_URL_HOST );
-        if ( ! is_string( $host ) || '' === $host ) {
-            return false;
-        }
-        return in_array( self::ascii_lower( $host ), self::iframe_hosts(), true );
+        return in_array( self::ascii_lower( $host[1] ), self::iframe_hosts(), true );
     }
 
     /**
