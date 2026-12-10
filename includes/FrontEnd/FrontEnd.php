@@ -44,6 +44,16 @@ class FrontEnd {
     protected $notificationXArr = [];
 
     /**
+     * The frontend runtime applies the `nx_frontend_should_display` JS filter
+     * (core/displayFilter.ts). Add-ons check this constant before relying on it:
+     * `defined( FrontEnd::class . '::SUPPORTS_DISPLAY_FILTER' )`. The browser
+     * gets it as `supports.display_filter`.
+     *
+     * @since x.x.x
+     */
+    const SUPPORTS_DISPLAY_FILTER = 1;
+
+    /**
      * Block-editor bars whose block assets are already on this page, keyed by
      * the bar's `gutenberg_id` (see enqueue_gutenberg_bar_assets()).
      *
@@ -601,6 +611,8 @@ class FrontEnd {
         }
         // Scopes the visitor's "submitted" key to this site (submitRule.ts).
         $data['storage_scope'] = Helper::storage_scope();
+        // Runtime features add-ons can check in the browser.
+        $data['supports'] = [ 'display_filter' => (bool) self::SUPPORTS_DISPLAY_FILTER ];
         return $data;
     }
 
