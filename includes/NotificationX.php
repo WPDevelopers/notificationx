@@ -64,10 +64,11 @@ class NotificationX {
      */
     public function __construct() {
         static::$WP_CLI = defined('WP_CLI') && WP_CLI;
-        // The field list is derived from the cached builder fields: drop it
-        // whenever that cache is cleared or replaced, whoever does it.
-        add_action('delete_transient_nx_builder_fields', [$this, 'forget_field_names']);
-        add_action('set_transient_nx_builder_fields', [$this, 'forget_field_names']);
+        // `delete_transient( 'nx_builder_fields' )` is how the builder cache is
+        // cleared, by this plugin, by NotificationX Pro and by older code. The
+        // values are stored under builder_fields_key(), so act on the action
+        // that delete_transient() fires for the name, whoever calls it.
+        add_action('delete_transient_' . self::BUILDER_FIELDS_TRANSIENT, [$this, 'clear_builder_cache']);
         $this->settings = Settings::get_instance([
             'key'         => 'notificationx',
             'auto_commit' => true,
@@ -532,10 +533,25 @@ class NotificationX {
     }
 
     /**
-     * Transient that holds the field list (name, type, default, ...) derived
-     * from the builder fields. See get_field_names().
+     * Base name of the transient that holds the field list (name, type,
+     * default, ...) derived from the builder fields. The stored name is
+     * field_names_key(). See get_field_names().
      */
     const FIELD_NAMES_TRANSIENT = 'nx_builder_field_names';
+
+    /**
+     * Base name of the transient that holds the builder fields. The stored
+     * name is builder_fields_key(). Deleting a transient of exactly this name
+     * clears the cache: see clear_builder_cache().
+     */
+    const BUILDER_FIELDS_TRANSIENT = 'nx_builder_fields';
+
+    /**
+     * Option that counts how often the builder cache was cleared on this
+     * site. It is part of the cache key, so a clear reaches every server and
+     * every plugin version that shares the database.
+     */
+    const BUILDER_CACHE_GENERATION = 'nx_builder_cache_generation';
 
     /**
      * Field lists loaded in the current request, by site ID. Each site of a
@@ -545,9 +561,16 @@ class NotificationX {
      */
     private $field_names = [];
 
+    /**
+     * The cache key each list in $field_names was loaded for, by site ID. A
+     * list is reused only while the key is still the current one.
+     *
+     * @var array<int, string>
+     */
+    private $field_names_key = [];
+
     public function get_tab(){
-        $this->sync_builder_environment();
-        $tabs = get_transient('nx_builder_fields');
+        $tabs = get_transient( $this->builder_fields_key() );
         if(empty($tabs) || (defined('NX_DEBUG') && NX_DEBUG)){
             $tabs = $this->rebuild_builder_fields();
         }
@@ -555,7 +578,8 @@ class NotificationX {
     }
 
     /**
-     * Clear the cached builder fields when anything they were built from changes:
+     * Everything outside the stored settings that the builder fields are
+     * built from:
      * - NotificationX Pro switched or updated: its options (and which
      *   motion options it renders) are part of the fields.
      * - Elementor or Essential Blocks installed, switched on or off: the
@@ -563,10 +587,12 @@ class NotificationX {
      *   pick the install button and missing-plugin notice from them. A
      *   stale copy saved new Elementor bars with is_elementor off, which
      *   hid the builder preview.
+     *
+     * @return string
      */
-    private function sync_builder_environment() {
+    private function builder_environment() {
         $pro_version = defined('NOTIFICATIONX_PRO_VERSION') && self::is_pro() ? NOTIFICATIONX_PRO_VERSION : 'none';
-        $environment = implode('|', [
+        return implode('|', [
             $pro_version,
             class_exists('\Elementor\Plugin') ? 1 : 0,
             file_exists(WP_PLUGIN_DIR . '/elementor/elementor.php') ? 1 : 0,
@@ -574,10 +600,48 @@ class NotificationX {
             // The Essential Blocks popup says Install or Activate (PressBar::load_plugin_dependencies()).
             file_exists(WP_PLUGIN_DIR . '/essential-blocks/essential-blocks.php') ? 1 : 0,
         ]);
-        if ( get_transient('nx_builder_fields_pro') !== $environment ) {
-            delete_transient('nx_builder_fields');
-            set_transient( 'nx_builder_fields_pro', $environment, DAY_IN_SECONDS );
-        }
+    }
+
+    /**
+     * The part of the cache key that says what the cached fields were built
+     * from: this plugin's version, builder_environment() and the number of
+     * times the cache was cleared.
+     *
+     * The state is in the key rather than compared with a stored copy, and a
+     * change is never answered by deleting the cache. While an update is
+     * being rolled out, servers with the old and the new plugin version share
+     * one database; each then keeps its own copy. Deleting on a difference
+     * made the two sides clear and rewrite about 1 MB on every request for as
+     * long as both were live (NotificationX Pro issue #80).
+     *
+     * @return string
+     */
+    private function builder_cache_suffix() {
+        return substr( md5( implode( '|', [
+            NOTIFICATIONX_VERSION,
+            $this->builder_environment(),
+            (int) get_option( self::BUILDER_CACHE_GENERATION, 0 ),
+        ] ) ), 0, 12 );
+    }
+
+    /**
+     * Name of the transient that holds the builder fields for the plugin
+     * version and environment of this request.
+     *
+     * @return string
+     */
+    public function builder_fields_key() {
+        return self::BUILDER_FIELDS_TRANSIENT . '_' . $this->builder_cache_suffix();
+    }
+
+    /**
+     * Name of the transient that holds the field list derived from the
+     * builder fields of builder_fields_key().
+     *
+     * @return string
+     */
+    public function field_names_key() {
+        return self::FIELD_NAMES_TRANSIENT . '_' . $this->builder_cache_suffix();
     }
 
     /**
@@ -587,24 +651,57 @@ class NotificationX {
      * @return array The builder fields.
      */
     private function rebuild_builder_fields() {
-        $tabs = GlobalFields::get_instance()->tabs();
-        // Runs forget_field_names() through the set_transient_* action.
-        set_transient( 'nx_builder_fields', $tabs, DAY_IN_SECONDS );
+        $tabs  = GlobalFields::get_instance()->tabs();
         $names = !empty($tabs['tabs']) ? $this->_get_field_names($tabs['tabs']) : [];
-        set_transient( self::FIELD_NAMES_TRANSIENT, $names, DAY_IN_SECONDS );
-        $this->field_names[get_current_blog_id()] = $names;
+        // Read the keys after the build: building may load what the key depends on.
+        set_transient( $this->builder_fields_key(), $tabs, DAY_IN_SECONDS );
+        set_transient( $this->field_names_key(), $names, DAY_IN_SECONDS );
+        $this->remember_field_names( $names );
         return $tabs;
     }
 
     /**
-     * Drop the field list derived from the builder fields.
+     * Keep a field list for the rest of the request.
      *
-     * Hooked to `delete_transient_nx_builder_fields` and
-     * `set_transient_nx_builder_fields`.
+     * @param array $names
+     * @return void
+     */
+    private function remember_field_names( $names ) {
+        $site                           = get_current_blog_id();
+        $this->field_names[$site]       = $names;
+        $this->field_names_key[$site]   = $this->field_names_key();
+    }
+
+    /**
+     * Clear the cached builder fields and the field list derived from them.
+     *
+     * Call it, or `delete_transient( 'nx_builder_fields' )`, after anything
+     * the builder fields are built from changes that is not part of the cache
+     * key: stored settings, module toggles, capabilities. The second form is
+     * the one older code and NotificationX Pro use; it reaches this method
+     * through the `delete_transient_nx_builder_fields` action.
+     *
+     * It deletes the two values of the current key and then moves the key on
+     * for everyone, so a copy kept under another plugin version or another
+     * environment is not served again either.
+     *
+     * @return void
+     */
+    public function clear_builder_cache() {
+        delete_transient( $this->builder_fields_key() );
+        delete_transient( $this->field_names_key() );
+        update_option( self::BUILDER_CACHE_GENERATION, (int) get_option( self::BUILDER_CACHE_GENERATION, 0 ) + 1, true );
+        $this->forget_field_names();
+    }
+
+    /**
+     * Drop the field list kept for this request.
+     *
+     * @return void
      */
     public function forget_field_names() {
-        unset($this->field_names[get_current_blog_id()]);
-        delete_transient( self::FIELD_NAMES_TRANSIENT );
+        $site = get_current_blog_id();
+        unset( $this->field_names[$site], $this->field_names_key[$site] );
     }
 
     /**
@@ -630,27 +727,28 @@ class NotificationX {
             return !empty($tabs['tabs']) ? $this->_get_field_names($tabs['tabs']) : [];
         }
 
-        $this->sync_builder_environment();
         $site = get_current_blog_id();
-        if(isset($this->field_names[$site])){
+        $key  = $this->field_names_key();
+        if(isset($this->field_names[$site], $this->field_names_key[$site]) && $this->field_names_key[$site] === $key){
             return $this->field_names[$site];
         }
 
-        $names = get_transient( self::FIELD_NAMES_TRANSIENT );
+        $names = get_transient( $key );
         if(!is_array($names)){
-            $tabs = get_transient('nx_builder_fields');
+            $large = $this->builder_fields_key();
+            $tabs  = get_transient( $large );
             if(empty($tabs)){
                 $this->rebuild_builder_fields();
                 return $this->field_names[$site];
             }
-            // Builder fields cached by an older version, or the list was
-            // evicted: derive it, and let it expire with the fields.
+            // The list was evicted while the builder fields were kept:
+            // derive it, and let it expire with the fields.
             $names   = !empty($tabs['tabs']) ? $this->_get_field_names($tabs['tabs']) : [];
-            $timeout = (int) get_option('_transient_timeout_nx_builder_fields');
+            $timeout = (int) get_option('_transient_timeout_' . $large);
             $ttl     = $timeout > time() ? $timeout - time() : DAY_IN_SECONDS;
-            set_transient( self::FIELD_NAMES_TRANSIENT, $names, $ttl );
+            set_transient( $key, $names, $ttl );
         }
-        $this->field_names[$site] = $names;
+        $this->remember_field_names( $names );
         return $names;
     }
 

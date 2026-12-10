@@ -20,26 +20,49 @@ class Test_Builder_Field_Names_Cache extends WP_UnitTestCase {
 	/** @var int Times the large builder fields value was read. */
 	private $large_reads = 0;
 
+	/** @var array Transient filters added by a test, as array( hook, callback, priority ). */
+	private $filters = array();
+
+	/** @var array The site's active plugins before the test. */
+	private $active;
+
 	public function set_up() {
 		parent::set_up();
-		$this->nx = NotificationX::get_instance();
+		$this->nx     = NotificationX::get_instance();
+		$this->active = get_option( 'active_plugins', array() );
+		// Clears the cache; the values are stored under builder_fields_key().
 		delete_transient( 'nx_builder_fields' );
-		delete_transient( 'nx_builder_fields_pro' );
 		$this->builds      = 0;
 		$this->large_reads = 0;
 		// GlobalFields::tabs() applies this filter once per build.
 		add_filter( 'nx_is_pro_sources', array( $this, 'count_build' ) );
-		add_filter( 'transient_nx_builder_fields', array( $this, 'count_large_read' ) );
+		$this->filter_transient( $this->nx->builder_fields_key(), array( $this, 'count_large_read' ), 10 );
 	}
 
 	public function tear_down() {
 		remove_filter( 'nx_is_pro_sources', array( $this, 'count_build' ) );
-		remove_filter( 'transient_nx_builder_fields', array( $this, 'count_large_read' ) );
-		remove_filter( 'transient_nx_builder_fields', '__return_false', 99 );
-		remove_filter( 'transient_' . NotificationX::FIELD_NAMES_TRANSIENT, '__return_false', 99 );
+		foreach ( $this->filters as $filter ) {
+			remove_filter( $filter[0], $filter[1], $filter[2] );
+		}
+		$this->filters = array();
+		update_option( 'active_plugins', $this->active );
 		delete_transient( 'nx_builder_fields' );
-		delete_transient( 'nx_builder_fields_pro' );
 		parent::tear_down();
+	}
+
+	/** Filter what get_transient() returns for a cache key, until the test ends. */
+	private function filter_transient( $key, $callback, $priority ) {
+		add_filter( 'transient_' . $key, $callback, $priority );
+		$this->filters[] = array( 'transient_' . $key, $callback, $priority );
+	}
+
+	/** As with an object cache that rejects values over its item size limit. */
+	private function lose_builder_fields() {
+		$this->filter_transient( $this->nx->builder_fields_key(), '__return_false', 99 );
+	}
+
+	private function lose_field_names() {
+		$this->filter_transient( $this->nx->field_names_key(), '__return_false', 99 );
 	}
 
 	public function count_build( $value ) {
@@ -67,7 +90,7 @@ class Test_Builder_Field_Names_Cache extends WP_UnitTestCase {
 
 		$this->assertNotEmpty( $expected );
 		$this->assertSame( $expected, $this->nx->get_field_names() );
-		$this->assertSame( $expected, get_transient( NotificationX::FIELD_NAMES_TRANSIENT ) );
+		$this->assertSame( $expected, get_transient( $this->nx->field_names_key() ) );
 	}
 
 	public function test_a_request_does_not_read_the_large_value() {
@@ -85,8 +108,7 @@ class Test_Builder_Field_Names_Cache extends WP_UnitTestCase {
 
 	public function test_large_value_not_kept_costs_no_rebuild() {
 		$expected = $this->nx->get_field_names();
-		// As with an object cache that rejects values over its item size limit.
-		add_filter( 'transient_nx_builder_fields', '__return_false', 99 );
+		$this->lose_builder_fields();
 		$this->new_request();
 
 		for ( $i = 0; $i < 5; $i++ ) {
@@ -99,8 +121,8 @@ class Test_Builder_Field_Names_Cache extends WP_UnitTestCase {
 
 	public function test_nothing_kept_rebuilds_once_per_request() {
 		$expected = $this->nx->get_field_names();
-		add_filter( 'transient_nx_builder_fields', '__return_false', 99 );
-		add_filter( 'transient_' . NotificationX::FIELD_NAMES_TRANSIENT, '__return_false', 99 );
+		$this->lose_builder_fields();
+		$this->lose_field_names();
 		$this->new_request();
 
 		for ( $i = 0; $i < 5; $i++ ) {
@@ -114,62 +136,73 @@ class Test_Builder_Field_Names_Cache extends WP_UnitTestCase {
 
 	public function test_clearing_the_builder_fields_clears_the_field_list() {
 		$this->nx->get_field_names();
-		$this->assertIsArray( get_transient( NotificationX::FIELD_NAMES_TRANSIENT ) );
+		$key = $this->nx->field_names_key();
+		$this->assertIsArray( get_transient( $key ) );
 
 		delete_transient( 'nx_builder_fields' );
 
-		$this->assertFalse( get_transient( NotificationX::FIELD_NAMES_TRANSIENT ) );
+		$this->assertFalse( get_transient( $key ) );
+		$this->assertNotSame( $key, $this->nx->field_names_key() );
 		$this->builds = 0;
 		$this->assertNotEmpty( $this->nx->get_field_names() );
 		$this->assertSame( 1, $this->builds, 'The field list was served from memory after the cache was cleared.' );
 	}
 
-	public function test_replacing_the_builder_fields_replaces_the_field_list() {
+	/**
+	 * Another environment (the NotificationX Pro version, Elementor, Essential
+	 * Blocks) has its own field list, and the list kept in memory for the
+	 * request is not served for it.
+	 */
+	public function test_changed_environment_builds_its_own_field_list() {
 		$this->nx->get_field_names();
-
-		set_transient(
-			'nx_builder_fields',
-			array(
-				'tabs' => array(
-					array(
-						'type' => 'text',
-						'name' => 'only_field',
-					),
-				),
-			),
-			DAY_IN_SECONDS
-		);
-
-		$this->assertSame( array( 'only_field' ), array_keys( $this->nx->get_field_names() ) );
-	}
-
-	public function test_changed_environment_rebuilds_the_field_list() {
-		$this->nx->get_field_names();
-		// What the key held before the Pro version, Elementor or Essential Blocks changed.
-		set_transient( 'nx_builder_fields_pro', 'other', DAY_IN_SECONDS );
+		$key = $this->nx->field_names_key();
+		update_option( 'active_plugins', array_merge( (array) $this->active, array( 'essential-blocks/essential-blocks.php' ) ) );
 		$this->builds = 0;
 
+		$this->assertNotSame( $key, $this->nx->field_names_key() );
 		$this->assertNotEmpty( $this->nx->get_field_names() );
 		$this->assertSame( 1, $this->builds );
+		$this->assertIsArray( get_transient( $key ), 'The field list of the first environment was deleted.' );
 	}
 
-	public function test_fields_cached_by_an_older_version_are_reused() {
+	/** Two states that alternate, as two servers do during a rolling update, build once each. */
+	public function test_alternating_environments_do_not_rebuild() {
+		$other = array_merge( (array) $this->active, array( 'essential-blocks/essential-blocks.php' ) );
+		$this->nx->get_field_names();
+		update_option( 'active_plugins', $other );
+		$this->nx->get_field_names();
+		$this->builds = 0;
+
+		for ( $i = 0; $i < 4; $i++ ) {
+			update_option( 'active_plugins', $this->active );
+			$this->new_request();
+			$this->nx->normalize_post( array( 'source' => 'press_bar' ) );
+			update_option( 'active_plugins', $other );
+			$this->new_request();
+			$this->nx->normalize_post( array( 'source' => 'press_bar' ) );
+		}
+
+		$this->assertSame( 0, $this->builds );
+	}
+
+	public function test_evicted_field_list_is_derived_from_the_kept_builder_fields() {
 		$tabs = $this->nx->get_tab();
-		// An update from a version that cached only the builder fields.
-		delete_transient( NotificationX::FIELD_NAMES_TRANSIENT );
+		// A store that dropped the small value and kept the large one.
+		delete_transient( $this->nx->field_names_key() );
 		$this->new_request();
 
 		$this->assertSame( $this->nx->_get_field_names( $tabs['tabs'] ), $this->nx->get_field_names() );
 		$this->assertSame( 0, $this->builds );
 		$this->assertLessThanOrEqual(
-			(int) get_option( '_transient_timeout_nx_builder_fields' ),
-			(int) get_option( '_transient_timeout_' . NotificationX::FIELD_NAMES_TRANSIENT ),
+			(int) get_option( '_transient_timeout_' . $this->nx->builder_fields_key() ),
+			(int) get_option( '_transient_timeout_' . $this->nx->field_names_key() ),
 			'The field list outlives the builder fields it was derived from.'
 		);
 	}
 
 	public function test_saving_settings_clears_the_field_list() {
 		$this->nx->get_field_names();
+		$key = $this->nx->field_names_key();
 		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
 		wp_set_current_user( $admin );
 		if ( ! current_user_can( 'edit_notificationx_settings' ) ) {
@@ -180,7 +213,7 @@ class Test_Builder_Field_Names_Cache extends WP_UnitTestCase {
 
 		\NotificationX\Admin\Settings::get_instance()->save_settings( array() );
 
-		$this->assertFalse( get_transient( NotificationX::FIELD_NAMES_TRANSIENT ) );
+		$this->assertFalse( get_transient( $key ) );
 	}
 
 	/** Each site of a network has its own modules, so its own field list. */
@@ -202,10 +235,8 @@ class Test_Builder_Field_Names_Cache extends WP_UnitTestCase {
 		$other    = self::factory()->blog->create();
 
 		switch_to_blog( $other );
-		// Record this site's state first, or the next read clears the value below.
-		$this->nx->get_tab();
 		set_transient(
-			'nx_builder_fields',
+			$this->nx->builder_fields_key(),
 			array(
 				'tabs' => array(
 					array(
