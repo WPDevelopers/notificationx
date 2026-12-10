@@ -94,6 +94,7 @@ class ComposerStaticInit89ec86686dc155609d949b902a87bbd5
         'NotificationX\\Core\\Rest\\PreviewPages' => __DIR__ . '/../..' . '/includes/Core/Rest/PreviewPages.php',
         'NotificationX\\Core\\Rule' => __DIR__ . '/../..' . '/includes/Core/Rule.php',
         'NotificationX\\Core\\Rules' => __DIR__ . '/../..' . '/includes/Core/Rules.php',
+        'NotificationX\\Core\\SettingsSanitizer' => __DIR__ . '/../..' . '/includes/Core/SettingsSanitizer.php',
         'NotificationX\\Core\\SetupWizard' => __DIR__ . '/../..' . '/includes/Core/SetupWizard.php',
         'NotificationX\\Core\\Targeting' => __DIR__ . '/../..' . '/includes/Core/Targeting.php',
         'NotificationX\\Core\\Upgrader' => __DIR__ . '/../..' . '/includes/Core/Upgrader.php',

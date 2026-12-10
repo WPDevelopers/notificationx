@@ -98,10 +98,13 @@ class FormWidget extends Widget_Base {
                 }
                 /* translators: %d: notification ID */
                 $label = $post['title'] ?: sprintf( __( '#%d', 'notificationx' ), $post['nx_id'] );
-                $options[ (string) $post['nx_id'] ] = sprintf(
-                    '%s (%s)',
-                    $label,
-                    $post['source'] === 'exit_intent_custom' ? __( 'Exit Intent', 'notificationx' ) : __( 'Popup', 'notificationx' )
+                // Elementor prints select option labels as HTML.
+                $options[ (string) $post['nx_id'] ] = esc_html(
+                    sprintf(
+                        '%s (%s)',
+                        $label,
+                        'exit_intent_custom' === $post['source'] ? __( 'Exit Intent', 'notificationx' ) : __( 'Popup', 'notificationx' )
+                    )
                 );
             }
         }
