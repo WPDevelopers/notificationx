@@ -1018,12 +1018,12 @@
                 gap: 16px;
 
                 .components-base-control {
-                    .css-1t5ousf {
+                    .components-base-control__field {
                         margin-bottom: 0;
 
-                        .css-hsfpxc {
+                        .components-input-base {
 
-                            .css-1imalal.css-1imalal.css-1imalal {
+                            .components-input-control__label {
                                 font-size: 14px;
                                 color: #25396F;
                                 font-weight: 400;
@@ -1042,7 +1042,7 @@
                         }
                     }
 
-                    .css-l4hgcf.css-l4hgcf.css-l4hgcf {
+                    .components-input-base select.components-select-control__input {
                         appearance: none;
                         box-sizing: border-box;
                         border: 1px solid #6A4BFF !important;
@@ -1068,7 +1068,7 @@
                         }
                     }
 
-                    .css-83ljq2.css-83ljq2.css-83ljq2 {
+                    .components-input-base .components-input-control__backdrop {
                         display: none;
                         box-sizing: border-box;
                         border-radius: inherit;
