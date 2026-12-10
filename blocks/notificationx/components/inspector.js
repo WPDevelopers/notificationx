@@ -33,6 +33,7 @@ import {
   WRAPPER_ALIGN,
 } from "./constants";
 import { NX_TYPOGRAPHY } from "./typographyConstants";
+import { toOptionList } from "./data-options";
 const {
   // faIcons,
   ResponsiveDimensionsControl,
@@ -110,8 +111,10 @@ export default function Inspector(props) {
       apiFetch({ path: "notificationx/v1/get-data", method: "POST", data: data }).then((res) => {
         set_nx_products([
           { label: __("Select", "notificationx"), value: "" },
-          ...res,
+          ...toOptionList(res),
         ]);
+      }).catch(() => {
+        set_nx_products([{ label: __("Select", "notificationx"), value: "" }]);
       });
     }
   },[nx_ids,nx_id,nx_source]);
@@ -149,7 +152,9 @@ export default function Inspector(props) {
           "field"       : "product_list"
         };
         apiFetch({ path: "notificationx/v1/get-data", method: "POST", data: data }).then((res) => {
-          callback(res);
+          callback(toOptionList(res));
+        }).catch(() => {
+          callback([]);
         });
       }
     }, 1000);
