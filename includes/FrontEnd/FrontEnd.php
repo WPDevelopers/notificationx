@@ -963,6 +963,14 @@ class FrontEnd {
             // }
 
             /**
+             * Skip a source no plugin registers now (NotificationX Pro off, or
+             * a Pro without that feature): nothing can render it.
+             */
+            if (!ExtensionFactory::get_instance()->has_source($settings['source'] ?? '')) {
+                continue;
+            }
+
+            /**
              * Check if it's a pro source and pro plugin is disabled.
              */
             if(!NotificationX::is_pro()){
@@ -1151,6 +1159,14 @@ class FrontEnd {
              * Check for hiding in desktop device
              */
             if (empty($value['hide_on_desktop']) && $device === 'desktop') {
+                continue;
+            }
+
+            /**
+             * Skip a source no plugin registers now (NotificationX Pro off, or
+             * a Pro without that feature): nothing can render it.
+             */
+            if (!ExtensionFactory::get_instance()->has_source($value['source'] ?? '')) {
                 continue;
             }
 
