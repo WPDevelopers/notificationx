@@ -535,15 +535,33 @@ body.nx-setup-wizard-active {
         }
     }
 
-    // Tracking consent notice: legible, because it is the basis of consent.
+    // Tracking consent: legible, because it is the basis of consent. Above
+    // the buttons, so the choice comes before "Get My Recommendations".
     &__welcome-fineprint {
-        margin: 16px 0 0;
+        margin: 0 0 20px;
         font-size: 12px;
         line-height: 1.6;
         color: rgba(71, 69, 86, 0.8);
 
         p {
             margin: 0;
+        }
+    }
+
+    // Usage-data consent on the Welcome step: unticked by default.
+    &__consent {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin: 0 0 6px;
+        font-size: 13px;
+        color: #474556;
+        cursor: pointer;
+
+        input[type="checkbox"] {
+            flex: none;
+            margin: 2px 0 0;
+            accent-color: $sw-brand;
         }
     }
 

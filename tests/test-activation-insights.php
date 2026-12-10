@@ -7,8 +7,8 @@
  *  1. The Setup Wizard is only auto-launched on a genuine first-ever
  *     activation — an abandoned wizard still counts as "already activated".
  *  2. WP Insights collects and sends nothing until the user opts in (the
- *     opt-in notice's "Allow" or the Setup Wizard's "Get My
- *     Recommendations"; WordPress.org Guideline 7, issue #184). Activation
+ *     opt-in notice's "Allow" or the Setup Wizard's "Share usage data"
+ *     checkbox; WordPress.org Guideline 7, issues #184 and #242). Activation
  *     does not schedule tracking for a site that has not opted in, and the
  *     deactivation feedback form follows the same gate. The programmatic
  *     opt-out wins over consent.
@@ -233,8 +233,8 @@ class Test_Activation_Insights extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The wizard's "Get My Recommendations" (SetupWizard::optin_tracking())
-	 * records consent.
+	 * The wizard's opt-in (SetupWizard::optin_tracking(), sent when "Share
+	 * usage data" is ticked) records consent.
 	 */
 	public function test_wizard_opt_in_records_consent() {
 		$insights = $this->fresh_insights();

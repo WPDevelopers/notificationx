@@ -248,8 +248,8 @@ class PluginInsights {
      * Is data collection allowed?
      *
      * Only after the user opted in: the opt-in notice's "Allow" or the Setup
-     * Wizard's "Get My Recommendations" (WordPress.org Guideline 7, issue
-     * #184). 3.3.0 – 3.3.4 collected from activation whatever the user chose;
+     * Wizard's "Share usage data" checkbox (WordPress.org Guideline 7, issues
+     * #184 and #242). 3.3.0 – 3.3.4 collected from activation whatever the user chose;
      * that is reverted. The scheduled send, the send on deactivation and the
      * deactivation feedback form all follow this gate. The programmatic
      * opt-out (the `options` constructor argument) still wins over consent.
@@ -269,7 +269,7 @@ class PluginInsights {
      * Has the user explicitly consented to tracking?
      *
      * The `wpins_allow_tracking` state, set when the user accepts the opt-in
-     * notice or clicks "Get My Recommendations" in the Setup Wizard. Data
+     * notice or ticks "Share usage data" in the Setup Wizard. Data
      * collection is gated on it ({@see self::is_tracking_allowed()}).
      *
      * @since 3.3.0

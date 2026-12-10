@@ -280,21 +280,29 @@ const SetupWizard = (props) => {
     };
 
     const adminUrl = builder?.admin_url || "/wp-admin/";
+    // Only a user who can manage the site may share its usage data (PHP:
+    // SetupWizard::can_share_usage(), which also guards the request).
+    // wp_localize_script() turns the flag into "1" or "", so compare loosely.
+    const canShareUsage = [true, 1, "1"].includes(builder?.can_share_usage);
 
     const next = () => setActive((i) => Math.min(i + 1, STEPS.length - 1));
     const back = () => setActive((i) => Math.max(i - 1, 0));
 
     /**
-     * "Get My Recommendations": the wizard's only usage-tracking opt-in (see
-     * the Welcome notice). Opt the site in, let the server send the data to
-     * the insights API, then advance. Fire-and-forget. "I'll do this
-     * Manually" leaves the wizard without calling this, so it sends and
-     * records nothing (WordPress.org Guideline 7, issue #184).
+     * "Get My Recommendations": advance to the next step. The wizard's only
+     * usage-tracking opt-in rides on it, and only when the Welcome step's
+     * "Share usage data" checkbox (unticked by default, shown only to users
+     * who can manage the site) is ticked: then the site is opted in and the
+     * server sends the data to the insights API. Fire-and-forget. Unticked,
+     * or "I'll do this Manually", sends and records nothing (WordPress.org
+     * Guideline 7, issues #184 and #242).
      */
-    const startWizard = () => {
-        nxHelper
-            .post("miscellaneous", { action: "setup_wizard_optin" })
-            .catch(() => {});
+    const startWizard = (shareUsage: boolean) => {
+        if (shareUsage && canShareUsage) {
+            nxHelper
+                .post("miscellaneous", { action: "setup_wizard_optin" })
+                .catch(() => {});
+        }
         next();
     };
 
@@ -361,6 +369,7 @@ const SetupWizard = (props) => {
                     stepper) at the top of its card — see WizardCardHeader. */}
                 {active === 0 && (
                     <StepWelcome
+                        canShareUsage={canShareUsage}
                         onStart={startWizard}
                         onSkip={() => finish("dashboard")}
                     />
@@ -420,7 +429,7 @@ const CollectIcon = ({ name }) => (
 );
 
 /**
- * "Find out what we collect": what "Get My Recommendations" shares, in a modal
+ * "Find out what we collect": what ticking "Share usage data" shares, in a modal
  * over the wizard. Closes on ×, "Got it", Esc or a click on the backdrop.
  */
 const CollectModal = ({ onClose }) => {
@@ -432,9 +441,9 @@ const CollectModal = ({ onClose }) => {
         return () => document.removeEventListener("keydown", onKey);
     }, []);
     const rows = [
-        { icon: "system", label: __("System", "notificationx"), text: __("WordPress, PHP and server versions, site language and charset.", "notificationx") },
-        { icon: "plugins", label: __("Plugins", "notificationx"), text: __("Active plugins and theme, the number of inactive plugins, and which NotificationX notification types you use.", "notificationx") },
-        { icon: "site", label: __("Site & contact", "notificationx"), text: __("Site URL, site name and admin email, for your discount coupon.", "notificationx") },
+        { icon: "system", label: __("System", "notificationx"), text: __("WordPress, PHP and server versions, site language, charset and text direction, and whether it is a multisite.", "notificationx") },
+        { icon: "plugins", label: __("Plugins", "notificationx"), text: __("Active plugins and theme, the number of inactive plugins, the NotificationX version, and how many notifications you have of each type and source.", "notificationx") },
+        { icon: "site", label: __("Site & contact", "notificationx"), text: __("Site URL and name, your email address, a site ID the service assigns, and the reason you choose if you deactivate the plugin.", "notificationx") },
         { icon: "never", label: __("Never collected", "notificationx"), text: __("Your site content, visitor data or the names of inactive plugins. No spam, ever.", "notificationx"), never: true },
     ];
     return (
@@ -448,7 +457,7 @@ const CollectModal = ({ onClose }) => {
                 </span>
                 <h3 id="nx-sw-collect-title">{__("What we collect", "notificationx")}</h3>
                 <p className="nx-sw__collect-intro">
-                    {__("We only collect usage data if you choose “Get My Recommendations”.", "notificationx")}
+                    {__("Sent to WPDeveloper only if you allow it (“Share usage data” in this wizard, or “Allow” in the opt-in notice): once right away, once a day after that, and once if you deactivate the plugin.", "notificationx")}
                 </p>
                 <ul className="nx-sw__collect-list">
                     {rows.map((row) => (
@@ -476,8 +485,10 @@ const CollectModal = ({ onClose }) => {
  * two-column body (content + the lavender illustration panel). The same
  * in-card header is reused on every step via `WizardCardHeader`.
  */
-const StepWelcome = ({ onStart, onSkip }) => {
+const StepWelcome = ({ canShareUsage = false, onStart, onSkip }) => {
     const [showCollected, setShowCollected] = useState(false);
+    // Consent is opt-in: unticked until the user ticks it.
+    const [shareUsage, setShareUsage] = useState(false);
     const collectToggleRef = useRef<HTMLButtonElement>(null);
     const closeCollected = () => {
         setShowCollected(false);
@@ -509,35 +520,49 @@ const StepWelcome = ({ onStart, onSkip }) => {
                     ))}
                 </div>
 
+                {/* The basis of consent: keep in step with the opt-in notice
+                    text (Admin::plugin_usage_insights()) and with what
+                    PluginInsights::get_data() + UsageTracker send. Shown only
+                    to users who can manage the site; the wizard works the same
+                    either way. */}
+                {canShareUsage && (
+                    <div className="nx-sw__welcome-fineprint">
+                        <label className="nx-sw__consent">
+                            <input
+                                type="checkbox"
+                                checked={shareUsage}
+                                onChange={(e) => setShareUsage(e.target.checked)}
+                            />
+                            <span>
+                                {__(
+                                    "Share usage data with WPDeveloper to help improve NotificationX: once now, then once a day, and once if you deactivate the plugin. Optional: the wizard works the same without it.",
+                                    "notificationx"
+                                )}
+                            </span>
+                        </label>
+                        <p>
+                            {__("We never track your site visitors or content.", "notificationx")}{" "}
+                            <button
+                                type="button"
+                                ref={collectToggleRef}
+                                className="nx-sw__collect-toggle"
+                                aria-haspopup="dialog"
+                                aria-expanded={showCollected}
+                                onClick={() => setShowCollected(true)}
+                            >
+                                {__("Find out what we collect.", "notificationx")}
+                            </button>
+                        </p>
+                    </div>
+                )}
+
                 <div className="nx-sw__welcome-actions">
-                    <button className="nx-sw__cta" onClick={onStart}>
+                    <button className="nx-sw__cta" onClick={() => onStart(canShareUsage && shareUsage)}>
                         {__("Get My Recommendations", "notificationx")}
                     </button>
                     <button className="nx-sw__cta-skip" onClick={onSkip}>
                         {__("I\'ll do this Manually", "notificationx")}
                     </button>
-                </div>
-
-                {/* The basis of consent: keep in step with the opt-in notice
-                    text (Admin::plugin_usage_insights()) and with what
-                    PluginInsights::get_data() + UsageTracker send. */}
-                <div className="nx-sw__welcome-fineprint">
-                    <p>
-                        {__(
-                            "“Get My Recommendations” helps us improve NotificationX. We never track your site visitors or content.",
-                            "notificationx"
-                        )}{" "}
-                        <button
-                            type="button"
-                            ref={collectToggleRef}
-                            className="nx-sw__collect-toggle"
-                            aria-haspopup="dialog"
-                            aria-expanded={showCollected}
-                            onClick={() => setShowCollected(true)}
-                        >
-                            {__("Find out what we collect.", "notificationx")}
-                        </button>
-                    </p>
                 </div>
             </div>
 
