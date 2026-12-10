@@ -34,6 +34,7 @@ import {
 } from "./constants";
 import { NX_TYPOGRAPHY } from "./typographyConstants";
 import { toOptionList } from "./data-options";
+import useProductOptions from "./use-product-options";
 const {
   // faIcons,
   ResponsiveDimensionsControl,
@@ -83,12 +84,12 @@ export default function Inspector(props) {
   const postType = urlParams.get('postType');
   attributes.post_type = postType;
 
-  // All woocommerce product
-  const [nx_products,set_nx_products] = useState(null);
-
   // Notification type state handler
   const [nx_type,set_nx_type] = useState(null);
   const [nx_source,set_nx_source] = useState(null);
+
+  // The first products (or courses) for the chosen notification's source
+  const nx_products = useProductOptions(nx_source);
 
   const resRequiredProps = {
     setAttributes,
@@ -101,23 +102,7 @@ export default function Inspector(props) {
     // set current notification type
     set_nx_type( nx_ids ? nx_ids.filter( (item) => item.value == nx_id )[0]?.type : null );
     set_nx_source( nx_ids ? nx_ids.filter( (item) => item.value == nx_id )[0]?.source : null );
-    if ( nx_source !== null ) {
-      const data = {
-        "search_empty" : true,
-        "type": "inline",
-        "source": nx_source,
-        "field": "product_list"
-      };
-      apiFetch({ path: "notificationx/v1/get-data", method: "POST", data: data }).then((res) => {
-        set_nx_products([
-          { label: __("Select", "notificationx"), value: "" },
-          ...toOptionList(res),
-        ]);
-      }).catch(() => {
-        set_nx_products([{ label: __("Select", "notificationx"), value: "" }]);
-      });
-    }
-  },[nx_ids,nx_id,nx_source]);
+  },[nx_ids,nx_id]);
 
   useEffect(() => {
     apiFetch({ path: "notificationx/v1/nx?per_page=999", method: "GET", }).then((res) => {

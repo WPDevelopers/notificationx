@@ -26,10 +26,10 @@ describe( 'toOptionList', () => {
 } );
 
 describe( 'block settings panel', () => {
-	const source = fs.readFileSync(
-		path.join( __dirname, '../../blocks/notificationx/components/inspector.js' ),
-		'utf8'
-	);
+	// The product search (inspector.js) and the first product list (use-product-options.js).
+	const source = [ 'inspector.js', 'use-product-options.js' ]
+		.map( ( file ) => fs.readFileSync( path.join( __dirname, '../../blocks/notificationx/components', file ), 'utf8' ) )
+		.join( '\n' );
 	// The code right after each get-data request (its promise chain).
 	const calls = source.split( 'notificationx/v1/get-data' ).slice( 1 ).map( ( part ) => part.slice( 0, 400 ) );
 
