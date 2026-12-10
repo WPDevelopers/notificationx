@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09T11:00:09+00:00\n"
+"POT-Creation-Date: 2026-12-10T13:40:04+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: notificationx\n"
@@ -9291,16 +9291,16 @@ msgstr ""
 msgid "This connection is read-only and cannot run write tools."
 msgstr ""
 
-#: includes/NotificationX.php:214
+#: includes/NotificationX.php:215
 msgid "Opps! This is PRO Feature."
 msgstr ""
 
-#: includes/NotificationX.php:240
+#: includes/NotificationX.php:241
 #: assets/admin/js/admin.js:11
 msgid "Settings"
 msgstr ""
 
-#: includes/NotificationX.php:245
+#: includes/NotificationX.php:246
 msgid "Go Pro"
 msgstr ""
 
@@ -11132,7 +11132,7 @@ msgid "System"
 msgstr ""
 
 #: assets/admin/js/admin.js:13
-msgid "WordPress, PHP and server versions, site language and charset."
+msgid "WordPress, PHP and server versions, site language, charset and text direction, and whether it is a multisite."
 msgstr ""
 
 #: assets/admin/js/admin.js:13
@@ -11140,7 +11140,7 @@ msgid "Plugins"
 msgstr ""
 
 #: assets/admin/js/admin.js:13
-msgid "Active plugins and theme, the number of inactive plugins, and which NotificationX notification types you use."
+msgid "Active plugins and theme, the number of inactive plugins, the NotificationX version, and how many notifications you have of each type and source."
 msgstr ""
 
 #: assets/admin/js/admin.js:13
@@ -11148,7 +11148,7 @@ msgid "Site & contact"
 msgstr ""
 
 #: assets/admin/js/admin.js:13
-msgid "Site URL, site name and admin email, for your discount coupon."
+msgid "Site URL and name, your email address, a site ID the service assigns, and the reason you choose if you deactivate the plugin."
 msgstr ""
 
 #: assets/admin/js/admin.js:13
@@ -11164,7 +11164,7 @@ msgid "What we collect"
 msgstr ""
 
 #: assets/admin/js/admin.js:13
-msgid "We only collect usage data if you choose “Get My Recommendations”."
+msgid "Sent to WPDeveloper only if you allow it (“Share usage data” in this wizard, or “Allow” in the opt-in notice): once right away, once a day after that, and once if you deactivate the plugin."
 msgstr ""
 
 #: assets/admin/js/admin.js:13
@@ -11180,19 +11180,23 @@ msgid "We'll recommend the highest-converting notification campaigns for your st
 msgstr ""
 
 #: assets/admin/js/admin.js:13
+msgid "Share usage data with WPDeveloper to help improve NotificationX: once now, then once a day, and once if you deactivate the plugin. Optional: the wizard works the same without it."
+msgstr ""
+
+#: assets/admin/js/admin.js:13
+msgid "We never track your site visitors or content."
+msgstr ""
+
+#: assets/admin/js/admin.js:13
+msgid "Find out what we collect."
+msgstr ""
+
+#: assets/admin/js/admin.js:13
 msgid "Get My Recommendations"
 msgstr ""
 
 #: assets/admin/js/admin.js:13
 msgid "I'll do this Manually"
-msgstr ""
-
-#: assets/admin/js/admin.js:13
-msgid "“Get My Recommendations” helps us improve NotificationX. We never track your site visitors or content."
-msgstr ""
-
-#: assets/admin/js/admin.js:13
-msgid "Find out what we collect."
 msgstr ""
 
 #: assets/admin/js/admin.js:13
