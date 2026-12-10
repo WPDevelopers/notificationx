@@ -34,14 +34,24 @@ It redirects to the wizard once, gated entirely by `nx_onboarding_completed`:
 - Once the user **completes or skips**, `nx_onboarding_completed` is set and it never
   auto-launches again (both `maybe_redirect` and `Upgrader` check `is_completed()`).
 
-### Welcome = tracking consent
+### Welcome: usage-data consent is a separate, unticked checkbox
 
-Clicking **Get Started** on the Welcome step (`startWizard` in `SetupWizard.tsx`) is
-the consent point named in the Welcome fine print. It POSTs the `setup_wizard_optin`
-miscellaneous action → `SetupWizard::optin_tracking()` →
-`PluginInsights::optin(true)`, which opts the site into WP Insights usage tracking
-and immediately sends the data (site info + admin email) to the insights API. It's
-fire-and-forget — the UI advances to step 2 without waiting. **Skip does not opt in.**
+The Welcome step shows a **Share usage data** checkbox above its buttons, unticked
+by default, with the "Find out what we collect." modal under it. Its label says when
+data is sent (once now, once a day, once on deactivation); the modal lists what, in
+step with the opt-in notice and `PluginInsights::get_data()`. It is shown only when
+the admin app's `can_share_usage` flag is set (`SetupWizard::can_share_usage()`, i.e.
+`manage_options`, the same capability as the opt-in notice). `wp_localize_script()`
+sends the flag as `"1"` or `""`, so the wizard reads it loosely.
+
+**Get My Recommendations** (`startWizard` in `SetupWizard.tsx`) always moves on to
+step 2. Only when the box is ticked does it also POST the `setup_wizard_optin`
+miscellaneous action → `SetupWizard::optin_tracking()` → `PluginInsights::optin(true)`,
+which opts the site into WP Insights usage tracking and immediately sends the data
+(site info + admin email) to the insights API. It's fire-and-forget. Unticked, and
+**I'll do this Manually**, send and record nothing. `optin_tracking()` refuses users
+without `manage_options` even if the request is sent by hand (WordPress.org
+Guideline 7, issues #184 and #242 G-13).
 
 ---
 
@@ -51,9 +61,9 @@ fire-and-forget — the UI advances to step 2 without waiting. **Skip does not o
 
 | File | Responsibility |
 | --- | --- |
-| [`includes/Core/SetupWizard.php`](../../../includes/Core/SetupWizard.php) | Registers the `nx-setup-wizard` submenu (under `nx-admin`), adds the `nx-setup-wizard-active` body class, loads the frontend popup CSS, handles the `complete_setup_wizard` and `setup_wizard_optin` REST actions, and exposes `onboarding_completed` to the SPA via `nx_builder_configs`. |
+| [`includes/Core/SetupWizard.php`](../../../includes/Core/SetupWizard.php) | Registers the `nx-setup-wizard` submenu (under `nx-admin`), adds the `nx-setup-wizard-active` body class, loads the frontend popup CSS, handles the `complete_setup_wizard` and `setup_wizard_optin` REST actions (the opt-in needs `manage_options`), and exposes `onboarding_completed` and `can_share_usage` to the SPA via `nx_builder_configs`. |
 | [`includes/Core/Upgrader.php`](../../../includes/Core/Upgrader.php) | On a version change for an existing (not-completed) site, sets the `nx_activated` transient so the wizard re-launches once after an update. |
-| [`includes/Admin/PluginInsights.php`](../../../includes/Admin/PluginInsights.php) | WP Insights tracker. `optin($send)` (added) programmatically opts in + sends data; called from the wizard's Welcome step. |
+| [`includes/Admin/PluginInsights.php`](../../../includes/Admin/PluginInsights.php) | WP Insights tracker. `optin($send)` (added) programmatically opts in + sends data; called from the wizard's Welcome step only when **Share usage data** is ticked. |
 | [`includes/NotificationX.php`](../../../includes/NotificationX.php) | `maybe_redirect()` — first-activation redirect into the wizard. |
 | [`includes/Core/PostType.php`](../../../includes/Core/PostType.php) | Adds `toplevel_page_nx-setup-wizard` to the admin-asset enqueue allowlist so the SPA bundle loads on the wizard page. |
 
