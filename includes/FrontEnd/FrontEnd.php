@@ -1183,6 +1183,12 @@ class FrontEnd {
             foreach ($ids as $id) {
                 if (!empty($notifications[$id])) {
                     $post         = $notifications[$id];
+                    // Popup and exit-intent form submissions are leads: they are
+                    // never shown on the site, and the Cache Limit doesn't cap
+                    // them, so they are not loaded here.
+                    if ( in_array( $post['source'], \NotificationX\Core\Rest\Popup::form_sources(), true ) ) {
+                        continue;
+                    }
                     $global_query =  " nx_id = " . absint($id) . " AND source = '" . esc_sql($post['source']) . "'";
                     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
                     $_q = apply_filters("nx_get_entries_query_part_{$notifications[$id]['source']}",$global_query, $notifications[$id], $params );

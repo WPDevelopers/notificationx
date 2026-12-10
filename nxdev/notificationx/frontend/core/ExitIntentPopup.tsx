@@ -142,17 +142,20 @@ const ExitIntentPopup = (props: any) => {
     };
 
     // Store a submission in the feedback entries (REST `popup-submit`).
-    // Resolves false when the page has no REST URL, so nothing was sent.
-    // Only a submit the server accepted counts for the "After a form submit"
-    // rule; the resolved value doesn't depend on it (Pro's themes rely on it).
+    // Resolves true only when the server accepted it (`success: true`), and
+    // false when the page has no REST URL, the server refused it, or the
+    // request failed. Only an accepted submit counts for the "After a form
+    // submit" rule. Themes show their thank-you only on true; Pro's themes
+    // close the popup on false.
     const submitEntry = async (payload: Record<string, any>): Promise<boolean> => {
         if (!rest) return false;
         const submitUrl = nxHelper.getPath(rest, 'popup-submit');
         const response: any = await nxHelper.post(submitUrl, payload, { credentials: 'same-origin' });
         if (response && response.success === true) {
             rememberSuccessfulSubmit();
+            return true;
         }
-        return true;
+        return false;
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -178,7 +181,12 @@ const ExitIntentPopup = (props: any) => {
             Object.assign(payload, nxApplyFilters('nx_exit_intent_submission_fields', {}, { s, name, email, is_pro }));
             if (_showMessage && message) payload.message = message;
 
-            await submitEntry(payload);
+            if (!(await submitEntry(payload))) {
+                // Nothing was saved: close as on any other error, without a
+                // thank-you.
+                handleClose();
+                return;
+            }
 
             setSubmitted(true);
             setTimeout(() => handleClose(), 2500);
