@@ -1,0 +1,18 @@
+@import "./items-per-page";
+
+// The custom notification Preview popup (AdvancedRepeater.tsx, overlay class
+// nx-custom-notification-preview) is not one of the modal wrappers in
+// _modal.scss, so its "Items Per Page" select gets the same look here. Admin
+// only: _modal.scss also goes into the front-end GDPR and cross-site CSS.
+.nx-custom-notification-preview .wprf-modal-preview-footer .items-per-page-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    label {
+        font-size: 14px;
+        color: #25396F;
+    }
+
+    @include nx-items-per-page-select;
+}

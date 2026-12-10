@@ -1,0 +1,75 @@
+// The "Items Per Page" select of the custom notification items: under the
+// item list (nx_new/_notificationx_form_builder.scss), in the edit modals and
+// in the preview popup (_modal.scss). Targets the stable classes of the core
+// SelectControl (WordPress 7.1 and 7.2), not its generated css-<hash> names.
+// Include it inside the element that holds the SelectControl.
+@mixin nx-items-per-page-select {
+    .components-base-control {
+        .components-base-control__field {
+            margin-bottom: 0;
+
+            .components-input-base {
+
+                .components-input-control__label {
+                    font-size: 14px;
+                    color: #25396F;
+                    font-weight: 400;
+                    line-height: 1.4;
+                    text-transform: capitalize;
+                    box-sizing: border-box;
+                    display: block;
+                    padding-top: 0px;
+                    padding-bottom: 0px;
+                    max-width: 100%;
+                    z-index: 1;
+                    overflow: unset;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
+            }
+        }
+
+        .components-input-base select.components-select-control__input {
+            appearance: none;
+            box-sizing: border-box;
+            border: 1px solid #6A4BFF !important;
+            color: #6A4BFF;
+            display: block;
+            font-family: inherit;
+            margin: 0px;
+            width: 100%;
+            max-width: none;
+            cursor: pointer;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            font-size: 16px;
+            height: 32px;
+            min-height: 32px;
+            padding: 0px 26px 0px 8px;
+            overflow: hidden;
+            box-shadow: none !important;
+            background: transparent;
+
+            // Core's focus ring (box-shadow, backdrop) is turned off above, so
+            // keyboard users get this outline instead.
+            &:focus-visible {
+                outline: 2px solid #6A4BFF;
+                outline-offset: 1px;
+            }
+        }
+
+        .components-input-base .components-input-control__backdrop {
+            display: none;
+            box-sizing: border-box;
+            border-radius: inherit;
+            inset: 0px;
+            margin: 0px;
+            padding: 0px 0px 0px 0px;
+            pointer-events: none;
+            position: absolute;
+            border-color: #6A4BFF;
+            border-style: solid;
+            border-width: 1px;
+        }
+    }
+}
