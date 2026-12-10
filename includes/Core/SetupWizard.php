@@ -141,16 +141,19 @@ class SetupWizard {
 
     /**
      * Opt the site into WP Insights usage tracking and send the data to the
-     * insights API immediately. Called only from the Welcome step's "Get My
-     * Recommendations" button, whose notice says it shares the data (and
-     * lists what). "Skip" and "I'll do this Manually" never call it, and no
-     * other code may: it is the wizard's only opt-in (WordPress.org
-     * Guideline 7, issue #184).
+     * insights API immediately. Called only when the Welcome step's
+     * "Share usage data" checkbox (unticked by default) is ticked and the
+     * user goes on; the wizard works the same without it. No other code may
+     * call it: it is the wizard's only opt-in (WordPress.org Guideline 7,
+     * issues #184 and #242).
+     *
+     * Sharing usage data is a site-wide choice, so it needs manage_options,
+     * the same capability as the opt-in notice (Admin::plugin_usage_insights()).
      *
      * @return bool
      */
     public function optin_tracking() {
-        if ( ! current_user_can( 'read_notificationx' ) ) {
+        if ( ! self::can_share_usage() ) {
             return false;
         }
         if (
@@ -206,6 +209,17 @@ class SetupWizard {
      */
     public function add_status_to_context( $data ) {
         $data['onboarding_completed'] = self::is_completed();
+        // The Welcome step offers the usage-data checkbox only when this is true.
+        $data['can_share_usage'] = self::can_share_usage();
         return $data;
+    }
+
+    /**
+     * Whether the current user may opt the site into usage tracking.
+     *
+     * @return bool
+     */
+    public static function can_share_usage() {
+        return current_user_can( 'manage_options' );
     }
 }
