@@ -46,14 +46,14 @@ describe( 'parseDelaySeconds', () => {
 describe( 'requestCookieDeletion', () => {
 	beforeEach( () => apiFetch.mockReset() );
 
-	it( 'sends the same request the admin nxHelper.get() sent', async () => {
+	it( 'sends a POST to the delete-cookies route', async () => {
 		apiFetch.mockResolvedValue( { success: true } );
 
 		await expect( requestCookieDeletion() ).resolves.toEqual( { success: true } );
 		expect( apiFetch ).toHaveBeenCalledTimes( 1 );
 		expect( apiFetch ).toHaveBeenCalledWith( {
 			path: '/notificationx/v1/index.php?rest_route=/notificationx/v1/delete-cookies/',
-			method: 'GET',
+			method: 'POST',
 		} );
 	} );
 

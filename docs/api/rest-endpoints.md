@@ -32,7 +32,7 @@ All routes below are under `/notificationx/v1` unless noted. Permission column n
 | POST/PUT/PATCH | `/miscellaneous` | `settings_permission` | Misc settings hook (`nx_rest_miscellaneous`). |
 | POST/PUT/PATCH | `/get-data` | `read_permission` | AJAX-select / source data lookup (`get_data`). |
 | POST/PUT/PATCH | `/notice` | `__return_true` (public) | **Frontend**: returns resolved notifications for the current page (`FrontEnd::get_notifications_data()`). |
-| GET | `/delete-cookies` | `__return_true` (public) | Clears server-side cookies. |
+| POST | `/delete-cookies` | `__return_true` (public) | Clears server-side cookies. |
 | POST/PUT/PATCH | `/import` | `edit_permission` | Import notifications (`ImportExport::import`). |
 | POST/PUT/PATCH | `/export` | `edit_permission` | Export notifications (`ImportExport::export`). |
 | POST/PUT/PATCH | `/admin-notice-close` | `read_permission` | Persist dismissal of a dashboard admin notice. |
@@ -62,8 +62,8 @@ All routes below are under `/notificationx/v1` unless noted. Permission column n
 
 | Method | Route | Permission | Purpose |
 | --- | --- | --- | --- |
-| GET | `/regenerate/(?P<nx_id>[0-9]+)` | `check_permission` (`edit_notificationx`) | Regenerate a notification's entries. |
-| GET | `/reset/(?P<nx_id>[0-9]+)` | `check_permission` | Reset a notification's analytics. |
+| POST | `/regenerate/(?P<nx_id>[0-9]+)` | `check_permission` (`edit_notificationx`) | Regenerate a notification's entries. |
+| POST | `/reset/(?P<nx_id>[0-9]+)` | `check_permission` | Reset a notification's analytics. |
 
 ### Analytics — `includes/Core/Rest/Analytics.php` (base `analytics`)
 

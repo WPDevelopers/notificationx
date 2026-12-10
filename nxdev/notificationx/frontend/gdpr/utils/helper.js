@@ -99,8 +99,8 @@ export const getDynamicCookie = (type) => {
 /**
  * Asks the server to clear the site's cookies (REST `delete-cookies`).
  *
- * Same request the admin helper `nxHelper.get()` in core/functions.ts used to
- * send: apiFetch with path "/notificationx/v1/<endpoint>", method GET, errors
+ * apiFetch with path "/notificationx/v1/<endpoint>", method POST (the route
+ * accepts POST only, so another site can't trigger it with a link), errors
  * swallowed. Kept here so the frontend bundle does not import the admin
  * module; do not change the URL shape without testing on sub-directory
  * installs (see docs/features/frontend-performance/02-b1-changes.md).
@@ -108,7 +108,7 @@ export const getDynamicCookie = (type) => {
 export const requestCookieDeletion = () => {
     return apiFetch({
         path: "/notificationx/v1/index.php?rest_route=/notificationx/v1/delete-cookies/",
-        method: "GET",
+        method: "POST",
     })
         .then((res) => res)
         .catch(() => {});

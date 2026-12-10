@@ -245,9 +245,12 @@ class REST {
                 'args'                => [],
             ),
         ));
+        // POST only: another site can't clear a visitor's cookies with a
+        // link or an image, and browsers don't send this site's cookies on a
+        // cross-site POST by default.
         register_rest_route($namespace, '/delete-cookies', array(
             array(
-                'methods'             => WP_REST_Server::READABLE,
+                'methods'             => WP_REST_Server::CREATABLE,
                 'callback'            => array($this, 'delete_cookies'),
                 'permission_callback' => '__return_true',
                 'args'                => [],

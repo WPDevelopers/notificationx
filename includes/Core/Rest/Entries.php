@@ -52,10 +52,11 @@ class Entries {
         //     ),
         // ));
 
-        // Regenerate Notices
+        // Regenerate Notices. POST only: it changes data, so a GET (a link or
+        // an image) can never trigger it.
 		register_rest_route($this->namespace, '/regenerate/(?P<nx_id>[0-9]+)', array(
             array(
-                'methods'             => WP_REST_Server::READABLE,
+                'methods'             => WP_REST_Server::CREATABLE,
                 'callback'            => array($this, 'regenerate'),
                 'permission_callback' => array($this, 'check_permission'),
                 'args'                => array(
@@ -67,10 +68,10 @@ class Entries {
             ),
         ));
 
-        // Reset Notices
+        // Reset Notices (analytics). POST only, as above.
 		register_rest_route($this->namespace, '/reset/(?P<nx_id>[0-9]+)', array(
             array(
-                'methods'             => WP_REST_Server::READABLE,
+                'methods'             => WP_REST_Server::CREATABLE,
                 'callback'            => array($this, 'reset'),
                 'permission_callback' => array($this, 'check_permission'),
                 'args'                => array(

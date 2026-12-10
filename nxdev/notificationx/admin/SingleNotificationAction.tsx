@@ -111,7 +111,7 @@ const SingleNotificationAction = ({
             reverseButtons: true,
             customClass: { actions: "nx-delete-actions" },
             confirmedCallback: () => {
-                return nxHelper.get(`regenerate/${id}`);
+                return nxHelper.post(`regenerate/${id}`);
             },
             completeAction: (response) => { },
             completeArgs: () => {
@@ -244,7 +244,7 @@ const SingleNotificationAction = ({
                 actions: "nx-delete-actions nx-reset-analytics-action",
             },
             confirmedCallback: () => {
-                return nxHelper.get(`reset/${id}`);
+                return nxHelper.post(`reset/${id}`);
             },
             completeAction: (response) => { 
                 nxContext.setReset({
