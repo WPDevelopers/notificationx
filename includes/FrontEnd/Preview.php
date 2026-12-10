@@ -356,21 +356,21 @@ class Preview {
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
         $defaults  = apply_filters("nx_filtered_entry_$source", $defaults, $settings);
         // $defaults  = $this->link_url($defaults, $settings);
-        if (strpos($settings['theme'], 'maps_theme') !== false && 'maps_image' === $settings['show_notification_image']) {
+        if (strpos($settings['theme'], 'maps_theme') !== false && 'maps_image' === ($settings['show_notification_image'] ?? '')) {
             $defaults['image_data'] = array(
                 'url'     => NOTIFICATIONX_ASSETS . 'admin/images/map.jpg',
                 'alt'     => '',
                 'classes' => 'greview_icon',
             );
         }
-        if ('gravatar' === $settings['show_notification_image']) {
+        if ('gravatar' === ($settings['show_notification_image'] ?? '')) {
             $defaults['image_data'] = array(
                 'url'     => NOTIFICATIONX_PUBLIC_URL . 'image/icons/pink-face-looped.gif',
                 'alt'     => '',
                 'classes' => 'greview_icon',
             );
         }
-        if ('none' === $settings['show_notification_image'] && !$settings['show_default_image']) {
+        if ('none' === ($settings['show_notification_image'] ?? '') && empty($settings['show_default_image'])) {
             $defaults['image_data'] = false;
         }
         return $defaults;
@@ -443,7 +443,7 @@ class Preview {
             return [];
         }
 
-        if ($settings['global_queue']) {
+        if (!empty($settings['global_queue'])) {
             $settings['global_queue']  = false;
             $settings['_global_queue'] = true;
         }

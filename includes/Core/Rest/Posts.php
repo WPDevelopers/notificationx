@@ -27,6 +27,27 @@ class Posts extends WP_REST_Controller {
     use GetInstance;
 
     /**
+     * Statuses the list route accepts.
+     */
+    const LIST_STATUSES = array( 'all', 'enabled', 'disabled' );
+
+    /**
+     * Highest page number the list route accepts (the admin list's own limit).
+     */
+    const LIST_MAX_PAGE = 100000;
+
+    /**
+     * Largest page size the list route accepts. The admin list asks for at
+     * most 200; the block editor's notification picker asks for 999.
+     */
+    const LIST_MAX_PER_PAGE = 1000;
+
+    /**
+     * Longest search text the list route accepts.
+     */
+    const LIST_MAX_SEARCH_LENGTH = 200;
+
+    /**
      * Post type.
      *
      * @since 4.7.0
@@ -63,7 +84,7 @@ class Posts extends WP_REST_Controller {
                     'methods'             => WP_REST_Server::READABLE,
                     'callback'            => array($this, 'get_items'),
                     'permission_callback' => array($this, 'get_items_permissions_check'),
-                    // 'args'                => $this->get_collection_params(),
+                    'args'                => $this->get_list_args(),
                 ),
                 array(
                     'methods'             => WP_REST_Server::CREATABLE,
@@ -148,12 +169,54 @@ class Posts extends WP_REST_Controller {
     }
 
 
+    /**
+     * Arguments of the list route (GET notificationx/v1/nx).
+     *
+     * @return array
+     */
+    public function get_list_args() {
+        return array(
+            'status'   => array(
+                'description' => __( 'Show all, enabled or disabled notifications.', 'notificationx' ),
+                'type'        => 'string',
+                'enum'        => self::LIST_STATUSES,
+                'default'     => 'all',
+            ),
+            'page'     => array(
+                'description' => __( 'Page of the list.', 'notificationx' ),
+                'type'        => 'integer',
+                'minimum'     => 1,
+                'maximum'     => self::LIST_MAX_PAGE,
+                'default'     => 1,
+            ),
+            'per_page' => array(
+                'description' => __( 'Notifications per page.', 'notificationx' ),
+                'type'        => 'integer',
+                'minimum'     => 1,
+                'maximum'     => self::LIST_MAX_PER_PAGE,
+                'default'     => 20,
+            ),
+            's'        => array(
+                'description'       => __( 'Search by title or ID.', 'notificationx' ),
+                'type'              => 'string',
+                'maxLength'         => self::LIST_MAX_SEARCH_LENGTH,
+                'default'           => '',
+                'sanitize_callback' => 'sanitize_text_field',
+                // A custom sanitize_callback skips the schema check, so ask for it.
+                'validate_callback' => 'rest_validate_request_arg',
+            ),
+        );
+    }
+
     public function get_items($request) {
        $params         = $request->get_params();
-       $status         = !empty($params['status']) ? $params['status'] : "all";
-       $page           = !empty($params['page']) ? intval( $params['page'] ) : 1;
-       $per_page       = !empty($params['per_page']) ? intval( $params['per_page'] ) : 20;
-       $search_keyword = !empty($params['s']) ? sanitize_text_field($params['s']) : '';
+       // The route arguments already check these; the checks below also cover
+       // direct calls.
+       $status         = isset( $params['status'] ) && in_array( $params['status'], self::LIST_STATUSES, true ) ? $params['status'] : 'all';
+       $page           = isset( $params['page'] ) ? min( self::LIST_MAX_PAGE, max( 1, intval( $params['page'] ) ) ) : 1;
+       $per_page       = isset( $params['per_page'] ) ? min( self::LIST_MAX_PER_PAGE, max( 1, intval( $params['per_page'] ) ) ) : 20;
+       $search_keyword = isset( $params['s'] ) && is_scalar( $params['s'] ) ? sanitize_text_field( (string) $params['s'] ) : '';
+       $search_keyword = mb_substr( $search_keyword, 0, self::LIST_MAX_SEARCH_LENGTH );
        $start_from     = ($page - 1) * $per_page;
        $query = Database::get_instance()->query()
                 ->from('nx_posts a')

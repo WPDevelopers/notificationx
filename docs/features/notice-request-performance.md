@@ -70,7 +70,9 @@ Three commits, each with its own tests, end-to-end script, QA guide and docs. No
 
 **Cause.** `normalize_post()` runs for every notification that is read. It needs the builder's field list (name, type, default), which it took from the `nx_builder_fields` transient: the whole builder config, about 840 KB serialized. A store that cannot keep a value that large, for example an object cache with a 1 MB item limit, returns nothing, and the whole config was then rebuilt **for each notification on each request**.
 
-**Change.** The field list has its own transient, `nx_builder_field_names` (about 90 KB), written together with the builder fields so both expire together. It is loaded once per request and kept in memory per site ID. The frontend no longer reads `nx_builder_fields`. The list is dropped whenever `nx_builder_fields` is deleted or replaced, so existing code that clears the cache needs no change.
+**Change.** The field list has its own transient, `nx_builder_field_names` (about 90 KB), written together with the builder fields so both expire together. It is loaded once per request and kept in memory per site ID. The frontend no longer reads `nx_builder_fields`. The list is dropped whenever `nx_builder_fields` is deleted, so existing code that clears the cache needs no change.
+
+Since the rolling update fix ([rolling-updates.md](rolling-updates.md)) both values are stored under names that end in a key (`nx_builder_fields_<key>`, `nx_builder_field_names_<key>`); `delete_transient( 'nx_builder_fields' )` still clears them.
 
 **Effect**, `/notice` handler with 3 notifications, local:
 
@@ -84,7 +86,7 @@ The response, the field list and the normalized notifications are identical to b
 
 **Limit.** A site where no cache value is kept at all still rebuilds the config once per request (114 ms above). That is a broken object cache and is outside the plugin.
 
-Details: [../architecture/data-storage.md](../architecture/data-storage.md#the-field-list-cache). Code: `NotificationX::get_field_names()`, `get_tab()`, `forget_field_names()` in [includes/NotificationX.php](../../includes/NotificationX.php).
+Details: [../architecture/data-storage.md](../architecture/data-storage.md#the-field-list-cache). Code: `NotificationX::get_field_names()`, `get_tab()`, `clear_builder_cache()` in [includes/NotificationX.php](../../includes/NotificationX.php).
 
 ### Fix 2: no views are written while analytics is off
 

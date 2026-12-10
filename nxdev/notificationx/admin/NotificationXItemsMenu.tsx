@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import NavLink from "../components/NavLink";
 import nxHelper from "../core/functions";
+import { MAX_SEARCH_LENGTH, toSearchText } from "./listParams";
 import { useNotificationXContext } from "../hooks";
 import Select from "react-select";
 import nxToast from "../core/ToasterMsg";
@@ -287,10 +288,10 @@ const NotificationXItemsMenu = ({
     const getSearchResult = async (term) => {
         const controller = typeof AbortController === 'undefined' ? undefined : new AbortController();
         builderContext.setRedirect({
-            s: `${term}`,
+            s: toSearchText(term),
         });
         nxHelper
-        .get(`nx?s=${term}`,
+        .get('nx', { s: toSearchText(term) },
             { signal: controller?.signal }
         )
         .then((res: any) => {
@@ -363,7 +364,7 @@ const NotificationXItemsMenu = ({
             <div className="nx-bulk-action-wrapper">
                 <div id="nx-search-wrapper" className="nx-search-wrapper">
                     <div className="input-box">
-                        <input type="text" id="search_input" className="nx-search-input" ref={searchInputRef} placeholder={'Search...'} value={searchKey} onChange={ (event) => filterNotification(event) } />
+                        <input type="text" id="search_input" className="nx-search-input" maxLength={MAX_SEARCH_LENGTH} ref={searchInputRef} placeholder={'Search...'} value={searchKey} onChange={ (event) => filterNotification(event) } />
                         <span className="icon input-search-icon">
                             <img src={searchIcon} alt={'search-icon'} />
                         </span>
