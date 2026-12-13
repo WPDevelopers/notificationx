@@ -362,7 +362,9 @@ class Test_Requires_Php extends WP_UnitTestCase {
 	protected function ternary_colon( $i ) {
 		$depth = 0;
 		for ( $j = $i - 1; $j >= 0; $j-- ) {
-			if ( $this->is( $j, array( ')', ']', '}' ) ) ) {
+			if ( 0 === $depth && $this->is( $j, '}' ) ) {
+				return false; // The end of a block: the statement started after it.
+			} elseif ( $this->is( $j, array( ')', ']', '}' ) ) ) {
 				$depth++;
 			} elseif ( $this->is( $j, array( '(', '[', '{', T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES ) ) ) {
 				if ( 0 === $depth ) {
@@ -372,7 +374,10 @@ class Test_Requires_Php extends WP_UnitTestCase {
 			} elseif ( 0 === $depth && $this->is( $j, array( ';', T_CASE, T_DEFAULT, T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO, T_CLOSE_TAG, T_INLINE_HTML ) ) ) {
 				return false;
 			} elseif ( 0 === $depth && $this->is( $j, '?' ) ) {
-				return true;
+				// "?int" in a signature is a nullable type, not a ternary.
+				if ( ! ( $this->is( $this->prev( $j - 1 ), array( ':', '(', ',' ) ) && $this->is_name( $this->next( $j + 1 ) ) ) ) {
+					return true;
+				}
 			}
 		}
 		return false;
@@ -637,6 +642,7 @@ class Test_Requires_Php extends WP_UnitTestCase {
 			"<?php echo \$a ? 'x' : 'y' ?>\n<p></p>\n<?php if ( \$b ) : throw new E(); endif; ?>",
 			"<?php if ( \$a ) : ?>x<?php echo \$b ? 1 : 2 ?><?php else : throw new E(); endif; ?>",
 			"<?php function f() { static \$c = 0 ?>x<?php \$o = new Foo(); }",
+			"<?php\nfunction f(): ?int { return 1; }\nif ( \$a ) : throw new E(); endif;\nwhile ( \$a ) : throw new E(); endwhile;\nretry: throw new E();",
 			'<?php if ( $a ): echo 1; elseif ( $b ): echo 2; else: echo 3; endif; foo( $a ? B : C, $d ?: E );',
 			"<?php \$a = <<<EOT\nx: y\nEOT;\n",
 			'<?php trait T { function a() {} } class A { use T { a as protected; } }',
