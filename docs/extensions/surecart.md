@@ -72,8 +72,10 @@ equivalent data-producing methods are `save_new_records()` (checkout webhook),
   storage → `FrontEnd.php` → REST → React (`useNotificationX.ts` →
   `NotificationContainer.tsx`), same as other `conversions` sources.
 - `check_order_status()` (hooked to `nx_can_entry_{$this->id}`) gates whether an entry
-  is allowed to display, based on the notification's `surecart_order_status` setting
-  matched against the entry's `status`/`fulfillment_status`/`shipment_status`.
+  is allowed to display, matching the entry's `status`/`fulfillment_status`/`shipment_status`
+  against `SureCart::DEFAULT_ORDER_STATUSES` (Processing, Fulfilled), or, with
+  NotificationX Pro, the statuses chosen in the Order Status field
+  (`surecart_order_status`, through `nx_tracked_order_statuses`; #242, G-5.2).
 
 ## Fields & settings
 

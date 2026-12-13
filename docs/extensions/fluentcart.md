@@ -117,7 +117,10 @@ method name — the equivalent data-fetch entry points are the `save_new_records
   option list is the shared order-status select in `GlobalFields.php` (~line 940),
   whose options come from `apply_filters('nx_fluentcart_order_status', [])` — the
   filter `FluentCart::order_status()` populates (see above), scoped via
-  `Rules::includes('source', ['fluentcart'])`.
+  `Rules::includes('source', ['fluentcart'])`. The field is a NotificationX Pro feature
+  (#242, G-5.2): `nx_can_entry()` counts `FluentCart::DEFAULT_ORDER_STATUSES` (On Hold,
+  Completed, Processing) and asks Pro for the chosen statuses through
+  `nx_tracked_order_statuses`.
 
 ## Dependency & detection
 
