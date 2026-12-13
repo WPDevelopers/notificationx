@@ -534,28 +534,9 @@ class WhyNotShowing {
             $reasons[] = self::reason( 'audience', self::LIMITED, __( 'Only logged-out visitors see it', 'notificationx' ), __( '“Display For” is Logged Out User: you don’t see it while logged in. Check in a private window.', 'notificationx' ), self::builder_fix( $post, 'display_tab', __( 'Change “Display For”', 'notificationx' ) ) );
         }
 
-        $roles = array_values( array_filter( (array) ( $post['targeting_user_roles'] ?? [] ), 'is_string' ) );
-        if ( ! empty( $roles ) && ! in_array( 'all_users', $roles, true ) ) {
-            $names = [];
-            $all   = wp_roles()->role_names;
-            foreach ( $roles as $role ) {
-                $names[] = 'guest' === $role ? __( 'logged-out visitors', 'notificationx' ) : translate_user_role( $all[ $role ] ?? $role );
-            }
-            /* translators: %s: list of user roles. */
-            $reasons[] = self::reason( 'roles', self::LIMITED, __( 'Only some user roles see it', 'notificationx' ), sprintf( __( 'Target audience: %s.', 'notificationx' ), implode( ', ', $names ) ), self::builder_fix( $post, 'customize_tab', __( 'Change the target audience', 'notificationx' ) ) );
-        }
-
-        if ( ! empty( $post['country_targeting'] ) && is_array( $post['country_targeting'] ) ) {
-            $countries = array_column( $post['country_targeting'], 'label', 'value' );
-            if ( empty( $countries ) ) {
-                $countries = array_combine( array_filter( $post['country_targeting'], 'is_string' ), array_filter( $post['country_targeting'], 'is_string' ) );
-            }
-            $upper = array_map( 'strtoupper', array_keys( (array) $countries ) );
-            if ( ! empty( $upper ) && ! in_array( 'ALL', $upper, true ) ) {
-                /* translators: %s: list of countries. */
-                $reasons[] = self::reason( 'countries', self::LIMITED, __( 'Only visitors from some countries see it', 'notificationx' ), sprintf( __( 'Countries: %s. Visitors whose country can’t be found still see it.', 'notificationx' ), implode( ', ', array_map( 'wp_strip_all_tags', array_values( (array) $countries ) ) ) ), self::builder_fix( $post, 'customize_tab', __( 'Change the countries', 'notificationx' ) ) );
-            }
-        }
+        // The user-role and country limits (Targeting section) are applied and
+        // reported by NotificationX Pro (#242, G-2) on nx_why_not_showing_reasons;
+        // free alone ignores them.
 
         if ( empty( $reasons ) ) {
             $reasons[] = self::reason( 'audience', self::OK, __( 'Every visitor can see it', 'notificationx' ) );

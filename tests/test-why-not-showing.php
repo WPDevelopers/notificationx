@@ -203,14 +203,12 @@ class Test_Why_Not_Showing extends WP_UnitTestCase {
 		$this->assertSame( 'ok', $this->level( $this->notification(), 'audience' ) );
 		$this->assertSame( 'limited', $this->level( $this->notification( [ 'show_on_display' => 'logged_in_user' ] ), 'audience' ) );
 		$this->assertSame( 'limited', $this->level( $this->notification( [ 'show_on_display' => 'logged_out_user' ] ), 'audience' ) );
-		$roles = $this->by_key( $this->reasons( $this->notification( [ 'targeting_user_roles' => [ 'editor', 'guest' ] ] ) ), 'roles' );
-		$this->assertSame( 'limited', $roles['level'] );
-		$this->assertStringContainsString( 'Editor, logged-out visitors', $roles['detail'] );
-		$this->assertNull( $this->by_key( $this->reasons( $this->notification( [ 'targeting_user_roles' => [ 'all_users' ] ] ) ), 'roles' ) );
-		$countries = $this->by_key( $this->reasons( $this->notification( [ 'country_targeting' => [ [ 'value' => 'bd', 'label' => 'Bangladesh' ] ] ] ) ), 'countries' );
-		$this->assertSame( 'limited', $countries['level'] );
-		$this->assertStringContainsString( 'Bangladesh', $countries['detail'] );
-		$this->assertNull( $this->by_key( $this->reasons( $this->notification( [ 'country_targeting' => [ [ 'value' => 'all', 'label' => 'All' ] ] ] ) ), 'countries' ) );
+		// User-role and country targeting are NotificationX Pro's (#242, G-2):
+		// free alone reports neither, and "Every visitor can see it" stays.
+		$targeted = $this->reasons( $this->notification( [ 'targeting_user_roles' => [ 'editor', 'guest' ], 'country_targeting' => [ [ 'value' => 'bd', 'label' => 'Bangladesh' ] ] ] ) );
+		$this->assertNull( $this->by_key( $targeted, 'roles' ) );
+		$this->assertNull( $this->by_key( $targeted, 'countries' ) );
+		$this->assertSame( 'ok', $this->by_key( $targeted, 'audience' )['level'] );
 	}
 
 	public function test_devices_follow_the_front_ends_rule() {
