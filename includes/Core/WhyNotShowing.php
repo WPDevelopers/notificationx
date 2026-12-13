@@ -344,17 +344,9 @@ class WhyNotShowing {
             );
         }
         if ( $this->is_bar( $post ) ) {
-            if ( $this->has_schedule( $post ) && class_exists( '\NotificationX\Types\NotificationBar' ) && \NotificationX\Types\NotificationBar::get_instance()->show_on_exclude( false, array_diff_key( $post, [ 'bar_reappearance' => 1 ] ) ) ) {
-                $reasons[] = self::reason(
-                    'schedule',
-                    self::BLOCKED,
-                    __( 'It’s outside its schedule right now', 'notificationx' ),
-                    $this->schedule_words( $post ),
-                    self::builder_fix( $post, 'customize_tab', __( 'Change the schedule', 'notificationx' ) )
-                );
-            } elseif ( $this->has_schedule( $post ) ) {
-                $reasons[] = self::reason( 'schedule', self::LIMITED, __( 'It shows only during its schedule', 'notificationx' ), $this->schedule_words( $post ), self::builder_fix( $post, 'customize_tab', __( 'Change the schedule', 'notificationx' ) ) );
-            }
+            // The bar's schedule (Customize → Schedule) is checked and reported
+            // by NotificationX Pro (#242, G-5.4) on nx_why_not_showing_reasons;
+            // free alone ignores it.
             if ( ! empty( $post['enable_countdown'] ) && empty( $post['evergreen_timer'] ) && ! empty( $post['close_after_expire'] ) && ! empty( $post['countdown_end_date'] ) ) {
                 $end = strtotime( (string) $post['countdown_end_date'] );
                 if ( $end && $end < $now ) {
@@ -373,55 +365,6 @@ class WhyNotShowing {
             $reasons[] = self::reason( 'schedule', self::OK, __( 'No schedule keeps it hidden now', 'notificationx' ) );
         }
         return $reasons;
-    }
-
-    /**
-     * Whether the bar has a schedule it actually applies: a type with its
-     * times set, the same conditions NotificationBar::show_on_exclude() checks.
-     * A type picked without times hides nothing.
-     */
-    protected function has_schedule( $post ) {
-        switch ( $post['schedule_type'] ?? '' ) {
-            case 'daily':
-                return ! empty( $post['daily_from_time'] ) && ! empty( $post['daily_to_time'] );
-            case 'weekly':
-                return ! empty( $post['weekly_days'] ) && ! empty( $post['weekly_from_time'] ) && ! empty( $post['weekly_to_time'] );
-            case 'custom':
-                return ! empty( $post['custom_schedule']['startDate'] ) && ! empty( $post['custom_schedule']['endDate'] ) && ! empty( $post['custom_from_time'] ) && ! empty( $post['custom_to_time'] );
-            default:
-                return false;
-        }
-    }
-
-    protected function schedule_words( $post ) {
-        $type = $post['schedule_type'];
-        if ( 'daily' === $type ) {
-            /* translators: 1: start time, 2: end time. */
-            return sprintf( __( 'Every day from %1$s to %2$s (site time).', 'notificationx' ), $this->time( $post['daily_from_time'] ?? '' ), $this->time( $post['daily_to_time'] ?? '' ) );
-        }
-        if ( 'weekly' === $type ) {
-            $days = implode( ', ', array_map( 'ucfirst', (array) ( $post['weekly_days'] ?? [] ) ) );
-            /* translators: 1: weekdays, 2: start time, 3: end time. */
-            return sprintf( __( 'On %1$s from %2$s to %3$s (site time).', 'notificationx' ), $days, $this->time( $post['weekly_from_time'] ?? '' ), $this->time( $post['weekly_to_time'] ?? '' ) );
-        }
-        $start = substr( (string) ( $post['custom_schedule']['startDate'] ?? '' ), 0, 10 );
-        $end   = substr( (string) ( $post['custom_schedule']['endDate'] ?? '' ), 0, 10 );
-        /* translators: 1: first date, 2: last date, 3: start time, 4: end time. */
-        return sprintf( __( 'From %1$s to %2$s, %3$s to %4$s (site time).', 'notificationx' ), $start, $end, $this->time( $post['custom_from_time'] ?? '' ), $this->time( $post['custom_to_time'] ?? '' ) );
-    }
-
-    /**
-     * A schedule time as the site's clock reads it. The bar compares them in
-     * UTC (NotificationBar::show_on_exclude()); shown in site time, in the
-     * site's time format, so it matches what the owner sees elsewhere.
-     */
-    protected function time( $value ) {
-        $ts = strtotime( (string) $value );
-        if ( '' === (string) $value || false === $ts ) {
-            return '—';
-        }
-        // Today at that UTC time, read on the site's clock.
-        return wp_date( get_option( 'time_format' ), (int) strtotime( gmdate( 'Y-m-d' ) . ' ' . gmdate( 'H:i:s', $ts ) . ' UTC' ) );
     }
 
     protected function date( $timestamp ) {

@@ -377,13 +377,20 @@ class Test_Why_Not_Showing extends WP_UnitTestCase {
 		$this->assertNotContains( 'nx_exit_intent_' . $id, $keys['cookies'] );
 	}
 
-	public function test_a_bar_schedule_counts_only_with_its_times_set() {
+	/**
+	 * Free alone ignores a bar's saved schedule (#242, G-5.4), so it does not
+	 * report one: NotificationX Pro adds the schedule reason on
+	 * nx_why_not_showing_reasons. A countdown or a future start still shows.
+	 */
+	public function test_free_alone_reports_no_bar_schedule() {
 		$bar = [ 'type' => 'notification_bar', 'source' => 'press_bar', 'themes' => 'press_bar_theme-one', 'position' => 'top' ];
-		foreach ( [ [ 'schedule_type' => 'daily' ], [ 'schedule_type' => 'weekly', 'weekly_days' => [ 'monday' ] ], [ 'schedule_type' => 'custom', 'custom_schedule' => [ 'startDate' => '2020-01-01', 'endDate' => '2020-01-02' ] ] ] as $partial ) {
-			$this->assertSame( 'ok', $this->level( $this->notification( $bar + $partial ), 'schedule' ), wp_json_encode( $partial ) . ': no times, no schedule' );
+		foreach ( [
+			[ 'schedule_type' => 'daily', 'daily_from_time' => '00:00', 'daily_to_time' => '00:01' ],
+			[ 'schedule_type' => 'weekly', 'weekly_days' => [ 'monday' ], 'weekly_from_time' => '09:00', 'weekly_to_time' => '10:00' ],
+			[ 'schedule_type' => 'custom', 'custom_schedule' => [ 'startDate' => '2020-01-01', 'endDate' => '2020-01-02' ], 'custom_from_time' => '09:00', 'custom_to_time' => '17:00' ],
+		] as $schedule ) {
+			$this->assertSame( 'ok', $this->level( $this->notification( $bar + $schedule ), 'schedule' ), wp_json_encode( $schedule ) );
 		}
-		$daily = $this->notification( $bar + [ 'schedule_type' => 'daily', 'daily_from_time' => '00:00', 'daily_to_time' => '23:59' ] );
-		$this->assertContains( $this->level( $daily, 'schedule' ), [ 'limited', 'blocked' ] );
 	}
 
 	public function test_the_position_link_opens_customize() {
@@ -416,17 +423,6 @@ class Test_Why_Not_Showing extends WP_UnitTestCase {
 		$id = $this->notification();
 		$this->notification( [ 'inline_location' => [ 'woocommerce_before_add_to_cart_form' ] ], [ 'title' => 'Inline one', 'is_inline' => 1 ] );
 		$this->assertSame( 'ok', $this->level( $id, 'slot' ), 'An inline one at the same position doesn’t share the place.' );
-	}
-
-	public function test_schedule_times_read_in_site_time() {
-		update_option( 'timezone_string', 'Asia/Dhaka' );
-		update_option( 'time_format', 'H:i' );
-		$bar    = [ 'type' => 'notification_bar', 'source' => 'press_bar', 'themes' => 'press_bar_theme-one', 'position' => 'top' ];
-		$id     = $this->notification( $bar + [ 'schedule_type' => 'daily', 'daily_from_time' => '09:00', 'daily_to_time' => '10:00' ] );
-		$detail = $this->by_key( $this->reasons( $id ), 'schedule' )['detail'];
-		update_option( 'timezone_string', '' );
-		$this->assertStringContainsString( '15:00 to 16:00 (site time)', $detail, 'UTC 09:00 is 15:00 in Dhaka.' );
-		$this->assertStringNotContainsString( 'UTC', $detail );
 	}
 
 	public function test_an_unknown_source_is_named_not_shown_as_an_id() {
