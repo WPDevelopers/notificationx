@@ -924,7 +924,9 @@ class FrontEnd {
     public function get_settings(){
 
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
-        $branding_url       = apply_filters('nx_branding_url', NOTIFICATIONX_PLUGIN_URL . '?utm_source=' . esc_url(home_url()) . '&utm_medium=notificationx');
+        // No site address in the link (#242, G-11): only the fixed medium. An
+        // affiliate link set by the owner replaces it (Settings::nx_branding_url()).
+        $branding_url       = apply_filters('nx_branding_url', NOTIFICATIONX_PLUGIN_URL . '?utm_medium=notificationx');
         $settings = [
             // "Powered by" is opt-in: hidden until the setting is saved unticked.
             'disable_powered_by' => Settings::get_instance()->get('settings.disable_powered_by', true),
