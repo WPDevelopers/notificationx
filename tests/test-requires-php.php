@@ -358,26 +358,104 @@ class Test_Requires_Php extends WP_UnitTestCase {
 		return false;
 	}
 
+	/** Index of the bracket that opens the one closing at $i (or -1). */
+	protected function opening( $i ) {
+		$depth = 0;
+		for ( $j = $i; $j >= 0; $j-- ) {
+			if ( $this->is( $j, array( ')', ']', '}' ) ) ) {
+				$depth++;
+			} elseif ( $this->is( $j, array( '(', '[', '{', T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES, self::token( 'T_ATTRIBUTE' ) ) ) ) {
+				$depth--;
+				if ( 0 === $depth ) {
+					return $j;
+				}
+			}
+		}
+		return -1;
+	}
+
+	/**
+	 * Where a "{...}" that is part of an expression starts (the keyword of
+	 * a closure, an anonymous class or match; the "{" of interpolation or a
+	 * dynamic name), or -1 for a statement block (if, function declaration,
+	 * class, ...).
+	 */
+	protected function expression_block( $close ) {
+		$open = $this->opening( $close );
+		if ( $open < 0 ) {
+			return -1;
+		}
+		if ( $this->is( $open, array( T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES ) ) ) {
+			return $open;
+		}
+		$k = $this->prev( $open - 1 );
+		if ( $this->is( $k, array( '$', T_OBJECT_OPERATOR, T_DOUBLE_COLON, self::token( 'T_NULLSAFE_OBJECT_OPERATOR' ) ) ) ) {
+			return $open;
+		}
+		// Walk back over a signature or class header to its keyword.
+		for ( ; $k >= 0; $k = $this->prev( $k - 1 ) ) {
+			if ( $this->is( $k, array( ')', ']' ) ) ) {
+				$k = $this->opening( $k );
+				continue;
+			}
+			if ( $k < 0 || $this->is( $k, array( ';', '{', '}', T_OPEN_TAG, T_CLOSE_TAG ) ) ) {
+				return -1;
+			}
+			if ( $this->is( $k, T_FUNCTION ) ) {
+				$n = $this->next( $k + 1 );
+				if ( $this->is_amp( $n ) ) {
+					$n = $this->next( $n + 1 );
+				}
+				if ( ! $this->is( $n, '(' ) ) {
+					return -1; // A named function: a declaration.
+				}
+				$p = $this->prev( $k - 1 );
+				return $this->is( $p, T_STATIC ) ? $p : $k;
+			}
+			if ( $this->is( $k, array( self::token( 'T_FN' ), self::token( 'T_MATCH' ) ) ) ) {
+				return $k;
+			}
+			if ( $this->is( $k, T_CLASS ) ) {
+				$p = $this->prev( $k - 1 );
+				return $this->is( $p, T_NEW ) ? $p : -1;
+			}
+			if ( $this->is( $k, array( T_IF, T_ELSEIF, T_ELSE, T_WHILE, T_DO, T_FOR, T_FOREACH, T_SWITCH, T_TRY, T_CATCH, T_FINALLY, T_DECLARE, T_INTERFACE, T_TRAIT, T_NAMESPACE, self::token( 'T_ENUM' ) ) ) ) {
+				return -1;
+			}
+		}
+		return -1;
+	}
+
 	/** Is the ":" at $i the second half of a ternary ("a ? b : c")? */
 	protected function ternary_colon( $i ) {
-		$depth = 0;
+		$pending = 0; // Colons of inner ternaries seen on the way back.
 		for ( $j = $i - 1; $j >= 0; $j-- ) {
-			if ( 0 === $depth && $this->is( $j, '}' ) ) {
-				return false; // The end of a block: the statement started after it.
-			} elseif ( $this->is( $j, array( ')', ']', '}' ) ) ) {
-				$depth++;
-			} elseif ( $this->is( $j, array( '(', '[', '{', T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES ) ) ) {
-				if ( 0 === $depth ) {
+			if ( $this->is( $j, '}' ) ) {
+				$open = $this->expression_block( $j );
+				if ( $open < 0 ) {
+					return false; // The end of a block: the statement started after it.
+				}
+				$j = $open;
+			} elseif ( $this->is( $j, array( ')', ']' ) ) ) {
+				$j = $this->opening( $j );
+				if ( $j < 0 ) {
 					return false;
 				}
-				$depth--;
-			} elseif ( 0 === $depth && $this->is( $j, array( ';', T_CASE, T_DEFAULT, T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO, T_CLOSE_TAG, T_INLINE_HTML ) ) ) {
+			} elseif ( $this->is( $j, array( '(', '[', '{', T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES ) ) ) {
+				return false; // The start of the enclosing group.
+			} elseif ( $this->is( $j, array( ';', T_CASE, T_DEFAULT, T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO, T_CLOSE_TAG, T_INLINE_HTML ) ) ) {
 				return false;
-			} elseif ( 0 === $depth && $this->is( $j, '?' ) ) {
+			} elseif ( $this->is( $j, ':' ) ) {
+				$pending++;
+			} elseif ( $this->is( $j, '?' ) ) {
 				// "?int" in a signature is a nullable type, not a ternary.
-				if ( ! ( $this->is( $this->prev( $j - 1 ), array( ':', '(', ',' ) ) && $this->is_name( $this->next( $j + 1 ) ) ) ) {
+				if ( $this->is( $this->prev( $j - 1 ), array( ':', '(', ',' ) ) && $this->is_name( $this->next( $j + 1 ) ) ) {
+					continue;
+				}
+				if ( 0 === $pending ) {
 					return true;
 				}
+				$pending--;
 			}
 		}
 		return false;
@@ -609,7 +687,7 @@ class Test_Requires_Php extends WP_UnitTestCase {
 			'trailing comma in a parameter or use list' => array( '<?php function f( $a, ) {}', '<?php $f = function () use ( $a, ) {};' ),
 			'attribute over several lines'              => array( "<?php #[A(\n1)]\nfunction f() {}", "<?php #[A(\n)]\nfunction f() {}" ),
 			'attribute followed by code on its line'    => array( '<?php #[A] function f() {}', "<?php #[A] /* x\n y */ function f() {}" ),
-			'throw expression'                          => array( '<?php $a = $b ?? throw new E();', '<?php $f = fn() => throw new E();', '<?php $a = $b ? $c : throw new E();' ),
+			'throw expression'                          => array( '<?php $a = $b ?? throw new E();', '<?php $f = fn() => throw new E();', '<?php $a = $b ? $c : throw new E();', '<?php $a = $b ? function (): ?int { return 1; } : throw new E();', '<?php $a = $b ? new class {} : throw new E();', '<?php $a = $b ? "{$c}" : throw new E();', '<?php $a = $b ? $o->{"c"} : throw new E();', '<?php $a = $b ? ( $c ? $d : $e ) : throw new E();', '<?php $a = $b ? $c ? $d : $e : throw new E();' ),
 			'catch without a variable'                  => array( '<?php try {} catch ( E ) {}' ),
 			'::class on an object'                      => array( '<?php echo $a::class;', '<?php echo $this->a::class;' ),
 			'enum'                                      => array( '<?php enum E {}' ),
@@ -643,6 +721,7 @@ class Test_Requires_Php extends WP_UnitTestCase {
 			"<?php if ( \$a ) : ?>x<?php echo \$b ? 1 : 2 ?><?php else : throw new E(); endif; ?>",
 			"<?php function f() { static \$c = 0 ?>x<?php \$o = new Foo(); }",
 			"<?php\nfunction f(): ?int { return 1; }\nif ( \$a ) : throw new E(); endif;\nwhile ( \$a ) : throw new E(); endwhile;\nretry: throw new E();",
+			'<?php switch ( $a ) { case $b ? 1 : 2: throw new E(); } if ( $c ) { $d = 1; } throw new F();',
 			'<?php if ( $a ): echo 1; elseif ( $b ): echo 2; else: echo 3; endif; foo( $a ? B : C, $d ?: E );',
 			"<?php \$a = <<<EOT\nx: y\nEOT;\n",
 			'<?php trait T { function a() {} } class A { use T { a as protected; } }',
