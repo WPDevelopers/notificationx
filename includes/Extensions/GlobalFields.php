@@ -667,10 +667,12 @@ class GlobalFields {
                                 // NotificationX". Opt-in like every other credit (#242,
                                 // G-11): off until the owner turns it on here. Free fills
                                 // this default on read (NotificationX::normalize_post()), so
-                                // a notification saved without the key arrives as off and
-                                // the frontend (vcShowsCredit() in
-                                // nxdev/notificationx/frontend/themes/vc/VcCredit.tsx) never
-                                // sees a missing value. It does not follow Settings >
+                                // a notification saved without the key arrives as off; the
+                                // builder preview fills the same default (Preview::
+                                // preview_settings()). The frontend (vcShowsCredit() in
+                                // nxdev/notificationx/frontend/themes/vc/VcCredit.tsx) still
+                                // shows the line when the key is missing, so every server
+                                // path has to send it. It does not follow Settings >
                                 // Disable Powered By.
                                 'vc_show_credit' => [
                                     'label'       => __( 'Verified by NotificationX', 'notificationx' ),

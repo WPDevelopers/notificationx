@@ -15,6 +15,10 @@ class Test_Vc_Credit_Upgrade extends WP_UnitTestCase {
 	public function setUp(): void {
 		parent::setUp();
 		delete_option( Upgrader::VC_CREDIT_OFF_OPTION );
+		// Start from an empty table: counts below assume only this test's rows
+		// (rolled back with the test's transaction).
+		global $wpdb;
+		$wpdb->query( 'DELETE FROM ' . Database::$table_posts ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 
 	public function tearDown(): void {
