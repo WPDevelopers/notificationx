@@ -12,8 +12,6 @@ use NotificationX\GetInstance;
 use NotificationX\Extensions\Extension;
 use NotificationX\Extensions\WooCommerce\Woo;
 use NotificationX\Extensions\WooCommerce\WooReviews;
-use NotificationX\NotificationX;
-use NotificationX\Types\Conversions;
 use NotificationX\Types\CustomNotification;
 use NotificationX\Types\DownloadStats;
 
@@ -259,13 +257,13 @@ class ReviewX extends WooReviews {
     /**
      * This functions is hooked
      *
+     * "Show Purchase Of" for ReviewX is NotificationX Pro's (#242, G-5.10):
+     * Pro attaches the product filter itself, so free attaches nothing here.
+     *
      * @return void
      */
     public function admin_actions() {
         parent::admin_actions();
-        if(NotificationX::get_instance()->is_pro()){
-            add_filter("nx_can_entry_{$this->id}", array(Conversions::get_instance(), 'nx_can_entry'), 10, 3);
-        }
     }
 
     public function source_error_message($messages) {
