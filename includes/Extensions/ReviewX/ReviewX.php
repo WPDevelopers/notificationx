@@ -31,7 +31,7 @@ class ReviewX extends WooReviews {
     public $module                = 'modules_reviewx';
     public $module_priority       = 4;
     // public $class                 = '\ReviewX';
-    public $function              = 'rvx_wpdrill_init';
+    // ReviewX is detected by is_reviewx_loaded(); $class (WooCommerce) comes from WooReviews.
     public $default_theme         = 'reviewx_total-rated';
     public $exclude_custom_themes = true;
 
@@ -65,6 +65,37 @@ class ReviewX extends WooReviews {
      */
     public function __construct(){
         parent::__construct();
+    }
+
+    /**
+     * Whether ReviewX is loaded. Each ReviewX line defines a different marker
+     * before anything else in its main file: 1.x and 2.3.11 and later define
+     * REVIEWX_VERSION, 2.0 to 2.3.0 define RVX_VERSION, and 2.0 to 2.1.0 also
+     * define rvx_wpdrill_init(), the function checked until now.
+     *
+     * @return bool
+     */
+    public static function is_reviewx_loaded() {
+        return defined( 'REVIEWX_VERSION' ) || defined( 'RVX_VERSION' ) || function_exists( 'rvx_wpdrill_init' );
+    }
+
+    /**
+     * WooCommerce (from WooReviews) and ReviewX are both active.
+     *
+     * @return bool
+     */
+    public function class_exists() {
+        return parent::class_exists() && self::is_reviewx_loaded();
+    }
+
+    /**
+     * Active only with ReviewX loaded; the rest is the parent's check.
+     *
+     * @param bool $check_enabled Also require an enabled ReviewX notification.
+     * @return bool
+     */
+    public function is_active( $check_enabled = true ) {
+        return self::is_reviewx_loaded() && parent::is_active( $check_enabled );
     }
 
     public function init_extension()
