@@ -224,7 +224,8 @@ class Blocks {
         $nx_id          = ! empty( $block_attributes['nx_id'] ) ? esc_attr($block_attributes['nx_id']) : '';
         $product_id     = ! empty( $block_attributes['product_id'] ) ? $block_attributes['product_id'] : '';
         $post_type     = ! empty( $block_attributes['post_type'] ) ? $block_attributes['post_type'] : '';
-        $html      = '<div class="' . $block_attributes['blockId'] . ' notificationx-block-wrapper">';
+        $block_id      = ! empty( $block_attributes['blockId'] ) ? esc_attr( $block_attributes['blockId'] ) : '';
+        $html      = '<div class="' . $block_id . ' notificationx-block-wrapper">';
         // Preview mode for this shortcode only. Left on, it would also turn
         // preview mode on for the rest of the front-end request.
         $force_preview = 'wp_template' == $post_type ? function(){
