@@ -1095,8 +1095,8 @@ class Helper {
     }
 
     /**
-     * The visitor's country code. The lookup (CDN headers, a cached request to
-     * api.country.is) is NotificationX Pro's, with the country targeting it
+     * The visitor's country code. The lookup (CDN headers, then a cached request
+     * to the country.is service) is NotificationX Pro's, with the country targeting it
      * serves (#242, G-2): see Pro's Targeting::visitor_country_code(). Free
      * makes no request; it returns what a site's own `nx_visitor_country_code`
      * filter gives, else '' (unknown). Kept so other callers don't break.
