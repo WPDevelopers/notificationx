@@ -329,6 +329,35 @@ class Test_Requires_Php extends WP_UnitTestCase {
 		}
 	}
 
+	/**
+	 * Is there code from $i to the end of the line? Before 8.0 the rest of
+	 * an attribute's line is a comment, so only code there changes meaning.
+	 * Comments that end on the line, another attribute (also a comment) and
+	 * a closing tag (which ends a "#" comment) are fine.
+	 */
+	protected function code_after_on_line( $i ) {
+		for ( ; $i < $this->n; $i++ ) {
+			$text = (string) $this->text( $i );
+			if ( $this->is( $i, T_WHITESPACE ) ) {
+				if ( false !== strpos( $text, "\n" ) ) {
+					return false;
+				}
+				continue;
+			}
+			if ( $this->is( $i, array( T_COMMENT, T_DOC_COMMENT ) ) ) {
+				if ( preg_match( '~^(//|#)~', $text ) ) {
+					return false; // A line comment runs to the end of the line.
+				}
+				if ( false !== strpos( $text, "\n" ) ) {
+					return true; // A block comment that ends on a later line.
+				}
+				continue;
+			}
+			return ! $this->is( $i, array( self::token( 'T_ATTRIBUTE' ), T_CLOSE_TAG ) );
+		}
+		return false;
+	}
+
 	/** Is the ":" at $i the second half of a ternary ("a ? b : c")? */
 	protected function ternary_colon( $i ) {
 		$depth = 0;
@@ -340,7 +369,7 @@ class Test_Requires_Php extends WP_UnitTestCase {
 					return false;
 				}
 				$depth--;
-			} elseif ( 0 === $depth && $this->is( $j, array( ';', T_CASE, T_DEFAULT ) ) ) {
+			} elseif ( 0 === $depth && $this->is( $j, array( ';', T_CASE, T_DEFAULT, T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO, T_CLOSE_TAG, T_INLINE_HTML ) ) ) {
 				return false;
 			} elseif ( 0 === $depth && $this->is( $j, '?' ) ) {
 				return true;
@@ -380,7 +409,7 @@ class Test_Requires_Php extends WP_UnitTestCase {
 					return;
 				}
 				$depth--;
-			} elseif ( 0 === $depth && $this->is( $j, ';' ) ) {
+			} elseif ( 0 === $depth && $this->is( $j, array( ';', T_CLOSE_TAG ) ) ) {
 				return;
 			} elseif ( $this->is( $j, T_NEW ) ) {
 				$this->add( 'new in an initializer', $j );
@@ -401,12 +430,17 @@ class Test_Requires_Php extends WP_UnitTestCase {
 	protected function newer_syntax( $code, $version ) {
 		$this->found    = array();
 		$this->declared = $version;
+		// Newer PHP reports some old syntax (such as the (integer) cast) as
+		// deprecated while parsing; that is not what this scan is about.
+		$level = error_reporting( error_reporting() & ~E_DEPRECATED );
 		try {
 			// TOKEN_PARSE: keywords used as names (A::MATCH, a method named
 			// list()) come back as plain names, not as the keyword.
 			$this->t = token_get_all( $code, TOKEN_PARSE );
 		} catch ( \ParseError $e ) {
 			return array( 'not valid PHP on this PHP version: ' . $e->getMessage() . ' on line ' . $e->getLine() );
+		} finally {
+			error_reporting( $level );
 		}
 		$this->n = count( $this->t );
 
@@ -456,13 +490,7 @@ class Test_Requires_Php extends WP_UnitTestCase {
 				if ( $this->line( $end ) !== $this->line( $i ) ) {
 					$this->add( 'attribute over several lines', $i );
 				} else {
-					// Anything after it on the same line except a line comment.
-					$after = $end + 1;
-					if ( $this->is( $after, T_WHITESPACE ) && false === strpos( $this->text( $after ), "\n" ) ) {
-						$after++;
-					}
-					$rest = (string) $this->text( $after );
-					if ( $after < $this->n && ! $this->is( $after, T_WHITESPACE ) && ! preg_match( '~^(//|#(?!\[))~', $rest ) ) {
+					if ( $this->code_after_on_line( $end + 1 ) ) {
 						$this->add( 'attribute followed by code on its line', $i );
 					}
 				}
@@ -605,6 +633,10 @@ class Test_Requires_Php extends WP_UnitTestCase {
 			'<?php $a = new static(); static::b(); $c = static function () use ( $d ) { return $d; }; echo static::class, A::class;',
 			"<?php #[\\ReturnTypeWillChange]\nfunction f() {}\nlabel: goto label;",
 			"<?php #[A] // note\nfunction f() {}\n#[B]\nfunction g() {}",
+			"<?php\n#[A] /* why */\nfunction f() {}\n#[B] /** why */\nfunction g() {}\n#[C] #[D]\nfunction h() {}",
+			"<?php echo \$a ? 'x' : 'y' ?>\n<p></p>\n<?php if ( \$b ) : throw new E(); endif; ?>",
+			"<?php if ( \$a ) : ?>x<?php echo \$b ? 1 : 2 ?><?php else : throw new E(); endif; ?>",
+			"<?php function f() { static \$c = 0 ?>x<?php \$o = new Foo(); }",
 			'<?php if ( $a ): echo 1; elseif ( $b ): echo 2; else: echo 3; endif; foo( $a ? B : C, $d ?: E );',
 			"<?php \$a = <<<EOT\nx: y\nEOT;\n",
 			'<?php trait T { function a() {} } class A { use T { a as protected; } }',
