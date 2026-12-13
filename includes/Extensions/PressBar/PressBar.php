@@ -1328,7 +1328,9 @@ class PressBar extends Extension {
         ], 'or', $fields["behaviour"]);
         //Rules::isOfType('elementor_id', 'number', true, $fields["behaviour"]);
 
-        // Add Schedule section
+        // Schedule section. The check lives in NotificationX Pro (#242, G-5.4;
+        // NotificationBar::schedule_excludes()). Without Pro the fields show
+        // locked (is_pro) and free ignores the saved values, which are kept.
         $_fields['schedule'] = array(
             'name'     => 'schedule',
             'label'    => __('Schedule', 'notificationx'),
