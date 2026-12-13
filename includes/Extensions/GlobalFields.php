@@ -44,7 +44,81 @@ class GlobalFields {
         // Intent's own design tabs (priority 100), like Pro's own tab.
         add_filter( 'nx_design_tab_fields', [ $this, 'build_with_ai_upsell_tab' ], 101 );
         add_filter( 'nx_quick_builder_tabs', [ $this, 'build_with_ai_upsell_quick_builder' ] );
+        // "Show Purchase Of" for the sources only Pro filters (#242, G-5.10).
+        // Early, so later filters see the locked fields.
+        add_filter( 'nx_content_field', array( $this, 'lock_product_filter_fields' ), 1 );
         // dump(Rules::logicalRule([ Rules::is('test'), Rules::is('test2') ]));
+    }
+
+    /**
+     * Sources whose "Show Purchase Of" filter is NotificationX Pro's
+     * (#242, G-5.10). Free filters WooCommerce, WooCommerce Sales, SureCart
+     * and FluentCart itself.
+     */
+    const PRODUCT_FILTER_PRO_SOURCES = array( 'edd', 'woo_reviews', 'woocommerce_sales_reviews', 'reviewx' );
+
+    /**
+     * Without a Pro that answers `product_filter` (Admin::pro_supports()),
+     * "Show Purchase Of" and "Exclude By" are shown locked for the sources
+     * only Pro filters, and their dependent fields are hidden for them. The
+     * locked copies keep the setting's name, so a saved value shows; saved
+     * values are never changed. With an older Pro the copies are disabled too.
+     *
+     * @param array $section The Content section.
+     * @return array
+     */
+    public function lock_product_filter_fields( $section ) {
+        if ( empty( $section['fields'] ) || ! is_array( $section['fields'] ) || Admin::pro_supports( 'product_filter' ) ) {
+            return $section;
+        }
+        $fields = &$section['fields'];
+        foreach ( array( 'product_control', 'category_list', 'product_list', 'product_exclude_by', 'exclude_categories', 'exclude_products' ) as $key ) {
+            if ( isset( $fields[ $key ]['rules'] ) ) {
+                $fields[ $key ]['rules'] = $this->without_sources( $fields[ $key ]['rules'], self::PRODUCT_FILTER_PRO_SOURCES );
+            }
+            if ( isset( $fields[ $key ]['ajax']['rules'] ) ) {
+                $fields[ $key ]['ajax']['rules'] = $this->without_sources( $fields[ $key ]['ajax']['rules'], self::PRODUCT_FILTER_PRO_SOURCES );
+            }
+        }
+        foreach ( array( 'product_control', 'product_exclude_by' ) as $key ) {
+            if ( empty( $fields[ $key ] ) ) {
+                continue;
+            }
+            $locked           = $fields[ $key ];
+            $locked['is_pro'] = true;
+            $locked['rules']  = Rules::includes( 'source', self::PRODUCT_FILTER_PRO_SOURCES );
+            if ( NotificationX::is_pro() ) {
+                // An older Pro unlocks is_pro fields but does not filter ReviewX.
+                $locked['disable'] = true;
+            }
+            unset( $locked['ajax'] );
+            $fields[ $key . '_pro_locked' ] = $locked;
+        }
+        return $section;
+    }
+
+    /**
+     * The same rules without the given sources in their `source` includes.
+     *
+     * @param mixed    $rules   A Rule, or an array of rules.
+     * @param string[] $sources Sources to take out.
+     * @return mixed
+     */
+    protected function without_sources( $rules, $sources ) {
+        if ( $rules instanceof \NotificationX\Core\Rule ) {
+            if ( 'includes' === $rules->condition && 'source' === $rules->name && is_array( $rules->value ) ) {
+                $rule        = clone $rules;
+                $rule->value = array_values( array_diff( $rules->value, $sources ) );
+                return $rule;
+            }
+            return $rules;
+        }
+        if ( is_array( $rules ) ) {
+            foreach ( $rules as $index => $rule ) {
+                $rules[ $index ] = $this->without_sources( $rule, $sources );
+            }
+        }
+        return $rules;
     }
 
     /**
