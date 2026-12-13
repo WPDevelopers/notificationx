@@ -242,26 +242,30 @@ const Analytics = ( { isDashboard = false } ) => {
                 </Fragment>
             }
             {/* The chart is free (issue #242, G-7.1): its data is the free
-                plugin's own views and clicks, from the analytics/get route. */}
-            <WrapperWithLoader isLoading={isLoading} div={false}>
-                <AnalyticsFilters
-                    posts={posts}
-                    filterOptions={filterOptions}
-                    setFilterOptions={setFilterOptions}
-                    isDashboard={isDashboard}
-                />
-                <div className="nx-analytics-graph-wrapper">
-                    <Suspense fallback={<div>Loading...</div>}>
-                        <Chart
-                            // @ts-ignore
-                            options={data.options}
-                            series={data.series}
-                            type="area"
-                            height={ isDashboard ? 300 : 500 }
-                        />
-                    </Suspense>
-                </div>
-            </WrapperWithLoader>
+                plugin's own views and clicks, from the analytics/get route.
+                Not mounted when the page redirects away (no analytics access,
+                or analytics off), so its filters send no request first. */}
+            {!builderContext?.analyticsRedirect && (
+                <WrapperWithLoader isLoading={isLoading} div={false}>
+                    <AnalyticsFilters
+                        posts={posts}
+                        filterOptions={filterOptions}
+                        setFilterOptions={setFilterOptions}
+                        isDashboard={isDashboard}
+                    />
+                    <div className="nx-analytics-graph-wrapper">
+                        <Suspense fallback={<div>Loading...</div>}>
+                            <Chart
+                                // @ts-ignore
+                                options={data.options}
+                                series={data.series}
+                                type="area"
+                                height={ isDashboard ? 300 : 500 }
+                            />
+                        </Suspense>
+                    </div>
+                </WrapperWithLoader>
+            )}
         </div>
     );
 };

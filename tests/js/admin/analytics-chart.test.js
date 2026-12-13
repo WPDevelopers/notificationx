@@ -98,6 +98,20 @@ describe.each( [
 	} );
 } );
 
+describe( 'without analytics access', () => {
+	it.each( [
+		[ 'Analytics page', Analytics ],
+		[ 'dashboard widget', AnalyticsForDashboard ],
+	] )( '%s mounts no filters or chart while it redirects away', ( _name, Component ) => {
+		const setRedirect = jest.fn();
+		mockContext = context( { is_pro_active: '', analyticsRedirect: '1', setRedirect } );
+		render( <Component /> );
+		expect( setRedirect ).toHaveBeenCalledWith( { page: 'nx-admin' } );
+		expect( container.querySelector( '.mock-analytics-filters' ) ).toBeNull();
+		expect( container.querySelector( '.mock-chart' ) ).toBeNull();
+	} );
+} );
+
 describe( 'counter cards', () => {
 	it( 'link to the Analytics page without Pro', () => {
 		mockContext = context( { is_pro_active: '' } );
