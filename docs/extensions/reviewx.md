@@ -13,7 +13,7 @@
 | **Module key(s) (`$module`)** | `modules_reviewx` |
 | **Feeds Types** | `reviews` (`Types\Reviews`, which lists `modules_reviewx` as one of its gating modules alongside `modules_wordpress`, `modules_woocommerce`, `modules_zapier`, `modules_freemius`) |
 | **Extension classes** | `ReviewX.php` (class `ReviewX`, extends `WooReviews`) → id `reviewx`, type `reviews` |
-| **Depends on** | ReviewX plugin — detected via `function_exists('rvx_wpdrill_init')` (no `$class` is set); ReviewX itself requires WooCommerce, and the review comments queried are scoped to `post_type => 'product'` |
+| **Depends on** | WooCommerce (`$class = '\WooCommerce'`, inherited from `WooReviews`) and ReviewX, detected by `ReviewX::is_reviewx_loaded()` (`REVIEWX_VERSION`, `RVX_VERSION` or `rvx_wpdrill_init()`); the review comments queried are scoped to `post_type => 'product'` |
 
 ## What it does
 
@@ -102,18 +102,30 @@ Slot contract, rendering, option C and how to add a vc theme: [add-new-design.md
 
 ## Dependency & detection
 
-- Required plugin: **ReviewX** (which itself depends on WooCommerce). Unlike most
-  Extension classes, `ReviewX` does **not** set `$class`; it sets
-  `public $function = 'rvx_wpdrill_init'` instead (the `$class` assignment is
-  present but commented out in source: `// public $class = '\ReviewX';`). The base
-  `Extension::is_active()` / `Extension::class_exists()` therefore falls through to
-  `function_exists('rvx_wpdrill_init')`.
-- When absent: `Extension::is_active()` returns `false`, so `init()`,
+- Required plugins: **WooCommerce** and **ReviewX**. `ReviewX` inherits
+  `$class = '\WooCommerce'` from `WooReviews` and detects ReviewX itself with
+  `ReviewX::is_reviewx_loaded()` (CT37). Each ReviewX line defines a different
+  marker at the top of its main file, before its WP-CLI bail-out:
+
+  | ReviewX | Marker |
+  |---|---|
+  | 1.0 – 1.6.x | `REVIEWX_VERSION` |
+  | 2.0 – 2.1.0 | `RVX_VERSION` and `rvx_wpdrill_init()` |
+  | 2.1.12 – 2.3.0 | `RVX_VERSION` |
+  | 2.3.11 – 3.x | `REVIEWX_VERSION` |
+
+  Any of them counts. `ReviewX::class_exists()` is the parent's WooCommerce check
+  AND `is_reviewx_loaded()`; `ReviewX::is_active()` is `is_reviewx_loaded()` AND the
+  parent's `is_active()` (WooCommerce, enabled sources). Until CT37 the check was
+  `function_exists('rvx_wpdrill_init')` only, so only 2.0 – 2.1.0 were detected, and
+  with WooCommerce active `class_exists()` ignored ReviewX entirely.
+- When either is absent: `ReviewX::is_active()` returns `false`, so `init()`,
   `admin_actions()`, `public_actions()`, and field registration never run for this
   extension. Separately, `ReviewX::source_error_message()` (hooked on
   `source_error_message`) surfaces an admin error — "You have to install ReviewX
   plugin." with an install link — scoped via `Rules::is('source', $this->id)` —
-  whenever `!$this->class_exists()`.
+  whenever `!$this->class_exists()`, and "Why isn't it showing?" reports "ReviewX isn't
+  active".
 - Registration itself (`ExtensionFactory::$extension_classes`) is unconditional —
   `'reviewx' => 'NotificationX\Extensions\ReviewX\ReviewX'` is always in the
   factory's class map; gating happens at `is_active()` / module-enabled time, not at
