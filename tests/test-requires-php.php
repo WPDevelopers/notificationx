@@ -4,9 +4,9 @@
  *
  * WordPress uses "Requires PHP" from the plugin header and the readme to refuse
  * activation on an older PHP with its own notice. The declared value must be
- * the same in both places. 7.3 is the minimum the shipped code needs: a
- * trailing comma in a function call in ExitIntentNotification::doc() is a
- * parse error before 7.3.
+ * the same in both places, and equal to REQUIRES_PHP below: the minimum the
+ * shipped code needs (a trailing comma in a function call in
+ * ExitIntentNotification::doc() is a parse error on any older PHP).
  *
  * The lint below parses every shipped plugin file with the PHP running the
  * suite. It does not prove that the code parses on an older PHP.
@@ -63,7 +63,7 @@ class Test_Requires_Php extends WP_UnitTestCase {
 			$code = file_get_contents( $this->plugin_dir() . '/' . $rel ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file in a test.
 			try {
 				token_get_all( $code, TOKEN_PARSE );
-			} catch ( \ParseError $e ) {
+			} catch ( \CompileError $e ) { // Includes ParseError.
 				$errors[] = $rel . ':' . $e->getLine() . ' ' . $e->getMessage();
 			}
 		}

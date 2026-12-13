@@ -4,8 +4,8 @@
  *
  * The MCP server uses modern PHP (random_bytes, hash_equals, JSON everywhere).
  * The MCP module is a progressive enhancement: it loads only when the runtime
- * can support it. Without that support the plugin behaves exactly as before
- * and MCP simply does not appear. The plugin's own minimum PHP is the
+ * can support it. Without that support the rest of the plugin works as
+ * normal and MCP simply does not appear. The plugin's own minimum PHP is the
  * "Requires PHP" value in the plugin header and README.txt.
  *
  * @package NotificationX\MCP
