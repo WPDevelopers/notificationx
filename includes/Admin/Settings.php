@@ -45,6 +45,26 @@ class Settings extends UsabilityDynamicsSettings {
         parent::__construct( $args );
         add_action( 'init', [ $this, 'init' ] );
         // add_filter('user_has_cap', array($this, 'allow_admin'), 10, 4);
+        // After Pro's own Advanced-tab filters (priority 10).
+        add_filter( 'nx_settings_tab_advanced', [ $this, 'hide_role_management_for_older_pro' ], 99 );
+    }
+
+    /**
+     * Role Management (Settings → Advanced) is a NotificationX Pro feature
+     * (#242, G-6): Pro writes the chosen roles into WordPress. Without Pro
+     * the section stays locked. With a Pro that does not do it (an older Pro:
+     * it does not answer `role_management` on nx_pro_supports) the section is
+     * hidden, because nothing would apply it; the saved settings and the
+     * capabilities roles already hold are kept.
+     *
+     * @param array $tab The Advanced settings tab.
+     * @return array
+     */
+    public function hide_role_management_for_older_pro( $tab ) {
+        if ( is_array( $tab ) && isset( $tab['fields']['role_management'] ) && NotificationX::is_pro() && ! Admin::pro_supports( 'role_management' ) ) {
+            unset( $tab['fields']['role_management'] );
+        }
+        return $tab;
     }
 
     /**

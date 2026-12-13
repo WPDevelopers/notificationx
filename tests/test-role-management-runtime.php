@@ -90,4 +90,54 @@ class Test_Role_Management_Runtime extends WP_UnitTestCase {
 		$this->assertFalse( method_exists( WPDRoleManagement::class, 'add_role_caps' ) );
 		get_role( 'author' )->remove_cap( 'read_notificationx' );
 	}
+
+	protected function has_role_section() {
+		$form = json_decode( wp_json_encode( Settings::get_instance()->settings_form() ), true );
+		$walk = function ( $node ) use ( &$walk ) {
+			if ( ! is_array( $node ) ) {
+				return false;
+			}
+			if ( isset( $node['name'], $node['type'] ) && 'role_management' === $node['name'] && 'section' === $node['type'] ) {
+				return true;
+			}
+			foreach ( $node as $child ) {
+				if ( $walk( $child ) ) {
+					return true;
+				}
+			}
+			return false;
+		};
+		return $walk( $form );
+	}
+
+	public function test_free_alone_shows_the_section_locked() {
+		$this->assertFalse( class_exists( '\NotificationXPro\NotificationX' ) );
+		$this->assertTrue( $this->has_role_section() );
+		$this->assertStringContainsString( '"notification_roles"', wp_json_encode( Settings::get_instance()->settings_form() ) );
+	}
+
+	/**
+	 * A Pro that does not answer `role_management` (an older Pro) gets no
+	 * Role Management section; a Pro that answers gets it.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_with_pro_the_section_follows_its_answer() {
+		if ( ! class_exists( '\NotificationXPro\NotificationX' ) ) {
+			eval( 'namespace NotificationXPro; class NotificationX {}' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test double for the Pro main class.
+		}
+
+		$this->assertFalse( $this->has_role_section(), 'Older Pro: hidden.' );
+
+		add_filter(
+			'nx_pro_supports',
+			function ( $supported, $feature ) {
+				return 'role_management' === $feature ? true : $supported;
+			},
+			10,
+			2
+		);
+		$this->assertTrue( $this->has_role_section(), 'Pro that applies it: shown.' );
+	}
 }
