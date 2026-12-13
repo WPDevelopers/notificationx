@@ -5,15 +5,15 @@
 
 ## What changed
 
-The Order Status field (Content tab, for the WooCommerce, WooCommerce Sales, SureCart and FluentCart sources) is applied by NotificationX Pro now; free keeps the fields and the saved values and counts its default statuses (issue #242, G-5.2). See [../architecture/pro-free-relationship.md](../architecture/pro-free-relationship.md), key `order_status`.
+The Order Status field (Content tab, for the WooCommerce, WooCommerce Sales, their Growth Alert (inline) sources, SureCart and FluentCart) is applied by NotificationX Pro now; free keeps the fields and the saved values and counts its default statuses (issue #242, G-5.2). See [../architecture/pro-free-relationship.md](../architecture/pro-free-relationship.md), key `order_status`.
 
 | Source | Free's default statuses |
 |---|---|
-| WooCommerce, WooCommerce Sales | Completed, Processing |
+| WooCommerce, WooCommerce Sales and their Growth Alert sources | Completed, Processing |
 | SureCart | Processing, Fulfilled |
 | FluentCart | On Hold, Completed, Processing |
 
-These are the fields' defaults, which is what free alone counted before for any notification whose Order Status was never changed.
+These are the fields' defaults, which is what free alone counted before for any notification whose Order Status was never changed. With Pro, an Order Status that was cleared (nothing selected) also counts these defaults; before, SureCart counted Processing only and FluentCart Paid and Processing in that case.
 
 | Setup | Order Status field | A notification with Order Status = Completed only |
 |---|---|---|
@@ -40,3 +40,7 @@ These are the fields' defaults, which is what free alone counted before for any 
 | 6 | New free + previous Pro release: the builder | No Order Status field; Regenerate shows both orders |
 | 7 | Previous free release + new Pro | As cases 1 and 2 |
 | 8 | SureCart and FluentCart (if available): repeat cases 1–4 with their Order Status fields | Same pattern; free alone counts the defaults in the table above |
+
+## Note for test builds
+
+The builder caches its field list per free and Pro version. When a Pro test build has the same version number as the Pro installed before it, clear the cache (save the settings once, or deactivate and reactivate NotificationX) before checking which Order Status fields show.
