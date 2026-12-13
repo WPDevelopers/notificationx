@@ -929,11 +929,24 @@ class Settings extends UsabilityDynamicsSettings {
      * form schema -- it never runs on save, so posting the keys directly to
      * `/settings` bypassed it entirely.
      *
+     * With a Pro that does not write the roles (#242, G-6) the stored values
+     * are kept for every user, as the section is hidden and nothing applies a
+     * change.
+     *
      * @param array $settings Incoming settings.
      * @return array
      */
     protected function preserve_role_settings( $settings ) {
-        if ( ! is_array( $settings ) || current_user_can( 'delete_users' ) ) {
+        if ( ! is_array( $settings ) ) {
+            return $settings;
+        }
+        // With a Pro that does not write the roles (an older Pro: it does not
+        // answer `role_management` on nx_pro_supports, #242 G-6), the section is
+        // hidden and nothing would apply a change, so the stored values are kept
+        // for everyone: a direct post can't leave settings that differ from the
+        // capabilities the roles hold.
+        $older_pro = NotificationX::is_pro() && ! Admin::pro_supports( 'role_management' );
+        if ( current_user_can( 'delete_users' ) && ! $older_pro ) {
             return $settings;
         }
 

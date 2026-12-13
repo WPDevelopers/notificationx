@@ -140,4 +140,39 @@ class Test_Role_Management_Runtime extends WP_UnitTestCase {
 		);
 		$this->assertTrue( $this->has_role_section(), 'Pro that applies it: shown.' );
 	}
+
+	/**
+	 * With a Pro that does not write the roles (an older Pro), the section is
+	 * hidden; a direct post of the role settings, even by a user who can
+	 * delete users, keeps the stored values. A Pro that writes them saves the
+	 * posted values as before.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_with_an_older_pro_a_direct_post_keeps_the_stored_roles() {
+		if ( ! class_exists( '\NotificationXPro\NotificationX' ) ) {
+			eval( 'namespace NotificationXPro; class NotificationX {}' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test double for the Pro main class.
+		}
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertTrue( current_user_can( 'delete_users' ) );
+		$settings = Settings::get_instance();
+		$settings->set( 'settings.notification_roles', array( 'administrator' ) );
+		$posted                       = (array) $settings->get( 'settings', array() );
+		$posted['notification_roles'] = array( 'editor' );
+
+		$settings->save_settings( $posted );
+		$this->assertSame( array( 'administrator' ), array_values( (array) $settings->get( 'settings.notification_roles' ) ), 'Older Pro: stored value kept.' );
+
+		add_filter(
+			'nx_pro_supports',
+			function ( $supported, $feature ) {
+				return 'role_management' === $feature ? true : $supported;
+			},
+			10,
+			2
+		);
+		$settings->save_settings( $posted );
+		$this->assertSame( array( 'administrator', 'editor' ), array_values( (array) $settings->get( 'settings.notification_roles' ) ), 'Pro that writes them: saved as posted.' );
+	}
 }
