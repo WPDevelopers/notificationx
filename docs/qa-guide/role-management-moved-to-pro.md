@@ -30,6 +30,6 @@ Access is stored in the WordPress roles, so a role granted access earlier keeps 
 | 3 | Add Editor again, save; deactivate Pro | The Editor keeps access; the section is locked for the administrator |
 | 4 | Same: as a settings-only user (Edit Settings granted, cannot delete users), post the role keys to the settings | Role settings unchanged (as before) |
 | 5 | New free + previous Pro release: the Advanced tab | No Role Management section; the Editor's access unchanged |
-| 6 | Same: save the settings | No role changes |
+| 6 | Same: save the settings; also post `notification_roles` straight to the settings REST route as an administrator | No role changes; the stored role settings stay as they were |
 | 7 | Previous free release + new Pro | As cases 1 and 2 |
 | 8 | Any setup, as the administrator | Every NotificationX screen opens |
