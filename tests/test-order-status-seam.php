@@ -69,6 +69,37 @@ class Test_Order_Status_Seam extends WP_UnitTestCase {
 		$this->assertTrue( (bool) $woo->check_order_status( true, $this->entry( 'status', 'wc-processing' ), array() ) );
 	}
 
+	public function test_an_empty_list_from_the_filter_keeps_the_default() {
+		add_filter( 'nx_tracked_order_statuses', '__return_empty_array' );
+		$woo = WooCommerce::get_instance();
+
+		$this->assertTrue( (bool) $woo->check_order_status( true, $this->entry( 'status', 'wc-completed' ), array() ) );
+		$this->assertFalse( (bool) $woo->check_order_status( true, $this->entry( 'status', 'wc-cancelled' ), array() ), 'Not every status.' );
+	}
+
+	/**
+	 * The WooCommerce order query asks for free's default statuses without
+	 * Pro and for Pro's answer with it (wc_get_orders() stand-in).
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_the_order_query_uses_the_tracked_statuses() {
+		if ( ! function_exists( 'wc_get_orders' ) ) {
+			eval( 'function wc_get_orders( $args ) { $GLOBALS["nxqa242_wc_get_orders"][] = $args; return array(); }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- WooCommerce stand-in.
+		}
+		$GLOBALS['nxqa242_wc_get_orders'] = array();
+		$woo  = WooCommerce::get_instance();
+		$data = array( 'source' => 'woocommerce', 'order_status' => array( 'wc-on-hold' ), 'display_from' => 2, 'display_last' => 5 );
+
+		$woo->get_orders( $data );
+		add_filter( 'nx_tracked_order_statuses', array( $this, 'pro_stand_in' ), 10, 3 );
+		$woo->get_orders( $data );
+
+		$this->assertSame( WooCommerce::DEFAULT_ORDER_STATUSES, $GLOBALS['nxqa242_wc_get_orders'][0]['status'], 'Free alone.' );
+		$this->assertSame( array( 'wc-on-hold' ), $GLOBALS['nxqa242_wc_get_orders'][1]['status'], 'With Pro.' );
+	}
+
 	public function test_surecart_counts_its_default_statuses_without_pro() {
 		$surecart = \NotificationX\Extensions\SureCart\SureCart::get_instance();
 		$settings = array( 'source' => 'surecart', 'surecart_order_status' => array( 'paid' ) );

@@ -825,16 +825,17 @@ abstract class Extension {
      * `nx_tracked_order_statuses` filter, for the statuses chosen there.
      * Without Pro the saved value is kept but not used.
      *
-     * @param array  $default  Free's default statuses for the source.
+     * @param array  $defaults Free's default statuses for the source.
      * @param array  $settings Notification settings.
      * @param string $field    The field's setting key: `order_status`,
      *                         `surecart_order_status` or `fluentcart_order_status`.
      * @return array
      */
-    protected function tracked_order_statuses( $default, $settings, $field ) {
+    protected function tracked_order_statuses( $defaults, $settings, $field ) {
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- nx_ is this plugin's hook prefix.
-        $statuses = apply_filters( 'nx_tracked_order_statuses', $default, is_array( $settings ) ? $settings : [], $field );
-        return is_array( $statuses ) ? array_values( $statuses ) : $default;
+        $statuses = apply_filters( 'nx_tracked_order_statuses', $defaults, is_array( $settings ) ? $settings : [], $field );
+        // An empty list would mean "every status" to wc_get_orders(): keep the defaults.
+        return is_array( $statuses ) && ! empty( $statuses ) ? array_values( $statuses ) : $defaults;
     }
 
 }
