@@ -44,9 +44,9 @@ class NotificationBar extends Types {
 
 
     /**
-     * Determines whether to exclude the notification bar from showing
-     * based on various conditions like bar reappearance, schedule settings,
-     * country targeting, and user role targeting.
+     * Determines whether to exclude the notification bar from showing:
+     * bar reappearance here, the schedule through schedule_excludes()
+     * (NotificationX Pro). Country and user-role targeting are global.
      *
      * @param bool $exclude Current exclusion status
      * @param array $settings Notification settings
@@ -80,92 +80,11 @@ class NotificationBar extends Types {
             }
         }
 
-        // 2. Schedule Settings
-        if (!empty($settings['schedule_type'])) {
-            $current_time = current_time('timestamp', true);
-
-            // Daily schedule check
-            if ($settings['schedule_type'] === 'daily' &&
-                !empty($settings['daily_from_time']) &&
-                !empty($settings['daily_to_time'])) {
-
-                $from_time = strtotime(gmdate('Y-m-d ') . gmdate('H:i:s', strtotime($settings['daily_from_time'])));
-                $to_time = strtotime(gmdate('Y-m-d ') . gmdate('H:i:s', strtotime($settings['daily_to_time'])));
-
-                // Handle case where to_time is on the next day
-                if ($to_time < $from_time) {
-                    $to_time += 86400; // Add 24 hours
-                }
-
-                if ($current_time < $from_time || $current_time > $to_time) {
-                    return true;
-                }
-            }
-
-            // Weekly schedule check
-            if ($settings['schedule_type'] === 'weekly' &&
-                !empty($settings['weekly_days']) &&
-                !empty($settings['weekly_from_time']) &&
-                !empty($settings['weekly_to_time'])) {
-
-                $current_day = strtolower(gmdate('l', $current_time));
-                $from_time = strtotime(gmdate('Y-m-d ') . gmdate('H:i:s', strtotime($settings['weekly_from_time'])));
-                $to_time = strtotime(gmdate('Y-m-d ') . gmdate('H:i:s', strtotime($settings['weekly_to_time'])));
-
-                // Handle case where to_time is on the next day
-                if ($to_time < $from_time) {
-                    $to_time += 86400; // Add 24 hours
-                }
-
-                // Check if current day is in the selected days
-                $show_today = false;
-                foreach ($settings['weekly_days'] as $day) {
-                    if (strtolower($day) === $current_day) {
-                        $show_today = true;
-                        break;
-                    }
-                }
-
-                if (!$show_today || $current_time < $from_time || $current_time > $to_time) {
-                    return true;
-                }
-            }
-            // Custom schedule check
-            if (
-                $settings['schedule_type'] === 'custom' &&
-                !empty($settings['custom_schedule']['startDate']) &&
-                !empty($settings['custom_schedule']['endDate']) &&
-                !empty($settings['custom_from_time']) &&
-                !empty($settings['custom_to_time'])
-            ) {
-               // Parse date range (strip timezone)
-                $start_date       = strtotime(substr($settings['custom_schedule']['startDate'], 0, 10));
-                $end_date         = strtotime(substr($settings['custom_schedule']['endDate'], 0, 10));
-                $current_date     = strtotime(gmdate('Y-m-d', $current_time));                            // Current day in GMT
-                $custom_from_time = $settings['custom_from_time'];
-                $custom_to_time   = $settings['custom_to_time'];
-                // Check if current date is outside range
-                if ($current_date < $start_date || $current_date > $end_date) {
-                    return true;
-                }
-
-                // Combine current date with from/to times
-                $from_time = strtotime(gmdate('Y-m-d ') . gmdate('H:i:s', strtotime($custom_from_time)));
-                $to_time = strtotime(gmdate('Y-m-d ') . gmdate('H:i:s', strtotime($custom_to_time)));
-
-                // Handle overnight time ranges (e.g., 10 PM - 6 AM)
-                if ($to_time < $from_time) {
-                    $to_time += 86400; // add 24 hours
-                     if ($current_time < $from_time) {
-                        $current_time += 86400;
-                    }
-                }
-
-                // Check if current timestamp is outside the daily time range
-                if ($current_time < $from_time || $current_time > $to_time) {
-                    return true;
-                }
-            }
+        // 2. Schedule (Customize → Schedule): checked by NotificationX Pro
+        // (#242, G-5.4), which overrides schedule_excludes(). Free alone
+        // shows the bar whatever its saved schedule; the values are kept.
+        if ( $this->schedule_excludes( $settings ) ) {
+            return true;
         }
 
         // Country & user-role targeting are enforced globally for every type in
@@ -173,6 +92,22 @@ class NotificationBar extends Types {
 
         // If we've made it here, don't exclude the notification
         return $exclude;
+    }
+
+    /**
+     * Whether the bar's schedule hides it right now.
+     *
+     * The hook point for NotificationX Pro (#242, G-5.4): Pro's mirror class
+     * (NotificationXPro\Types\NotificationBar) overrides this with the
+     * daily, weekly and custom checks, and answers `bar_schedule` on
+     * `nx_pro_supports`. Free alone never hides a bar for its schedule.
+     *
+     * @param array    $settings Notification settings.
+     * @param int|null $now      Current UTC timestamp (used by Pro's check).
+     * @return bool True when the bar is outside its schedule.
+     */
+    public function schedule_excludes( $settings, $now = null ) {
+        return false;
     }
 
     public static function restResponse($params) {

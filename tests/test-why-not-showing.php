@@ -232,19 +232,12 @@ class Test_Why_Not_Showing extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'tab=display_tab', $bar['fix']['url'] );
 	}
 
-	public function test_bar_schedule_and_ended_countdown() {
+	/**
+	 * The bar's schedule is checked and reported by NotificationX Pro
+	 * (#242, G-5.4); its tests live in Pro. The ended countdown stays here.
+	 */
+	public function test_bar_ended_countdown() {
 		$bar = [ 'type' => 'notification_bar', 'source' => 'press_bar', 'themes' => 'press_bar_theme-one', 'position' => 'top' ];
-		$id  = $this->notification(
-			$bar + [
-				'schedule_type'    => 'custom',
-				'custom_schedule'  => [ 'startDate' => '2020-01-01', 'endDate' => '2020-01-02' ],
-				'custom_from_time' => '09:00',
-				'custom_to_time'   => '17:00',
-			]
-		);
-		$reason = $this->by_key( $this->reasons( $id ), 'schedule' );
-		$this->assertSame( 'blocked', $reason['level'] );
-		$this->assertStringContainsString( '2020-01-01', $reason['detail'] );
 
 		$ended = $this->notification( $bar + [ 'enable_countdown' => true, 'close_after_expire' => true, 'countdown_end_date' => '2020-01-01 10:00:00' ] );
 		$this->assertSame( 'blocked', $this->level( $ended, 'countdown' ) );
