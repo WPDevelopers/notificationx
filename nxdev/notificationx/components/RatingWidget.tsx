@@ -46,8 +46,10 @@ const RatingWidget = () => {
     };
 
     const sendFeedback = async () => {
-        // type="email" outside a form is not checked by the browser on its own.
-        if (contact.trim() && contactRef.current && !contactRef.current.checkValidity()) {
+        // type="email" outside a form is not checked by the browser on its own,
+        // and the server (is_email()) also wants a dot in the domain.
+        const typed = contact.trim();
+        if (typed && ((contactRef.current && !contactRef.current.checkValidity()) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typed))) {
             setContactInvalid(true);
             return;
         }
@@ -152,6 +154,7 @@ const RatingWidget = () => {
                                         id="nx-review-box-desc"
                                         ref={feedbackRef}
                                         aria-required="true"
+                                        maxLength={5000}
                                         value={message}
                                         onChange={(e) => setMessage(e.target.value)}
                                     ></textarea>

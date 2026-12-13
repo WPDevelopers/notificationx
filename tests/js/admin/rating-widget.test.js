@@ -151,6 +151,17 @@ describe( 'Rate NotificationX', () => {
 		expect( mockPost ).toHaveBeenCalledWith( 'send-rating', { dismiss: 1 } );
 	} );
 
+	it( 'an address without a dot in the domain is pointed out too', async () => {
+		render();
+		click( stars()[ 1 ] );
+		click( button( 'Send private feedback instead' ) );
+		type( container.querySelector( '#nx-review-box-desc' ), 'NXQA242 marker' );
+		type( container.querySelector( '#nx-review-box-contact' ), 'nxqa242@localhost' );
+		await clickAsync( button( 'Send feedback' ) );
+		expect( mockPost ).not.toHaveBeenCalled();
+		expect( container.querySelector( '#nx-review-box-desc' ).getAttribute( 'maxlength' ) ).toBe( '5000' );
+	} );
+
 	it( 'a mistyped contact address is pointed out and nothing is sent', async () => {
 		render();
 		click( stars()[ 1 ] );
