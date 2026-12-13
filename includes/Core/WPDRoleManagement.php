@@ -4,7 +4,10 @@ namespace NotificationX\Core;
 
 
 /**
- * Role Management Class for WPDev
+ * NotificationX capability runtime: administrators hold the four
+ * NotificationX capabilities, and each edit / analytics capability also grants
+ * read_notificationx. Free runs it with fixed_cap_map(); choosing which other
+ * roles hold the capabilities is a NotificationX Pro feature (#242, G-6).
  */
 class WPDRoleManagement {
     /**
@@ -72,39 +75,10 @@ class WPDRoleManagement {
         $this->cap_roles = $cap_roles;
         add_filter('user_has_cap', array($this, 'allow_admin'), 10, 4);
         add_filter('map_meta_cap', array($this, 'map_meta_cap'), 10, 4);
-        add_action('wpd_add_cap', array($this, 'add_role_caps'), 10);
     }
 
-    /**
-     * Add caps to selected roles on settings save.
-     *
-     * @param array $cap_roles
-     * @return void
-     */
-    public function add_role_caps($cap_roles) {
-        // Try global first
-        global $wp_roles;
-
-        // Fallback if not set
-        if ( ! isset( $wp_roles ) || ! is_object( $wp_roles ) ) {
-            $wp_roles = wp_roles(); // Safe fallback
-        }
-
-        if ( isset($wp_roles->role_objects) && is_array($wp_roles->role_objects) ) {
-            foreach ( $wp_roles->role_objects as $role_name => $role ) {
-                foreach ( $cap_roles as $cap => $_role ) {
-                    if ( $role_name === 'administrator' ) {
-                        $role->add_cap($cap);
-                    } elseif ( in_array( $role_name, $_role['roles'], true ) ) {
-                        $role->add_cap($cap);
-                    } else {
-                        $role->remove_cap($cap);
-                    }
-                }
-            }
-        }
-    }
-
+    // Writing the chosen roles into the WordPress roles (on `wpd_add_cap`) is
+    // NotificationX Pro's (#242, G-6): see Pro's Core\RoleManagement.
 
     /**
      * Enable caps based on passed cap_roles.

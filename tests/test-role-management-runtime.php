@@ -73,4 +73,21 @@ class Test_Role_Management_Runtime extends WP_UnitTestCase {
 
 		$settings->set( 'settings.notification_roles', $before );
 	}
+
+	/**
+	 * Writing the chosen roles is NotificationX Pro's: on free alone,
+	 * `wpd_add_cap` (which Pro fires on settings save) changes no role.
+	 */
+	public function test_free_alone_writes_no_role_capabilities() {
+		$map                                = WPDRoleManagement::fixed_cap_map();
+		$map['edit_notificationx']['roles'] = array( 'administrator', 'editor' );
+		get_role( 'author' )->add_cap( 'read_notificationx' );
+
+		do_action( 'wpd_add_cap', $map );
+
+		$this->assertFalse( get_role( 'editor' )->has_cap( 'edit_notificationx' ), 'Nothing added.' );
+		$this->assertTrue( get_role( 'author' )->has_cap( 'read_notificationx' ), 'Nothing removed.' );
+		$this->assertFalse( method_exists( WPDRoleManagement::class, 'add_role_caps' ) );
+		get_role( 'author' )->remove_cap( 'read_notificationx' );
+	}
 }
