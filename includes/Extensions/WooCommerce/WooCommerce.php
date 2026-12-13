@@ -30,6 +30,13 @@ class WooCommerce extends Extension {
     use GetInstance;
     use Woo;
 
+    /**
+     * Order statuses free counts for WooCommerce: the Order Status field's
+     * default. The field is NotificationX Pro's (#242, G-5.2); see
+     * Extension::tracked_order_statuses().
+     */
+    const DEFAULT_ORDER_STATUSES = [ 'wc-completed', 'wc-processing' ];
+
     public $priority        = 5;
     public $id              = 'woocommerce';
     public $img             = NOTIFICATIONX_ADMIN_URL . 'images/extensions/sources/woocommerce.png';
@@ -255,7 +262,7 @@ class WooCommerce extends Extension {
         ]);
         if (!empty($posts)) {
             foreach ($posts as $post) {
-                $done     = !empty($post['order_status']) ? $post['order_status'] : ['wc-completed', 'wc-processing'];
+                $done     = $this->tracked_order_statuses( self::DEFAULT_ORDER_STATUSES, $post, 'order_status' );
                 $status   = array_keys(wc_get_order_statuses());
                 $status   = array_diff($status, $done);
                 $status[] = 'wcf-main-order';
@@ -457,7 +464,7 @@ class WooCommerce extends Extension {
         $orders = [];
         $time   = Helper::generate_time_string($data);
         $from   = strtotime(gmdate('Y-m-d h:i', $time));
-        $status = !empty($data['order_status']) ? $data['order_status'] : ['wc-completed', 'wc-processing'];
+        $status = $this->tracked_order_statuses( self::DEFAULT_ORDER_STATUSES, $data, 'order_status' );
         $wc_orders = \wc_get_orders([
             'status'       => $status,
             'date_created' => '>' . $from,
@@ -484,7 +491,7 @@ class WooCommerce extends Extension {
      * @return boolean
      */
     public function check_order_status($return, $entry, $settings){
-        $done     = !empty($settings['order_status']) ? $settings['order_status'] : ['wc-completed', 'wc-processing'];
+        $done     = $this->tracked_order_statuses( self::DEFAULT_ORDER_STATUSES, $settings, 'order_status' );
         if(!in_array($entry['data']['status'], $done)){
             return false;
         }

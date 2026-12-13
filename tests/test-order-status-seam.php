@@ -1,0 +1,82 @@
+<?php
+/**
+ * Order Status moved to Pro (#242, G-5.2).
+ *
+ * Free counts only its default order statuses. The locked "Order Status"
+ * field (WooCommerce, SureCart, FluentCart) is NotificationX Pro's: free asks
+ * Pro for the chosen statuses through the `nx_tracked_order_statuses` filter.
+ * Without Pro a saved value is kept but not used.
+ *
+ * @package NotificationX
+ */
+
+use NotificationX\Extensions\WooCommerce\WooCommerce;
+
+class Test_Order_Status_Seam extends WP_UnitTestCase {
+
+	public function tear_down() {
+		remove_all_filters( 'nx_tracked_order_statuses' );
+		parent::tear_down();
+	}
+
+	/** What NotificationX Pro does on the filter. */
+	public function pro_stand_in( $statuses, $settings, $field ) {
+		return ! empty( $settings[ $field ] ) && is_array( $settings[ $field ] ) ? $settings[ $field ] : $statuses;
+	}
+
+	protected function entry( $key, $status ) {
+		return array( 'data' => array( $key => $status ) );
+	}
+
+	public function test_woocommerce_counts_its_default_statuses_without_pro() {
+		$woo      = WooCommerce::get_instance();
+		$settings = array( 'source' => 'woocommerce', 'order_status' => array( 'wc-on-hold' ) );
+
+		$this->assertTrue( (bool) $woo->check_order_status( true, $this->entry( 'status', 'wc-completed' ), $settings ) );
+		$this->assertTrue( (bool) $woo->check_order_status( true, $this->entry( 'status', 'wc-processing' ), $settings ) );
+		$this->assertFalse( (bool) $woo->check_order_status( true, $this->entry( 'status', 'wc-on-hold' ), $settings ), 'The saved Pro-only value is not used without Pro.' );
+	}
+
+	public function test_woocommerce_follows_the_statuses_pro_returns() {
+		add_filter( 'nx_tracked_order_statuses', array( $this, 'pro_stand_in' ), 10, 3 );
+		$woo      = WooCommerce::get_instance();
+		$settings = array( 'source' => 'woocommerce', 'order_status' => array( 'wc-on-hold' ) );
+
+		$this->assertTrue( (bool) $woo->check_order_status( true, $this->entry( 'status', 'wc-on-hold' ), $settings ) );
+		$this->assertFalse( (bool) $woo->check_order_status( true, $this->entry( 'status', 'wc-completed' ), $settings ) );
+	}
+
+	public function test_the_filter_gets_the_default_settings_and_field() {
+		$seen = array();
+		add_filter(
+			'nx_tracked_order_statuses',
+			function ( $statuses, $settings, $field ) use ( &$seen ) {
+				$seen[] = array( $statuses, $settings['source'] ?? null, $field );
+				return $statuses;
+			},
+			10,
+			3
+		);
+		WooCommerce::get_instance()->check_order_status( true, $this->entry( 'status', 'wc-completed' ), array( 'source' => 'woocommerce' ) );
+
+		$this->assertSame( array( array( WooCommerce::DEFAULT_ORDER_STATUSES, 'woocommerce', 'order_status' ) ), $seen );
+	}
+
+	public function test_a_filter_returning_no_list_keeps_the_default() {
+		add_filter( 'nx_tracked_order_statuses', '__return_false' );
+		$woo = WooCommerce::get_instance();
+
+		$this->assertTrue( (bool) $woo->check_order_status( true, $this->entry( 'status', 'wc-processing' ), array() ) );
+	}
+
+	/**
+	 * The order query and the status-change clean-up need WooCommerce; check
+	 * that no reader of the saved value is left in free's WooCommerce source.
+	 */
+	public function test_free_woocommerce_no_longer_reads_the_saved_statuses() {
+		$code = file_get_contents( dirname( __DIR__ ) . '/includes/Extensions/WooCommerce/WooCommerce.php' );
+
+		$this->assertSame( 0, preg_match( "/\\[\\s*'order_status'\\s*\\]/", $code ) );
+		$this->assertSame( 3, substr_count( $code, "tracked_order_statuses( self::DEFAULT_ORDER_STATUSES" ) );
+	}
+}

@@ -816,4 +816,25 @@ abstract class Extension {
         }
     }
 
+    /**
+     * The order statuses a notification counts (#242, G-5.2).
+     *
+     * Free counts its default statuses for the source. The "Order Status"
+     * field (WooCommerce, SureCart, FluentCart) is a NotificationX Pro
+     * feature: free shows it locked and asks Pro, through the
+     * `nx_tracked_order_statuses` filter, for the statuses chosen there.
+     * Without Pro the saved value is kept but not used.
+     *
+     * @param array  $default  Free's default statuses for the source.
+     * @param array  $settings Notification settings.
+     * @param string $field    The field's setting key: `order_status`,
+     *                         `surecart_order_status` or `fluentcart_order_status`.
+     * @return array
+     */
+    protected function tracked_order_statuses( $default, $settings, $field ) {
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- nx_ is this plugin's hook prefix.
+        $statuses = apply_filters( 'nx_tracked_order_statuses', $default, is_array( $settings ) ? $settings : [], $field );
+        return is_array( $statuses ) ? array_values( $statuses ) : $default;
+    }
+
 }
