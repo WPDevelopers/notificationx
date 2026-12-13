@@ -105,13 +105,18 @@ class Test_Security_Send_Rating extends WP_UnitTestCase {
 		$this->assertTrue( (bool) get_option( 'nx_feedback_shared' ) );
 	}
 
-	public function test_five_star_rating_without_text_is_sent() {
+	/**
+	 * A star alone sends nothing (#242, G-10): only a written message is
+	 * emailed, and only from the explicit "Send feedback" step.
+	 */
+	public function test_rating_without_text_sends_nothing() {
 		$this->login_with();
 
 		$response = $this->send( array( 'rating' => 5 ) );
 
-		$this->assertSame( 200, $response->get_status() );
-		$this->assertCount( 1, $this->mails );
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertCount( 0, $this->mails );
+		$this->assertFalse( get_option( 'nx_feedback_shared' ) );
 	}
 
 	public function test_invalid_rating_does_not_hide_the_widget() {

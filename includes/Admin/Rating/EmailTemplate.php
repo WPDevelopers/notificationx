@@ -4,30 +4,25 @@ namespace NotificationX\Admin\Rating;
 class EmailTemplate 
 {
     public function template_body($data, $frequency) {
-        $rating = $data['rating'] ?? 'N/A';
-        $review = $data['review'] ?? 'No review provided';
+        // Only what the user chose to send (#242, G-10): no admin email, user
+        // name, site name or site URL.
+        $rating     = isset( $data['rating'] ) ? (int) $data['rating'] : 0;
+        $review     = isset( $data['review'] ) ? (string) $data['review'] : '';
+        $contact    = isset( $data['contact'] ) && is_email( $data['contact'] ) ? $data['contact'] : '';
+        $wp_version = get_bloginfo( 'version' );
+        $nx_version = defined( 'NOTIFICATIONX_VERSION' ) ? NOTIFICATIONX_VERSION : '';
 
-        // Fetch Site Owner Info
-        $site_name   = get_bloginfo('name');
-        $site_url    = get_site_url();
-        $admin_email = get_option('admin_email');
-        $wp_version  = get_bloginfo('version');
-
-        $admin_user = get_user_by('ID', 1);
-        if ($admin_user) {
-            $first_name = get_user_meta($admin_user->ID, 'first_name', true);
-            $last_name = get_user_meta($admin_user->ID, 'last_name', true);
-            
-            $admin_full_name = trim("$first_name $last_name");
-            
-            // Fallback to display name if full name is not set
-            if (empty($admin_full_name)) {
-                $admin_full_name = $admin_user->display_name;
-            }
-        } else {
-            $admin_full_name = 'Unknown';
+        $contact_row = '';
+        if ( '' !== $contact ) {
+            $contact_row = '
+                                                <tr>
+                                                    <td colspan="2" style="border-bottom: 1px solid #eee; text-align:left; padding: 6px 15px;">
+                                                        <strong style="font-size: 16px; font-family: Lato, sans-serif; color: #052d3d;">Reply to:</strong>
+                                                        <a href="mailto:' . esc_attr( $contact ) . '">' . esc_html( $contact ) . '</a>
+                                                    </td>
+                                                </tr>';
         }
-        
+
         // phpcs:disable PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- False positive for this context: these are HTML email bodies and remote documentation/tutorial links in admin help text, not offloaded plugin assets. Audited 2026-07-16.
         // phpcs:disable WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- HTML email body; wp_enqueue_style() has no effect in a mail. Audited 2026-07-16.
         $emailTemplate = '
@@ -65,7 +60,7 @@ class EmailTemplate
                                         <td style="text-align: center; padding: 20px">
                                             <a href="https://notificationx.com" target="_blank"
                                                style="text-align: center">
-                                                <img src="https://notificationx.com/wp-content/uploads/2025/02/NotificationX-300x80.png" alt="' . $site_name . ' Logo">
+                                                <img src="https://notificationx.com/wp-content/uploads/2025/02/NotificationX-300x80.png" alt="NotificationX Logo">
                                             </a>
                                         </td>
                                     </tr>
@@ -88,29 +83,17 @@ class EmailTemplate
                                         <td>
                                             <table cellpadding="5" cellspacing="2" align="center" border="0" style="border: 1px solid #eee; margin-bottom: 20px; border-collapse: collapse; min-width: 75%">
                                                 <tr>
-                                                    <td colspan="2" style="border-bottom: 1px solid #eee; text-align:left; padding: 6px 15px;">
-                                                        <strong style="font-size: 16px; font-family: Lato, sans-serif; color: #052d3d;">Email:</strong>
-                                                        <a href="mailto:' . $admin_email . '">' . $admin_email . '</a>
-                                                    </td>
-                                                </tr>
-                                                <tr>
                                                     <td style="border-bottom: 1px solid #eee; padding: 6px 15px">
                                                         <strong style="font-size: 16px; font-family: Lato, sans-serif; color: #052d3d;">Rating:</strong>
                                                         <span style="font-size: 16px; font-family: Lato, sans-serif; color: #052d3d;">
-                                                           ' . $rating . ' ⭐
+                                                           ' . esc_html( (string) $rating ) . ' ⭐
                                                         </span>
                                                     </td>
-                                                </tr>
+                                                </tr>' . $contact_row . '
                                                 <tr>
                                                     <td colspan="2" style="border-bottom: 1px solid #eee;text-align:left; padding: 6px 15px;">
-                                                        <strong style="font-size: 16px; font-family: Lato, sans-serif; color: #052d3d;">User:</strong>
-                                                         <a target="_blank">' . $admin_full_name . '</a>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td colspan="2" style="border-bottom: 1px solid #eee;text-align:left; padding: 6px 15px;">
-                                                        <strong style="font-size: 16px; font-family: Lato, sans-serif; color: #052d3d;">Site URL:</strong>
-                                                         <a href="' . $site_url . '" target="_blank">' . $site_url . '</a>
+                                                        <strong style="font-size: 16px; font-family: Lato, sans-serif; color: #052d3d;">Versions:</strong>
+                                                        WordPress ' . esc_html( $wp_version ) . ', NotificationX ' . esc_html( $nx_version ) . '
                                                     </td>
                                                 </tr>
                                                 <tr>
@@ -121,7 +104,7 @@ class EmailTemplate
                                                 <tr>
                                                     <td colspan="2" style="border-bottom: 1px solid #eee;text-align: justify; padding: 8px 15px">
                                                         <span style="font-size: 16px; font-family: Lato, sans-serif; color: #052d3d;">
-                                                           ' . nl2br($review) . '
+                                                           ' . nl2br( esc_html( $review ) ) . '
                                                         </span>
                                                     </td>
                                                 </tr>

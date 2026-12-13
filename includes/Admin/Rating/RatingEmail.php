@@ -66,41 +66,65 @@ class RatingEmail {
         return current_user_can('read_notificationx');
     }
 
+    /**
+     * "Rate NotificationX" widget (#242, G-10).
+     *
+     * - `dismiss`: hide the widget. Stores the local flag only; nothing is sent.
+     * - Otherwise a rating (1-5) and a written message, sent only from the
+     *   widget's explicit "Send feedback" step. The email to WPDeveloper holds
+     *   the rating, the message, a contact address if the user typed one, and
+     *   the WordPress and NotificationX versions. No admin email, user name,
+     *   site name or site URL. A rating without a message sends nothing.
+     *
+     * @param \WP_REST_Request $request Request.
+     * @return \WP_REST_Response
+     */
     public function send_rating($request)
     {
         $params = $request->get_params();
-        $rating = isset($params['rating']) ? intval($params['rating']) : null;
-        $review = isset($params['review']) ? sanitize_text_field($params['review']) : '';
-    
-        if (!$rating) {
-            return new \WP_REST_Response(['message' => 'Invalid rating'], 400);
+
+        if ( ! empty( $params['dismiss'] ) ) {
+            update_option( 'nx_feedback_shared', true );
+            return new \WP_REST_Response( array( 'message' => 'Hidden' ), 200 );
         }
 
-        update_option('nx_feedback_shared', true);
-    
-        $to = self::$_mail_sendto; // Email recipient
-        $subject = $this->email_subject();
-        
-        $data = [
-            'rating' => $rating,
-            'review' => $review
-        ];
-        
-        $template = new EmailTemplate();
-        $message = $template->template_body($data, 'weekly'); // Pass data
-        
-        $headers = ['Content-Type: text/html; charset=UTF-8', "From: NotificationX <support@wpdeveloper.com>"];
-    
-        // Send email
-        $sent = wp_mail($to, $subject, $message, $headers);
-    
-        if ($sent) {
-            return new \WP_REST_Response(['message' => 'Email sent successfully'], 200);
-        } else {
-            return new \WP_REST_Response(['message' => 'Failed to send email'], 500);
+        $rating  = isset( $params['rating'] ) ? intval( $params['rating'] ) : 0;
+        $review  = isset( $params['review'] ) && is_string( $params['review'] ) ? trim( sanitize_textarea_field( $params['review'] ) ) : '';
+        $contact = isset( $params['contact'] ) && is_string( $params['contact'] ) ? sanitize_email( $params['contact'] ) : '';
+        if ( '' !== $contact && ! is_email( $contact ) ) {
+            $contact = '';
         }
+
+        if ( $rating < 1 || $rating > 5 ) {
+            return new \WP_REST_Response( array( 'message' => 'Invalid rating' ), 400 );
+        }
+        if ( '' === $review ) {
+            return new \WP_REST_Response( array( 'message' => 'Write your feedback first' ), 400 );
+        }
+
+        $data = array(
+            'rating'  => $rating,
+            'review'  => $review,
+            'contact' => $contact,
+        );
+
+        $template = new EmailTemplate();
+        $message  = $template->template_body( $data, 'weekly' );
+
+        $headers = array( 'Content-Type: text/html; charset=UTF-8', 'From: NotificationX <support@wpdeveloper.com>' );
+        if ( '' !== $contact ) {
+            $headers[] = 'Reply-To: ' . $contact;
+        }
+
+        $sent = wp_mail( self::$_mail_sendto, $this->email_subject(), $message, $headers );
+
+        if ( $sent ) {
+            update_option( 'nx_feedback_shared', true );
+            return new \WP_REST_Response( array( 'message' => 'Email sent successfully' ), 200 );
+        }
+        return new \WP_REST_Response( array( 'message' => 'Failed to send email' ), 500 );
     }
-    
+
 
 
     public static function _namespace(){
