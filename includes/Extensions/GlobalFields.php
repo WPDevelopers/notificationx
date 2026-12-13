@@ -58,11 +58,20 @@ class GlobalFields {
     const PRODUCT_FILTER_PRO_SOURCES = array( 'edd', 'woo_reviews', 'woocommerce_sales_reviews', 'reviewx' );
 
     /**
+     * Of those, the sources an older Pro (one that does not answer
+     * `product_filter`) still filters itself (CT38).
+     */
+    const PRODUCT_FILTER_OLDER_PRO_SOURCES = array( 'edd', 'woo_reviews' );
+
+    /**
      * Without a Pro that answers `product_filter` (Admin::pro_supports()),
      * "Show Purchase Of" and "Exclude By" are shown locked for the sources
      * only Pro filters, and their dependent fields are hidden for them. The
      * locked copies keep the setting's name, so a saved value shows; saved
-     * values are never changed. With an older Pro the copies are disabled too.
+     * values are never changed. With an older Pro, EDD and WooCommerce
+     * reviews keep the normal fields (that Pro still filters them, so the
+     * user can see and clear the filter), and the copies, for the other two
+     * sources only, are disabled.
      *
      * @param array $section The Content section.
      * @return array
@@ -71,13 +80,17 @@ class GlobalFields {
         if ( empty( $section['fields'] ) || ! is_array( $section['fields'] ) || Admin::pro_supports( 'product_filter' ) ) {
             return $section;
         }
-        $fields = &$section['fields'];
+        $older_pro      = NotificationX::is_pro();
+        $locked_sources = $older_pro
+            ? array_values( array_diff( self::PRODUCT_FILTER_PRO_SOURCES, self::PRODUCT_FILTER_OLDER_PRO_SOURCES ) )
+            : self::PRODUCT_FILTER_PRO_SOURCES;
+        $fields         = &$section['fields'];
         foreach ( array( 'product_control', 'category_list', 'product_list', 'product_exclude_by', 'exclude_categories', 'exclude_products' ) as $key ) {
             if ( isset( $fields[ $key ]['rules'] ) ) {
-                $fields[ $key ]['rules'] = $this->without_sources( $fields[ $key ]['rules'], self::PRODUCT_FILTER_PRO_SOURCES );
+                $fields[ $key ]['rules'] = $this->without_sources( $fields[ $key ]['rules'], $locked_sources );
             }
             if ( isset( $fields[ $key ]['ajax']['rules'] ) ) {
-                $fields[ $key ]['ajax']['rules'] = $this->without_sources( $fields[ $key ]['ajax']['rules'], self::PRODUCT_FILTER_PRO_SOURCES );
+                $fields[ $key ]['ajax']['rules'] = $this->without_sources( $fields[ $key ]['ajax']['rules'], $locked_sources );
             }
         }
         foreach ( array( 'product_control', 'product_exclude_by' ) as $key ) {
@@ -86,9 +99,9 @@ class GlobalFields {
             }
             $locked           = $fields[ $key ];
             $locked['is_pro'] = true;
-            $locked['rules']  = Rules::includes( 'source', self::PRODUCT_FILTER_PRO_SOURCES );
-            if ( NotificationX::is_pro() ) {
-                // An older Pro unlocks is_pro fields but does not filter ReviewX.
+            $locked['rules']  = Rules::includes( 'source', $locked_sources );
+            if ( $older_pro ) {
+                // An older Pro unlocks is_pro fields but filters neither of these.
                 $locked['disable'] = true;
             }
             unset( $locked['ajax'] );

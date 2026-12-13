@@ -167,4 +167,48 @@ class Test_Product_Filter_Lock extends WP_UnitTestCase {
 			$this->assertTrue( $fields[ $key . '_pro_locked' ]['disable'], $key );
 		}
 	}
+
+	/**
+	 * CT38: an older Pro still filters EDD and WooCommerce reviews, so their
+	 * fields stay editable (the user can see and clear the filter). Only
+	 * ReviewX and WooCommerce Sales reviews, which nothing filters then, get
+	 * the disabled copies. Saved values are not touched.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_an_older_pro_keeps_edd_and_woo_reviews_editable() {
+		if ( ! class_exists( '\NotificationXPro\NotificationX' ) ) {
+			eval( 'namespace NotificationXPro; class NotificationX {}' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test double for the Pro main class.
+		}
+		$fields   = $this->content_fields();
+		$editable = array( 'edd', 'woo_reviews' );
+		$locked   = array( 'woocommerce_sales_reviews', 'reviewx' );
+
+		foreach ( array( 'product_control', 'product_exclude_by' ) as $key ) {
+			$open = $this->sources( $fields[ $key ]['rules'] );
+			foreach ( $editable as $source ) {
+				$this->assertContains( $source, $open, "$key editable for $source" );
+			}
+			foreach ( $locked as $source ) {
+				$this->assertNotContains( $source, $open, "$key not editable for $source" );
+			}
+			$this->assertEqualsCanonicalizing( $locked, $this->sources( $fields[ $key . '_pro_locked' ]['rules'] ), "$key locked copy" );
+			$this->assertTrue( $fields[ $key . '_pro_locked' ]['disable'], "$key locked copy disabled" );
+		}
+		foreach ( array( 'category_list', 'product_list', 'exclude_categories', 'exclude_products' ) as $key ) {
+			$dependent = $this->sources( $fields[ $key ]['rules'] );
+			foreach ( $editable as $source ) {
+				$this->assertContains( $source, $dependent, "$key shown for $source" );
+			}
+			foreach ( $locked as $source ) {
+				$this->assertNotContains( $source, $dependent, "$key hidden for $source" );
+			}
+			if ( isset( $fields[ $key ]['ajax']['rules'] ) ) {
+				foreach ( $editable as $source ) {
+					$this->assertContains( $source, $this->sources( $fields[ $key ]['ajax']['rules'] ), "$key ajax for $source" );
+				}
+			}
+		}
+	}
 }
