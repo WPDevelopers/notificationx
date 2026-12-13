@@ -231,6 +231,27 @@ class Admin {
 
 
     /**
+     * Whether the active NotificationX Pro handles a feature that issue #242
+     * moved to Pro. The one gate for those features: free keeps the hook
+     * point, a locked control and the default behaviour, and asks Pro here.
+     *
+     * Pro answers `nx_pro_supports` with true for each feature key it
+     * handles. Without Pro this is false whatever answers; with a Pro that
+     * does not answer (an older Pro) it is false too. The keys are listed in
+     * docs/architecture/pro-free-relationship.md ("Pro feature keys").
+     *
+     * @param string $feature Feature key, for example `bar_schedule`.
+     * @return bool
+     */
+    public static function pro_supports( $feature ) {
+        if ( ! NotificationX::is_pro() ) {
+            return false;
+        }
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- nx_ is this plugin's hook prefix.
+        return true === apply_filters( 'nx_pro_supports', false, (string) $feature );
+    }
+
+    /**
      * Whether the active NotificationX Pro is older than MIN_PRO_VERSION.
      *
      * @since 3.3.3
