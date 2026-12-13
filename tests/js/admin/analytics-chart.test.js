@@ -89,7 +89,8 @@ describe.each( [
 		[ 'without Pro', '' ],
 		[ 'with Pro', '1' ],
 	] )( 'shows the chart and its filters %s', ( _label, isPro ) => {
-		mockContext = context( { is_pro_active: isPro } );
+		// analyticsRedirect arrives as "" when the user may read analytics.
+		mockContext = context( { is_pro_active: isPro, analyticsRedirect: '' } );
 		render( <Component isDashboard={ isDashboard } /> );
 		expect( container.querySelector( '.nx-analytics-graph-wrapper .mock-chart' ) ).not.toBeNull();
 		expect( container.querySelector( '.mock-analytics-filters' ) ).not.toBeNull();
@@ -114,7 +115,7 @@ describe( 'without analytics access', () => {
 
 describe( 'counter cards', () => {
 	it( 'link to the Analytics page without Pro', () => {
-		mockContext = context( { is_pro_active: '' } );
+		mockContext = context( { is_pro_active: '', analyticsRedirect: '' } );
 		render( <AnalyticsHeader assetsURL={ { admin: '/a/' } } /> );
 		const cards = container.querySelectorAll( '.nx-analytics-counter' );
 		expect( cards ).toHaveLength( 3 );
