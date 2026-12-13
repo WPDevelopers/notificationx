@@ -37,6 +37,9 @@ class GlobalFields {
      * Initially Invoked when initialized.
      */
     public function __construct() {
+        // Order Status is NotificationX Pro's (#242, G-5.2): hidden with an
+        // older Pro, see hide_order_status_for_older_pro().
+        add_filter( 'nx_content_field', [ $this, 'hide_order_status_for_older_pro' ], 20 );
         // After the type/extension template filters (priority 7-10), like the
         // Cart Peek Type that used to add this rule from free.
         add_filter( 'nx_notification_template', [ $this, 'verb_field_rule' ], 20 );
@@ -1163,7 +1166,7 @@ class GlobalFields {
                                     'multiple' => true,
                                     'is_pro'   => true,
                                     'priority' => 99.5,
-                                    'default'  => ['wc-completed', 'wc-processing'],
+                                    'default'  => \NotificationX\Extensions\WooCommerce\WooCommerce::DEFAULT_ORDER_STATUSES,
                                     'help'     => __("By default it will show Processing & Completed status.",'notificationx'),
                                     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
                                     'options'  => apply_filters('nx_woo_order_status', []),
@@ -1181,7 +1184,7 @@ class GlobalFields {
                                     'multiple' => true,
                                     'is_pro'   => true,
                                     'priority' => 99.6,
-                                    'default'  => ['processing','fulfilled'],
+                                    'default'  => \NotificationX\Extensions\SureCart\SureCart::DEFAULT_ORDER_STATUSES,
                                     'help'     => __("By default it will show Processing & Fulfilled status.",'notificationx'),
                                     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
                                     'options'  => apply_filters('nx_surecart_order_status', []),
@@ -1197,7 +1200,7 @@ class GlobalFields {
                                     'multiple' => true,
                                     'is_pro'   => true,
                                     'priority' => 99.8,
-                                    'default'  => ['on-hold','completed','processing'],
+                                    'default'  => \NotificationX\Extensions\FluentCart\FluentCart::DEFAULT_ORDER_STATUSES,
                                     'help'     => __("By default it will show Processing & Fulfilled status.",'notificationx'),
                                     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
                                     'options'  => apply_filters('nx_fluentcart_order_status', []),
@@ -2841,6 +2844,27 @@ class GlobalFields {
             'tag_time'   => __('Definite Time', 'notificationx'),
             'tag_custom' => __('Some time ago', 'notificationx'),
         ];
+    }
+
+    /**
+     * The Order Status fields (WooCommerce, SureCart, FluentCart) are a
+     * NotificationX Pro feature (#242, G-5.2). Without Pro they stay locked
+     * (`is_pro`) and free counts its default statuses. With a Pro that does
+     * not apply them (an older Pro: it does not answer `order_status` on
+     * nx_pro_supports) they are hidden, because nothing would use them.
+     * Saved values are kept and apply again once Pro is updated.
+     *
+     * @param array $section The Content section.
+     * @return array
+     */
+    public function hide_order_status_for_older_pro( $section ) {
+        if ( ! is_array( $section ) || empty( $section['fields'] ) || ! is_array( $section['fields'] ) ) {
+            return $section;
+        }
+        if ( NotificationX::is_pro() && ! Admin::pro_supports( 'order_status' ) ) {
+            unset( $section['fields']['order_status'], $section['fields']['surecart_order_status'], $section['fields']['fluentcart_order_status'] );
+        }
+        return $section;
     }
 
 }

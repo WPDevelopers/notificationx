@@ -114,6 +114,71 @@ class Test_Order_Status_Seam extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Field definitions by name, from the builder tabs.
+	 *
+	 * @return array[]
+	 */
+	protected function fields_by_name() {
+		$tabs  = json_decode( wp_json_encode( \NotificationX\Extensions\GlobalFields::get_instance()->tabs()['tabs'] ), true );
+		$found = array();
+		$walk  = function ( $node ) use ( &$walk, &$found ) {
+			if ( ! is_array( $node ) ) {
+				return;
+			}
+			if ( isset( $node['name'], $node['type'] ) && is_string( $node['name'] ) && 'section' !== $node['type'] ) {
+				$found[ $node['name'] ] = $node;
+			}
+			foreach ( $node as $child ) {
+				$walk( $child );
+			}
+		};
+		$walk( $tabs );
+		return $found;
+	}
+
+	public function test_free_alone_shows_the_fields_locked() {
+		$this->assertFalse( class_exists( '\NotificationXPro\NotificationX' ) );
+		$fields = $this->fields_by_name();
+		foreach ( array( 'order_status', 'surecart_order_status', 'fluentcart_order_status' ) as $name ) {
+			$this->assertArrayHasKey( $name, $fields, $name . ' is still offered (locked).' );
+			$this->assertTrue( ! empty( $fields[ $name ]['is_pro'] ), $name . ' is locked' );
+		}
+	}
+
+	/**
+	 * A Pro that does not answer `order_status` (an older Pro) gets no Order
+	 * Status fields; a Pro that answers gets them.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_with_pro_the_fields_follow_its_answer() {
+		if ( ! class_exists( '\NotificationXPro\NotificationX' ) ) {
+			eval( 'namespace NotificationXPro; class NotificationX {}' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test double for the Pro main class.
+		}
+		$names = array( 'order_status', 'surecart_order_status', 'fluentcart_order_status' );
+
+		$fields = $this->fields_by_name();
+		foreach ( $names as $name ) {
+			$this->assertArrayNotHasKey( $name, $fields, 'Older Pro: ' . $name . ' hidden.' );
+		}
+		$this->assertArrayHasKey( 'combine_multiorder', $fields, 'Only the Order Status fields are hidden.' );
+
+		add_filter(
+			'nx_pro_supports',
+			function ( $supported, $feature ) {
+				return 'order_status' === $feature ? true : $supported;
+			},
+			10,
+			2
+		);
+		$fields = $this->fields_by_name();
+		foreach ( $names as $name ) {
+			$this->assertArrayHasKey( $name, $fields, 'Pro that applies it: ' . $name . ' shown.' );
+		}
+	}
+
+	/**
 	 * The order query and the status-change clean-up need WooCommerce; check
 	 * that no reader of the saved value is left in free's WooCommerce source.
 	 */
