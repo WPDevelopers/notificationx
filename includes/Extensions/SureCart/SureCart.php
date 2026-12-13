@@ -19,6 +19,13 @@ use NotificationX\Core\Rules;
  */
 class SureCart extends Extension {
     use GetInstance;
+    /**
+     * Order statuses free counts for SureCart: the Order Status field's
+     * default. The field is NotificationX Pro's (#242, G-5.2); see
+     * Extension::tracked_order_statuses().
+     */
+    const DEFAULT_ORDER_STATUSES = [ 'processing', 'fulfilled' ];
+
     public $priority        = 8;
     public $id              = 'surecart';
     public $doc_link        = 'https://notificationx.com/docs/how-to-display-surecart-sales-alerts-using-notificationx/';
@@ -74,7 +81,7 @@ class SureCart extends Extension {
 
 
     public function check_order_status($return, $entry, $settings){
-        $done     = !empty($settings['surecart_order_status']) ? $settings['surecart_order_status'] : ['processing'];
+        $done     = $this->tracked_order_statuses( self::DEFAULT_ORDER_STATUSES, $settings, 'surecart_order_status' );
         if( ( !empty( $entry['data']['status'] ) && in_array($entry['data']['status'], $done ) ) || ( !empty( $entry['data']['fulfillment_status'] ) && in_array($entry['data']['fulfillment_status'], $done ) ) || ( !empty( $entry['data']['shipment_status'] ) && in_array($entry['data']['shipment_status'], $done ) ) ){
             return $return;
         }

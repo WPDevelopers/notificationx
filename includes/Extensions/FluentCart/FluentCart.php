@@ -19,6 +19,13 @@ use NotificationX\Core\Rules;
  */
 class FluentCart extends Extension {
     use GetInstance;
+    /**
+     * Order statuses free counts for FluentCart: the Order Status field's
+     * default. The field is NotificationX Pro's (#242, G-5.2); see
+     * Extension::tracked_order_statuses().
+     */
+    const DEFAULT_ORDER_STATUSES = [ 'on-hold', 'completed', 'processing' ];
+
     public $priority        = 8;
     public $id              = 'fluentcart';
     public $doc_link        = 'https://notificationx.com/docs/fluentcart-sales-notifications/';
@@ -75,8 +82,8 @@ class FluentCart extends Extension {
     }
 
     public function nx_can_entry($return, $entry, $settings){
-        // Default to 'paid' and 'processing' if no status is specified
-        $allowed_statuses = !empty($settings['fluentcart_order_status']) ? $settings['fluentcart_order_status'] : ['paid', 'processing'];
+        // Free's default statuses, or the ones chosen in Pro's Order Status field.
+        $allowed_statuses = $this->tracked_order_statuses( self::DEFAULT_ORDER_STATUSES, $settings, 'fluentcart_order_status' );
 
         // Check if any of the order's statuses match the allowed statuses
         $status_matches = false;

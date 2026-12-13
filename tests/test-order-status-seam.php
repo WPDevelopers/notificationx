@@ -69,6 +69,50 @@ class Test_Order_Status_Seam extends WP_UnitTestCase {
 		$this->assertTrue( (bool) $woo->check_order_status( true, $this->entry( 'status', 'wc-processing' ), array() ) );
 	}
 
+	public function test_surecart_counts_its_default_statuses_without_pro() {
+		$surecart = \NotificationX\Extensions\SureCart\SureCart::get_instance();
+		$settings = array( 'source' => 'surecart', 'surecart_order_status' => array( 'paid' ) );
+
+		$this->assertTrue( (bool) $surecart->check_order_status( true, $this->entry( 'status', 'processing' ), $settings ) );
+		$this->assertTrue( (bool) $surecart->check_order_status( true, $this->entry( 'fulfillment_status', 'fulfilled' ), $settings ), 'Fulfilled is in the field default, which free alone applied before.' );
+		$this->assertFalse( (bool) $surecart->check_order_status( true, $this->entry( 'status', 'paid' ), $settings ), 'The saved Pro-only value is not used without Pro.' );
+
+		add_filter( 'nx_tracked_order_statuses', array( $this, 'pro_stand_in' ), 10, 3 );
+		$this->assertTrue( (bool) $surecart->check_order_status( true, $this->entry( 'status', 'paid' ), $settings ) );
+		$this->assertFalse( (bool) $surecart->check_order_status( true, $this->entry( 'status', 'processing' ), $settings ) );
+	}
+
+	public function test_fluentcart_counts_its_default_statuses_without_pro() {
+		$fluentcart = \NotificationX\Extensions\FluentCart\FluentCart::get_instance();
+		$settings   = array( 'source' => 'fluentcart', 'fluentcart_order_status' => array( 'paid' ) );
+
+		$this->assertTrue( (bool) $fluentcart->nx_can_entry( true, $this->entry( 'status', 'completed' ), $settings ) );
+		$this->assertTrue( (bool) $fluentcart->nx_can_entry( true, $this->entry( 'status', 'on-hold' ), $settings ) );
+		$this->assertFalse( (bool) $fluentcart->nx_can_entry( true, $this->entry( 'payment_status', 'paid' ), $settings ), 'The saved Pro-only value is not used without Pro.' );
+
+		add_filter( 'nx_tracked_order_statuses', array( $this, 'pro_stand_in' ), 10, 3 );
+		$this->assertTrue( (bool) $fluentcart->nx_can_entry( true, $this->entry( 'payment_status', 'paid' ), $settings ) );
+		$this->assertFalse( (bool) $fluentcart->nx_can_entry( true, $this->entry( 'status', 'completed' ), $settings ) );
+	}
+
+	/**
+	 * Free alone applied the field defaults (NotificationX::normalize_post()
+	 * fills them on read), so free's defaults are the field defaults.
+	 */
+	public function test_free_defaults_equal_the_field_defaults() {
+		$fields = \NotificationX\NotificationX::get_instance()->get_field_names();
+		$this->assertSame( WooCommerce::DEFAULT_ORDER_STATUSES, $fields['order_status']['default'] );
+		$this->assertSame( \NotificationX\Extensions\SureCart\SureCart::DEFAULT_ORDER_STATUSES, $fields['surecart_order_status']['default'] );
+		$this->assertSame( \NotificationX\Extensions\FluentCart\FluentCart::DEFAULT_ORDER_STATUSES, $fields['fluentcart_order_status']['default'] );
+	}
+
+	public function test_surecart_and_fluentcart_no_longer_read_the_saved_statuses() {
+		foreach ( array( 'SureCart/SureCart.php' => 'surecart_order_status', 'FluentCart/FluentCart.php' => 'fluentcart_order_status' ) as $file => $key ) {
+			$code = file_get_contents( dirname( __DIR__ ) . '/includes/Extensions/' . $file );
+			$this->assertSame( 0, preg_match( "/\\[\\s*'" . $key . "'\\s*\\]/", $code ), $file );
+		}
+	}
+
 	/**
 	 * The order query and the status-change clean-up need WooCommerce; check
 	 * that no reader of the saved value is left in free's WooCommerce source.
