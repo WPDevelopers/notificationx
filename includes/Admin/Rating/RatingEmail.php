@@ -15,6 +15,11 @@ class RatingEmail {
     private static $_namespace   = 'notificationx';
     private static $_version     = 1;
     private static $_mail_sendto = 'support@wpdeveloper.com';
+
+    /**
+     * Longest feedback message emailed, in characters.
+     */
+    const MAX_MESSAGE_LENGTH = 5000;
     /**
      * Instance of RatingEmail
      *
@@ -85,10 +90,16 @@ class RatingEmail {
 
         if ( ! empty( $params['dismiss'] ) ) {
             update_option( 'nx_feedback_shared', true );
-            return new \WP_REST_Response( array( 'success' => true, 'message' => 'Hidden' ), 200 );
+            return new \WP_REST_Response(
+                array(
+                    'success' => true,
+                    'message' => 'Hidden',
+                ),
+                200
+            );
         }
 
-        $rating  = isset( $params['rating'] ) ? intval( $params['rating'] ) : 0;
+        $rating  = isset( $params['rating'] ) && is_scalar( $params['rating'] ) ? intval( $params['rating'] ) : 0;
         $review  = isset( $params['review'] ) && is_string( $params['review'] ) ? trim( sanitize_textarea_field( $params['review'] ) ) : '';
         $contact = isset( $params['contact'] ) && is_string( $params['contact'] ) ? sanitize_email( $params['contact'] ) : '';
         if ( '' !== $contact && ! is_email( $contact ) ) {
@@ -100,6 +111,14 @@ class RatingEmail {
         }
         if ( '' === $review ) {
             return new \WP_REST_Response( array( 'message' => 'Write your feedback first' ), 400 );
+        }
+        $review = mb_substr( $review, 0, self::MAX_MESSAGE_LENGTH );
+
+        // One email per user every few minutes: the box sends once, so more is
+        // a script, and each one lands in WPDeveloper's support inbox.
+        $throttle_key = 'nx_feedback_sent_' . get_current_user_id();
+        if ( get_transient( $throttle_key ) ) {
+            return new \WP_REST_Response( array( 'message' => 'Feedback was just sent. Please try again later.' ), 429 );
         }
 
         $data = array(
@@ -119,8 +138,15 @@ class RatingEmail {
         $sent = wp_mail( self::$_mail_sendto, $this->email_subject(), $message, $headers );
 
         if ( $sent ) {
+            set_transient( $throttle_key, 1, 10 * MINUTE_IN_SECONDS );
             update_option( 'nx_feedback_shared', true );
-            return new \WP_REST_Response( array( 'success' => true, 'message' => 'Email sent successfully' ), 200 );
+            return new \WP_REST_Response(
+                array(
+                    'success' => true,
+                    'message' => 'Email sent successfully',
+                ),
+                200
+            );
         }
         return new \WP_REST_Response( array( 'message' => 'Failed to send email' ), 500 );
     }

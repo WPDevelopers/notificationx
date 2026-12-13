@@ -35,6 +35,7 @@ class Test_Rating_Feedback extends WP_UnitTestCase {
 		delete_option( 'nx_feedback_shared' );
 		$this->mails = array();
 		add_filter( 'pre_wp_mail', array( $this, 'capture_mail' ), 10, 2 );
+		delete_transient( 'nx_feedback_sent_' . get_current_user_id() );
 
 		update_option( 'blogname', 'NXQA242 Site Name' );
 		update_option( 'admin_email', 'nxqa242-admin@example.invalid' );
@@ -112,6 +113,36 @@ class Test_Rating_Feedback extends WP_UnitTestCase {
 		$body = $this->mails[0]['message'];
 		$this->assertStringContainsString( 'Line one<br />', $body );
 		$this->assertStringNotContainsString( '<b>bold</b>', $body );
+	}
+
+	/**
+	 * Characters that survive the input cleaning are escaped in the email.
+	 */
+	public function test_message_is_escaped_in_the_email() {
+		$this->send( array( 'rating' => 4, 'review' => 'NXQA242 a < b & "c"' ) );
+
+		$body = $this->mails[0]['message'];
+		$this->assertStringContainsString( 'NXQA242 a &lt; b &amp; &quot;c&quot;', $body );
+	}
+
+	public function test_long_message_is_cut() {
+		$this->send( array( 'rating' => 4, 'review' => str_repeat( 'x', RatingEmail::MAX_MESSAGE_LENGTH + 500 ) ) );
+
+		$this->assertStringContainsString( str_repeat( 'x', RatingEmail::MAX_MESSAGE_LENGTH ), $this->mails[0]['message'] );
+		$this->assertStringNotContainsString( str_repeat( 'x', RatingEmail::MAX_MESSAGE_LENGTH + 1 ), $this->mails[0]['message'] );
+	}
+
+	public function test_a_second_send_within_minutes_is_refused() {
+		$this->assertSame( 200, $this->send( array( 'rating' => 4, 'review' => 'NXQA242 first' ) )->get_status() );
+		$this->assertSame( 429, $this->send( array( 'rating' => 4, 'review' => 'NXQA242 second' ) )->get_status() );
+		$this->assertCount( 1, $this->mails );
+	}
+
+	public function test_an_array_rating_is_refused() {
+		$response = $this->send( array( 'rating' => array( 'x' ), 'review' => 'NXQA242 marker' ) );
+
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertCount( 0, $this->mails );
 	}
 
 	public function test_hide_stores_the_flag_and_sends_nothing() {
