@@ -2,7 +2,7 @@
 Contributors: Asif2BD, priyomukul, wpdevteam, re_enter_rupok, alimuzzamanalim, fuadragib, shahrear17
 Donate link: https://notificationx.com
 Tags: sales notification, fomo, social proof, woocommerce sales, notification bar
-Requires at least: 5.3
+Requires at least: 5.6
 Tested up to: 7.2
 Requires PHP: 5.6
 Stable tag: 3.4.2

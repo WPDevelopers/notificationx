@@ -3,6 +3,7 @@
  * Plugin Name:       NotificationX
  * Plugin URI:        https://notificationx.com
  * Description:       Social Proof & Recent Sales Popup, Comment Notification, Subscription Notification, Notification Bar and many more.
+ * Requires at least: 5.6
  * Version:           3.4.2
  * Author:            WPDeveloper
  * Author URI:        https://wpdeveloper.com
