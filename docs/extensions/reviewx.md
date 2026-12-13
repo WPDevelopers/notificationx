@@ -66,9 +66,11 @@ Real events that drive data (all inherited from `WooReviews::init()`):
 3. Entries land in the custom entries table (`Entries` / `Database::$table_entries`,
    per plugin architecture) and are later surfaced through `FrontEnd.php` → REST →
    the React popup runtime, same as other extensions.
-4. `ReviewX::admin_actions()` additionally hooks `nx_can_entry_reviewx` to
-   `Conversions::nx_can_entry()` — but **only when `NotificationX::is_pro()`** —
-   so entry-level filtering/limiting by Pro rules only applies on Pro installs.
+4. Free does not filter ReviewX entries by product. "Show Purchase Of" / "Exclude By"
+   is a Pro feature for this source (#242, G-5.10, key `product_filter`): free locks the
+   fields for `reviewx` unless `Admin::pro_supports( 'product_filter' )`, and Pro attaches
+   `nx_can_entry_reviewx` itself. `ReviewX::admin_actions()` only calls the parent. See
+   [../architecture/pro-free-relationship.md](../architecture/pro-free-relationship.md).
 5. `notification_image()` and `fallback_data()` are not overridden in `ReviewX.php`
    and are inherited as-is from `WooReviews`.
 
@@ -146,17 +148,18 @@ Slot contract, rendering, option C and how to add a vc theme: [add-new-design.md
   `post_type => 'product'` — ReviewX reviews are expected on WooCommerce products
   only; this is consistent with `ReviewX::doc()` stating both WooCommerce and
   ReviewX are required.
-- `admin_actions()` only wires the Pro `nx_can_entry_reviewx` filter when
-  `NotificationX::get_instance()->is_pro()` is true — Pro-only entry limiting logic,
-  don't expect it to run on free installs.
+- `admin_actions()` attaches nothing beyond the parent's hooks. The product filter for
+  ReviewX comes from Pro; with free alone (or an older Pro that does not answer
+  `product_filter`) the fields are locked and saved values are kept but not applied.
 - No `get_data()` method exists anywhere in this class or its parent — if you are
   looking for the canonical "fetch data" entry point per the general Extension
   pattern, use `add()` / `get_comments()` / `get_notification_ready()` instead for
   this integration.
-- No dedicated PHPUnit tests exercise this integration. The free `tests/` suite is
-  limited to factory/type/REST/migration smoke tests and `notificationx-pro/tests/`
-  only adds type/engine/smoke tests — neither references ReviewX (ReviewX has no Pro
-  class either).
+- Tests: `tests/test-reviewx-no-pro-filter.php` (free attaches no product filter) and
+  `tests/test-product-filter-lock.php` (fields locked for the four sources without Pro);
+  Pro's `tests/test-reviewx-product-filter.php` covers the filter itself. ReviewX has
+  no Pro extension class; Pro attaches the filter from its `Conversions` and `Reviews`
+  types.
 
 ## Related docs
 
