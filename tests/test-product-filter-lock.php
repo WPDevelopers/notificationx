@@ -65,6 +65,29 @@ class Test_Product_Filter_Lock extends WP_UnitTestCase {
 		return array_values( array_unique( $out ) );
 	}
 
+	/**
+	 * Whether the rules hold a rule with this condition and field name.
+	 *
+	 * @param mixed  $rules     Rules as JSON arrays.
+	 * @param string $condition Rule condition.
+	 * @param string $name      Field name.
+	 * @return bool
+	 */
+	protected function has_rule( $rules, $condition, $name ) {
+		if ( ! is_array( $rules ) ) {
+			return false;
+		}
+		if ( isset( $rules[0], $rules[1] ) && $condition === $rules[0] && $name === $rules[1] ) {
+			return true;
+		}
+		foreach ( $rules as $rule ) {
+			if ( $this->has_rule( $rule, $condition, $name ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public function test_free_alone_locks_the_field_for_the_pro_sources() {
 		$fields = $this->content_fields();
 
@@ -84,10 +107,22 @@ class Test_Product_Filter_Lock extends WP_UnitTestCase {
 			$this->assertEqualsCanonicalizing( self::PRO_SOURCES, $this->sources( $locked['rules'] ) );
 		}
 
-		foreach ( array( 'category_list', 'product_list', 'exclude_categories', 'exclude_products' ) as $key ) {
+		foreach ( array( 'product_exclude_by', 'category_list', 'product_list', 'exclude_categories', 'exclude_products' ) as $key ) {
 			foreach ( self::PRO_SOURCES as $source ) {
 				$this->assertNotContains( $source, $this->sources( $fields[ $key ]['rules'] ), "$key hidden for $source" );
+				if ( isset( $fields[ $key ]['ajax']['rules'] ) ) {
+					$this->assertNotContains( $source, $this->sources( $fields[ $key ]['ajax']['rules'] ), "$key ajax for $source" );
+				}
 			}
+		}
+		$this->assertContains( 'woocommerce', $this->sources( $fields['product_exclude_by']['rules'] ), 'Exclude By stays free for WooCommerce' );
+
+		// The other conditions survive the rewrite.
+		foreach ( array( 'category_list', 'product_list' ) as $key ) {
+			$this->assertTrue( $this->has_rule( $fields[ $key ]['rules'], 'is', 'product_control' ), "$key still depends on product_control" );
+		}
+		foreach ( array( 'exclude_categories', 'exclude_products' ) as $key ) {
+			$this->assertTrue( $this->has_rule( $fields[ $key ]['rules'], 'is', 'product_exclude_by' ), "$key still depends on product_exclude_by" );
 		}
 	}
 
@@ -109,9 +144,11 @@ class Test_Product_Filter_Lock extends WP_UnitTestCase {
 		);
 		$fields = $this->content_fields();
 
-		$this->assertArrayNotHasKey( 'product_control_pro_locked', $fields );
-		foreach ( array_merge( self::FREE_SOURCES, self::PRO_SOURCES ) as $source ) {
-			$this->assertContains( $source, $this->sources( $fields['product_control']['rules'] ), $source );
+		foreach ( array( 'product_control', 'product_exclude_by' ) as $key ) {
+			$this->assertArrayNotHasKey( $key . '_pro_locked', $fields );
+			foreach ( array_merge( self::FREE_SOURCES, self::PRO_SOURCES ) as $source ) {
+				$this->assertContains( $source, $this->sources( $fields[ $key ]['rules'] ), "$key: $source" );
+			}
 		}
 	}
 
@@ -125,7 +162,9 @@ class Test_Product_Filter_Lock extends WP_UnitTestCase {
 		}
 		$fields = $this->content_fields();
 
-		$this->assertArrayHasKey( 'product_control_pro_locked', $fields );
-		$this->assertTrue( $fields['product_control_pro_locked']['disable'] );
+		foreach ( array( 'product_control', 'product_exclude_by' ) as $key ) {
+			$this->assertArrayHasKey( $key . '_pro_locked', $fields );
+			$this->assertTrue( $fields[ $key . '_pro_locked' ]['disable'], $key );
+		}
 	}
 }
