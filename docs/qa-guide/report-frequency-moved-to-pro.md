@@ -14,7 +14,7 @@ Free sends the weekly email report. The daily and monthly reports (their date ra
 | New free + older Pro | Hidden | Weekly | Shown whenever reporting is on | Sends the weekly report |
 | Older free + new Pro | Unlocked (as before) | As chosen | As before | As before |
 
-A site that saved Once Daily or Once Monthly while Pro was active and then runs free alone now gets the weekly report (free's default) on the chosen day; before, it got none. Leftover daily and monthly events are cleared on the next admin page load.
+A site that saved Once Daily or Once Monthly while Pro was active and then runs free alone now gets the weekly report (free's default) on the chosen day; before, it got none. While reporting is on, leftover daily and monthly events are cleared on the next admin page load (and when Pro is deactivated).
 
 ## Setup
 

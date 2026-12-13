@@ -89,7 +89,8 @@ class Test_Cron_Translation extends WP_UnitTestCase {
 	public function test_cron_schedules_translate_once_setup_is_done() {
 		wp_get_schedules();
 
-		$this->assertContains( 'Once Daily', $this->translated );
+		// "Once Daily" and "Once Monthly" are NotificationX Pro's schedules now (#242, G-7.2).
+		$this->assertContains( 'Once Weekly', $this->translated );
 	}
 
 	public function test_early_cron_schedules_keep_their_intervals() {

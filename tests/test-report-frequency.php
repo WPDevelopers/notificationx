@@ -164,6 +164,27 @@ class Test_Report_Frequency extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'reporting_frequency', wp_json_encode( $fields['reporting_day']['rules'] ), 'Day picker only for weekly, as before.' );
 	}
 
+	/**
+	 * Free alone with a saved daily frequency: the next admin load clears the
+	 * daily and monthly events and schedules the weekly report.
+	 */
+	public function test_free_alone_replaces_leftover_events_with_the_weekly_report() {
+		$settings = Settings::get_instance();
+		$before   = $settings->get( 'settings.reporting_frequency', 'nx_weekly' );
+		$settings->set( 'settings.reporting_frequency', 'nx_daily' );
+		wp_clear_scheduled_hook( 'weekly_email_reporting' );
+		wp_schedule_event( time() + 3600, 'daily', 'daily_email_reporting' );
+		wp_schedule_event( time() + 3600, 'daily', 'monthly_email_reporting' );
+
+		ReportEmail::get_instance()->mail_report_activation();
+
+		$this->assertFalse( wp_next_scheduled( 'daily_email_reporting' ) );
+		$this->assertFalse( wp_next_scheduled( 'monthly_email_reporting' ) );
+		$this->assertNotFalse( wp_next_scheduled( 'weekly_email_reporting' ) );
+		wp_clear_scheduled_hook( 'weekly_email_reporting' );
+		$settings->set( 'settings.reporting_frequency', $before );
+	}
+
 	public function test_free_has_no_daily_or_monthly_report_code_left() {
 		$code = file_get_contents( dirname( __DIR__ ) . '/includes/Admin/Reports/ReportEmail.php' );
 
