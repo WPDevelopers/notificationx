@@ -16,7 +16,7 @@ How NotificationX boots, activates, and upgrades.
 The root singleton constructor ([../../includes/NotificationX.php](../../includes/NotificationX.php)) wires up the rest, in order:
 
 - `Settings::get_instance([...])` — the `wpdeveloper/lib-settings` store (`key=notificationx`, `store=options`, `auto_commit=true`).
-- `WPDRoleManagement` — maps the custom capabilities (`read_notificationx`, `edit_notificationx`, etc.) onto roles.
+- `WPDRoleManagement` — the capability runtime, built from the fixed `WPDRoleManagement::fixed_cap_map()`: administrators hold the custom capabilities (`read_notificationx`, `edit_notificationx`, etc.), and each edit / analytics capability also grants `read_notificationx`. Writing the chosen roles into WordPress (Role Management settings, on `wpd_add_cap`) is NotificationX Pro's (#242, G-6).
 - `Upgrader::get_instance()` — runs the DB/version checks on every load (see below).
 - `Admin::get_instance()` — only when in admin (or `?frontend` is not set).
 - `FrontEnd::get_instance()`.
