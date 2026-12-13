@@ -193,8 +193,10 @@ class Test_Role_Management_Runtime extends WP_UnitTestCase {
 		$this->assertTrue( current_user_can( 'delete_users' ) );
 		$settings = Settings::get_instance();
 		$settings->set( 'settings.notification_roles', array( 'administrator', 'editor' ) );
+		$settings->set( 'settings.custom_notification_import_limit', 77 );
 
 		$settings->save_settings( array( 'delete_settings' => true ) );
+		$this->assertFalse( $settings->get( 'settings.custom_notification_import_limit' ), 'Older Pro: the reset ran and cleared a non-role setting.' );
 		$this->assertSame( array( 'administrator', 'editor' ), array_values( (array) $settings->get( 'settings.notification_roles' ) ), 'Older Pro: stored value kept.' );
 
 		add_filter(
@@ -226,13 +228,17 @@ class Test_Role_Management_Runtime extends WP_UnitTestCase {
 		$settings = Settings::get_instance();
 		$settings->set( 'settings.notification_roles', array( 'administrator' ) );
 
-		$imported                       = (array) $settings->get( 'settings', array() );
-		$imported['notification_roles'] = array( 'editor' );
-		$request                        = new WP_REST_Request( 'POST', '/notificationx/v1/import' );
+		$imported                                     = (array) $settings->get( 'settings', array() );
+		$imported['notification_roles']               = array( 'editor' );
+		$imported['custom_notification_import_limit'] = 77;
+		$request                                      = new WP_REST_Request( 'POST', '/notificationx/v1/import' );
 		$request->set_param( 'import', wp_json_encode( array( 'settings' => $imported ) ) );
+
+		$this->assertNotEquals( 77, $settings->get( 'settings.custom_notification_import_limit' ) );
 
 		$result = ImportExport::get_instance()->import( $request );
 		$this->assertSame( 'success', $result['status'] );
+		$this->assertEquals( 77, $settings->get( 'settings.custom_notification_import_limit' ), 'Older Pro: the import ran and stored a non-role setting.' );
 		$this->assertSame( array( 'administrator' ), array_values( (array) $settings->get( 'settings.notification_roles' ) ), 'Older Pro: stored value kept.' );
 
 		add_filter(
