@@ -91,13 +91,17 @@ const RatingWidget = () => {
                                 <div className="nx-widget-rating-area">
                                     {[...Array(5)].map((_, index) => {
                                         const ratingValue = index + 1;
+                                        const starLabel = sprintf(
+                                            /* translators: %d: number of stars, 1 to 5. */
+                                            __('%d out of 5 stars', 'notificationx'),
+                                            ratingValue
+                                        );
                                         return (
                                             <svg
                                                 key={index}
                                                 role="button"
                                                 tabIndex={0}
-                                                // translators: %d: number of stars, 1 to 5.
-                                                aria-label={sprintf(__('%d out of 5 stars', 'notificationx'), ratingValue)}
+                                                aria-label={starLabel}
                                                 onKeyDown={(e) => {
                                                     if (e.key === 'Enter' || e.key === ' ') {
                                                         e.preventDefault();
