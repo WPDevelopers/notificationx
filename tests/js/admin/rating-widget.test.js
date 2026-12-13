@@ -118,6 +118,51 @@ describe( 'Rate NotificationX', () => {
 		expect( container.querySelector( '.nx-widget-initiate-chat' ) ).not.toBeNull();
 	} );
 
+	it( 'stars work from the keyboard and send nothing', () => {
+		render();
+		const star = stars()[ 2 ];
+		expect( star.getAttribute( 'tabindex' ) ).toBe( '0' );
+		expect( star.getAttribute( 'aria-label' ) ).toBe( '3 out of 5 stars' );
+		act( () => {
+			star.dispatchEvent( new KeyboardEvent( 'keydown', { key: 'Enter', bubbles: true } ) );
+		} );
+		expect( mockPost ).not.toHaveBeenCalled();
+		const heading = container.querySelector( '.review-submitted-box h5' );
+		expect( heading ).not.toBeNull();
+		expect( document.activeElement ).toBe( heading );
+	} );
+
+	it( '"Hide" is offered before any star is clicked', () => {
+		mockPost.mockResolvedValue( { success: true } );
+		render();
+		click( button( 'Hide' ) );
+		expect( mockPost ).toHaveBeenCalledWith( 'send-rating', { dismiss: 1 } );
+		expect( stars() ).toHaveLength( 0 );
+	} );
+
+	it( 'opening the review link only stores the hide flag', () => {
+		mockPost.mockResolvedValue( { success: true } );
+		render();
+		click( stars()[ 3 ] );
+		const link = container.querySelector( '.review-submitted-box a' );
+		link.addEventListener( 'click', ( e ) => e.preventDefault() );
+		click( link );
+		expect( mockPost ).toHaveBeenCalledTimes( 1 );
+		expect( mockPost ).toHaveBeenCalledWith( 'send-rating', { dismiss: 1 } );
+	} );
+
+	it( 'a mistyped contact address is pointed out and nothing is sent', async () => {
+		render();
+		click( stars()[ 1 ] );
+		click( button( 'Send private feedback instead' ) );
+		type( container.querySelector( '#nx-review-box-desc' ), 'NXQA242 marker' );
+		type( container.querySelector( '#nx-review-box-contact' ), 'not an address' );
+		await clickAsync( button( 'Send feedback' ) );
+		expect( mockPost ).not.toHaveBeenCalled();
+		expect( container.querySelector( '#nx-review-box-contact' ).getAttribute( 'aria-invalid' ) ).toBe( 'true' );
+		expect( container.textContent ).toContain( 'Enter a valid email address, or leave it empty.' );
+	} );
+
 	it( 'shows no rating once the flag is stored', () => {
 		window.notificationxTabs = { nx_feedback_shared: '1' };
 		render();

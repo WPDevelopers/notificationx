@@ -1,4 +1,4 @@
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import React, { useEffect, useState, useRef } from 'react';
 import nxHelper from '../core/functions';
 
@@ -26,15 +26,32 @@ const RatingWidget = () => {
     const [contact, setContact] = useState('');
     const [sending, setSending] = useState(false);
     const [failed, setFailed] = useState(false);
+    const [contactInvalid, setContactInvalid] = useState(false);
     const feedbackRef = useRef(null);
+    const contactRef = useRef(null);
+    const headingRef = useRef(null);
 
+    // Keep keyboard focus in the box when a step replaces the one in focus.
     useEffect(() => {
         if (step === 'feedback') {
             feedbackRef.current?.focus();
+        } else if (step === 'thanks' || step === 'sent') {
+            headingRef.current?.focus();
         }
     }, [step]);
 
+    const choose = (value: number) => {
+        setRating(value);
+        setStep('thanks');
+    };
+
     const sendFeedback = async () => {
+        // type="email" outside a form is not checked by the browser on its own.
+        if (contact.trim() && contactRef.current && !contactRef.current.checkValidity()) {
+            setContactInvalid(true);
+            return;
+        }
+        setContactInvalid(false);
         setSending(true);
         setFailed(false);
         const res: any = await nxHelper.post('send-rating', {
@@ -50,10 +67,13 @@ const RatingWidget = () => {
         }
     };
 
+    // Stores the site's flag that hides this box from the next load on;
+    // nothing is emailed.
+    const storeHidden = () => nxHelper.post('send-rating', { dismiss: 1 });
+
     const hide = () => {
         setStep('hidden');
-        // Stores the flag that hides this box on this site; nothing is emailed.
-        nxHelper.post('send-rating', { dismiss: 1 });
+        storeHidden();
     };
 
     const showRating = !isSharedFeedback && step !== 'hidden';
@@ -73,7 +93,15 @@ const RatingWidget = () => {
                                             <svg
                                                 key={index}
                                                 role="button"
-                                                aria-label={`${ratingValue}/5`}
+                                                tabIndex={0}
+                                                // translators: %d: number of stars, 1 to 5.
+                                                aria-label={sprintf(__('%d out of 5 stars', 'notificationx'), ratingValue)}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' || e.key === ' ') {
+                                                        e.preventDefault();
+                                                        choose(ratingValue);
+                                                    }
+                                                }}
                                                 width="32"
                                                 height="32"
                                                 viewBox="0 0 32 32"
@@ -81,10 +109,7 @@ const RatingWidget = () => {
                                                 xmlns="http://www.w3.org/2000/svg"
                                                 onMouseEnter={() => setHover(ratingValue)}
                                                 onMouseLeave={() => setHover(null)}
-                                                onClick={() => {
-                                                    setRating(ratingValue);
-                                                    setStep('thanks');
-                                                }}
+                                                onClick={() => choose(ratingValue)}
                                                 style={{ cursor: 'pointer', transition: 'fill 0.2s' }}
                                             >
                                                 <path xmlns="http://www.w3.org/2000/svg" d="M6.1822 4.8034L1.3972 5.49715L1.31245 5.5144C1.18415 5.54846 1.06719 5.61596 0.973516 5.71001C0.879839 5.80405 0.812799 5.92127 0.779243 6.0497C0.745687 6.17813 0.746817 6.31316 0.782517 6.44101C0.818217 6.56886 0.887209 6.68494 0.982446 6.7774L4.44895 10.1517L3.63145 14.9179L3.6217 15.0004C3.61384 15.1331 3.6414 15.2655 3.70153 15.384C3.76167 15.5026 3.85223 15.603 3.96395 15.675C4.07566 15.7471 4.20451 15.7881 4.33731 15.794C4.4701 15.7998 4.60207 15.7703 4.7197 15.7084L8.9992 13.4584L13.2689 15.7084L13.3439 15.7429C13.4677 15.7917 13.6023 15.8066 13.7338 15.7862C13.8652 15.7658 13.9889 15.7108 14.0921 15.6269C14.1953 15.5429 14.2744 15.433 14.3211 15.3084C14.3678 15.1838 14.3805 15.049 14.3579 14.9179L13.5397 10.1517L17.0077 6.77665L17.0662 6.7129C17.1498 6.60998 17.2046 6.48674 17.225 6.35575C17.2454 6.22476 17.2308 6.09069 17.1825 5.9672C17.1343 5.84372 17.0541 5.73523 16.9503 5.65279C16.8465 5.57035 16.7227 5.51691 16.5914 5.4979L11.8064 4.8034L9.66745 0.468404C9.60555 0.342805 9.50973 0.23704 9.39084 0.163082C9.27194 0.0891243 9.13472 0.0499268 8.9947 0.0499268C8.85468 0.0499268 8.71745 0.0891243 8.59855 0.163082C8.47966 0.23704 8.38384 0.342805 8.32195 0.468404L6.1822 4.8034Z"/>
@@ -92,14 +117,19 @@ const RatingWidget = () => {
                                         );
                                     })}
                                 </div>
+                                <div className="nx-widget-text-actions">
+                                    <button type="button" className="nx-widget-text-button" onClick={hide}>
+                                        {__('Hide', 'notificationx')}
+                                    </button>
+                                </div>
                             </>
                         )}
 
                         { step === 'thanks' && (
                             <div className="review-submitted-box">
-                                <h5>{__('Thanks for rating NotificationX!', 'notificationx')}</h5>
+                                <h5 ref={headingRef} tabIndex={-1}>{__('Thanks for rating NotificationX!', 'notificationx')}</h5>
                                 <p>{__('If you have a minute, an honest review on WordPress.org helps other users decide, whatever your rating.', 'notificationx')}</p>
-                                <a href={REVIEW_URL} target="_blank" rel="noopener noreferrer">
+                                <a href={REVIEW_URL} target="_blank" rel="noopener noreferrer" onClick={storeHidden}>
                                     { __('Write a review on WordPress.org', 'notificationx') }
                                 </a>
                                 <div className="nx-widget-text-actions">
@@ -121,16 +151,27 @@ const RatingWidget = () => {
                                     <textarea
                                         id="nx-review-box-desc"
                                         ref={feedbackRef}
+                                        aria-required="true"
                                         value={message}
                                         onChange={(e) => setMessage(e.target.value)}
                                     ></textarea>
                                     <label htmlFor="nx-review-box-contact">{__('Your email (optional, if you would like a reply)', 'notificationx')}</label>
                                     <input
                                         id="nx-review-box-contact"
+                                        ref={contactRef}
                                         type="email"
                                         value={contact}
-                                        onChange={(e) => setContact(e.target.value)}
+                                        aria-invalid={contactInvalid}
+                                        onChange={(e) => {
+                                            setContact(e.target.value);
+                                            setContactInvalid(false);
+                                        }}
                                     />
+                                    { contactInvalid && (
+                                        <p className="nx-widget-send-error" role="alert">
+                                            {__('Enter a valid email address, or leave it empty.', 'notificationx')}
+                                        </p>
+                                    )}
                                     <p className="nx-widget-sent-data">
                                         {__('Sent to WPDeveloper by email: your rating, this message, the email above if you enter one, and your WordPress and NotificationX versions. Nothing else.', 'notificationx')}
                                     </p>
@@ -153,7 +194,7 @@ const RatingWidget = () => {
 
                         { step === 'sent' && (
                             <div className="review-submitted-box">
-                                <h5>{__('Thank you!', 'notificationx')}</h5>
+                                <h5 ref={headingRef} tabIndex={-1}>{__('Thank you!', 'notificationx')}</h5>
                                 <p>{__('Your feedback was sent to WPDeveloper.', 'notificationx')}</p>
                             </div>
                         )}
