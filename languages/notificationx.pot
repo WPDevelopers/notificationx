@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09T11:00:09+00:00\n"
+"POT-Creation-Date: 2026-12-13T05:35:52+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: notificationx\n"
@@ -5850,8 +5850,6 @@ msgid "For Mobile"
 msgstr ""
 
 #: includes/Extensions/GlobalFields.php:549
-#: assets/admin/js/admin.js:1
-#: assets/admin/js/admin.js:13
 msgid "Get PRO to Unlock"
 msgstr ""
 
@@ -9291,16 +9289,16 @@ msgstr ""
 msgid "This connection is read-only and cannot run write tools."
 msgstr ""
 
-#: includes/NotificationX.php:214
+#: includes/NotificationX.php:215
 msgid "Opps! This is PRO Feature."
 msgstr ""
 
-#: includes/NotificationX.php:240
+#: includes/NotificationX.php:241
 #: assets/admin/js/admin.js:11
 msgid "Settings"
 msgstr ""
 
-#: includes/NotificationX.php:245
+#: includes/NotificationX.php:246
 msgid "Go Pro"
 msgstr ""
 
@@ -10170,11 +10168,6 @@ msgstr ""
 
 #: assets/admin/js/admin.js:1
 msgid "All Separated"
-msgstr ""
-
-#: assets/admin/js/admin.js:1
-#: assets/admin/js/admin.js:13
-msgid "Analytics Data"
 msgstr ""
 
 #: assets/admin/js/admin.js:1
