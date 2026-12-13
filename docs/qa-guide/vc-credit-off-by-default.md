@@ -26,7 +26,7 @@ Automated coverage: `tests/test-vc-credit-default.php`, `tests/test-branding-lin
 |---|---|---|
 | 1 | Open the home page | The existing Verified Card shows no "Verified by NotificationX" line |
 | 2 | `wp option get nx_vc_credit_default_off_done` | A timestamp (the step ran) |
-| 3 | Edit that notification: Design tab | **Verified by NotificationX** is off. Turn it on, save, reload the home page | The line shows |
+| 3 | Edit that notification, open the Design tab, then turn **Verified by NotificationX** on, save and reload the home page | The switch was off before you changed it; now the line shows |
 | 4 | Reload any admin page a few times, then the home page | The line still shows (the step does not run again) |
 | 5 | Create a new Verified Card notification | The switch is off; no credit on the front end |
 | 6 | With the credit on, hover its link (or a "Powered by" link on another theme with **Settings → Disable Powered By** off) | The address has no `utm_source` and no part of the site's URL |
