@@ -4,13 +4,15 @@
  *
  * Country- and user-role-based targeting for ALL notification types.
  *
- * Historically these two fields lived inside the PressBar extension and were
- * enforced inside the NotificationBar type, so targeting only worked for the
- * Notification Bar and only while the bar module was enabled. This class
- * decouples the feature from the bar: it registers the fields on the shared
- * `nx_customize_fields` schema (so every type exposes them) and enforces them
- * on the shared `nx_show_on_exclude` filter (applied for every notification in
- * FrontEnd::get_notifications_ids()), regardless of which modules are active.
+ * This class registers the Targeting section (Country Targeting, Set Target
+ * Audience) on the shared `nx_customize_fields` schema, so every type shows
+ * it, locked without NotificationX Pro. Applying it is a Pro feature (#242,
+ * G-2): Pro's Targeting class extends this one (free's
+ * Targeting::get_instance() returns it through GetInstance), enforces the
+ * fields on `nx_show_on_exclude` and looks the visitor's country up. Without
+ * Pro the saved values are kept but not used, so the notification shows to
+ * everyone. Keep this class, add_targeting_fields() and restResponse(): Pro
+ * builds on them.
  *
  * @package NotificationX\Core
  */
@@ -37,7 +39,6 @@ class Targeting {
      */
     public function __construct() {
         add_filter('nx_customize_fields', [$this, 'add_targeting_fields'], 20);
-        add_filter('nx_show_on_exclude', [$this, 'show_on_exclude'], 10, 2);
     }
 
     /**
@@ -107,8 +108,7 @@ class Targeting {
         ];
 
         // User Role Targeting. Includes a "guest" option so logged-out visitors
-        // can be TARGETED (not just excluded) — the enforcement in
-        // show_on_exclude() already honors 'guest', it was just never selectable.
+        // can be TARGETED (not just excluded); Pro's enforcement honors 'guest'.
         $wp_roles_with_default = array_merge(
             [
                 'all_users' => __('Show for All Users', 'notificationx'),
@@ -129,80 +129,6 @@ class Targeting {
         ];
 
         return $fields;
-    }
-
-    /**
-     * Enforce country- and user-role-based targeting for every notification.
-     *
-     * Runs on `nx_show_on_exclude` (applied in FrontEnd::get_notifications_ids()
-     * for all sources), so it works for any notification type that has these
-     * settings, not just the Notification Bar.
-     *
-     * @param bool  $exclude  Current exclusion status.
-     * @param array $settings Notification settings.
-     * @return bool True if the notification should be excluded.
-     */
-    public function show_on_exclude($exclude, $settings) {
-        // Already excluded by an earlier handler — nothing to add.
-        if ($exclude) {
-            return true;
-        }
-
-        // 1. Country Targeting
-        if (!empty($settings['country_targeting']) && is_array($settings['country_targeting'])) {
-            // The better-select stores each selection as a {value,label} object;
-            // fall back to plain strings for legacy/imported settings.
-            $countryValues = array_column($settings['country_targeting'], 'value');
-            if (empty($countryValues)) {
-                $countryValues = array_filter($settings['country_targeting'], 'is_string');
-            }
-            $normalizedCountries = array_map('strtoupper', $countryValues);
-
-            // Only enforce when a specific country list is set — 'ALL' means every
-            // country, so there is nothing to filter.
-            if (!in_array('ALL', $normalizedCountries, true)) {
-                $visitor_country = strtoupper((string) Helper::nx_get_visitor_country_code());
-
-                // Fail open: if the visitor's country can't be resolved (geo lookup
-                // failed/rate-limited, CLI, or local testing) do NOT hide the
-                // notification. Silently hiding a country-targeted notification for
-                // everyone during an API outage is worse than showing it slightly
-                // wider, so an unknown country simply skips country filtering.
-                if ('' !== $visitor_country && !in_array($visitor_country, $normalizedCountries, true)) {
-                    return true;
-                }
-            }
-        }
-
-        // 2. User Role Targeting
-        if (!empty($settings['targeting_user_roles']) &&
-            !in_array('all_users', $settings['targeting_user_roles'])) {
-
-            // For logged out users
-            if (!is_user_logged_in() && !in_array('guest', $settings['targeting_user_roles'])) {
-                return true;
-            }
-
-            // For logged in users
-            if (is_user_logged_in()) {
-                $user       = wp_get_current_user();
-                $user_roles = (array) $user->roles;
-
-                $has_targeted_role = false;
-                foreach ($user_roles as $role) {
-                    if (in_array($role, $settings['targeting_user_roles'])) {
-                        $has_targeted_role = true;
-                        break;
-                    }
-                }
-
-                if (!$has_targeted_role) {
-                    return true;
-                }
-            }
-        }
-
-        return $exclude;
     }
 
     /**
