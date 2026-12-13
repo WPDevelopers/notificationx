@@ -2,11 +2,11 @@
 /**
  * Conditional bootstrap for the NotificationX MCP module.
  *
- * NotificationX still supports PHP 5.6, but the MCP server uses modern PHP
- * (random_bytes, hash_equals, JSON everywhere). Rather than raise the plugin's
- * floor for everyone, the MCP module is a progressive enhancement: it loads
- * only when the runtime can support it. On older PHP the plugin behaves exactly
- * as before and MCP simply does not appear.
+ * The MCP server uses modern PHP (random_bytes, hash_equals, JSON everywhere).
+ * The MCP module is a progressive enhancement: it loads only when the runtime
+ * can support it. Without that support the plugin behaves exactly as before
+ * and MCP simply does not appear. The plugin's own minimum PHP is the
+ * "Requires PHP" value in the plugin header and README.txt.
  *
  * @package NotificationX\MCP
  */
