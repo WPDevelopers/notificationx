@@ -11,7 +11,7 @@
 |---|---|---|---|
 | New free alone | Locked (lock icon, "Pro") | Not filtered by product | Fields unlocked, filtered as before |
 | New free + new Pro | Unlocked | Filtered (all four) | As before |
-| New free + older Pro | Locked | EDD and WooCommerce reviews still filtered by the saved values; ReviewX and WooCommerce sales reviews not filtered | As before |
+| New free + older Pro | EDD and WooCommerce reviews: editable. ReviewX and WooCommerce sales reviews: disabled (greyed out) | EDD and WooCommerce reviews filtered by the saved values; ReviewX and WooCommerce sales reviews not filtered | As before |
 | Older free + new Pro | Unlocked (as before) | Filtered (all four; ReviewX filter kept once) | As before |
 
 ## Setup
@@ -30,5 +30,5 @@
 | 5 | Deactivate Pro; open the notifications from 1–4 in the builder | Fields locked for the four sources; saved values still there (reactivate Pro: they apply again) |
 | 6 | Same: open the site | Entries of those notifications not filtered by product |
 | 7 | Free alone: WooCommerce sales notification with "Show Purchase Of" = P1 | Field unlocked, only P1 shows (free's own filter) |
-| 8 | New free + previous Pro release: open the notifications from 1–3 | Fields locked; EDD and WooCommerce reviews still filtered as saved; ReviewX and WooCommerce sales reviews not filtered |
+| 8 | New free + previous Pro release: open the notifications from 1–3 | EDD and WooCommerce reviews: fields editable, filtered as saved; setting "Show Purchase Of" to "All" clears the filter. ReviewX and WooCommerce sales reviews: fields disabled with the saved value, not filtered |
 | 9 | Previous free release + new Pro: case 1 | As case 1; one ReviewX entry is not checked twice (no visible difference) |
