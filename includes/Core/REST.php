@@ -406,6 +406,10 @@ class REST {
             return Targeting::restResponse( $request->get_json_params() );
         }
 
+        // The block editor can ask before a notification (and so a source) is
+        // picked; the source-based lookups below need one.
+        $source = isset( $params['source'] ) && is_string( $params['source'] ) ? $params['source'] : '';
+
         switch( $params['type'] ) {
             case 'ContactForm' :
                 return ContactForm::restResponse( $request->get_json_params() );
@@ -414,7 +418,7 @@ class REST {
                 return NotificationBar::restResponse( $request->get_json_params() );
                 break;
             case 'reviews' :
-                switch ($params['source']) {
+                switch ($source) {
                     case 'google_reviews':
                         return GoogleReviews::get_instance()->restResponse($request->get_json_params() );
                         break;
@@ -425,7 +429,10 @@ class REST {
                 }
                 break;
             default:
-            $extension = ExtensionFactory::get_instance()->get( $params['source'] );
+                if ( '' === $source ) {
+                    break;
+                }
+            $extension = ExtensionFactory::get_instance()->get( $source );
                 if (!empty($extension) && method_exists($extension, 'restResponse')) {
                     $result = $extension->restResponse($request->get_json_params());
                     return $result;
