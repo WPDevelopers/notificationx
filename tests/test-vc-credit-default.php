@@ -23,6 +23,9 @@ class Test_Vc_Credit_Default extends WP_UnitTestCase {
 		$this->assertArrayHasKey( 'vc_show_credit', $preview );
 		$this->assertFalse( $preview['vc_show_credit'] );
 
+		$preview = \NotificationX\FrontEnd\Preview::get_instance()->preview_settings( array( 'source' => 'woocommerce', 'type' => 'conversions', 'vc_show_credit' => null ) );
+		$this->assertFalse( $preview['vc_show_credit'] );
+
 		$preview = \NotificationX\FrontEnd\Preview::get_instance()->preview_settings( array( 'source' => 'woocommerce', 'type' => 'conversions', 'vc_show_credit' => true ) );
 		$this->assertTrue( $preview['vc_show_credit'] );
 	}

@@ -453,7 +453,7 @@ class Preview {
         // Verified Card credit's default here: off unless the notification
         // turns it on (#242, G-11). The front end shows it when the key is
         // missing.
-        if ( ! array_key_exists( 'vc_show_credit', $settings ) ) {
+        if ( ! isset( $settings['vc_show_credit'] ) ) {
             $settings['vc_show_credit'] = false;
         }
         if (empty($settings['theme']) && !empty($settings['themes'])) {
