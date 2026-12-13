@@ -1,8 +1,8 @@
 <?php
 /**
- * ReviewX detection (CT37). ReviewX 1.x and 2.3.11 and later define
- * REVIEWX_VERSION, 2.0 to 2.3.0 define RVX_VERSION, and only 2.0 to 2.1.0
- * define rvx_wpdrill_init(). Any of them means ReviewX is loaded. The source
+ * ReviewX detection (CT37). ReviewX 1.x and 2.3.6 and later define
+ * REVIEWX_VERSION, 2.0.0 to 2.3.5 define RVX_VERSION, and only 2.0.0 to
+ * 2.1.5 define rvx_wpdrill_init(). Any of them means ReviewX is loaded. The source
  * also needs WooCommerce, as before.
  *
  * Each case runs in its own process, because a constant, function or class,
@@ -53,7 +53,7 @@ class Test_ReviewX_Detection extends WP_UnitTestCase {
 	 */
 	public function test_current_reviewx_is_detected() {
 		$this->woocommerce_active();
-		define( 'REVIEWX_VERSION', '3.1.0' ); // What ReviewX 3.x (and 1.x, 2.3.11+) defines.
+		define( 'REVIEWX_VERSION', '3.1.0' ); // What ReviewX 3.x (and 1.x, 2.3.6+) defines.
 		$reviewx = ReviewX::get_instance();
 
 		$this->assertTrue( $reviewx->class_exists() );
@@ -65,7 +65,7 @@ class Test_ReviewX_Detection extends WP_UnitTestCase {
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled
 	 */
-	public function test_reviewx_2_0_to_2_3_is_detected() {
+	public function test_reviewx_2_0_to_2_3_5_is_detected() {
 		$this->woocommerce_active();
 		define( 'RVX_VERSION', '2.2.0' );
 		$reviewx = ReviewX::get_instance();
@@ -81,7 +81,7 @@ class Test_ReviewX_Detection extends WP_UnitTestCase {
 	 */
 	public function test_the_old_init_function_still_counts() {
 		$this->woocommerce_active();
-		eval( 'function rvx_wpdrill_init() {}' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- stand-in for ReviewX 2.0's function.
+		eval( 'function rvx_wpdrill_init() {}' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- stand-in for ReviewX 2.0.0-2.1.5's function.
 		$reviewx = ReviewX::get_instance();
 
 		$this->assertTrue( $reviewx->class_exists() );

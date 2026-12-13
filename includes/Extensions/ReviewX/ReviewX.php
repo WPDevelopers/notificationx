@@ -69,9 +69,9 @@ class ReviewX extends WooReviews {
 
     /**
      * Whether ReviewX is loaded. Each ReviewX line defines a different marker
-     * before anything else in its main file: 1.x and 2.3.11 and later define
-     * REVIEWX_VERSION, 2.0 to 2.3.0 define RVX_VERSION, and 2.0 to 2.1.0 also
-     * define rvx_wpdrill_init(), the function checked until now.
+     * near the top of its main file: 1.x and 2.3.6 and later define
+     * REVIEWX_VERSION, 2.0.0 to 2.3.5 define RVX_VERSION, and 2.0.0 to 2.1.5
+     * also define rvx_wpdrill_init(), the function checked until now.
      *
      * @return bool
      */

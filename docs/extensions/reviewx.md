@@ -105,19 +105,23 @@ Slot contract, rendering, option C and how to add a vc theme: [add-new-design.md
 - Required plugins: **WooCommerce** and **ReviewX**. `ReviewX` inherits
   `$class = '\WooCommerce'` from `WooReviews` and detects ReviewX itself with
   `ReviewX::is_reviewx_loaded()` (CT37). Each ReviewX line defines a different
-  marker at the top of its main file, before its WP-CLI bail-out:
+  marker in its main file (read from each release's `reviewx.php` on wordpress.org):
 
   | ReviewX | Marker |
   |---|---|
-  | 1.0 – 1.6.x | `REVIEWX_VERSION` |
-  | 2.0 – 2.1.0 | `RVX_VERSION` and `rvx_wpdrill_init()` |
-  | 2.1.12 – 2.3.0 | `RVX_VERSION` |
-  | 2.3.11 – 3.x | `REVIEWX_VERSION` |
+  | 1.0.0 – 1.6.31 | `REVIEWX_VERSION` |
+  | 2.0.0 – 2.1.5 | `RVX_VERSION` and `rvx_wpdrill_init()` |
+  | 2.1.6 – 2.3.5 | `RVX_VERSION` |
+  | 2.3.6 – 3.x | `REVIEWX_VERSION` |
+
+  The constants come before the WP-CLI early return that 2.x and 3.x have (1.x has
+  none), so the source is also detected under WP-CLI; `rvx_wpdrill_init()` came after
+  it, so the old check never detected ReviewX under WP-CLI.
 
   Any of them counts. `ReviewX::class_exists()` is the parent's WooCommerce check
   AND `is_reviewx_loaded()`; `ReviewX::is_active()` is `is_reviewx_loaded()` AND the
   parent's `is_active()` (WooCommerce, enabled sources). Until CT37 the check was
-  `function_exists('rvx_wpdrill_init')` only, so only 2.0 – 2.1.0 were detected, and
+  `function_exists('rvx_wpdrill_init')` only, so only 2.0.0 – 2.1.5 were detected, and
   with WooCommerce active `class_exists()` ignored ReviewX entirely.
 - When either is absent: `ReviewX::is_active()` returns `false`, so `init()`,
   `admin_actions()`, `public_actions()`, and field registration never run for this
