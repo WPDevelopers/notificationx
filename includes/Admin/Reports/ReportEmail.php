@@ -1,10 +1,13 @@
 <?php
 namespace NotificationX\Admin\Reports;
 
+use NotificationX\Admin\Admin;
 use NotificationX\Admin\Cron;
 use NotificationX\Admin\Settings;
 use NotificationX\Core\Helper as NotificationX_Helper;
+use NotificationX\Core\Rules;
 use NotificationX\GetInstance;
+use NotificationX\NotificationX;
 
 /**
  * This class is responsible for sending weekly email with reports
@@ -33,6 +36,8 @@ class ReportEmail {
      * Initially Invoked by Default.
      */
     public function __construct() {
+        // After Pro's own reporting fields filter (priority 10).
+        add_filter( 'nx_settings_tab_email_analytics', array( $this, 'frequency_fields' ), 99 );
         $this->settings = Settings::get_instance()->get('settings');
         if( !Settings::get_instance()->get('settings.enable_analytics', true) || Settings::get_instance()->get('settings.disable_reporting')) {
             $this->mail_report_deactivation( 'daily_email_reporting' );
@@ -101,6 +106,33 @@ class ReportEmail {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- False positive: the query is prepared via $this->wpdb->prepare(), which this sniff does not recognise, and only $wpdb->prefix table names are interpolated. Audited 2026-07-16.
         return $wpdb->get_results( $query );
     }
+    /**
+     * Reporting settings without a Pro that sends daily or monthly reports
+     * (#242, G-7.2): the weekly report is what is sent, so "Select Reporting
+     * Day" shows whenever reporting is on and the monthly note is not shown.
+     * Without Pro the Reporting Frequency field stays locked; with a Pro that
+     * does not send them (an older Pro: it does not answer `report_frequency`
+     * on nx_pro_supports) it is hidden, because nothing would use it. Saved
+     * values are kept.
+     *
+     * @param array $tab The Analytics & Reporting settings tab.
+     * @return array
+     */
+    public function frequency_fields( $tab ) {
+        if ( Admin::pro_supports( 'report_frequency' ) || empty( $tab['fields']['email_reporting']['fields'] ) || ! is_array( $tab['fields']['email_reporting']['fields'] ) ) {
+            return $tab;
+        }
+        $fields = &$tab['fields']['email_reporting']['fields'];
+        if ( isset( $fields['reporting_day'] ) ) {
+            $fields['reporting_day']['rules'] = Rules::is( 'disable_reporting', false );
+        }
+        unset( $fields['reporting_monthly_help_text'] );
+        if ( NotificationX::is_pro() ) {
+            unset( $fields['reporting_frequency'] );
+        }
+        return $tab;
+    }
+
     /**
      * The report frequency free sends (#242, G-7.2). Free sends the weekly
      * report; the daily and monthly reports are a NotificationX Pro feature,

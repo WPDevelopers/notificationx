@@ -99,6 +99,71 @@ class Test_Report_Frequency extends WP_UnitTestCase {
 		$this->assertSame( $dates['end_date'], $dates['to_date'] );
 	}
 
+	/**
+	 * Reporting fields by name, from the settings form.
+	 *
+	 * @return array[]
+	 */
+	protected function reporting_fields() {
+		$form  = json_decode( wp_json_encode( Settings::get_instance()->settings_form() ), true );
+		$found = array();
+		$walk  = function ( $node ) use ( &$walk, &$found ) {
+			if ( ! is_array( $node ) ) {
+				return;
+			}
+			if ( isset( $node['name'], $node['type'] ) && is_string( $node['name'] ) && 0 === strpos( $node['name'], 'reporting_' ) ) {
+				$found[ $node['name'] ] = $node;
+			}
+			foreach ( $node as $child ) {
+				$walk( $child );
+			}
+		};
+		$walk( $form );
+		return $found;
+	}
+
+	public function test_free_alone_locks_the_frequency_and_shows_the_day_for_weekly() {
+		$this->assertFalse( class_exists( '\NotificationXPro\NotificationX' ) );
+		$fields = $this->reporting_fields();
+
+		$this->assertArrayHasKey( 'reporting_frequency', $fields, 'Still offered, locked.' );
+		$this->assertTrue( ! empty( $fields['reporting_frequency']['is_pro'] ) );
+		$this->assertArrayNotHasKey( 'reporting_monthly_help_text', $fields, 'No monthly note: the weekly report is sent.' );
+		$this->assertArrayHasKey( 'reporting_day', $fields );
+		$this->assertStringNotContainsString( 'reporting_frequency', wp_json_encode( $fields['reporting_day']['rules'] ), 'The day picker no longer depends on the frequency.' );
+		$this->assertStringContainsString( 'disable_reporting', wp_json_encode( $fields['reporting_day']['rules'] ) );
+	}
+
+	/**
+	 * A Pro that does not answer `report_frequency` (an older Pro) gets no
+	 * frequency field; a Pro that answers gets the fields as before.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_with_pro_the_fields_follow_its_answer() {
+		if ( ! class_exists( '\NotificationXPro\NotificationX' ) ) {
+			eval( 'namespace NotificationXPro; class NotificationX {}' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test double for the Pro main class.
+		}
+
+		$fields = $this->reporting_fields();
+		$this->assertArrayNotHasKey( 'reporting_frequency', $fields, 'Older Pro: frequency hidden.' );
+		$this->assertArrayHasKey( 'reporting_day', $fields );
+
+		add_filter(
+			'nx_pro_supports',
+			function ( $supported, $feature ) {
+				return 'report_frequency' === $feature ? true : $supported;
+			},
+			10,
+			2
+		);
+		$fields = $this->reporting_fields();
+		$this->assertArrayHasKey( 'reporting_frequency', $fields, 'Pro that sends them: frequency shown.' );
+		$this->assertArrayHasKey( 'reporting_monthly_help_text', $fields );
+		$this->assertStringContainsString( 'reporting_frequency', wp_json_encode( $fields['reporting_day']['rules'] ), 'Day picker only for weekly, as before.' );
+	}
+
 	public function test_free_has_no_daily_or_monthly_report_code_left() {
 		$code = file_get_contents( dirname( __DIR__ ) . '/includes/Admin/Reports/ReportEmail.php' );
 
