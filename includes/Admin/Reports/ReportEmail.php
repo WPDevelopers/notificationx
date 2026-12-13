@@ -102,35 +102,48 @@ class ReportEmail {
         return $wpdb->get_results( $query );
     }
     /**
+     * The report frequency free sends (#242, G-7.2). Free sends the weekly
+     * report; the daily and monthly reports are a NotificationX Pro feature,
+     * and Pro's ReportEmail overrides this to allow them. A saved daily or
+     * monthly frequency is kept but not used without Pro.
+     *
+     * @param string $frequency Requested frequency (`nx_daily`, `nx_weekly`, `nx_monthly`).
+     * @return string The frequency to send.
+     */
+    public function supported_frequency( $frequency ) {
+        return 'nx_weekly';
+    }
+
+    /**
+     * The date ranges a report compares: this period and the one before.
+     * Free knows the weekly ranges; Pro's ReportEmail adds daily and monthly.
+     *
+     * @param string $frequency A frequency from supported_frequency().
+     * @return array start_date, end_date, previous_start_date, previous_end_date, to_date.
+     */
+    protected function report_dates( $frequency ) {
+        $end_date = $this->create_date('last day');
+        return [
+            'start_date'          => $this->create_date('-7days'),
+            'end_date'            => $end_date,
+            'previous_start_date' => $this->create_date('-14days'),
+            'previous_end_date'   => $this->create_date('-7days'),
+            'to_date'             => $end_date,
+        ];
+    }
+
+    /**
      * Calculate Total NotificationX Views
      * @return int
      */
     public function get_data( $frequency = 'nx_weekly'){
-        if( $frequency == 'nx_daily' ) {
-            $start_date          = $this->create_date('last day');
-            $end_date            = null;
-            $previous_start_date = $this->create_date('last day last day');
-            $previous_end_date   = null;
-        }
+        $dates = $this->report_dates( $this->supported_frequency( $frequency ) );
 
-        if( $frequency == 'nx_weekly' ) {
-            $start_date          = $this->create_date('-7days');
-            $end_date            = $this->create_date('last day');
-            $previous_start_date = $this->create_date('-14days');
-            $previous_end_date   = $this->create_date('-7days');
-        }
-        if( $frequency == 'nx_monthly' ) {
-            $previous_start_date = $this->create_date('first day of last month last month');
-            $previous_end_date   = $this->create_date('last day of last month last month');
-            $start_date          = $this->create_date('first day of last month');
-            $end_date            = $this->create_date('last day of last month');
-        }
+        $current_data = $this->get_stats( $dates['start_date'], $dates['end_date'] );
+        $previous_data = $this->get_stats( $dates['previous_start_date'], $dates['previous_end_date'] );
 
-        $current_data = $this->get_stats( $start_date, $end_date );
-        $previous_data = $this->get_stats( $previous_start_date, $previous_end_date );
-
-        $from_date = $previous_start_date;
-        $to_date   =  $frequency == 'nx_daily' ? $start_date : $end_date;
+        $from_date = $dates['previous_start_date'];
+        $to_date   = $dates['to_date'];
 
         $data = [
             'from_date' => $from_date,
@@ -223,14 +236,7 @@ class ReportEmail {
             'interval' => 604800,
             'display'  => $translate ? __( 'Once Weekly', 'notificationx' ) : 'Once Weekly'
         );
-        $schedules['nx_daily'] = array(
-            'interval' => 86400,
-            'display'  => $translate ? __( 'Once Daily', 'notificationx' ) : 'Once Daily'
-        );
-        $schedules['nx_monthly'] = array(
-            'interval' => strtotime( 'first day of next month 9AM' ),
-            'display'  => $translate ? __( 'Once Monthly', 'notificationx' ) : 'Once Monthly'
-        );
+        // The daily and monthly schedules are NotificationX Pro's (#242, G-7.2).
         return $schedules;
     }
 
@@ -274,7 +280,7 @@ class ReportEmail {
 
     public function reporting_frequency(){
         $frequency = Settings::get_instance()->get('settings.reporting_frequency', 'nx_weekly');
-        return $frequency;
+        return $this->supported_frequency( $frequency );
     }
 
     /**
@@ -311,6 +317,7 @@ class ReportEmail {
      * Hook: admin_init
      */
     public function send_email_weekly( $frequency = 'nx_weekly', $test = false, $email = null ) {
+        $frequency = $this->supported_frequency( $frequency );
         $data = $this->get_data( $frequency );
         if( empty( $data ) ) {
             return new \WP_Error('nx_no_reporting_data', __('No data found.', 'notificationx'));
