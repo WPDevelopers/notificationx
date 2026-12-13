@@ -241,47 +241,27 @@ const Analytics = ( { isDashboard = false } ) => {
                     />
                 </Fragment>
             }
-            {builderContext?.is_pro_active && (
-                <WrapperWithLoader isLoading={isLoading} div={false}>
-                    <AnalyticsFilters
-                        posts={posts}
-                        filterOptions={filterOptions}
-                        setFilterOptions={setFilterOptions}
-                        isDashboard={isDashboard}
-                    />
-                    <div className="nx-analytics-graph-wrapper">
-                        <Suspense fallback={<div>Loading...</div>}>
-                            <Chart
-                                // @ts-ignore
-                                options={data.options}
-                                series={data.series}
-                                type="area"
-                                height={ isDashboard ? 300 : 500 }
-                            />
-                        </Suspense>
-                    </div>
-                </WrapperWithLoader>
-            )}
-
-            {!builderContext?.is_pro_active && (
-                <div
-                    className="analytics-display-area nx-stats-tease"
-                    data-swal="true"
-                >
-                    <img
-                        src={`${builderContext.assets.public}image/reports/graph.png`}
-                        alt={__("Analytics Data", 'notificationx')}
-                    />
-                    <div className="nx-stats-pro-tease">
-                        <a
-                            href="https://notificationx.com/#pricing"
-                            target="_blank"
-                        >
-                            <p>{__("Get PRO to Unlock", 'notificationx')}</p>
-                        </a>
-                    </div>
+            {/* The chart is free (issue #242, G-7.1): its data is the free
+                plugin's own views and clicks, from the analytics/get route. */}
+            <WrapperWithLoader isLoading={isLoading} div={false}>
+                <AnalyticsFilters
+                    posts={posts}
+                    filterOptions={filterOptions}
+                    setFilterOptions={setFilterOptions}
+                    isDashboard={isDashboard}
+                />
+                <div className="nx-analytics-graph-wrapper">
+                    <Suspense fallback={<div>Loading...</div>}>
+                        <Chart
+                            // @ts-ignore
+                            options={data.options}
+                            series={data.series}
+                            type="area"
+                            height={ isDashboard ? 300 : 500 }
+                        />
+                    </Suspense>
                 </div>
-            )}
+            </WrapperWithLoader>
         </div>
     );
 };

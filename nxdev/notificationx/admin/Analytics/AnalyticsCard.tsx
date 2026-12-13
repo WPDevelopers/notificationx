@@ -1,23 +1,19 @@
 import React from 'react'
 import { NavLink } from 'react-router-dom'
 
-const AnalyticsCard = ({ type, url, icon, title, count, is_pro }) => {
+/**
+ * A counter card (views, clicks or CTR) that opens the Analytics page on that
+ * comparison. Free and Pro alike (issue #242, G-7.1).
+ */
+const AnalyticsCard = ({ type, url, icon, title, count }) => {
 
     return (
         <div>
-            <div className={`nx-analytics-counter ${ !is_pro ? 'disabled' : '' }`}>
+            <div className="nx-analytics-counter">
                 <NavLink 
-                    to={ is_pro ? {
-                            pathname: '/admin.php',
-                            search: "?page=nx-analytics&comparison=" + type,
-                        } : {
-                            pathname: '/#',
-                        }
-                    }
-                    onClick={(e) => {
-                        if (!is_pro) {
-                            e.preventDefault();
-                        }
+                    to={{
+                        pathname: '/admin.php',
+                        search: "?page=nx-analytics&comparison=" + type,
                     }}
                 >
                     <>
