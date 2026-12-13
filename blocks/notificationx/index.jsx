@@ -7,6 +7,8 @@ import Edit from "./components/edit";
 
 const settings = {
   title: "Inline Notification",
+  // Older block editors refuse a block without a category (#198).
+  category: "widgets",
   // namespace: "notificationx",
   apiVersion: 2,
   attributes,
@@ -58,6 +60,7 @@ registerBlockType("notificationx-pro/notificationx", settings);
 
 registerBlockType("notificationx-pro/notificationx-render", {
   title: "NotificationX render",
+  category: "widgets",
   namespace: "notificationx",
   parent: ["notificationx-pro/notificationx"],
   apiVersion: 2,

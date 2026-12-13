@@ -111,6 +111,8 @@ class Blocks {
         ]);
         register_block_type( 'notificationx-pro/notificationx',
             [
+                // Older block editors refuse a block without a category (#198).
+                'category'        => 'widgets',
                 'editor_script'   => 'notificationx-block-editor',
                 'editor_style'    => 'notificationx-block-editor',
                 // 'style'           => 'notificationx-block',
@@ -131,6 +133,7 @@ class Blocks {
         );
         register_block_type( 'notificationx-pro/notificationx-render',
             [
+                'category'        => 'widgets',
                 'render_callback' => [ $this, 'gutenberg_examples_dynamic_render_callback' ],
                 'attributes'      => array(
                     'nx_id'   => array(
