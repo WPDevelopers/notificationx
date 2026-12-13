@@ -301,7 +301,7 @@ class Admin {
             'html' => '<p>'. __( 'We hope you\'re enjoying NotificationX! If you have a minute, could you leave an honest review on WordPress.org? It helps other users decide and helps us improve.', 'notificationx' ) .'</p>',
             'links' => [
                 'later' => array(
-                    'link' => 'https://wpdeveloper.com/review-notificationx',
+                    'link' => 'https://wordpress.org/support/plugin/notificationx/reviews/#new-post',
                     'target' => '_blank',
                     'label' => __( 'Write a review', 'notificationx' ),
                     'icon_class' => 'dashicons dashicons-external',

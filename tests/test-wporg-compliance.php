@@ -233,6 +233,8 @@ class Test_WPOrg_Compliance extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( '5-star', $source );
 		$this->assertStringContainsString( 'leave an honest review on WordPress.org', $source );
 		$this->assertStringNotContainsString( 'you deserve it', $source );
+		// The same WordPress.org review page as the "Rate NotificationX" box.
+		$this->assertStringContainsString( "'link' => 'https://wordpress.org/support/plugin/notificationx/reviews/#new-post'", $source );
 	}
 
 	public function test_bundled_font_files_exist() {
