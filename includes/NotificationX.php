@@ -76,8 +76,9 @@ class NotificationX {
             'store'       => 'options',
         ]);
 
-        $args = Settings::get_instance()->get_role_map();
-        new WPDRoleManagement($args);
+        // The capability runtime uses a fixed map; the role settings are
+        // NotificationX Pro's (#242, G-6).
+        new WPDRoleManagement(WPDRoleManagement::fixed_cap_map());
 
         Upgrader::get_instance();
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reviewed for the NotificationX codebase: acceptable in this context.

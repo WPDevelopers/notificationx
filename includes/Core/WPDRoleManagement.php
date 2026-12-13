@@ -32,6 +32,40 @@ class WPDRoleManagement {
     public $cap_roles = [];
 
     /**
+     * The capability map free runs with (#242, G-6): the four NotificationX
+     * capabilities, each held by administrators, and the dependency map (each
+     * edit / analytics capability also grants read_notificationx). No setting
+     * changes it. allow_admin() and map_meta_cap() use only the capability
+     * names and the dependency map, never the role lists.
+     *
+     * Which other roles hold the capabilities is stored in the WordPress roles
+     * themselves; choosing them (Settings → Advanced → Role Management) is a
+     * NotificationX Pro feature.
+     *
+     * @return array
+     */
+    public static function fixed_cap_map() {
+        return [
+            'read_notificationx'           => [
+                'roles' => [ 'administrator' ],
+                'map'   => [],
+            ],
+            'edit_notificationx'           => [
+                'roles' => [ 'administrator' ],
+                'map'   => [ 'read_notificationx' ],
+            ],
+            'edit_notificationx_settings'  => [
+                'roles' => [ 'administrator' ],
+                'map'   => [ 'read_notificationx' ],
+            ],
+            'read_notificationx_analytics' => [
+                'roles' => [ 'administrator' ],
+                'map'   => [ 'read_notificationx' ],
+            ],
+        ];
+    }
+
+    /**
      * Initial Invoked
      */
     public function __construct($cap_roles){
