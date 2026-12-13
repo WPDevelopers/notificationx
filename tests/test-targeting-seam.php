@@ -71,4 +71,29 @@ class Test_Targeting_Seam extends WP_UnitTestCase {
 		$this->assertNotEmpty( $found );
 		$this->assertSame( array(), $this->requests, 'The country list is local.' );
 	}
+
+	/**
+	 * D5: a Pro that does not answer `targeting` (an older Pro) gets no
+	 * Targeting section; a Pro that answers gets it.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_with_pro_the_section_follows_its_answer() {
+		if ( ! class_exists( '\NotificationXPro\NotificationX' ) ) {
+			eval( 'namespace NotificationXPro; class NotificationX {}' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test double for the Pro main class.
+		}
+
+		$this->assertArrayNotHasKey( 'targeting', Targeting::get_instance()->add_targeting_fields( array() ), 'Older Pro: no section.' );
+
+		add_filter(
+			'nx_pro_supports',
+			function ( $supported, $feature ) {
+				return 'targeting' === $feature ? true : $supported;
+			},
+			10,
+			2
+		);
+		$this->assertArrayHasKey( 'targeting', Targeting::get_instance()->add_targeting_fields( array() ), 'Pro that applies it: section shown.' );
+	}
 }

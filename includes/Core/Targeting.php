@@ -63,6 +63,15 @@ class Targeting {
             return $fields;
         }
 
+        // Decision D5 (#242, G-2), kept in its own commit so it can change:
+        // with a Pro that does not apply targeting (an older Pro: it does not
+        // answer `targeting` on nx_pro_supports), the section is not shown,
+        // because nothing would apply it; such a notification shows to
+        // everyone. Saved values are kept and apply again once Pro is updated.
+        if (\NotificationX\NotificationX::is_pro() && !\NotificationX\Admin\Admin::pro_supports('targeting')) {
+            return $fields;
+        }
+
         $wp_roles = $this->get_roles();
 
         // Show the Targeting section for every notification type. The two
