@@ -342,6 +342,11 @@
                     }
                 }
                 .review-submitted-box {
+                    // The heading takes focus when a step changes (keyboard
+                    // users keep their place); no ring after a mouse click.
+                    h5:focus:not(:focus-visible) {
+                        outline: none;
+                    }
                     h5 {
                         font-size: 18px;
                         font-weight: 600;
