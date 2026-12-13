@@ -52,4 +52,29 @@ class Test_Bar_Schedule_Fields extends WP_UnitTestCase {
 			$this->assertTrue( ! empty( $field['is_pro'] ), $field['name'] . ' is locked' );
 		}
 	}
+
+	/**
+	 * D5: a Pro that does not answer `bar_schedule` (an older Pro) gets no
+	 * Schedule fields; a Pro that answers gets them.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_with_pro_the_fields_follow_its_answer() {
+		if ( ! class_exists( '\NotificationXPro\NotificationX' ) ) {
+			eval( 'namespace NotificationXPro; class NotificationX {}' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test double for the Pro main class.
+		}
+
+		$this->assertNull( $this->schedule_section(), 'Older Pro: no Schedule fields.' );
+
+		add_filter(
+			'nx_pro_supports',
+			function ( $supported, $feature ) {
+				return 'bar_schedule' === $feature ? true : $supported;
+			},
+			10,
+			2
+		);
+		$this->assertNotNull( $this->schedule_section(), 'Pro that checks the schedule: fields shown.' );
+	}
 }

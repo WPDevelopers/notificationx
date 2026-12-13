@@ -1454,6 +1454,14 @@ class PressBar extends Extension {
             ]),
         );
 
+        // Decision D5 (#242, G-5.4): with a Pro that does not check the
+        // schedule (an older Pro, it does not answer `bar_schedule`), hide the
+        // fields: nothing would apply them, so the bar shows at all times.
+        // Saved values are kept and apply again once Pro is updated.
+        if ( NotificationX::is_pro() && ! \NotificationX\Admin\Admin::pro_supports( 'bar_schedule' ) ) {
+            unset( $_fields['schedule'] );
+        }
+
         return $fields;
     }
 
