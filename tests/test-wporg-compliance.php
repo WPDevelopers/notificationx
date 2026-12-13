@@ -134,7 +134,11 @@ class Test_WPOrg_Compliance extends WP_UnitTestCase {
 		return null;
 	}
 
-	public function test_visitor_country_lookup_uses_https() {
+	/**
+	 * The country lookup is NotificationX Pro's with the targeting it serves
+	 * (#242, G-2; Pro tests it over HTTPS). Free makes no request.
+	 */
+	public function test_free_makes_no_country_lookup() {
 		$requested = [];
 		add_filter(
 			'pre_http_request',
@@ -150,15 +154,20 @@ class Test_WPOrg_Compliance extends WP_UnitTestCase {
 			10,
 			3
 		);
-		$_SERVER['REMOTE_ADDR'] = '203.0.113.9';
-		delete_transient( 'nx_geo_' . md5( '203.0.113.9' ) );
+		$_SERVER['REMOTE_ADDR']       = '203.0.113.9';
+		$_SERVER['HTTP_CF_IPCOUNTRY'] = 'DE';
 
 		$country = Helper::nx_get_visitor_country_code();
+		add_filter( 'nx_visitor_country_code', function () {
+			return 'FR';
+		} );
+		$filtered = Helper::nx_get_visitor_country_code();
 
-		unset( $_SERVER['REMOTE_ADDR'] );
-		delete_transient( 'nx_geo_' . md5( '203.0.113.9' ) );
-		$this->assertSame( [ 'https://api.country.is/203.0.113.9' ], $requested );
-		$this->assertSame( 'DE', $country );
+		unset( $_SERVER['REMOTE_ADDR'], $_SERVER['HTTP_CF_IPCOUNTRY'] );
+		$this->assertSame( [], $requested );
+		$this->assertSame( '', $country, 'Unknown without Pro.' );
+		$this->assertSame( 'FR', $filtered, "A site's own filter still answers." );
+		$this->assertStringNotContainsString( 'api.country.is', file_get_contents( NOTIFICATIONX_PATH . 'includes/Core/Helper.php' ) );
 	}
 
 	public function test_no_plain_http_geolocation_in_free() {

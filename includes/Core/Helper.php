@@ -1094,107 +1094,19 @@ class Helper {
         }
     }
 
+    /**
+     * The visitor's country code. The lookup (CDN headers, a cached request to
+     * api.country.is) is NotificationX Pro's, with the country targeting it
+     * serves (#242, G-2): see Pro's Targeting::visitor_country_code(). Free
+     * makes no request; it returns what a site's own `nx_visitor_country_code`
+     * filter gives, else '' (unknown). Kept so other callers don't break.
+     *
+     * @return string
+     */
     public static function nx_get_visitor_country_code() {
-        // Country targeting now applies to ALL notification types, so a single page
-        // load can evaluate several country-targeted notifications. Resolve the
-        // visitor's country once per request and reuse it. We key the memo on the IP
-        // and read it with array_key_exists (not isset) so an empty/failed result is
-        // remembered too and never re-triggers the header/API lookups below within the
-        // same request. An unknown country is always represented as an empty string.
-        static $memo = [];
-
-        $ip = '';
-        if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-            $ip = sanitize_text_field(wp_unslash($_SERVER['HTTP_CLIENT_IP']));
-        } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-            $ip = explode(',', sanitize_text_field(wp_unslash($_SERVER['HTTP_X_FORWARDED_FOR'])))[0];
-        } else {
-            $ip = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
-        }
-        $ip = trim($ip);
-
-        // No usable IP (CLI/cron) or localhost: return an empty code. Callers treat an
-        // unknown country as "don't filter" (fail-open), so country-targeted
-        // notifications still show during local testing instead of silently
-        // disappearing. Bailing here also avoids requesting
-        // https://api.country.is/ with an empty IP, which would resolve to the
-        // SERVER's country and cache nothing.
-        if ($ip === '' || $ip === '127.0.0.1' || $ip === '::1') {
-            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
-            return apply_filters('nx_visitor_country_code', '', $ip);
-        }
-
-        if (array_key_exists($ip, $memo)) {
-            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
-            return apply_filters('nx_visitor_country_code', $memo[$ip], $ip);
-        }
-
-        // Let a host/CDN or custom resolver short-circuit the external lookup entirely.
-        // e.g. Cloudflare sends CF-IPCountry; many hosts expose GEOIP_COUNTRY_CODE.
-        $header_country = '';
-        foreach (['HTTP_CF_IPCOUNTRY', 'GEOIP_COUNTRY_CODE', 'HTTP_X_COUNTRY_CODE'] as $h) {
-            if (!empty($_SERVER[$h])) {
-                $header_country = strtoupper(sanitize_text_field(wp_unslash($_SERVER[$h])));
-                break;
-            }
-        }
-        // 'XX'/'T1' are Cloudflare's "unknown"/Tor placeholders — ignore them.
-        if ($header_country !== '' && !in_array($header_country, ['XX', 'T1'], true)) {
-            $memo[$ip] = $header_country;
-            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
-            return apply_filters('nx_visitor_country_code', $header_country, $ip);
-        }
-
-        // Per-IP cache so we don't hit the external API on every page load. A
-        // transient is used deliberately: WordPress serves transients from a
-        // persistent object cache (Redis/Memcached) when one is available — so those
-        // sites add zero wp_options rows — and transparently falls back to the options
-        // table otherwise, so the country stays cached across requests on plain sites
-        // too (which keeps us under the API's rate limit). A cached empty
-        // string is a remembered "lookup failed" marker, distinct from a miss (false).
-        $cache_key = 'nx_geo_' . md5($ip);
-        $cached    = get_transient($cache_key);
-        if (false !== $cached) {
-            $memo[$ip] = $cached;
-            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
-            return apply_filters('nx_visitor_country_code', $cached, $ip);
-        }
-
-        $country      = '';
-        // country.is over HTTPS (free, no key, no request logs). Before 3.3.5 this
-        // was ip-api.com over plain HTTP: its free tier has no HTTPS (issue #184).
-        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
-        $api_endpoint = apply_filters('nx_visitor_country_api', 'https://api.country.is/' . rawurlencode($ip), $ip);
-        $response     = wp_remote_get($api_endpoint, ['timeout' => 3]);
-
-        if (!is_wp_error($response) && (int) wp_remote_retrieve_response_code($response) === 200) {
-            $data = json_decode(wp_remote_retrieve_body($response), true);
-            // `country` is country.is; `countryCode` keeps an ip-api.com URL set
-            // through the nx_visitor_country_api filter working.
-            foreach (['country', 'countryCode'] as $field) {
-                if (isset($data[$field]) && is_string($data[$field]) && preg_match('/^[A-Za-z]{2}$/', $data[$field])) {
-                    $country = strtoupper($data[$field]);
-                    break;
-                }
-            }
-        }
-
-        // Cache successes for the full TTL; negative-cache failures for a short window
-        // so a rate-limit/timeout (keyed by the SERVER IP, shared across all
-        // visitors) doesn't re-hit the API on every
-        // subsequent page load while it recovers.
-        $ttl = '' !== $country
-            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
-            ? (int) apply_filters('nx_visitor_country_cache_ttl', 12 * HOUR_IN_SECONDS)
-            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
-            : (int) apply_filters('nx_visitor_country_failed_cache_ttl', 5 * MINUTE_IN_SECONDS);
-        if ($ttl > 0) {
-            set_transient($cache_key, $country, $ttl);
-        }
-
-        $memo[$ip] = $country;
-        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
-        return apply_filters('nx_visitor_country_code', $country, $ip);
+        $ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- nx_ is this plugin's hook prefix.
+        return (string) apply_filters( 'nx_visitor_country_code', '', $ip );
     }
 
     public static function nx_get_all_country($search = '') {
