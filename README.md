@@ -4,7 +4,7 @@
 **Tags:** sales notification, fomo, social proof, woocommerce notification, notification bar, woocommerce sales, sales popup, popups, boost sales, email subscription, recent sales popup, woo popups, woocommerce review, wordpress marketing, marketing, increase engagement, woocommerce, envato, freemius, givewp, learndash
 **Requires at least:** 5.0
 **Tested up to:** 5.8
-**Requires PHP:** 5.6
+**Requires PHP:** 7.3
 **Stable tag:** 2.0.1
 **License:** GPLv3
 **License URI:** https://opensource.org/licenses/GPL-3.0
