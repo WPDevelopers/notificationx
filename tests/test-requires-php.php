@@ -15,13 +15,15 @@ class Test_Requires_Php extends WP_UnitTestCase {
 	/**
 	 * Syntax checked by the scan, with the PHP version that introduced it.
 	 * Only syntax newer than the version the plugin declares can break it.
-	 * The list covers the syntax added in PHP 7.4, 8.0 and 8.1.
+	 * The list covers the PHP 7.4, 8.0 and 8.1 syntax a plugin is likely to
+	 * use; it is not every change in those versions.
 	 */
 	const SYNTAX = array(
 		'arrow function'                              => '7.4',
 		'??= operator'                                => '7.4',
 		'typed property'                              => '7.4',
 		'numeric literal separator'                   => '7.4',
+		'array spread'                                => '7.4',
 		'?-> operator'                                => '8.0',
 		'match expression'                            => '8.0',
 		'named argument'                              => '8.0',
@@ -38,7 +40,9 @@ class Test_Requires_Php extends WP_UnitTestCase {
 		'readonly'                                    => '8.1',
 		'never type'                                  => '8.1',
 		'intersection type'                           => '8.1',
-		'new in a parameter default'                  => '8.1',
+		'new in an initializer'                       => '8.1',
+		'final class constant'                        => '8.1',
+		'explicit octal number'                       => '8.1',
 		'first-class callable'                        => '8.1',
 	);
 
@@ -237,7 +241,7 @@ class Test_Requires_Php extends WP_UnitTestCase {
 				$this->check_type( $start, $var - 1 );
 				for ( $m = $var; $m < $k; $m++ ) {
 					if ( $this->is( $m, T_NEW ) ) {
-						$this->add( 'new in a parameter default', $m );
+						$this->add( 'new in an initializer', $m );
 					}
 				}
 			}
@@ -261,7 +265,7 @@ class Test_Requires_Php extends WP_UnitTestCase {
 		if ( $this->is_amp( $j ) ) {
 			$j = $this->next( $j + 1 );
 		}
-		if ( ! $this->is( $j, '(' ) && $this->is( $j, T_STRING ) ) {
+		if ( ! $this->is( $j, '(' ) && preg_match( '/^[A-Za-z_][A-Za-z0-9_]*$/', (string) $this->text( $j ) ) ) {
 			$j = $this->next( $j + 1 );
 		}
 		if ( ! $this->is( $j, '(' ) ) {
@@ -286,7 +290,25 @@ class Test_Requires_Php extends WP_UnitTestCase {
 
 	/** A property declaration starting at the modifier $i. */
 	protected function check_property( $i ) {
-		if ( $this->is( $this->prev( $i - 1 ), array( '(', ',' ) ) ) {
+		$p = $this->prev( $i - 1 );
+		if ( $this->is( $p, ']' ) ) {
+			// Skip attributes in front of it: "#[A] public $a".
+			$depth = 0;
+			for ( $o = $p; $o >= 0; $o-- ) {
+				if ( $this->is( $o, ']' ) ) {
+					$depth++;
+				} elseif ( $this->is( $o, array( '[', self::token( 'T_ATTRIBUTE' ) ) ) ) {
+					$depth--;
+				}
+				if ( 0 === $depth ) {
+					break;
+				}
+			}
+			if ( $this->is( $o, self::token( 'T_ATTRIBUTE' ) ) ) {
+				$p = $this->prev( $o - 1 );
+			}
+		}
+		if ( $this->is( $p, array( '(', ',' ) ) ) {
 			return; // A parameter (promotion), checked with the parameter list.
 		}
 		$j = $this->next( $i + 1 );
@@ -307,6 +329,65 @@ class Test_Requires_Php extends WP_UnitTestCase {
 		}
 	}
 
+	/** Is the ":" at $i the second half of a ternary ("a ? b : c")? */
+	protected function ternary_colon( $i ) {
+		$depth = 0;
+		for ( $j = $i - 1; $j >= 0; $j-- ) {
+			if ( $this->is( $j, array( ')', ']', '}' ) ) ) {
+				$depth++;
+			} elseif ( $this->is( $j, array( '(', '[', '{', T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES ) ) ) {
+				if ( 0 === $depth ) {
+					return false;
+				}
+				$depth--;
+			} elseif ( 0 === $depth && $this->is( $j, array( ';', T_CASE, T_DEFAULT ) ) ) {
+				return false;
+			} elseif ( 0 === $depth && $this->is( $j, '?' ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Is the "..." at $i inside an array literal ([ ... ] or array( ... ))? */
+	protected function in_array_literal( $i ) {
+		$depth = 0;
+		for ( $j = $i - 1; $j >= 0; $j-- ) {
+			if ( $this->is( $j, array( ')', ']', '}' ) ) ) {
+				$depth++;
+			} elseif ( $this->is( $j, array( '(', '[', '{', T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES ) ) ) {
+				if ( $depth > 0 ) {
+					$depth--;
+					continue;
+				}
+				if ( $this->is( $j, '[' ) ) {
+					return true;
+				}
+				return $this->is( $j, '(' ) && $this->is( $this->prev( $j - 1 ), T_ARRAY );
+			}
+		}
+		return false;
+	}
+
+	/** "const A = ...;" or "static $a = ...;": new in the value needs 8.1. */
+	protected function check_initializer( $i ) {
+		$depth = 0;
+		for ( $j = $i + 1; $j < $this->n; $j++ ) {
+			if ( $this->is( $j, array( '(', '[', '{' ) ) ) {
+				$depth++;
+			} elseif ( $this->is( $j, array( ')', ']', '}' ) ) ) {
+				if ( 0 === $depth ) {
+					return;
+				}
+				$depth--;
+			} elseif ( 0 === $depth && $this->is( $j, ';' ) ) {
+				return;
+			} elseif ( $this->is( $j, T_NEW ) ) {
+				$this->add( 'new in an initializer', $j );
+			}
+		}
+	}
+
 	/**
 	 * Syntax in one file that needs a PHP newer than the given version.
 	 *
@@ -318,10 +399,16 @@ class Test_Requires_Php extends WP_UnitTestCase {
 	 * @return string[] "feature (needs X) on line N".
 	 */
 	protected function newer_syntax( $code, $version ) {
-		$this->t        = token_get_all( $code );
-		$this->n        = count( $this->t );
 		$this->found    = array();
 		$this->declared = $version;
+		try {
+			// TOKEN_PARSE: keywords used as names (A::MATCH, a method named
+			// list()) come back as plain names, not as the keyword.
+			$this->t = token_get_all( $code, TOKEN_PARSE );
+		} catch ( \ParseError $e ) {
+			return array( 'not valid PHP on this PHP version: ' . $e->getMessage() . ' on line ' . $e->getLine() );
+		}
+		$this->n = count( $this->t );
 
 		for ( $i = 0; $i < $this->n; $i++ ) {
 			$id = $this->id( $i );
@@ -356,22 +443,32 @@ class Test_Requires_Php extends WP_UnitTestCase {
 					$this->add( 'readonly', $i );
 				}
 				$this->check_property( $i );
-			} elseif ( ( T_LNUMBER === $id || T_DNUMBER === $id ) && false !== strpos( $text, '_' ) ) {
-				$this->add( 'numeric literal separator', $i );
+			} elseif ( T_LNUMBER === $id || T_DNUMBER === $id ) {
+				if ( false !== strpos( $text, '_' ) ) {
+					$this->add( 'numeric literal separator', $i );
+				}
+				if ( preg_match( '/^0[oO]/', $text ) ) {
+					$this->add( 'explicit octal number', $i );
+				}
 			} elseif ( self::token( 'T_ATTRIBUTE' ) === $id ) {
 				// Before 8.0 "#" starts a comment to the end of the line.
 				$end = $this->closing( $i );
 				if ( $this->line( $end ) !== $this->line( $i ) ) {
 					$this->add( 'attribute over several lines', $i );
 				} else {
-					$after = $this->next( $end + 1 );
-					if ( $after < $this->n && $this->line( $after ) === $this->line( $end ) ) {
+					// Anything after it on the same line except a line comment.
+					$after = $end + 1;
+					if ( $this->is( $after, T_WHITESPACE ) && false === strpos( $this->text( $after ), "\n" ) ) {
+						$after++;
+					}
+					$rest = (string) $this->text( $after );
+					if ( $after < $this->n && ! $this->is( $after, T_WHITESPACE ) && ! preg_match( '~^(//|#(?!\[))~', $rest ) ) {
 						$this->add( 'attribute followed by code on its line', $i );
 					}
 				}
 			} elseif ( T_THROW === $id ) {
 				$p = $this->prev( $i - 1 );
-				if ( $p >= 0 && ! $this->is( $p, array( ';', '{', '}', ')', ':', T_ELSE, T_DO, T_OPEN_TAG ) ) ) {
+				if ( $p >= 0 && ( ! $this->is( $p, array( ';', '{', '}', ')', ':', T_ELSE, T_DO, T_OPEN_TAG ) ) || ( $this->is( $p, ':' ) && $this->ternary_colon( $p ) ) ) ) {
 					$this->add( 'throw expression', $i );
 				}
 			} elseif ( T_CATCH === $id ) {
@@ -384,12 +481,33 @@ class Test_Requires_Php extends WP_UnitTestCase {
 				if ( ! $var ) {
 					$this->add( 'catch without a variable', $i );
 				}
-			} elseif ( T_CLASS === $id && $this->is( $this->prev( $i - 1 ), T_DOUBLE_COLON ) ) {
-				if ( $this->is( $this->prev( $this->prev( $i - 1 ) - 1 ), array( T_VARIABLE, ')', ']' ) ) ) {
+			} elseif ( ( T_CLASS === $id || ( T_STRING === $id && 'class' === strtolower( $text ) ) ) && $this->is( $this->prev( $i - 1 ), T_DOUBLE_COLON ) ) {
+				$before = $this->prev( $this->prev( $i - 1 ) - 1 );
+				$on_obj = $this->is( $before, array( T_VARIABLE, ')', ']' ) )
+					|| ( $this->is( $before, T_STRING ) && $this->is( $this->prev( $before - 1 ), array( T_OBJECT_OPERATOR, self::token( 'T_NULLSAFE_OBJECT_OPERATOR' ) ) ) );
+				if ( $on_obj ) {
 					$this->add( '::class on an object', $i );
 				}
 			} elseif ( in_array( $id, array( T_PUBLIC, T_PROTECTED, T_PRIVATE, T_VAR ), true ) ) {
 				$this->check_property( $i );
+			} elseif ( T_STATIC === $id ) {
+				if ( $this->is( $this->next( $i + 1 ), T_VARIABLE ) ) {
+					$this->check_initializer( $i ); // static $a = ...;
+				} else {
+					$this->check_property( $i ); // static int $a;
+				}
+			} elseif ( T_CONST === $id ) {
+				$this->check_initializer( $i );
+			} elseif ( T_FINAL === $id ) {
+				$j = $this->next( $i + 1 );
+				while ( $this->is( $j, array( T_PUBLIC, T_PROTECTED, T_PRIVATE ) ) ) {
+					$j = $this->next( $j + 1 );
+				}
+				if ( $this->is( $j, T_CONST ) ) {
+					$this->add( 'final class constant', $i );
+				}
+			} elseif ( T_ELLIPSIS === $id && $this->in_array_literal( $i ) ) {
+				$this->add( 'array spread', $i );
 			}
 
 			// name: value right after "(" or "," is a named argument (any
@@ -446,25 +564,28 @@ class Test_Requires_Php extends WP_UnitTestCase {
 		$samples = array(
 			'arrow function'                            => array( '<?php $f = fn() => 1;' ),
 			'??= operator'                              => array( '<?php $a ??= 1;' ),
-			'typed property'                            => array( '<?php class A { private int $a; }', '<?php class A { public \Foo\Bar $b; }', '<?php class A { public static ?Foo $c; }' ),
+			'typed property'                            => array( '<?php class A { private int $a; }', '<?php class A { public \Foo\Bar $b; }', '<?php class A { public static ?Foo $c; }', '<?php class A { static int $d; }' ),
 			'numeric literal separator'                 => array( '<?php $a = 1_000;' ),
+			'array spread'                              => array( '<?php $a = [ 1, ...$b ];', '<?php $a = array( ...$b );' ),
 			'?-> operator'                              => array( '<?php $a?->b;' ),
 			'match expression'                          => array( '<?php echo match ( $a ) { 1 => 2 };' ),
 			'named argument'                            => array( '<?php foo( name: 1 );', '<?php foo( 1, array: $x );', '<?php foo( default: 1 );' ),
-			'union type'                                => array( '<?php function f( int|string $a ) {}', '<?php class A { public int|string $a; }', '<?php $f = fn( int|string $a ) => 1;', '<?php function f(): int|false {}' ),
+			'union type'                                => array( '<?php function f( int|string $a ) {}', '<?php class A { public function list( int|string $a ) {} }', '<?php class A { public int|string $a; }', '<?php $f = fn( int|string $a ) => 1;', '<?php function f(): int|false {}' ),
 			'mixed or static type'                      => array( '<?php function f(): static {}', '<?php function f( mixed $a ) {}', '<?php $f = function () use ( $a ): mixed {};' ),
 			'constructor promotion'                     => array( '<?php class A { function __construct( private $a ) {} }' ),
 			'trailing comma in a parameter or use list' => array( '<?php function f( $a, ) {}', '<?php $f = function () use ( $a, ) {};' ),
 			'attribute over several lines'              => array( "<?php #[A(\n1)]\nfunction f() {}", "<?php #[A(\n)]\nfunction f() {}" ),
-			'attribute followed by code on its line'    => array( '<?php #[A] function f() {}' ),
-			'throw expression'                          => array( '<?php $a = $b ?? throw new E();', '<?php $f = fn() => throw new E();' ),
+			'attribute followed by code on its line'    => array( '<?php #[A] function f() {}', "<?php #[A] /* x\n y */ function f() {}" ),
+			'throw expression'                          => array( '<?php $a = $b ?? throw new E();', '<?php $f = fn() => throw new E();', '<?php $a = $b ? $c : throw new E();' ),
 			'catch without a variable'                  => array( '<?php try {} catch ( E ) {}' ),
-			'::class on an object'                      => array( '<?php echo $a::class;' ),
+			'::class on an object'                      => array( '<?php echo $a::class;', '<?php echo $this->a::class;' ),
 			'enum'                                      => array( '<?php enum E {}' ),
 			'readonly'                                  => array( '<?php class A { public readonly int $a; }' ),
 			'never type'                                => array( '<?php function f(): never {}' ),
 			'intersection type'                         => array( '<?php function f( A&B $a ) {}', '<?php class A { private B&C $d; }' ),
-			'new in a parameter default'                => array( '<?php function f( $a = new A() ) {}' ),
+			'new in an initializer'                     => array( '<?php function f( $a = new A() ) {}', '<?php function f() { static $a = new A(); }', '<?php const A = new B();' ),
+			'final class constant'                      => array( '<?php class A { final public const X = 1; }' ),
+			'explicit octal number'                     => array( '<?php $a = 0o17;' ),
 			'first-class callable'                      => array( '<?php $f = strlen(...);' ),
 		);
 		$this->assertSame( array_keys( self::SYNTAX ), array_keys( $samples ), 'Every feature has a sample.' );
@@ -483,11 +604,17 @@ class Test_Requires_Php extends WP_UnitTestCase {
 			'<?php use function Foo\bar; bar( A | B, $c, ); Foo::function( $a, );',
 			'<?php $a = new static(); static::b(); $c = static function () use ( $d ) { return $d; }; echo static::class, A::class;',
 			"<?php #[\\ReturnTypeWillChange]\nfunction f() {}\nlabel: goto label;",
+			"<?php #[A] // note\nfunction f() {}\n#[B]\nfunction g() {}",
 			'<?php if ( $a ): echo 1; elseif ( $b ): echo 2; else: echo 3; endif; foo( $a ? B : C, $d ?: E );',
 			"<?php \$a = <<<EOT\nx: y\nEOT;\n",
 			'<?php trait T { function a() {} } class A { use T { a as protected; } }',
 			'<?php if ( $a ) throw new E(); else throw new F(); try {} catch ( E | F $g ) { throw $g; }',
 			'<?php declare( ticks = 1 ); function &g( array &$a, callable $b, self $c = null ) { return $a; }',
+			'<?php class A { const MATCH = 1; const READONLY = 2; const FN = 3; public function match( $r ) { return self::MATCH + self::READONLY; } public function list() {} }',
+			'<?php A::throw( $e ); P::catch( function () { return 1; } ); echo A::MATCH;',
+			'<?php function f( ...$a ) { return g( ...$a ); } $b = $c[ $d ] ?? 1; list( $e, $f ) = array( 1, 2 ); [ $g, $h ] = [ 3, 4 ];',
+			'<?php class A { static $a = 1; const B = 017; final public function c() { static $d = array(); } }',
+			'<?php switch ( $a ) { case 1: throw new E(); default: throw new F(); } $b = $c ? $d : $e;',
 		);
 		foreach ( $fine as $code ) {
 			$this->assertSame( array(), $this->newer_syntax( $code, '7.3' ), $code );
