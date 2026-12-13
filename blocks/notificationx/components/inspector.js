@@ -5,6 +5,7 @@ import { __ } from "@wordpress/i18n";
 import { useState, useEffect } from "@wordpress/element";
 import { InspectorControls, PanelColorSettings } from "@wordpress/block-editor";
 import apiFetch from "@wordpress/api-fetch";
+import { fetchSourceData } from "./getData";
 import { applyFilters } from '@wordpress/hooks';
 import Select from 'react-select/async';
 
@@ -100,20 +101,20 @@ export default function Inspector(props) {
     // set current notification type
     set_nx_type( nx_ids ? nx_ids.filter( (item) => item.value == nx_id )[0]?.type : null );
     set_nx_source( nx_ids ? nx_ids.filter( (item) => item.value == nx_id )[0]?.source : null );
-    if ( nx_source !== null ) {
-      const data = {
-        "search_empty" : true,
-        "type": "inline",
-        "source": nx_source,
-        "field": "product_list"
-      };
-      apiFetch({ path: "notificationx/v1/get-data", method: "POST", data: data }).then((res) => {
+    const data = {
+      "search_empty" : true,
+      "type": "inline",
+      "field": "product_list"
+    };
+    // No request until a notification (and so a source) is picked.
+    fetchSourceData( nx_source, data ).then((res) => {
+      if ( Array.isArray( res ) ) {
         set_nx_products([
           { label: __("Select", "notificationx"), value: "" },
           ...res,
         ]);
-      });
-    }
+      }
+    });
   },[nx_ids,nx_id,nx_source]);
 
   useEffect(() => {
@@ -134,6 +135,8 @@ export default function Inspector(props) {
         ...ids,
       ]);
 
+    }).catch(() => {
+      set_nx_ids([{ label: __("Select", "notificationx"), value: "" }]);
     });
 
   }, []);
@@ -145,11 +148,10 @@ export default function Inspector(props) {
           "search_empty": true,
           "inputValue"  : inputValue,
           "type"        : "inline",
-          "source"      : nx_source,
           "field"       : "product_list"
         };
-        apiFetch({ path: "notificationx/v1/get-data", method: "POST", data: data }).then((res) => {
-          callback(res);
+        fetchSourceData( nx_source, data ).then((res) => {
+          callback( Array.isArray( res ) ? res : [] );
         });
       }
     }, 1000);
