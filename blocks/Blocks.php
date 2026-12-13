@@ -133,6 +133,7 @@ class Blocks {
         );
         register_block_type( 'notificationx-pro/notificationx-render',
             [
+                // Same reason as above (#198).
                 'category'        => 'widgets',
                 'render_callback' => [ $this, 'gutenberg_examples_dynamic_render_callback' ],
                 'attributes'      => array(
