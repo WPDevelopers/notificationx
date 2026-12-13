@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T09:52:33+00:00\n"
+"POT-Creation-Date: 2026-12-13T10:29:12+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: notificationx\n"
@@ -262,7 +262,7 @@ msgid "I need help"
 msgstr ""
 
 #: includes/Admin/Admin.php:350
-#: includes/Core/Helper.php:1439
+#: includes/Core/Helper.php:1447
 msgid "Never show again"
 msgstr ""
 
@@ -1144,783 +1144,783 @@ msgstr ""
 msgid "Manages the cookies on the site, ensuring user consent for GDPR compliance."
 msgstr ""
 
-#: includes/Core/Helper.php:1114
+#: includes/Core/Helper.php:1122
 msgid "All Countries"
 msgstr ""
 
-#: includes/Core/Helper.php:1115
+#: includes/Core/Helper.php:1123
 msgid "Afghanistan"
 msgstr ""
 
-#: includes/Core/Helper.php:1116
+#: includes/Core/Helper.php:1124
 msgid "Albania"
 msgstr ""
 
-#: includes/Core/Helper.php:1117
+#: includes/Core/Helper.php:1125
 msgid "Algeria"
 msgstr ""
 
-#: includes/Core/Helper.php:1118
+#: includes/Core/Helper.php:1126
 msgid "American Samoa"
 msgstr ""
 
-#: includes/Core/Helper.php:1119
+#: includes/Core/Helper.php:1127
 msgid "Andorra"
 msgstr ""
 
-#: includes/Core/Helper.php:1120
+#: includes/Core/Helper.php:1128
 msgid "Angola"
 msgstr ""
 
-#: includes/Core/Helper.php:1121
+#: includes/Core/Helper.php:1129
 msgid "Anguilla"
 msgstr ""
 
-#: includes/Core/Helper.php:1122
+#: includes/Core/Helper.php:1130
 msgid "Antarctica"
 msgstr ""
 
-#: includes/Core/Helper.php:1123
+#: includes/Core/Helper.php:1131
 msgid "Antigua and Barbuda"
 msgstr ""
 
-#: includes/Core/Helper.php:1124
+#: includes/Core/Helper.php:1132
 msgid "Argentina"
 msgstr ""
 
-#: includes/Core/Helper.php:1125
+#: includes/Core/Helper.php:1133
 msgid "Armenia"
 msgstr ""
 
-#: includes/Core/Helper.php:1126
+#: includes/Core/Helper.php:1134
 msgid "Aruba"
 msgstr ""
 
-#: includes/Core/Helper.php:1127
+#: includes/Core/Helper.php:1135
 msgid "Australia"
 msgstr ""
 
-#: includes/Core/Helper.php:1128
+#: includes/Core/Helper.php:1136
 msgid "Austria"
 msgstr ""
 
-#: includes/Core/Helper.php:1129
+#: includes/Core/Helper.php:1137
 msgid "Azerbaijan"
 msgstr ""
 
-#: includes/Core/Helper.php:1130
+#: includes/Core/Helper.php:1138
 msgid "Bahamas"
 msgstr ""
 
-#: includes/Core/Helper.php:1131
+#: includes/Core/Helper.php:1139
 msgid "Bahrain"
 msgstr ""
 
-#: includes/Core/Helper.php:1132
+#: includes/Core/Helper.php:1140
 msgid "Bangladesh"
 msgstr ""
 
-#: includes/Core/Helper.php:1133
+#: includes/Core/Helper.php:1141
 msgid "Barbados"
 msgstr ""
 
-#: includes/Core/Helper.php:1134
+#: includes/Core/Helper.php:1142
 msgid "Belarus"
 msgstr ""
 
-#: includes/Core/Helper.php:1135
+#: includes/Core/Helper.php:1143
 msgid "Belgium"
 msgstr ""
 
-#: includes/Core/Helper.php:1136
+#: includes/Core/Helper.php:1144
 msgid "Belize"
 msgstr ""
 
-#: includes/Core/Helper.php:1137
+#: includes/Core/Helper.php:1145
 msgid "Benin"
 msgstr ""
 
-#: includes/Core/Helper.php:1138
+#: includes/Core/Helper.php:1146
 msgid "Bermuda"
 msgstr ""
 
-#: includes/Core/Helper.php:1139
+#: includes/Core/Helper.php:1147
 msgid "Bhutan"
 msgstr ""
 
-#: includes/Core/Helper.php:1140
+#: includes/Core/Helper.php:1148
 msgid "Bolivia"
 msgstr ""
 
-#: includes/Core/Helper.php:1141
+#: includes/Core/Helper.php:1149
 msgid "Bosnia and Herzegovina"
 msgstr ""
 
-#: includes/Core/Helper.php:1142
+#: includes/Core/Helper.php:1150
 msgid "Botswana"
 msgstr ""
 
-#: includes/Core/Helper.php:1143
+#: includes/Core/Helper.php:1151
 msgid "Brazil"
 msgstr ""
 
-#: includes/Core/Helper.php:1144
+#: includes/Core/Helper.php:1152
 msgid "Brunei"
 msgstr ""
 
-#: includes/Core/Helper.php:1145
+#: includes/Core/Helper.php:1153
 msgid "Bulgaria"
 msgstr ""
 
-#: includes/Core/Helper.php:1146
+#: includes/Core/Helper.php:1154
 msgid "Burkina Faso"
 msgstr ""
 
-#: includes/Core/Helper.php:1147
+#: includes/Core/Helper.php:1155
 msgid "Burundi"
 msgstr ""
 
-#: includes/Core/Helper.php:1148
+#: includes/Core/Helper.php:1156
 msgid "Cambodia"
 msgstr ""
 
-#: includes/Core/Helper.php:1149
+#: includes/Core/Helper.php:1157
 msgid "Cameroon"
 msgstr ""
 
-#: includes/Core/Helper.php:1150
+#: includes/Core/Helper.php:1158
 msgid "Canada"
 msgstr ""
 
-#: includes/Core/Helper.php:1151
+#: includes/Core/Helper.php:1159
 msgid "Cape Verde"
 msgstr ""
 
-#: includes/Core/Helper.php:1152
+#: includes/Core/Helper.php:1160
 msgid "Central African Republic"
 msgstr ""
 
-#: includes/Core/Helper.php:1153
+#: includes/Core/Helper.php:1161
 msgid "Chad"
 msgstr ""
 
-#: includes/Core/Helper.php:1154
+#: includes/Core/Helper.php:1162
 msgid "Chile"
 msgstr ""
 
-#: includes/Core/Helper.php:1155
+#: includes/Core/Helper.php:1163
 msgid "China"
 msgstr ""
 
-#: includes/Core/Helper.php:1156
+#: includes/Core/Helper.php:1164
 msgid "Colombia"
 msgstr ""
 
-#: includes/Core/Helper.php:1157
+#: includes/Core/Helper.php:1165
 msgid "Comoros"
 msgstr ""
 
-#: includes/Core/Helper.php:1158
+#: includes/Core/Helper.php:1166
 msgid "Congo (Brazzaville)"
 msgstr ""
 
-#: includes/Core/Helper.php:1159
+#: includes/Core/Helper.php:1167
 msgid "Congo (Kinshasa)"
 msgstr ""
 
-#: includes/Core/Helper.php:1160
+#: includes/Core/Helper.php:1168
 msgid "Costa Rica"
 msgstr ""
 
-#: includes/Core/Helper.php:1161
+#: includes/Core/Helper.php:1169
 msgid "Croatia"
 msgstr ""
 
-#: includes/Core/Helper.php:1162
+#: includes/Core/Helper.php:1170
 msgid "Cuba"
 msgstr ""
 
-#: includes/Core/Helper.php:1163
+#: includes/Core/Helper.php:1171
 msgid "Cyprus"
 msgstr ""
 
-#: includes/Core/Helper.php:1164
+#: includes/Core/Helper.php:1172
 msgid "Czech Republic"
 msgstr ""
 
-#: includes/Core/Helper.php:1165
+#: includes/Core/Helper.php:1173
 msgid "Denmark"
 msgstr ""
 
-#: includes/Core/Helper.php:1166
+#: includes/Core/Helper.php:1174
 msgid "Djibouti"
 msgstr ""
 
-#: includes/Core/Helper.php:1167
+#: includes/Core/Helper.php:1175
 msgid "Dominica"
 msgstr ""
 
-#: includes/Core/Helper.php:1168
+#: includes/Core/Helper.php:1176
 msgid "Dominican Republic"
 msgstr ""
 
-#: includes/Core/Helper.php:1169
+#: includes/Core/Helper.php:1177
 msgid "Ecuador"
 msgstr ""
 
-#: includes/Core/Helper.php:1170
+#: includes/Core/Helper.php:1178
 msgid "Egypt"
 msgstr ""
 
-#: includes/Core/Helper.php:1171
+#: includes/Core/Helper.php:1179
 msgid "El Salvador"
 msgstr ""
 
-#: includes/Core/Helper.php:1172
+#: includes/Core/Helper.php:1180
 msgid "Equatorial Guinea"
 msgstr ""
 
-#: includes/Core/Helper.php:1173
+#: includes/Core/Helper.php:1181
 msgid "Eritrea"
 msgstr ""
 
-#: includes/Core/Helper.php:1174
+#: includes/Core/Helper.php:1182
 msgid "Estonia"
 msgstr ""
 
-#: includes/Core/Helper.php:1175
+#: includes/Core/Helper.php:1183
 msgid "Ethiopia"
 msgstr ""
 
-#: includes/Core/Helper.php:1176
+#: includes/Core/Helper.php:1184
 msgid "Fiji"
 msgstr ""
 
-#: includes/Core/Helper.php:1177
+#: includes/Core/Helper.php:1185
 msgid "Finland"
 msgstr ""
 
-#: includes/Core/Helper.php:1178
+#: includes/Core/Helper.php:1186
 msgid "France"
 msgstr ""
 
-#: includes/Core/Helper.php:1179
+#: includes/Core/Helper.php:1187
 msgid "Gabon"
 msgstr ""
 
-#: includes/Core/Helper.php:1180
+#: includes/Core/Helper.php:1188
 msgid "Gambia"
 msgstr ""
 
-#: includes/Core/Helper.php:1181
+#: includes/Core/Helper.php:1189
 msgid "Georgia"
 msgstr ""
 
-#: includes/Core/Helper.php:1182
+#: includes/Core/Helper.php:1190
 msgid "Germany"
 msgstr ""
 
-#: includes/Core/Helper.php:1183
+#: includes/Core/Helper.php:1191
 msgid "Ghana"
 msgstr ""
 
-#: includes/Core/Helper.php:1184
+#: includes/Core/Helper.php:1192
 msgid "Greece"
 msgstr ""
 
-#: includes/Core/Helper.php:1185
+#: includes/Core/Helper.php:1193
 msgid "Grenada"
 msgstr ""
 
-#: includes/Core/Helper.php:1186
+#: includes/Core/Helper.php:1194
 msgid "Guatemala"
 msgstr ""
 
-#: includes/Core/Helper.php:1187
+#: includes/Core/Helper.php:1195
 msgid "Guinea"
 msgstr ""
 
-#: includes/Core/Helper.php:1188
+#: includes/Core/Helper.php:1196
 msgid "Guinea-Bissau"
 msgstr ""
 
-#: includes/Core/Helper.php:1189
+#: includes/Core/Helper.php:1197
 msgid "Guyana"
 msgstr ""
 
-#: includes/Core/Helper.php:1190
+#: includes/Core/Helper.php:1198
 msgid "Haiti"
 msgstr ""
 
-#: includes/Core/Helper.php:1191
+#: includes/Core/Helper.php:1199
 msgid "Honduras"
 msgstr ""
 
-#: includes/Core/Helper.php:1192
+#: includes/Core/Helper.php:1200
 msgid "Hong Kong"
 msgstr ""
 
-#: includes/Core/Helper.php:1193
+#: includes/Core/Helper.php:1201
 msgid "Hungary"
 msgstr ""
 
-#: includes/Core/Helper.php:1194
+#: includes/Core/Helper.php:1202
 msgid "Iceland"
 msgstr ""
 
-#: includes/Core/Helper.php:1195
+#: includes/Core/Helper.php:1203
 msgid "India"
 msgstr ""
 
-#: includes/Core/Helper.php:1196
+#: includes/Core/Helper.php:1204
 msgid "Indonesia"
 msgstr ""
 
-#: includes/Core/Helper.php:1197
+#: includes/Core/Helper.php:1205
 msgid "Iran"
 msgstr ""
 
-#: includes/Core/Helper.php:1198
+#: includes/Core/Helper.php:1206
 msgid "Iraq"
 msgstr ""
 
-#: includes/Core/Helper.php:1199
+#: includes/Core/Helper.php:1207
 msgid "Ireland"
 msgstr ""
 
-#: includes/Core/Helper.php:1200
+#: includes/Core/Helper.php:1208
 msgid "Israel"
 msgstr ""
 
-#: includes/Core/Helper.php:1201
+#: includes/Core/Helper.php:1209
 msgid "Italy"
 msgstr ""
 
-#: includes/Core/Helper.php:1202
+#: includes/Core/Helper.php:1210
 msgid "Jamaica"
 msgstr ""
 
-#: includes/Core/Helper.php:1203
+#: includes/Core/Helper.php:1211
 msgid "Japan"
 msgstr ""
 
-#: includes/Core/Helper.php:1204
+#: includes/Core/Helper.php:1212
 msgid "Jordan"
 msgstr ""
 
-#: includes/Core/Helper.php:1205
+#: includes/Core/Helper.php:1213
 msgid "Kazakhstan"
 msgstr ""
 
-#: includes/Core/Helper.php:1206
+#: includes/Core/Helper.php:1214
 msgid "Kenya"
 msgstr ""
 
-#: includes/Core/Helper.php:1207
+#: includes/Core/Helper.php:1215
 msgid "Kiribati"
 msgstr ""
 
-#: includes/Core/Helper.php:1208
+#: includes/Core/Helper.php:1216
 msgid "Korea, South"
 msgstr ""
 
-#: includes/Core/Helper.php:1209
+#: includes/Core/Helper.php:1217
 msgid "Kuwait"
 msgstr ""
 
-#: includes/Core/Helper.php:1210
+#: includes/Core/Helper.php:1218
 msgid "Kyrgyzstan"
 msgstr ""
 
-#: includes/Core/Helper.php:1211
+#: includes/Core/Helper.php:1219
 msgid "Laos"
 msgstr ""
 
-#: includes/Core/Helper.php:1212
+#: includes/Core/Helper.php:1220
 msgid "Latvia"
 msgstr ""
 
-#: includes/Core/Helper.php:1213
+#: includes/Core/Helper.php:1221
 msgid "Lebanon"
 msgstr ""
 
-#: includes/Core/Helper.php:1214
+#: includes/Core/Helper.php:1222
 msgid "Lesotho"
 msgstr ""
 
-#: includes/Core/Helper.php:1215
+#: includes/Core/Helper.php:1223
 msgid "Liberia"
 msgstr ""
 
-#: includes/Core/Helper.php:1216
+#: includes/Core/Helper.php:1224
 msgid "Libya"
 msgstr ""
 
-#: includes/Core/Helper.php:1217
+#: includes/Core/Helper.php:1225
 msgid "Liechtenstein"
 msgstr ""
 
-#: includes/Core/Helper.php:1218
+#: includes/Core/Helper.php:1226
 msgid "Lithuania"
 msgstr ""
 
-#: includes/Core/Helper.php:1219
+#: includes/Core/Helper.php:1227
 msgid "Luxembourg"
 msgstr ""
 
-#: includes/Core/Helper.php:1220
+#: includes/Core/Helper.php:1228
 msgid "Madagascar"
 msgstr ""
 
-#: includes/Core/Helper.php:1221
+#: includes/Core/Helper.php:1229
 msgid "Malawi"
 msgstr ""
 
-#: includes/Core/Helper.php:1222
+#: includes/Core/Helper.php:1230
 msgid "Malaysia"
 msgstr ""
 
-#: includes/Core/Helper.php:1223
+#: includes/Core/Helper.php:1231
 msgid "Maldives"
 msgstr ""
 
-#: includes/Core/Helper.php:1224
+#: includes/Core/Helper.php:1232
 msgid "Mali"
 msgstr ""
 
-#: includes/Core/Helper.php:1225
+#: includes/Core/Helper.php:1233
 msgid "Malta"
 msgstr ""
 
-#: includes/Core/Helper.php:1226
+#: includes/Core/Helper.php:1234
 msgid "Marshall Islands"
 msgstr ""
 
-#: includes/Core/Helper.php:1227
+#: includes/Core/Helper.php:1235
 msgid "Mauritania"
 msgstr ""
 
-#: includes/Core/Helper.php:1228
+#: includes/Core/Helper.php:1236
 msgid "Mauritius"
 msgstr ""
 
-#: includes/Core/Helper.php:1229
+#: includes/Core/Helper.php:1237
 msgid "Mexico"
 msgstr ""
 
-#: includes/Core/Helper.php:1230
+#: includes/Core/Helper.php:1238
 msgid "Micronesia"
 msgstr ""
 
-#: includes/Core/Helper.php:1231
+#: includes/Core/Helper.php:1239
 msgid "Moldova"
 msgstr ""
 
-#: includes/Core/Helper.php:1232
+#: includes/Core/Helper.php:1240
 msgid "Monaco"
 msgstr ""
 
-#: includes/Core/Helper.php:1233
+#: includes/Core/Helper.php:1241
 msgid "Mongolia"
 msgstr ""
 
-#: includes/Core/Helper.php:1234
+#: includes/Core/Helper.php:1242
 msgid "Montenegro"
 msgstr ""
 
-#: includes/Core/Helper.php:1235
+#: includes/Core/Helper.php:1243
 msgid "Morocco"
 msgstr ""
 
-#: includes/Core/Helper.php:1236
+#: includes/Core/Helper.php:1244
 msgid "Mozambique"
 msgstr ""
 
-#: includes/Core/Helper.php:1237
+#: includes/Core/Helper.php:1245
 msgid "Myanmar (Burma)"
 msgstr ""
 
-#: includes/Core/Helper.php:1238
+#: includes/Core/Helper.php:1246
 msgid "Namibia"
 msgstr ""
 
-#: includes/Core/Helper.php:1239
+#: includes/Core/Helper.php:1247
 msgid "Nauru"
 msgstr ""
 
-#: includes/Core/Helper.php:1240
+#: includes/Core/Helper.php:1248
 msgid "Nepal"
 msgstr ""
 
-#: includes/Core/Helper.php:1241
+#: includes/Core/Helper.php:1249
 msgid "Netherlands"
 msgstr ""
 
-#: includes/Core/Helper.php:1242
+#: includes/Core/Helper.php:1250
 msgid "New Zealand"
 msgstr ""
 
-#: includes/Core/Helper.php:1243
+#: includes/Core/Helper.php:1251
 msgid "Nicaragua"
 msgstr ""
 
-#: includes/Core/Helper.php:1244
+#: includes/Core/Helper.php:1252
 msgid "Niger"
 msgstr ""
 
-#: includes/Core/Helper.php:1245
+#: includes/Core/Helper.php:1253
 msgid "Nigeria"
 msgstr ""
 
-#: includes/Core/Helper.php:1246
+#: includes/Core/Helper.php:1254
 msgid "North Macedonia"
 msgstr ""
 
-#: includes/Core/Helper.php:1247
+#: includes/Core/Helper.php:1255
 msgid "Norway"
 msgstr ""
 
-#: includes/Core/Helper.php:1248
+#: includes/Core/Helper.php:1256
 msgid "Oman"
 msgstr ""
 
-#: includes/Core/Helper.php:1249
+#: includes/Core/Helper.php:1257
 msgid "Pakistan"
 msgstr ""
 
-#: includes/Core/Helper.php:1250
+#: includes/Core/Helper.php:1258
 msgid "Palau"
 msgstr ""
 
-#: includes/Core/Helper.php:1251
+#: includes/Core/Helper.php:1259
 msgid "Panama"
 msgstr ""
 
-#: includes/Core/Helper.php:1252
+#: includes/Core/Helper.php:1260
 msgid "Papua New Guinea"
 msgstr ""
 
-#: includes/Core/Helper.php:1253
+#: includes/Core/Helper.php:1261
 msgid "Paraguay"
 msgstr ""
 
-#: includes/Core/Helper.php:1254
+#: includes/Core/Helper.php:1262
 msgid "Peru"
 msgstr ""
 
-#: includes/Core/Helper.php:1255
+#: includes/Core/Helper.php:1263
 msgid "Philippines"
 msgstr ""
 
-#: includes/Core/Helper.php:1256
+#: includes/Core/Helper.php:1264
 msgid "Poland"
 msgstr ""
 
-#: includes/Core/Helper.php:1257
+#: includes/Core/Helper.php:1265
 msgid "Portugal"
 msgstr ""
 
-#: includes/Core/Helper.php:1258
+#: includes/Core/Helper.php:1266
 msgid "Qatar"
 msgstr ""
 
-#: includes/Core/Helper.php:1259
+#: includes/Core/Helper.php:1267
 msgid "Romania"
 msgstr ""
 
-#: includes/Core/Helper.php:1260
+#: includes/Core/Helper.php:1268
 msgid "Russia"
 msgstr ""
 
-#: includes/Core/Helper.php:1261
+#: includes/Core/Helper.php:1269
 msgid "Rwanda"
 msgstr ""
 
-#: includes/Core/Helper.php:1262
+#: includes/Core/Helper.php:1270
 msgid "Saudi Arabia"
 msgstr ""
 
-#: includes/Core/Helper.php:1263
+#: includes/Core/Helper.php:1271
 msgid "Senegal"
 msgstr ""
 
-#: includes/Core/Helper.php:1264
+#: includes/Core/Helper.php:1272
 msgid "Serbia"
 msgstr ""
 
-#: includes/Core/Helper.php:1265
+#: includes/Core/Helper.php:1273
 msgid "Seychelles"
 msgstr ""
 
-#: includes/Core/Helper.php:1266
+#: includes/Core/Helper.php:1274
 msgid "Sierra Leone"
 msgstr ""
 
-#: includes/Core/Helper.php:1267
+#: includes/Core/Helper.php:1275
 msgid "Singapore"
 msgstr ""
 
-#: includes/Core/Helper.php:1268
+#: includes/Core/Helper.php:1276
 msgid "Slovakia"
 msgstr ""
 
-#: includes/Core/Helper.php:1269
+#: includes/Core/Helper.php:1277
 msgid "Slovenia"
 msgstr ""
 
-#: includes/Core/Helper.php:1270
+#: includes/Core/Helper.php:1278
 msgid "Solomon Islands"
 msgstr ""
 
-#: includes/Core/Helper.php:1271
+#: includes/Core/Helper.php:1279
 msgid "Somalia"
 msgstr ""
 
-#: includes/Core/Helper.php:1272
+#: includes/Core/Helper.php:1280
 msgid "South Africa"
 msgstr ""
 
-#: includes/Core/Helper.php:1273
+#: includes/Core/Helper.php:1281
 msgid "Spain"
 msgstr ""
 
-#: includes/Core/Helper.php:1274
+#: includes/Core/Helper.php:1282
 msgid "Sri Lanka"
 msgstr ""
 
-#: includes/Core/Helper.php:1275
+#: includes/Core/Helper.php:1283
 msgid "Sudan"
 msgstr ""
 
-#: includes/Core/Helper.php:1276
+#: includes/Core/Helper.php:1284
 msgid "Suriname"
 msgstr ""
 
-#: includes/Core/Helper.php:1277
+#: includes/Core/Helper.php:1285
 msgid "Sweden"
 msgstr ""
 
-#: includes/Core/Helper.php:1278
+#: includes/Core/Helper.php:1286
 msgid "Switzerland"
 msgstr ""
 
-#: includes/Core/Helper.php:1279
+#: includes/Core/Helper.php:1287
 msgid "Syria"
 msgstr ""
 
-#: includes/Core/Helper.php:1280
+#: includes/Core/Helper.php:1288
 msgid "Taiwan"
 msgstr ""
 
-#: includes/Core/Helper.php:1281
+#: includes/Core/Helper.php:1289
 msgid "Tajikistan"
 msgstr ""
 
-#: includes/Core/Helper.php:1282
+#: includes/Core/Helper.php:1290
 msgid "Tanzania"
 msgstr ""
 
-#: includes/Core/Helper.php:1283
+#: includes/Core/Helper.php:1291
 msgid "Thailand"
 msgstr ""
 
-#: includes/Core/Helper.php:1284
+#: includes/Core/Helper.php:1292
 msgid "Togo"
 msgstr ""
 
-#: includes/Core/Helper.php:1285
+#: includes/Core/Helper.php:1293
 msgid "Tonga"
 msgstr ""
 
-#: includes/Core/Helper.php:1286
+#: includes/Core/Helper.php:1294
 msgid "Trinidad and Tobago"
 msgstr ""
 
-#: includes/Core/Helper.php:1287
+#: includes/Core/Helper.php:1295
 msgid "Tunisia"
 msgstr ""
 
-#: includes/Core/Helper.php:1288
+#: includes/Core/Helper.php:1296
 msgid "Turkey"
 msgstr ""
 
-#: includes/Core/Helper.php:1289
+#: includes/Core/Helper.php:1297
 msgid "Turkmenistan"
 msgstr ""
 
-#: includes/Core/Helper.php:1290
+#: includes/Core/Helper.php:1298
 msgid "Uganda"
 msgstr ""
 
-#: includes/Core/Helper.php:1291
+#: includes/Core/Helper.php:1299
 msgid "Ukraine"
 msgstr ""
 
-#: includes/Core/Helper.php:1292
+#: includes/Core/Helper.php:1300
 msgid "United Arab Emirates"
 msgstr ""
 
-#: includes/Core/Helper.php:1293
+#: includes/Core/Helper.php:1301
 msgid "United Kingdom"
 msgstr ""
 
-#: includes/Core/Helper.php:1294
+#: includes/Core/Helper.php:1302
 msgid "United States"
 msgstr ""
 
-#: includes/Core/Helper.php:1295
+#: includes/Core/Helper.php:1303
 msgid "Uruguay"
 msgstr ""
 
-#: includes/Core/Helper.php:1296
+#: includes/Core/Helper.php:1304
 msgid "Uzbekistan"
 msgstr ""
 
-#: includes/Core/Helper.php:1297
+#: includes/Core/Helper.php:1305
 msgid "Vanuatu"
 msgstr ""
 
-#: includes/Core/Helper.php:1298
+#: includes/Core/Helper.php:1306
 msgid "Venezuela"
 msgstr ""
 
-#: includes/Core/Helper.php:1299
+#: includes/Core/Helper.php:1307
 msgid "Vietnam"
 msgstr ""
 
-#: includes/Core/Helper.php:1300
+#: includes/Core/Helper.php:1308
 msgid "Yemen"
 msgstr ""
 
-#: includes/Core/Helper.php:1301
+#: includes/Core/Helper.php:1309
 msgid "Zambia"
 msgstr ""
 
-#: includes/Core/Helper.php:1302
+#: includes/Core/Helper.php:1310
 msgid "Zimbabwe"
 msgstr ""
 
-#: includes/Core/Helper.php:1432
+#: includes/Core/Helper.php:1440
 msgid "After a Form Submission"
 msgstr ""
 
-#: includes/Core/Helper.php:1437
+#: includes/Core/Helper.php:1445
 msgid "Same as closing"
 msgstr ""
 
-#: includes/Core/Helper.php:1438
+#: includes/Core/Helper.php:1446
 msgid "Don't show again for a number of days"
 msgstr ""
 
-#: includes/Core/Helper.php:1441
+#: includes/Core/Helper.php:1449
 msgid "What a visitor sees after submitting the form. \"Same as closing\" uses the close rule. Safari may forget a submission after 7 days without a visit."
 msgstr ""
 
-#: includes/Core/Helper.php:1445
+#: includes/Core/Helper.php:1453
 msgid "Hide After Submitting For"
 msgstr ""
 
-#: includes/Core/Helper.php:1452
+#: includes/Core/Helper.php:1460
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2427
 msgid "days"
 msgstr ""
@@ -2372,23 +2372,23 @@ msgstr ""
 msgid "Setup Wizard"
 msgstr ""
 
-#: includes/Core/Targeting.php:78
+#: includes/Core/Targeting.php:87
 msgid "Targeting"
 msgstr ""
 
-#: includes/Core/Targeting.php:91
+#: includes/Core/Targeting.php:100
 msgid "Country Targeting"
 msgstr ""
 
-#: includes/Core/Targeting.php:114
+#: includes/Core/Targeting.php:123
 msgid "Show for All Users"
 msgstr ""
 
-#: includes/Core/Targeting.php:115
+#: includes/Core/Targeting.php:124
 msgid "Logged-out Visitors (Guests)"
 msgstr ""
 
-#: includes/Core/Targeting.php:120
+#: includes/Core/Targeting.php:129
 msgid "Set Target Audience"
 msgstr ""
 
