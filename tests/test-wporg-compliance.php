@@ -224,6 +224,17 @@ class Test_WPOrg_Compliance extends WP_UnitTestCase {
 		$this->assertSame( $other, $extension->localize_default_logo( $other, [] ) );
 	}
 
+	/**
+	 * The review notice asks for an honest review, not for a set number of
+	 * stars (#242, G-10).
+	 */
+	public function test_review_notice_asks_for_an_honest_review() {
+		$source = file_get_contents( NOTIFICATIONX_PATH . 'includes/Admin/Admin.php' );
+		$this->assertStringNotContainsString( '5-star', $source );
+		$this->assertStringContainsString( 'leave an honest review on WordPress.org', $source );
+		$this->assertStringNotContainsString( 'you deserve it', $source );
+	}
+
 	public function test_bundled_font_files_exist() {
 		foreach ( [
 			'assets/public/vendor/open-sans/css/open-sans.css',

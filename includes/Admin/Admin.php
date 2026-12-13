@@ -298,12 +298,12 @@ class Admin {
 
         $_review_notice = [
             'thumbnail' => self::ASSET_URL . 'images/nx-icon.svg',
-            'html' => '<p>'. __( 'We hope you\'re enjoying NotificationX! Could you please do us a BIG favor and give it a 5-star rating on WordPress to help us spread the word and boost our motivation?', 'notificationx' ) .'</p>',
+            'html' => '<p>'. __( 'We hope you\'re enjoying NotificationX! If you have a minute, could you leave an honest review on WordPress.org? It helps other users decide and helps us improve.', 'notificationx' ) .'</p>',
             'links' => [
                 'later' => array(
                     'link' => 'https://wpdeveloper.com/review-notificationx',
                     'target' => '_blank',
-                    'label' => __( 'Ok, you deserve it!', 'notificationx' ),
+                    'label' => __( 'Write a review', 'notificationx' ),
                     'icon_class' => 'dashicons dashicons-external',
                 ),
                 'allready' => array(
