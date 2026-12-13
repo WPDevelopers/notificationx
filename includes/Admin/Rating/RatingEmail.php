@@ -85,7 +85,7 @@ class RatingEmail {
 
         if ( ! empty( $params['dismiss'] ) ) {
             update_option( 'nx_feedback_shared', true );
-            return new \WP_REST_Response( array( 'message' => 'Hidden' ), 200 );
+            return new \WP_REST_Response( array( 'success' => true, 'message' => 'Hidden' ), 200 );
         }
 
         $rating  = isset( $params['rating'] ) ? intval( $params['rating'] ) : 0;
@@ -120,7 +120,7 @@ class RatingEmail {
 
         if ( $sent ) {
             update_option( 'nx_feedback_shared', true );
-            return new \WP_REST_Response( array( 'message' => 'Email sent successfully' ), 200 );
+            return new \WP_REST_Response( array( 'success' => true, 'message' => 'Email sent successfully' ), 200 );
         }
         return new \WP_REST_Response( array( 'message' => 'Failed to send email' ), 500 );
     }

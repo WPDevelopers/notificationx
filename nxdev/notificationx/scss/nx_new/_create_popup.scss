@@ -278,6 +278,28 @@
                                     box-shadow: none;
                                 }
                             }
+                            input[type="email"] {
+                                font-size: 12px;
+                                line-height: 16px;
+                                color: #092161;
+                                width: 100%;
+                                border-radius: 6px;
+                                padding: 8px 12px;
+                                border: 1px solid #EDEEFC;
+                                background: #F8F8FF;
+                            }
+                            // What "Send feedback" sends: legible, it is the basis of consent.
+                            .nx-widget-sent-data {
+                                font-size: 12px;
+                                line-height: 17px;
+                                color: #474556;
+                                margin: 4px 0 0;
+                            }
+                            .nx-widget-send-error {
+                                font-size: 12px;
+                                color: #b32d2e;
+                                margin: 4px 0 0;
+                            }
                         }
                     }
                     button {
@@ -298,6 +320,24 @@
                             color: #ababab;
                             border-color: #ababab;
                             cursor: no-drop;
+                        }
+                    }
+                    // Secondary actions ("Send private feedback instead", "Hide",
+                    // "Back"): text links, not the full-width outlined button.
+                    .nx-widget-text-actions {
+                        display: flex;
+                        justify-content: space-between;
+                        gap: 12px;
+                        width: 100%;
+                        margin-top: 10px;
+                        button.nx-widget-text-button {
+                            width: auto;
+                            padding: 0;
+                            border: none;
+                            font-size: 12px;
+                            line-height: 16px;
+                            color: #6A4BFF;
+                            text-decoration: underline;
                         }
                     }
                 }

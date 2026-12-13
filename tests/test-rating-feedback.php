@@ -71,6 +71,7 @@ class Test_Rating_Feedback extends WP_UnitTestCase {
 		$response = $this->send( array( 'rating' => 3, 'review' => 'NXQA242 marker message' ) );
 
 		$this->assertSame( 200, $response->get_status() );
+		$this->assertTrue( $response->get_data()['success'] );
 		$this->assertCount( 1, $this->mails );
 		$body = $this->mails[0]['message'];
 		$this->assertStringContainsString( 'NXQA242 marker message', $body );
@@ -117,6 +118,7 @@ class Test_Rating_Feedback extends WP_UnitTestCase {
 		$response = $this->send( array( 'dismiss' => '1' ) );
 
 		$this->assertSame( 200, $response->get_status() );
+		$this->assertTrue( $response->get_data()['success'] );
 		$this->assertCount( 0, $this->mails );
 		$this->assertTrue( (bool) get_option( 'nx_feedback_shared' ) );
 	}
