@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09T11:00:09+00:00\n"
+"POT-Creation-Date: 2026-12-13T06:38:05+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: notificationx\n"
@@ -228,57 +228,57 @@ msgid "All NotificationX"
 msgstr ""
 
 #. translators: %s: required NotificationX Pro version.
-#: includes/Admin/Admin.php:265
+#: includes/Admin/Admin.php:286
 #: includes/Core/PostType.php:229
 #, php-format
 msgid "NotificationX Pro needs a compatibility update. Please update to the v%s or later version."
 msgstr ""
 
-#: includes/Admin/Admin.php:272
+#: includes/Admin/Admin.php:293
 #: includes/Extensions/GlobalFields.php:2798
 #: assets/admin/js/admin.js:1
 #: assets/admin/js/admin.js:21
 msgid "Update"
 msgstr ""
 
-#: includes/Admin/Admin.php:301
+#: includes/Admin/Admin.php:322
 msgid "We hope you're enjoying NotificationX! Could you please do us a BIG favor and give it a 5-star rating on WordPress to help us spread the word and boost our motivation?"
 msgstr ""
 
-#: includes/Admin/Admin.php:306
+#: includes/Admin/Admin.php:327
 msgid "Ok, you deserve it!"
 msgstr ""
 
-#: includes/Admin/Admin.php:310
+#: includes/Admin/Admin.php:331
 msgid "I already did"
 msgstr ""
 
-#: includes/Admin/Admin.php:317
+#: includes/Admin/Admin.php:338
 msgid "Maybe Later"
 msgstr ""
 
-#: includes/Admin/Admin.php:325
+#: includes/Admin/Admin.php:346
 msgid "I need help"
 msgstr ""
 
-#: includes/Admin/Admin.php:329
+#: includes/Admin/Admin.php:350
 #: includes/Core/Helper.php:1527
 msgid "Never show again"
 msgstr ""
 
-#: includes/Admin/Admin.php:362
+#: includes/Admin/Admin.php:383
 msgid "<p><strong>Black Friday Exclusive:</strong> SAVE up to 40% & access to <strong>NotificationX Pro</strong> features.</p>"
 msgstr ""
 
-#: includes/Admin/Admin.php:362
+#: includes/Admin/Admin.php:383
 msgid "Grab The Offer"
 msgstr ""
 
-#: includes/Admin/Admin.php:554
+#: includes/Admin/Admin.php:575
 msgid "Want to help make <strong>NotificationX</strong> even more awesome? You can get a <strong>10% discount coupon</strong> for Premium extensions if you allow us to track the usage."
 msgstr ""
 
-#: includes/Admin/Admin.php:558
+#: includes/Admin/Admin.php:579
 msgid "Only if you allow it, NotificationX sends this to WPDeveloper (send.wpinsight.com): once right away, once a day after that, and once if you deactivate the plugin. It includes your site URL and name; WordPress, PHP and server versions; language, charset, text direction and whether it is a multisite; your active plugins and theme, and how many plugins are inactive; the NotificationX version; a site ID the service assigns; how many notifications you have of each type and source; your email address, to send you the discount coupon; and, if you deactivate the plugin, the reason you choose. No spam, I promise."
 msgstr ""
 
@@ -403,7 +403,7 @@ msgid "You are not allowed to export NotificationX settings."
 msgstr ""
 
 #: includes/Admin/ImportExport.php:382
-#: includes/Extensions/PressBar/PressBar.php:1512
+#: includes/Extensions/PressBar/PressBar.php:1522
 msgid "NotificationX Bar"
 msgstr ""
 
@@ -917,32 +917,32 @@ msgid "Select Reporting Day"
 msgstr ""
 
 #: includes/Admin/Settings.php:472
-#: includes/Extensions/PressBar/PressBar.php:1398
+#: includes/Extensions/PressBar/PressBar.php:1400
 msgid "Sunday"
 msgstr ""
 
 #: includes/Admin/Settings.php:473
-#: includes/Extensions/PressBar/PressBar.php:1392
+#: includes/Extensions/PressBar/PressBar.php:1394
 msgid "Monday"
 msgstr ""
 
 #: includes/Admin/Settings.php:474
-#: includes/Extensions/PressBar/PressBar.php:1393
+#: includes/Extensions/PressBar/PressBar.php:1395
 msgid "Tuesday"
 msgstr ""
 
 #: includes/Admin/Settings.php:475
-#: includes/Extensions/PressBar/PressBar.php:1394
+#: includes/Extensions/PressBar/PressBar.php:1396
 msgid "Wednesday"
 msgstr ""
 
 #: includes/Admin/Settings.php:476
-#: includes/Extensions/PressBar/PressBar.php:1395
+#: includes/Extensions/PressBar/PressBar.php:1397
 msgid "Thursday"
 msgstr ""
 
 #: includes/Admin/Settings.php:477
-#: includes/Extensions/PressBar/PressBar.php:1396
+#: includes/Extensions/PressBar/PressBar.php:1398
 msgid "Friday"
 msgstr ""
 
@@ -2097,7 +2097,7 @@ msgstr ""
 #: includes/Extensions/GlobalFields.php:1677
 #: includes/Extensions/GlobalFields.php:1731
 #: includes/Extensions/PopupNotification/PopupNotification.php:1002
-#: includes/Extensions/PressBar/PressBar.php:1689
+#: includes/Extensions/PressBar/PressBar.php:1699
 #: assets/admin/js/admin.js:1
 #: assets/admin/js/admin.js:13
 #: assets/admin/js/admin.js:21
@@ -2125,13 +2125,13 @@ msgstr ""
 #: includes/Extensions/GlobalFields.php:870
 #: includes/Extensions/GlobalFields.php:899
 #: includes/Extensions/PopupNotification/PopupNotification.php:751
-#: includes/Extensions/PressBar/PressBar.php:1654
+#: includes/Extensions/PressBar/PressBar.php:1664
 msgid "Content"
 msgstr ""
 
 #: includes/Core/QuickBuild.php:273
 #: includes/Extensions/PressBar/PressBar.php:67
-#: includes/Types/NotificationBar.php:193
+#: includes/Types/NotificationBar.php:128
 #: assets/admin/js/admin.js:11
 #: assets/admin/js/admin.js:13
 msgid "Notification Bar"
@@ -2512,69 +2512,38 @@ msgstr ""
 msgid "Change the end date"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:351
-msgid "It’s outside its schedule right now"
-msgstr ""
-
-#: includes/Core/WhyNotShowing.php:353
 #: includes/Core/WhyNotShowing.php:356
-msgid "Change the schedule"
-msgstr ""
-
-#: includes/Core/WhyNotShowing.php:356
-msgid "It shows only during its schedule"
-msgstr ""
-
-#: includes/Core/WhyNotShowing.php:364
 msgid "Its countdown has ended"
 msgstr ""
 
 #. translators: %s: date and time.
-#: includes/Core/WhyNotShowing.php:366
+#: includes/Core/WhyNotShowing.php:358
 #, php-format
 msgid "The countdown ended on %s, and the bar closes when it ends."
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:367
+#: includes/Core/WhyNotShowing.php:359
 msgid "Change the countdown"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:373
+#: includes/Core/WhyNotShowing.php:365
 msgid "No schedule keeps it hidden now"
 msgstr ""
 
-#. translators: 1: start time, 2: end time.
-#: includes/Core/WhyNotShowing.php:400
-#, php-format
-msgid "Every day from %1$s to %2$s (site time)."
-msgstr ""
-
-#. translators: 1: weekdays, 2: start time, 3: end time.
-#: includes/Core/WhyNotShowing.php:405
-#, php-format
-msgid "On %1$s from %2$s to %3$s (site time)."
-msgstr ""
-
-#. translators: 1: first date, 2: last date, 3: start time, 4: end time.
-#: includes/Core/WhyNotShowing.php:410
-#, php-format
-msgid "From %1$s to %2$s, %3$s to %4$s (site time)."
-msgstr ""
-
-#: includes/Core/WhyNotShowing.php:456
+#: includes/Core/WhyNotShowing.php:399
 msgid "Check the source"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:463
+#: includes/Core/WhyNotShowing.php:406
 msgid "There’s no data to show yet"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:464
+#: includes/Core/WhyNotShowing.php:407
 msgid "NotificationX has nothing saved for it yet (for example, no sales, sign-ups or reviews from its source). It appears once there is. Regenerate it from the row menu to fetch past data, where the source allows it."
 msgstr ""
 
 #. translators: %d: number of entries.
-#: includes/Core/WhyNotShowing.php:476
+#: includes/Core/WhyNotShowing.php:419
 #, php-format
 msgid "%d entry saved"
 msgid_plural "%d entries saved"
@@ -2582,321 +2551,321 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of entries.
-#: includes/Core/WhyNotShowing.php:484
+#: includes/Core/WhyNotShowing.php:427
 #, php-format
 msgid "%d entry to show"
 msgid_plural "%d entries to show"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Core/WhyNotShowing.php:494
+#: includes/Core/WhyNotShowing.php:437
 msgid "Nothing in the chosen period"
 msgstr ""
 
 #. translators: 1: number of entries, 2: date of the newest entry, 3: start of the period.
-#: includes/Core/WhyNotShowing.php:497
+#: includes/Core/WhyNotShowing.php:440
 #, php-format
 msgid "It has %1$d entry, from %2$s, but it shows only entries since %3$s (“Display From The Last”)."
 msgid_plural "It has %1$d entries, the newest from %2$s, but it shows only entries since %3$s (“Display From The Last”)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Core/WhyNotShowing.php:502
+#: includes/Core/WhyNotShowing.php:445
 msgid "Change “Display From The Last”"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:511
+#: includes/Core/WhyNotShowing.php:454
 msgid "None of its data can be shown"
 msgstr ""
 
 #. translators: %d: number of entries.
-#: includes/Core/WhyNotShowing.php:513
+#: includes/Core/WhyNotShowing.php:456
 #, php-format
 msgid "It has %d entry, but its settings filter it out (for example, the products, forms or period it shows)."
 msgid_plural "It has %d entries, but its settings filter them all out (for example, the products, forms or period it shows)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Core/WhyNotShowing.php:551
+#: includes/Core/WhyNotShowing.php:494
 msgid "Change “Show On”"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:553
+#: includes/Core/WhyNotShowing.php:496
 msgid "It shows only where its shortcode is"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:553
+#: includes/Core/WhyNotShowing.php:496
 msgid "“Show On” is set to shortcode only, so it appears only on pages that contain its shortcode."
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:556
+#: includes/Core/WhyNotShowing.php:499
 msgid "It’s set to show on selected pages, but none are selected"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:556
+#: includes/Core/WhyNotShowing.php:499
 msgid "Pick the locations, or set “Show On” to Show Everywhere."
 msgstr ""
 
 #. translators: %s: list of locations.
-#: includes/Core/WhyNotShowing.php:563
+#: includes/Core/WhyNotShowing.php:506
 msgid "It shows only on selected pages"
 msgstr ""
 
 #. translators: %s: list of locations.
-#: includes/Core/WhyNotShowing.php:563
+#: includes/Core/WhyNotShowing.php:506
 #, php-format
 msgid "Only on: %s."
 msgstr ""
 
 #. translators: %s: list of locations.
-#: includes/Core/WhyNotShowing.php:565
+#: includes/Core/WhyNotShowing.php:508
 msgid "It’s hidden on some pages"
 msgstr ""
 
 #. translators: %s: list of locations.
-#: includes/Core/WhyNotShowing.php:565
+#: includes/Core/WhyNotShowing.php:508
 #, php-format
 msgid "Not on: %s."
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:568
+#: includes/Core/WhyNotShowing.php:511
 msgid "Shows on every page"
 msgstr ""
 
 #. translators: %s: post IDs.
-#: includes/Core/WhyNotShowing.php:578
+#: includes/Core/WhyNotShowing.php:521
 #, php-format
 msgid "posts or pages %s"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:589
+#: includes/Core/WhyNotShowing.php:532
 msgid "Only logged-in visitors see it"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:589
+#: includes/Core/WhyNotShowing.php:532
 msgid "“Display For” is Logged In User: visitors who aren’t logged in, and you in a private window, don’t see it."
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:589
-#: includes/Core/WhyNotShowing.php:591
+#: includes/Core/WhyNotShowing.php:532
+#: includes/Core/WhyNotShowing.php:534
 msgid "Change “Display For”"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:591
+#: includes/Core/WhyNotShowing.php:534
 msgid "Only logged-out visitors see it"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:591
+#: includes/Core/WhyNotShowing.php:534
 msgid "“Display For” is Logged Out User: you don’t see it while logged in. Check in a private window."
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:599
+#: includes/Core/WhyNotShowing.php:542
 msgid "logged-out visitors"
 msgstr ""
 
 #. translators: %s: list of user roles.
-#: includes/Core/WhyNotShowing.php:602
+#: includes/Core/WhyNotShowing.php:545
 msgid "Only some user roles see it"
 msgstr ""
 
 #. translators: %s: list of user roles.
-#: includes/Core/WhyNotShowing.php:602
+#: includes/Core/WhyNotShowing.php:545
 #, php-format
 msgid "Target audience: %s."
 msgstr ""
 
 #. translators: %s: list of user roles.
-#: includes/Core/WhyNotShowing.php:602
+#: includes/Core/WhyNotShowing.php:545
 msgid "Change the target audience"
 msgstr ""
 
 #. translators: %s: list of countries.
-#: includes/Core/WhyNotShowing.php:613
+#: includes/Core/WhyNotShowing.php:556
 msgid "Only visitors from some countries see it"
 msgstr ""
 
 #. translators: %s: list of countries.
-#: includes/Core/WhyNotShowing.php:613
+#: includes/Core/WhyNotShowing.php:556
 #, php-format
 msgid "Countries: %s. Visitors whose country can’t be found still see it."
 msgstr ""
 
 #. translators: %s: list of countries.
-#: includes/Core/WhyNotShowing.php:613
+#: includes/Core/WhyNotShowing.php:556
 msgid "Change the countries"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:618
+#: includes/Core/WhyNotShowing.php:561
 msgid "Every visitor can see it"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:626
+#: includes/Core/WhyNotShowing.php:569
 msgid "desktop"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:627
+#: includes/Core/WhyNotShowing.php:570
 msgid "tablet"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:628
+#: includes/Core/WhyNotShowing.php:571
 msgid "mobile"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:636
+#: includes/Core/WhyNotShowing.php:579
 msgid "Change “Notification Visibility”"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:638
+#: includes/Core/WhyNotShowing.php:581
 msgid "It’s hidden on every device"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:638
+#: includes/Core/WhyNotShowing.php:581
 msgid "Desktop, Tablet and Mobile are all off under Notification Visibility."
 msgstr ""
 
 #. translators: %s: list of devices.
-#: includes/Core/WhyNotShowing.php:642
+#: includes/Core/WhyNotShowing.php:585
 msgid "It’s hidden on some devices"
 msgstr ""
 
 #. translators: %s: list of devices.
-#: includes/Core/WhyNotShowing.php:642
+#: includes/Core/WhyNotShowing.php:585
 #, php-format
 msgid "Not on %s."
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:644
+#: includes/Core/WhyNotShowing.php:587
 msgid "Shows on desktop, tablet and mobile"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:654
-#: includes/Core/WhyNotShowing.php:662
+#: includes/Core/WhyNotShowing.php:597
+#: includes/Core/WhyNotShowing.php:605
 msgid "Once closed, it stays closed until the browser is closed"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:654
+#: includes/Core/WhyNotShowing.php:597
 msgid "A visitor who closed this popup doesn’t see it again in the same browser session."
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:660
+#: includes/Core/WhyNotShowing.php:603
 msgid "Change “Do Not Show Again For”"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:662
+#: includes/Core/WhyNotShowing.php:605
 msgid "A visitor who closed it doesn’t see it again in the same browser session. It also needs the visitor to move to leave the page."
 msgstr ""
 
 #. translators: %d: number of days.
-#: includes/Core/WhyNotShowing.php:665
+#: includes/Core/WhyNotShowing.php:608
 msgid "Once closed, it waits"
 msgstr ""
 
 #. translators: %d: number of days.
-#: includes/Core/WhyNotShowing.php:665
+#: includes/Core/WhyNotShowing.php:608
 #, php-format
 msgid "A visitor who closed it doesn’t see it again for %d day. It also needs the visitor to move to leave the page."
 msgid_plural "A visitor who closed it doesn’t see it again for %d days. It also needs the visitor to move to leave the page."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Core/WhyNotShowing.php:671
+#: includes/Core/WhyNotShowing.php:614
 msgid "Change “Bar Reappearance”"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:671
+#: includes/Core/WhyNotShowing.php:614
 msgid "Change “Notification Reappearance”"
 msgstr ""
 
 #. translators: %d: number of days.
-#: includes/Core/WhyNotShowing.php:675
+#: includes/Core/WhyNotShowing.php:618
 msgid "Once closed, it stays hidden for that visitor"
 msgstr ""
 
 #. translators: %d: number of days.
-#: includes/Core/WhyNotShowing.php:675
+#: includes/Core/WhyNotShowing.php:618
 #, php-format
 msgid "A visitor who closes it doesn’t see it again in that browser for %d day."
 msgid_plural "A visitor who closes it doesn’t see it again in that browser for %d days."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Core/WhyNotShowing.php:678
+#: includes/Core/WhyNotShowing.php:621
 msgid "Once closed, it comes back on the next visit"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:678
+#: includes/Core/WhyNotShowing.php:621
 msgid "A visitor who closes it doesn’t see it again until they close the browser and come back."
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:680
+#: includes/Core/WhyNotShowing.php:623
 msgid "Closing it hides it only on that page"
 msgstr ""
 
 #. translators: %d: seconds.
-#: includes/Core/WhyNotShowing.php:710
+#: includes/Core/WhyNotShowing.php:653
 msgid "It waits a while before appearing"
 msgstr ""
 
 #. translators: %d: seconds.
-#: includes/Core/WhyNotShowing.php:710
+#: includes/Core/WhyNotShowing.php:653
 #, php-format
 msgid "The first notification appears %d seconds after the page loads."
 msgstr ""
 
 #. translators: %d: seconds.
-#: includes/Core/WhyNotShowing.php:710
+#: includes/Core/WhyNotShowing.php:653
 msgid "Change the timing"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:713
+#: includes/Core/WhyNotShowing.php:656
 msgid "It doesn’t loop"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:713
+#: includes/Core/WhyNotShowing.php:656
 msgid "Each entry shows once per page view, then it stops until the next page."
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:713
+#: includes/Core/WhyNotShowing.php:656
 msgid "Change “Loop Notification”"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:716
+#: includes/Core/WhyNotShowing.php:659
 msgid "Appears soon after the page loads"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:752
+#: includes/Core/WhyNotShowing.php:695
 msgid "No other notification shares its place"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:759
+#: includes/Core/WhyNotShowing.php:702
 msgid "It shares the global queue"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:759
+#: includes/Core/WhyNotShowing.php:702
 msgid "Other notifications share its place"
 msgstr ""
 
 #. translators: %s: list of notifications.
-#: includes/Core/WhyNotShowing.php:761
+#: includes/Core/WhyNotShowing.php:704
 #, php-format
 msgid "Notifications in the global queue take turns, so it may appear later: %s."
 msgstr ""
 
 #. translators: %s: list of notifications.
-#: includes/Core/WhyNotShowing.php:761
+#: includes/Core/WhyNotShowing.php:704
 #, php-format
 msgid "They take turns or stack at the same position, so it may appear later or under another one: %s."
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:763
+#: includes/Core/WhyNotShowing.php:706
 msgid "Change the position"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:770
+#: includes/Core/WhyNotShowing.php:713
 msgid "A page cache is on"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:770
+#: includes/Core/WhyNotShowing.php:713
 msgid "Cached pages can keep the old set of notifications until the cache refreshes. After a change, clear the page cache or check in a private window."
 msgstr ""
 
@@ -3436,7 +3405,7 @@ msgid "Default (Due Date)"
 msgstr ""
 
 #: includes/Extensions/Elementor/CountdownWidget.php:74
-#: includes/Extensions/PressBar/PressBar.php:1912
+#: includes/Extensions/PressBar/PressBar.php:1922
 #: blocks/countdown/components/constants.js:14
 #: blocks/countdown/index.js:1
 msgid "Evergreen Timer"
@@ -4095,8 +4064,8 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1771
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1951
 #: includes/Extensions/PopupNotification/PopupNotification.php:923
-#: includes/Extensions/PressBar/PressBar.php:1734
-#: includes/Extensions/PressBar/PressBar.php:1824
+#: includes/Extensions/PressBar/PressBar.php:1744
+#: includes/Extensions/PressBar/PressBar.php:1834
 #: includes/Types/GDPR.php:424
 #: includes/Types/GDPR.php:432
 #: includes/Types/GDPR.php:440
@@ -4561,7 +4530,7 @@ msgstr ""
 #: includes/Extensions/GlobalFields.php:996
 #: includes/Extensions/PressBar/PressBar.php:423
 #: includes/Extensions/PressBar/PressBar.php:431
-#: includes/Extensions/PressBar/PressBar.php:1360
+#: includes/Extensions/PressBar/PressBar.php:1362
 msgid "Custom"
 msgstr ""
 
@@ -4667,7 +4636,7 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1571
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1778
 #: includes/Extensions/PopupNotification/PopupNotification.php:935
-#: includes/Extensions/PressBar/PressBar.php:1745
+#: includes/Extensions/PressBar/PressBar.php:1755
 msgid "Button URL"
 msgstr ""
 
@@ -5121,7 +5090,7 @@ msgid "Coupon Block Background"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2138
-#: includes/Extensions/PressBar/PressBar.php:1874
+#: includes/Extensions/PressBar/PressBar.php:1884
 msgid "Coupon Text Color"
 msgstr ""
 
@@ -7571,7 +7540,7 @@ msgstr ""
 
 #: includes/Extensions/PopupNotification/PopupNotification.php:769
 #: includes/Extensions/PopupNotification/PopupNotification.php:804
-#: includes/Extensions/PressBar/PressBar.php:1834
+#: includes/Extensions/PressBar/PressBar.php:1844
 msgid "Coupon Code"
 msgstr ""
 
@@ -7629,13 +7598,13 @@ msgstr ""
 
 #: includes/Extensions/PopupNotification/PopupNotification.php:927
 #: includes/Extensions/PressBar/PressBar.php:100
-#: includes/Extensions/PressBar/PressBar.php:1736
+#: includes/Extensions/PressBar/PressBar.php:1746
 #: assets/admin/js/admin.js:13
 msgid "Get Offer"
 msgstr ""
 
 #: includes/Extensions/PopupNotification/PopupNotification.php:951
-#: includes/Extensions/PressBar/PressBar.php:1756
+#: includes/Extensions/PressBar/PressBar.php:1766
 msgid "Button Icon"
 msgstr ""
 
@@ -7646,7 +7615,7 @@ msgstr ""
 #: includes/Extensions/PopupNotification/PopupNotification.php:968
 #: includes/Extensions/PressBar/PressBar.php:176
 #: includes/Extensions/PressBar/PressBar.php:194
-#: includes/Extensions/PressBar/PressBar.php:1762
+#: includes/Extensions/PressBar/PressBar.php:1772
 msgid "Shop Now"
 msgstr ""
 
@@ -7979,288 +7948,288 @@ msgstr ""
 msgid "%"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1334
+#: includes/Extensions/PressBar/PressBar.php:1336
 #: assets/admin/js/admin.js:1
 msgid "Schedule"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1342
+#: includes/Extensions/PressBar/PressBar.php:1344
 msgid "Schedule Type"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1350
+#: includes/Extensions/PressBar/PressBar.php:1352
 msgid "Daily"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1355
+#: includes/Extensions/PressBar/PressBar.php:1357
 msgid "Weekly"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1369
-#: includes/Extensions/PressBar/PressBar.php:1406
-#: includes/Extensions/PressBar/PressBar.php:1434
+#: includes/Extensions/PressBar/PressBar.php:1371
+#: includes/Extensions/PressBar/PressBar.php:1408
+#: includes/Extensions/PressBar/PressBar.php:1436
 #: assets/admin/js/admin.js:21
 msgid "From"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1378
-#: includes/Extensions/PressBar/PressBar.php:1415
-#: includes/Extensions/PressBar/PressBar.php:1443
+#: includes/Extensions/PressBar/PressBar.php:1380
+#: includes/Extensions/PressBar/PressBar.php:1417
+#: includes/Extensions/PressBar/PressBar.php:1445
 #: assets/admin/js/admin.js:21
 msgid "To"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1387
+#: includes/Extensions/PressBar/PressBar.php:1389
 msgid "Select Days"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1397
+#: includes/Extensions/PressBar/PressBar.php:1399
 msgid "Saturday"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1424
+#: includes/Extensions/PressBar/PressBar.php:1426
 msgid "Custom Schedule"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1546
+#: includes/Extensions/PressBar/PressBar.php:1556
 msgid "NotificationX Bar (Gutenberg)"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1646
+#: includes/Extensions/PressBar/PressBar.php:1656
 msgid "Text Content"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1660
-#: includes/Extensions/PressBar/PressBar.php:1675
+#: includes/Extensions/PressBar/PressBar.php:1670
+#: includes/Extensions/PressBar/PressBar.php:1685
 msgid "Static Text"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1665
+#: includes/Extensions/PressBar/PressBar.php:1675
 msgid "Slide Multiple Text"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1676
+#: includes/Extensions/PressBar/PressBar.php:1686
 msgid "Write something here..."
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1686
+#: includes/Extensions/PressBar/PressBar.php:1696
 msgid "Sliding Text Items"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1693
+#: includes/Extensions/PressBar/PressBar.php:1703
 msgid "🚀 Supercharge Your Marketing Forever!"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1696
+#: includes/Extensions/PressBar/PressBar.php:1706
 msgid "Get <strong>Lifetime Access to NotificationX</strong> for just <strong>$299</strong>"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1703
+#: includes/Extensions/PressBar/PressBar.php:1713
 msgid "Slide Text"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1715
+#: includes/Extensions/PressBar/PressBar.php:1725
 msgid "Sliding Interval"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1719
+#: includes/Extensions/PressBar/PressBar.php:1729
 msgid "Time interval between slides in milliseconds"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1766
+#: includes/Extensions/PressBar/PressBar.php:1776
 msgid "Shop Now White "
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1769
+#: includes/Extensions/PressBar/PressBar.php:1779
 msgid "Select an icon to display before the button text"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1776
+#: includes/Extensions/PressBar/PressBar.php:1786
 msgid "Transition Speed"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1782
+#: includes/Extensions/PressBar/PressBar.php:1792
 msgid "Transition speed in milliseconds"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1789
+#: includes/Extensions/PressBar/PressBar.php:1799
 msgid "Transition Style"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1795
+#: includes/Extensions/PressBar/PressBar.php:1805
 msgid "Slide in Right"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1796
+#: includes/Extensions/PressBar/PressBar.php:1806
 msgid "Slide in Left"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1806
+#: includes/Extensions/PressBar/PressBar.php:1816
 msgid "Coupon"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1818
+#: includes/Extensions/PressBar/PressBar.php:1828
 msgid "Enable Coupon"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1826
 #: includes/Extensions/PressBar/PressBar.php:1836
+#: includes/Extensions/PressBar/PressBar.php:1846
 msgid "SAVE20"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1844
+#: includes/Extensions/PressBar/PressBar.php:1854
 msgid "Coupon Copied Text"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1846
+#: includes/Extensions/PressBar/PressBar.php:1856
 msgid "Copied!"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1854
+#: includes/Extensions/PressBar/PressBar.php:1864
 msgid "Coupon Tooltip"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1856
+#: includes/Extensions/PressBar/PressBar.php:1866
 msgid "Use this coupon code to get 20% off"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1864
+#: includes/Extensions/PressBar/PressBar.php:1874
 msgid "Coupon Background Color"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1884
+#: includes/Extensions/PressBar/PressBar.php:1894
 msgid "Coupon Border Color"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1900
+#: includes/Extensions/PressBar/PressBar.php:1910
 msgid "Countdown Timer"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1906
+#: includes/Extensions/PressBar/PressBar.php:1916
 msgid "Enable Countdown"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1916
+#: includes/Extensions/PressBar/PressBar.php:1926
 msgid "To configure Evergreen Timer"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1921
+#: includes/Extensions/PressBar/PressBar.php:1931
 msgid "Countdown Text"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1923
+#: includes/Extensions/PressBar/PressBar.php:1933
 msgid "Ending in"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1932
+#: includes/Extensions/PressBar/PressBar.php:1942
 msgid "Expired Text"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1934
+#: includes/Extensions/PressBar/PressBar.php:1944
 msgid "Expired"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1944
+#: includes/Extensions/PressBar/PressBar.php:1954
 msgid "Start Date"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1951
+#: includes/Extensions/PressBar/PressBar.php:1961
 msgid "End Date"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1959
+#: includes/Extensions/PressBar/PressBar.php:1969
 msgid "Randomize"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1965
+#: includes/Extensions/PressBar/PressBar.php:1975
 msgid "Time Between"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1971
+#: includes/Extensions/PressBar/PressBar.php:1981
 msgid "Start Time"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1978
+#: includes/Extensions/PressBar/PressBar.php:1988
 msgid "End Time"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1987
+#: includes/Extensions/PressBar/PressBar.php:1997
 msgid "Time Rotation"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:1995
+#: includes/Extensions/PressBar/PressBar.php:2005
 msgid "Daily Time Reset"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:2001
+#: includes/Extensions/PressBar/PressBar.php:2011
 msgid "Permanent Close"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:2006
+#: includes/Extensions/PressBar/PressBar.php:2016
 msgid "Close After Expire"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:2248
+#: includes/Extensions/PressBar/PressBar.php:2258
 msgid "This design needs Essential Blocks"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:2252
+#: includes/Extensions/PressBar/PressBar.php:2262
 msgid "Activate Essential Blocks"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:2252
+#: includes/Extensions/PressBar/PressBar.php:2262
 msgid "Install Essential Blocks"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:2253
+#: includes/Extensions/PressBar/PressBar.php:2263
 #: assets/admin/js/admin.js:21
 #: nxdev/notificationx/fields/ModalContent/ScannerHistory.jsx:28
 #: nxdev/notificationx/fields/ModalContent/ScannerHistory.jsx:47
 msgid "More Info"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:2257
+#: includes/Extensions/PressBar/PressBar.php:2267
 msgid "This design is built with Essential Blocks. Activate Essential Blocks so the bar shows correctly on your site."
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:2258
+#: includes/Extensions/PressBar/PressBar.php:2268
 msgid "This design is built with Essential Blocks. Install and activate Essential Blocks so the bar shows correctly on your site."
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:2265
+#: includes/Extensions/PressBar/PressBar.php:2275
 msgid "Activating Essential Blocks…"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:2265
+#: includes/Extensions/PressBar/PressBar.php:2275
 msgid "Installing Essential Blocks…"
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:2266
+#: includes/Extensions/PressBar/PressBar.php:2276
 msgid "Essential Blocks is active. You can import this design now."
 msgstr ""
 
 #. translators: %s: Plugins screen URL.
-#: includes/Extensions/PressBar/PressBar.php:2270
+#: includes/Extensions/PressBar/PressBar.php:2280
 #, php-format
 msgid "Essential Blocks could not be activated. Activate it from <a href=\"%s\" target=\"_blank\">Plugins</a>, then pick this design again."
 msgstr ""
 
 #. translators: %s: Add Plugins screen URL.
-#: includes/Extensions/PressBar/PressBar.php:2275
+#: includes/Extensions/PressBar/PressBar.php:2285
 #, php-format
 msgid "Essential Blocks could not be installed. Install it from <a href=\"%s\" target=\"_blank\">Plugins → Add Plugin</a>, then pick this design again."
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:2280
+#: includes/Extensions/PressBar/PressBar.php:2290
 msgid "You don’t have permission to activate plugins. Ask a site administrator to activate Essential Blocks, then pick this design again."
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:2281
+#: includes/Extensions/PressBar/PressBar.php:2291
 msgid "You don’t have permission to install plugins. Ask a site administrator to install and activate Essential Blocks, then pick this design again."
 msgstr ""
 
 #. translators: %1$s: Elementor documentation URL, %2$s: Gutenberg documentation URL, %3$s: documentation URL, %4$s: blog post URL, %5$s: blog post URL
-#: includes/Extensions/PressBar/PressBar.php:2288
+#: includes/Extensions/PressBar/PressBar.php:2298
 #, php-format
 msgid ""
 "<p>Supercharge your WordPress site with an <strong>AI-powered Notification Bar</strong> that help you create and launches instant popup campaigns — smarter and faster than ever. Let AI generate compelling bar content for you in seconds. Need help getting started? Explore our step-by-step guides to set up your AI-enhanced notification bars using both <a target=\"_blank\" href=\"%1$s\">Elementor</a> and <a target=\"_blank\" href=\"%2$s\">Gutenberg</a>.</p>\n"
@@ -9291,16 +9260,16 @@ msgstr ""
 msgid "This connection is read-only and cannot run write tools."
 msgstr ""
 
-#: includes/NotificationX.php:214
+#: includes/NotificationX.php:215
 msgid "Opps! This is PRO Feature."
 msgstr ""
 
-#: includes/NotificationX.php:240
+#: includes/NotificationX.php:241
 #: assets/admin/js/admin.js:11
 msgid "Settings"
 msgstr ""
 
-#: includes/NotificationX.php:245
+#: includes/NotificationX.php:246
 msgid "Go Pro"
 msgstr ""
 
