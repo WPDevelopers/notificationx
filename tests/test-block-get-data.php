@@ -42,6 +42,22 @@ class Test_Block_Get_Data extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The editor sends its fields as a JSON body; they reach the source's
+	 * restResponse() as before (here: a product search).
+	 */
+	public function test_the_json_body_reaches_the_source() {
+		$product = self::factory()->post->create( array( 'post_type' => 'product', 'post_title' => 'NXQA199 Lamp', 'post_status' => 'publish' ) );
+
+		$request = new WP_REST_Request( 'POST', '/notificationx/v1/get-data' );
+		$request->set_header( 'content-type', 'application/json' );
+		$request->set_body( wp_json_encode( array( 'type' => 'conversions', 'source' => 'woocommerce', 'search_empty' => true, 'inputValue' => 'NXQA199' ) ) );
+		$result = REST::get_instance()->get_data( $request );
+
+		$this->assertIsArray( $result );
+		$this->assertContains( $product, array_map( 'intval', wp_list_pluck( $result, 'value' ) ), wp_json_encode( $result ) );
+	}
+
+	/**
 	 * With a source, the request still reaches that source's restResponse().
 	 */
 	public function test_a_request_with_a_source_reaches_the_source() {

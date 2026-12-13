@@ -108,12 +108,12 @@ export default function Inspector(props) {
     };
     // No request until a notification (and so a source) is picked.
     fetchSourceData( nx_source, data ).then((res) => {
-      if ( Array.isArray( res ) ) {
-        set_nx_products([
-          { label: __("Select", "notificationx"), value: "" },
-          ...res,
-        ]);
-      }
+      // No products for this source (or no answer): don't keep the previous
+      // notification's list.
+      set_nx_products( Array.isArray( res ) ? [
+        { label: __("Select", "notificationx"), value: "" },
+        ...res,
+      ] : null );
     });
   },[nx_ids,nx_id,nx_source]);
 

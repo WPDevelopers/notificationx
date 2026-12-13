@@ -37,3 +37,15 @@ describe( 'fetchSourceData', () => {
 		await expect( fetchSourceData( 'woocommerce', {} ) ).resolves.toBeNull();
 	} );
 } );
+
+describe( 'the block inspector', () => {
+	it( 'sends its get-data requests through fetchSourceData', () => {
+		const fs = require( 'fs' );
+		const path = require( 'path' );
+		const source = fs.readFileSync( path.join( __dirname, '../../blocks/notificationx/components/inspector.js' ), 'utf8' );
+
+		expect( source ).toContain( "from \"./getData\"" );
+		expect( source ).not.toContain( 'notificationx/v1/get-data' );
+		expect( source.match( /fetchSourceData\(/g ) ).toHaveLength( 2 );
+	} );
+} );
