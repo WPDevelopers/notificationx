@@ -12,6 +12,7 @@
  * @package NotificationX
  */
 
+use NotificationX\Admin\ImportExport;
 use NotificationX\Admin\Settings;
 use NotificationX\Core\WPDRoleManagement;
 
@@ -174,5 +175,76 @@ class Test_Role_Management_Runtime extends WP_UnitTestCase {
 		);
 		$settings->save_settings( $posted );
 		$this->assertSame( array( 'administrator', 'editor' ), array_values( (array) $settings->get( 'settings.notification_roles' ) ), 'Pro that writes them: saved as posted.' );
+	}
+
+	/**
+	 * Settings reset with an older Pro: the reset clears the other settings
+	 * but keeps the stored role settings. With a Pro that writes the roles the
+	 * reset clears them, as before.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_with_an_older_pro_a_settings_reset_keeps_the_stored_roles() {
+		if ( ! class_exists( '\NotificationXPro\NotificationX' ) ) {
+			eval( 'namespace NotificationXPro; class NotificationX {}' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test double for the Pro main class.
+		}
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertTrue( current_user_can( 'delete_users' ) );
+		$settings = Settings::get_instance();
+		$settings->set( 'settings.notification_roles', array( 'administrator', 'editor' ) );
+
+		$settings->save_settings( array( 'delete_settings' => true ) );
+		$this->assertSame( array( 'administrator', 'editor' ), array_values( (array) $settings->get( 'settings.notification_roles' ) ), 'Older Pro: stored value kept.' );
+
+		add_filter(
+			'nx_pro_supports',
+			function ( $supported, $feature ) {
+				return 'role_management' === $feature ? true : $supported;
+			},
+			10,
+			2
+		);
+		$settings->save_settings( array( 'delete_settings' => true ) );
+		$this->assertFalse( $settings->get( 'settings.notification_roles' ), 'Pro that writes them: the reset clears them.' );
+	}
+
+	/**
+	 * Settings import with an older Pro: the imported role settings are not
+	 * stored, the stored ones are kept. With a Pro that writes the roles the
+	 * imported values are saved, as before.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_with_an_older_pro_a_settings_import_keeps_the_stored_roles() {
+		if ( ! class_exists( '\NotificationXPro\NotificationX' ) ) {
+			eval( 'namespace NotificationXPro; class NotificationX {}' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test double for the Pro main class.
+		}
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertTrue( current_user_can( 'delete_users' ) );
+		$settings = Settings::get_instance();
+		$settings->set( 'settings.notification_roles', array( 'administrator' ) );
+
+		$imported                       = (array) $settings->get( 'settings', array() );
+		$imported['notification_roles'] = array( 'editor' );
+		$request                        = new WP_REST_Request( 'POST', '/notificationx/v1/import' );
+		$request->set_param( 'import', wp_json_encode( array( 'settings' => $imported ) ) );
+
+		$result = ImportExport::get_instance()->import( $request );
+		$this->assertSame( 'success', $result['status'] );
+		$this->assertSame( array( 'administrator' ), array_values( (array) $settings->get( 'settings.notification_roles' ) ), 'Older Pro: stored value kept.' );
+
+		add_filter(
+			'nx_pro_supports',
+			function ( $supported, $feature ) {
+				return 'role_management' === $feature ? true : $supported;
+			},
+			10,
+			2
+		);
+		$result = ImportExport::get_instance()->import( $request );
+		$this->assertSame( 'success', $result['status'] );
+		$this->assertSame( array( 'administrator', 'editor' ), array_values( (array) $settings->get( 'settings.notification_roles' ) ), 'Pro that writes them: saved as imported.' );
 	}
 }
