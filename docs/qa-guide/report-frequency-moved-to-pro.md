@@ -34,4 +34,4 @@ A site that saved Once Daily or Once Monthly while Pro was active and then runs 
 | 7 | New free + previous Pro release: the settings | No Reporting Frequency field; Test Report sends the weekly report |
 | 8 | Previous free release + new Pro | As cases 1 and 2 |
 
-The builder and settings cache their field lists per free and Pro version: with a Pro test build that has the same version number as the one installed before, save the settings once before checking the fields.
+The settings form is built on every load, so the fields follow the active Pro at once.
