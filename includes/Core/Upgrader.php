@@ -43,6 +43,13 @@ class Upgrader {
     const LEGACY_VERSION_OPTION = 'nx_free_version';
 
     /**
+     * Set once the Verified Card credit has been turned off on notifications
+     * saved with the old default (#242, G-11). A flag, not a version check, so
+     * the step runs exactly once whatever version a site comes from.
+     */
+    const VC_CREDIT_OFF_OPTION = 'nx_vc_credit_default_off_done';
+
+    /**
      * Initially Invoked when initialized.
      */
     public function __construct() {
@@ -126,6 +133,55 @@ class Upgrader {
             $has_notifications = (int) $wpdb->get_var( "SELECT COUNT(*) FROM " . Database::$table_posts ) > 0;
             $settings->set( 'settings.corner_spacing_v2', ! $nx_free_version && ! $has_notifications );
         }
+
+        $this->maybe_turn_off_vc_credit();
+    }
+
+    /**
+     * One-time step (#242, G-11): the "Verified by NotificationX" credit used
+     * to default to on, so a stored "on" was the default, not the owner's
+     * choice. Turn it off once on every notification that has it on; nothing
+     * else in a notification changes. Runs once (VC_CREDIT_OFF_OPTION); an
+     * owner who turns the credit on afterwards keeps it.
+     *
+     * @param int $batch Rows read per query.
+     * @return int Number of notifications changed.
+     */
+    public function maybe_turn_off_vc_credit( $batch = 200 ) {
+        if ( get_option( self::VC_CREDIT_OFF_OPTION ) ) {
+            return 0;
+        }
+        $batch   = max( 1, absint( $batch ) );
+        $changed = 0;
+        $last_id = 0;
+        do {
+            $rows = $this->database->get_posts(
+                Database::$table_posts,
+                'nx_id, data',
+                array( 'nx_id' => array( '>', $last_id ) ),
+                '',
+                '',
+                'LEFT JOIN',
+                'ORDER BY nx_id ASC LIMIT ' . $batch
+            );
+            foreach ( $rows as $row ) {
+                $last_id = (int) $row['nx_id'];
+                $data    = isset( $row['data'] ) ? $row['data'] : null;
+                if ( ! is_array( $data ) || ! array_key_exists( 'vc_show_credit', $data ) ) {
+                    continue;
+                }
+                if ( ! filter_var( $data['vc_show_credit'], FILTER_VALIDATE_BOOLEAN ) ) {
+                    continue;
+                }
+                $data['vc_show_credit'] = false;
+                $this->database->update_post( Database::$table_posts, array( 'data' => $data ), $last_id );
+                ++$changed;
+            }
+            $read = count( $rows );
+        } while ( $read === $batch );
+
+        update_option( self::VC_CREDIT_OFF_OPTION, time(), true );
+        return $changed;
     }
 
     /**
