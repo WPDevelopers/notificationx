@@ -65,7 +65,7 @@ https://youtu.be/xMiRgH436SE
 - Showcase live notifications to any other WordPress or non-WordPress websites with [Cross Domain Notice](https://notificationx.com/docs/notificationx-cross-domain-notice/) [PRO]
 - Global Queue Management to get full control over your popup notifications [PRO]
 - Advanced Role Management to decide who can create or edit notifications & check Analytics reports [PRO]
-- Check the results from **Analytics tool** [PRO] and see how many times a certain notification popup has been viewed, clicked or even its Click-through Rate
+- Check the results from the **Analytics tool** and see how many times a certain notification popup has been viewed, clicked or even its Click-through Rate
 - Option to deactivate unnecessary integrations to keep the site lightweight
 - [Exclusive evergreen time](https://www.youtube.com/watch?v=zZPF5nJD4mo&list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK) on Notification [Bar](https://www.youtube.com/watch?v=zZPF5nJD4mo&list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK) to make your bar status refreshing all the time for visitors [PRO]
 - Review Popup will increase your engagement and credibility
