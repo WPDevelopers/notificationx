@@ -179,6 +179,17 @@ The JavaScript and CSS in this plugin are built from human-readable source code,
 
 To build it: install Node.js (version in `.nvmrc`) and Composer, then run `composer install`, `npm install` and `npm run release` in the plugin folder.
 
+== External services ==
+
+This plugin connects to the following external services, only for the optional features named below.
+
+= WPDeveloper feedback email (support@wpdeveloper.com) =
+
+Used only by the private feedback step of the "Rate NotificationX" box in the notification builder. Nothing is sent when you click a star. When you write a message and click "Send feedback", your site sends one email to support@wpdeveloper.com with your rating, your message, the email address you typed in that box (only if you typed one), and your WordPress and NotificationX versions. It does not include your site's address or name, the admin email or any user's name. "Hide" sends nothing.
+
+Terms of Service: https://notificationx.com/terms-of-service/
+Privacy Policy: https://notificationx.com/privacy-policy/
+
 == Installation ==
 
 = Modern Way: =
