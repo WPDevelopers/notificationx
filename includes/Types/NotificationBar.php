@@ -87,8 +87,8 @@ class NotificationBar extends Types {
             return true;
         }
 
-        // Country & user-role targeting are enforced globally for every type in
-        // NotificationX\Core\Targeting (also hooked on nx_show_on_exclude).
+        // Country & user-role targeting (every type) are applied by NotificationX
+        // Pro's Targeting class on nx_show_on_exclude (#242, G-2).
 
         // If we've made it here, don't exclude the notification
         return $exclude;
