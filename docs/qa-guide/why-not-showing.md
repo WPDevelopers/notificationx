@@ -35,7 +35,7 @@ Expected: "Nothing stops it, but it shows only for some visitors…". Each setti
 Expected: "You closed it in this browser" at the top of the middle group. It's absent in a fresh browser.
 
 **T8 — Notification Bar.** A bar with a custom schedule that has ended, and a countdown in the past with "close after expire".
-Expected: "It's outside its schedule right now" (with the dates) and "Its countdown has ended", both blocked; no data check.
+Expected with NotificationX Pro: "It's outside its schedule right now" (with the dates, from Pro) and "Its countdown has ended", both blocked; no data check. Free alone (#242, G-5.4): no schedule reason (free ignores the schedule; the bar would show), "Its countdown has ended" blocked.
 
 **T9 — A source this site doesn't have.** A notification whose source isn't registered, e.g. one made on a Pro branch that isn't installed here.
 Expected: "Its source isn't available on this site", with the source id; no "no data" line.

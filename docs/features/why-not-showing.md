@@ -24,7 +24,7 @@ It's admin-only (`edit_notificationx`) and read-only. No visitor data is read. R
 | `pro` | blocked | One of: a Pro source without Pro; a type or theme only a current Pro renders (`is_type_unrenderable` / `is_theme_unrenderable`); a source this site doesn't register (from Pro, a newer Pro, or a feature that's off). |
 | `module` | blocked | The source's module is off (Settings → General → Modules). |
 | `plugin` | blocked | The source's plugin isn't active (`Extension::class_exists()`), e.g. WooCommerce. |
-| `schedule` | blocked / limited | One of: saved with a time in the future; a Notification Bar outside its daily, weekly or custom schedule (the same check as `NotificationBar::show_on_exclude`, without its cookie part); a bar with a schedule (limited). |
+| `schedule` | blocked / limited | One of: saved with a time in the future; Exit Intent past its end date. A Notification Bar's daily, weekly or custom schedule is reported by NotificationX Pro on `nx_why_not_showing_reasons` (#242, G-5.4): free alone ignores a saved schedule, so it does not report one. |
 | `countdown` | blocked | A bar whose countdown ended (not evergreen) and that closes when it ends. |
 | `data` | blocked / ok | Through the same pipeline as the public `/notice` request (`FrontEnd::get_notifications_data`). The results are: no entries at all; entries, but none since "Display From The Last", with the newest date; entries that its settings filter out; or "N entries to show". It's skipped for sources without entries (`nx_why_not_showing_without_entries`) and while `pro`, `module` or `plugin` blocks. While switched off, it shows only the count. |
 | `pages` | blocked / limited | Show On Selected with no location (blocked), the selected or hidden locations, or shortcode only. |
