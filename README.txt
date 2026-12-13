@@ -4,7 +4,7 @@ Donate link: https://notificationx.com
 Tags: sales notification, fomo, social proof, woocommerce sales, notification bar
 Requires at least: 5.3
 Tested up to: 7.2
-Requires PHP: 5.6
+Requires PHP: 7.3
 Stable tag: 3.4.2
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
