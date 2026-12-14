@@ -60,58 +60,6 @@
     margin-top: 20px;
 }
 
-// PRO feature boxes: a local poster that opens the video in a new tab (#242 G-14).
-.nx-video-poster {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    max-width: 450px;
-    height: 235px;
-    margin: 20px auto 0;
-    border-radius: 8px;
-    background: linear-gradient(135deg, #5414d0 0%, #8a5cf5 100%);
-    color: #fff;
-    text-decoration: none;
-
-    &:hover,
-    &:focus {
-        color: #fff;
-        filter: brightness(1.08);
-    }
-
-    &:focus-visible {
-        outline: 2px solid #25396f;
-        outline-offset: 2px;
-    }
-
-    .nx-video-poster__play {
-        width: 64px;
-        height: 64px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.9);
-        position: relative;
-
-        &::after {
-            content: "";
-            position: absolute;
-            top: 50%;
-            left: 54%;
-            transform: translate(-50%, -50%);
-            border-style: solid;
-            border-width: 12px 0 12px 20px;
-            border-color: transparent transparent transparent #5414d0;
-        }
-    }
-
-    .nx-video-poster__label {
-        font-size: 15px;
-        font-weight: 500;
-    }
-}
-
 .wprf-modal-preview-footer {
     display: flex;
     justify-content: space-between;
