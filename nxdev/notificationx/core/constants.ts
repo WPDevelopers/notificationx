@@ -56,6 +56,10 @@ export const DOCS = [
     },
 ]
 
+// A local poster that opens a video only when clicked, in a new tab, instead of
+// embedding it (#242 G-14). Same markup as PHP Helper::video_poster_link().
+const videoPosterLink = (url: string) => `<a class="nx-video-poster" href="${url}" target="_blank" rel="noopener noreferrer"><span class="nx-video-poster__play" aria-hidden="true"></span><span class="nx-video-poster__label">${__('Watch the video on notificationx.com', 'notificationx')}</span></a>`;
+
 // `img`: a file in assets/admin/images/help/ (see helpAssetURL()).
 export const NotificationType = [
     {
@@ -155,9 +159,7 @@ export const proFeaturePopupConfigCrossDomain = {
     confirmButtonText: "<a href='https://notificationx.com/#pricing' target='_blank'>Upgrade to PRO</a>",
     html: `
         <span>Boost credibility by displaying single, multiple or all live alerts on multiple websites.</span>
-        <video id="pro_alert_video_popup" type="text/html" allowfullscreen width="450" height="235" autoplay loop muted>
-            <source src="https://notificationx.com/wp-content/uploads/2024/09/Introducing-NotificationX-CrossDomain-Notice.mp4" type="video/mp4">
-        </video>
+        ${videoPosterLink('https://notificationx.com/wp-content/uploads/2024/09/Introducing-NotificationX-CrossDomain-Notice.mp4')}
     `
 };
 

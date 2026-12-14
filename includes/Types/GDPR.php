@@ -9,6 +9,7 @@
 namespace NotificationX\Types;
 
 use NotificationX\Admin\InfoTooltipManager;
+use NotificationX\Core\Helper;
 use NotificationX\Core\Rule;
 use NotificationX\Core\Rules;
 use NotificationX\Extensions\ExtensionFactory;
@@ -51,7 +52,7 @@ class GDPR extends Types {
         // nx_comment_colored_themes
         $this->themes = [
             'theme-light-one'        => [
-                'source'  => 'https://notificationx.com/wp-content/uploads/2025/01/gdpr-light-1.png',
+                'source'  => Helper::admin_help_asset_url('gdpr-light-1.webp'),
                 'image_shape' => 'circle',
                 'template'  => [
                     'first_param'         => 'tag_name',
@@ -65,7 +66,7 @@ class GDPR extends Types {
                 'rules'                   => Rules::is('gdpr_theme', false),
             ],
             'theme-light-two'        => [
-                'source'  => 'https://notificationx.com/wp-content/uploads/2025/01/gdpr-light-2.png',
+                'source'  => Helper::admin_help_asset_url('gdpr-light-2.webp'),
                 'image_shape' => 'circle',
                 'template'  => [
                     'first_param'         => 'tag_name',
@@ -79,7 +80,7 @@ class GDPR extends Types {
                 'rules'                   => Rules::is('gdpr_theme', false),
             ],
             'theme-light-three'      => [
-                'source'  => 'https://notificationx.com/wp-content/uploads/2025/01/gdpr-light-3.png',
+                'source'  => Helper::admin_help_asset_url('gdpr-light-3.webp'),
                 'image_shape' => 'square',
                 'template'  => [
                     'first_param'         => 'tag_name',
@@ -93,7 +94,7 @@ class GDPR extends Types {
                 'rules'                   => Rules::is('gdpr_theme', false),
             ],
             'theme-light-four'   => [
-                'source'  => 'https://notificationx.com/wp-content/uploads/2025/01/gdpr-light-4.png',
+                'source'  => Helper::admin_help_asset_url('gdpr-light-4.webp'),
                 'image_shape' => 'rounded',
                 'template'  => [
                     'first_param'         => 'tag_name',
@@ -107,7 +108,7 @@ class GDPR extends Types {
                 'rules'                   => Rules::is('gdpr_theme', false),
             ],
             'theme-dark-one'   => [
-                'source'  => 'https://notificationx.com/wp-content/uploads/2025/01/gdpr-dark-1.png',
+                'source'  => Helper::admin_help_asset_url('gdpr-dark-1.webp'),
                 'image_shape' => 'rounded',
                 'template'  => [
                     'first_param'         => 'tag_name',
@@ -121,7 +122,7 @@ class GDPR extends Types {
                 'rules'                   => Rules::is('gdpr_theme', true),
             ],
             'theme-dark-two'   => [
-                'source'  => 'https://notificationx.com/wp-content/uploads/2025/01/gdpr-dark-2.png',
+                'source'  => Helper::admin_help_asset_url('gdpr-dark-2.webp'),
                 'image_shape' => 'rounded',
                 'template'  => [
                     'first_param'         => 'tag_name',
@@ -135,7 +136,7 @@ class GDPR extends Types {
                 'rules'                   => Rules::is('gdpr_theme', true),
             ],
             'theme-dark-three'   => [
-                'source'  => 'https://notificationx.com/wp-content/uploads/2025/01/gdpr-dark-3.png',
+                'source'  => Helper::admin_help_asset_url('gdpr-dark-3.webp'),
                 'image_shape' => 'rounded',
                 'template'  => [
                     'first_param'         => 'tag_name',
@@ -149,7 +150,7 @@ class GDPR extends Types {
                 'rules'                   => Rules::is('gdpr_theme', true),
             ],
             'theme-dark-four'   => [
-                'source'  => 'https://notificationx.com/wp-content/uploads/2025/01/gdpr-dark-4.png',
+                'source'  => Helper::admin_help_asset_url('gdpr-dark-4.webp'),
                 'image_shape' => 'rounded',
                 'template'  => [
                     'first_param'         => 'tag_name',
@@ -163,7 +164,7 @@ class GDPR extends Types {
                 'rules'                   => Rules::is('gdpr_theme', true),
             ],
             'theme-banner-light-one' => [
-                'source'  => 'https://notificationx.com/wp-content/uploads/2025/01/gdpr-banner-light-1.png',
+                'source'  => Helper::admin_help_asset_url('gdpr-banner-light-1.webp'),
                 'image_shape' => 'circle',
                 'template'  => [
                     'first_param'         => 'tag_name',
@@ -177,7 +178,7 @@ class GDPR extends Types {
                 'rules'                   => Rules::is('gdpr_theme', false),
             ],
             'theme-banner-light-two' => [
-                'source'  => 'https://notificationx.com/wp-content/uploads/2025/01/gdpr-banner-light-2.png',
+                'source'  => Helper::admin_help_asset_url('gdpr-banner-light-2.webp'),
                 'image_shape' => 'circle',
                 'template'  => [
                     'first_param'         => 'tag_name',
@@ -191,7 +192,7 @@ class GDPR extends Types {
                 'rules'                   => Rules::is('gdpr_theme', false),
             ],
             'theme-banner-dark-one' => [
-                'source'  => 'https://notificationx.com/wp-content/uploads/2025/01/gdpr-banner-dark-1.png',
+                'source'  => Helper::admin_help_asset_url('gdpr-banner-dark-1.webp'),
                 'image_shape' => 'circle',
                 'template'  => [
                     'first_param'         => 'tag_name',
@@ -205,7 +206,7 @@ class GDPR extends Types {
                 'rules'                   => Rules::is('gdpr_theme', true),
             ],
             'theme-banner-dark-two' => [
-                'source'  => 'https://notificationx.com/wp-content/uploads/2025/01/gdpr-banner-dark-2.png',
+                'source'  => Helper::admin_help_asset_url('gdpr-banner-dark-2.webp'),
                 'image_shape' => 'circle',
                 'template'  => [
                     'first_param'         => 'tag_name',

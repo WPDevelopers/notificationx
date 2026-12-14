@@ -10,72 +10,72 @@ class InfoTooltipManager {
 
     private static $tooltips = [
         'advanced_template' => [
-            'type'    => 'image',
+            'type'    => 'video',
             'title'   => 'Learn how <a href="https://notificationx.com/docs/notificationx-advanced-template/" target="_blank">Advanced Template</a> works',
-            'content' => 'https://notificationx.com/wp-content/uploads/2025/09/advanceTemplate.gif',
+            'content' => 'advanceTemplate.mp4',
             'width'   => '450',
             'height'  => '235',
         ],
         'animation' => [
-            'type'    => 'image',
+            'type'    => 'video',
             'title'   => 'Learn how <a href="https://notificationx.com/docs/notificationx-advanced-template/" target="_blank">Animation</a> works',
-            'content' => 'https://notificationx.com/wp-content/uploads/2025/09/notificationAnimation.gif',
+            'content' => 'notificationAnimation.mp4',
             'width'   => '450',
             'height'  => '235',
         ],
         'button' => [
-            'type'    => 'image',
+            'type'    => 'video',
             'title'   => 'Learn how <a href="https://notificationx.com/docs/configure-notification-button/" target="_blank">Button</a> works',
-            'content' => 'https://notificationx.com/wp-content/uploads/2025/09/notificationButton.gif',
+            'content' => 'notificationButton.mp4',
             'width'   => '450',
             'height'  => '235',
         ],
         'custom_css' => [
-            'type'    => 'image',
+            'type'    => 'video',
             'title'   => 'Learn how <a href="https://notificationx.com/docs/custom-css-in-notificationx/" target="_blank">Custom CSS</a> works',
-            'content' => 'https://notificationx.com/wp-content/uploads/2025/09/customCSS.gif',
+            'content' => 'customCSS.mp4',
             'width'   => '450',
             'height'  => '235',
         ],
         'exclude_by' => [
-            'type'    => 'image',
+            'type'    => 'video',
             'title'   => 'Learn how <a href="https://notificationx.com/docs/how-exclude-by-works-in-notificationx/" target="_blank">Exclude By</a> works',
-            'content' => 'https://notificationx.com/wp-content/uploads/2025/09/excludeBy.gif',
+            'content' => 'excludeBy.mp4',
             'width'   => '450',
             'height'  => '235',
         ],
         'global_queue_management' => [
-            'type'    => 'image',
+            'type'    => 'video',
             'title'   => 'Learn how <a href="https://notificationx.com/docs/centralized-queue/" target="_blank">Global Queue Management</a> works',
-            'content' => 'https://notificationx.com/wp-content/uploads/2025/09/globalQueueManagement.gif',
+            'content' => 'globalQueueManagement.mp4',
             'width'   => '450',
             'height'  => '235',
         ],
         'order_status' => [
-            'type'    => 'image',
+            'type'    => 'video',
             'title'   => 'Learn how <a href="https://notificationx.com/docs/how-order-status-works/" target="_blank">Order Status</a> works',
-            'content' => 'https://notificationx.com/wp-content/uploads/2025/09/orderStatus.gif',
+            'content' => 'orderStatus.mp4',
             'width'   => '450',
             'height'  => '235',
         ],
         'random_order' => [
-            'type'    => 'image',
+            'type'    => 'video',
             'title'   => 'Learn how <a href="https://notificationx.com/docs/random-order-notificationx/" target="_blank">Random Order</a> functions',
-            'content' => 'https://notificationx.com/wp-content/uploads/2025/09/randomOrder.gif',
+            'content' => 'randomOrder.mp4',
             'width'   => '450',
             'height'  => '235',
         ],
         'reporting_frequency' => [
-            'type'    => 'image',
+            'type'    => 'video',
             'title'   => 'Learn how <a href="https://notificationx.com/docs/how-reporting-frequency-works/" target="_blank">Reporting Frequency</a> works',
-            'content' => 'https://notificationx.com/wp-content/uploads/2025/09/reportingFrequency.gif',
+            'content' => 'reportingFrequency.mp4',
             'width'   => '450',
             'height'  => '235',
         ],
         'show_purchase_of' => [
-            'type'    => 'image',
+            'type'    => 'video',
             'title'   => 'Learn how <a href="https://notificationx.com/docs/how-show-purchase-of-works/" target="_blank">Show Purchase Of</a> works',
-            'content' => 'https://notificationx.com/wp-content/uploads/2025/09/showPurchaseOf.gif',
+            'content' => 'showPurchaseOf.mp4',
             'width'   => '450',
             'height'  => '235',
         ],
@@ -123,6 +123,7 @@ class InfoTooltipManager {
         $tooltip = self::$tooltips[$id];
         $html = '<div class="nx-pro-feature-tooltip" style="padding:10px; border:1px solid #ccc; max-width:450px; background:#fff;">';
 
+        // 'image' and 'video' content is a file name in assets/admin/images/help/ (#242 G-14).
         if ($tooltip['type'] === 'video') {
             $html .= sprintf(
                 '<video width="%d" height="%d" autoplay loop muted playsinline>
@@ -130,12 +131,12 @@ class InfoTooltipManager {
                   </video>',
                 $tooltip['width'],
                 $tooltip['height'],
-                esc_url($tooltip['content'])
+                esc_url(\NotificationX\Core\Helper::admin_help_asset_url($tooltip['content']))
             );
         } elseif ($tooltip['type'] === 'image') {
             $html .= sprintf(
                 '<img src="%s" alt="%s" style="max-width:100%%;">',
-                esc_url($tooltip['content']),
+                esc_url(\NotificationX\Core\Helper::admin_help_asset_url($tooltip['content'])),
                 esc_attr($tooltip['title'])
             );
         } else {

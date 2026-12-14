@@ -426,6 +426,33 @@ class Helper {
     }
 
     /**
+     * URL of a help image or animation shipped in assets/admin/images/help/, so the
+     * admin does not load it from notificationx.com (#242 G-14).
+     *
+     * @param string $file File name in assets/admin/images/help/.
+     * @return string
+     */
+    public static function admin_help_asset_url( $file ) {
+        return NOTIFICATIONX_ADMIN_URL . 'images/help/' . ltrim( (string) $file, '/' );
+    }
+
+    /**
+     * A local poster that opens a video only when clicked, in a new tab (#242 G-14).
+     * Used instead of embedding the video, so nothing is loaded from notificationx.com
+     * until the user asks for it.
+     *
+     * @param string $url Video address.
+     * @return string HTML.
+     */
+    public static function video_poster_link( $url ) {
+        return sprintf(
+            '<a class="nx-video-poster" href="%1$s" target="_blank" rel="noopener noreferrer"><span class="nx-video-poster__play" aria-hidden="true"></span><span class="nx-video-poster__label">%2$s</span></a>',
+            esc_url( $url ),
+            esc_html__( 'Watch the video on notificationx.com', 'notificationx' )
+        );
+    }
+
+    /**
      * Generating Full Name with one letter from last name
      * @since 1.3.9
      * @param string $first_name

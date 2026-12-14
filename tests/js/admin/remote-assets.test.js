@@ -69,3 +69,13 @@ describe( 'Dashboard', () => {
 		expect( sources.filter( ( src ) => REMOTE.test( src ) ) ).toEqual( [] );
 	} );
 } );
+
+describe( 'Cross-Domain Notice PRO box', () => {
+	it( 'shows a poster that opens the video only when clicked', () => {
+		const { proFeaturePopupConfigCrossDomain } = require( '../../../nxdev/notificationx/core/constants' );
+		const html = proFeaturePopupConfigCrossDomain.html;
+		expect( html ).not.toMatch( /<video/ );
+		expect( html ).toMatch( /class="nx-video-poster"/ );
+		expect( html ).toMatch( /href="https:\/\/notificationx\.com\/wp-content\/uploads\/[^"]+\.mp4" target="_blank" rel="noopener noreferrer"/ );
+	} );
+} );
