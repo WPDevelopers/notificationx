@@ -95,14 +95,11 @@ type Campaign = {
     id: string;
     title: string;
     desc: string;
-    img: string;
     type: string;
     source: string;
     isPro: boolean;
     goals: string[];
 };
-
-const CDN = "https://notificationx.com/wp-content/uploads";
 
 // `goals` lists the onboarding goals (see GOALS) each campaign genuinely serves
 // — recommendations are driven purely by this, with NO always-on defaults, so a
@@ -113,7 +110,6 @@ const CAMPAIGN_CATALOG: Campaign[] = [
         id: "sales",
         title: __("Sales Notification", "notificationx"),
         desc: __("Show real purchases as they happen to boost credibility and conversions.", "notificationx"),
-        img: `${CDN}/2024/09/sales_notification.gif`,
         type: "conversions",
         source: "woocommerce",
         isPro: false,
@@ -124,7 +120,6 @@ const CAMPAIGN_CATALOG: Campaign[] = [
         id: "bar",
         title: __("Notification Bar", "notificationx"),
         desc: __("Announce latest sales, discounts, or important updates to every visitor.", "notificationx"),
-        img: `${CDN}/2024/09/notification_bar.gif`,
         type: "notification_bar",
         source: "press_bar",
         isPro: false,
@@ -135,8 +130,6 @@ const CAMPAIGN_CATALOG: Campaign[] = [
         id: "elearning",
         title: __("eLearning Notification", "notificationx"),
         desc: __("Show live course enrollments to build momentum and drive more sign-ups.", "notificationx"),
-        // Local plugin asset (resolved against assets.admin at render — see StepRecommended).
-        img: "images/extensions/themes/elearning/elearning-theme-1.jpg",
         type: "elearning",
         source: "tutor",
         isPro: false,
@@ -147,7 +140,6 @@ const CAMPAIGN_CATALOG: Campaign[] = [
         id: "reviews",
         title: __("Reviews Notification", "notificationx"),
         desc: __("Turn customer reviews into trust signals that convince hesitant buyers.", "notificationx"),
-        img: `${CDN}/2024/09/review_notification.gif`,
         type: "reviews",
         source: "wp_reviews",
         isPro: false,
@@ -158,7 +150,6 @@ const CAMPAIGN_CATALOG: Campaign[] = [
         id: "exit_intent",
         title: __("Exit Intent Popup", "notificationx"),
         desc: __("Catch leaving visitors with a targeted popup and capture leads before they go.", "notificationx"),
-        img: `${CDN}/2026/05/exit-intend-theme-two.jpg`,
         type: "exit_intent",
         source: "exit_intent_custom",
         isPro: false,
@@ -169,7 +160,6 @@ const CAMPAIGN_CATALOG: Campaign[] = [
         id: "announcement",
         title: __("Announcement", "notificationx"),
         desc: __("Show a centered announcement popup to capture leads, promote offers, and grab attention.", "notificationx"),
-        img: `${CDN}/2025/09/notificationAnimation.gif`,
         type: "popup",
         source: "popup_notification",
         isPro: false,
@@ -180,8 +170,6 @@ const CAMPAIGN_CATALOG: Campaign[] = [
         id: "discount",
         title: __("Discount Alert", "notificationx"),
         desc: __("Display limited-time course offers and discounts to nudge instant enrollments.", "notificationx"),
-        // Local plugin asset (resolved against assets.admin at render — see StepRecommended).
-        img: "images/extensions/themes/announcements/theme-1.png",
         type: "offer_announcement",
         source: "announcements",
         isPro: true,
@@ -192,7 +180,6 @@ const CAMPAIGN_CATALOG: Campaign[] = [
         id: "growth",
         title: __("Growth Alert", "notificationx"),
         desc: __("Show sales count & low-stock alerts to influence instant purchases.", "notificationx"),
-        img: `${CDN}/2024/09/growth_alert.gif`,
         type: "inline",
         source: "woo_inline",
         isPro: true,
@@ -203,7 +190,6 @@ const CAMPAIGN_CATALOG: Campaign[] = [
         id: "flashing",
         title: __("Flashing Tab", "notificationx"),
         desc: __("Grab attention with a flashing browser tab and turn browsing into buying.", "notificationx"),
-        img: `${CDN}/2024/09/flash_tab.gif`,
         type: "flashing_tab",
         source: "flashing_tab",
         isPro: true,
