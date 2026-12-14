@@ -3,7 +3,7 @@ import Crown from '../../icons/Crown'
 import GetSupport from '../../icons/GetSupport'
 import LightOn from '../../icons/LightOn'
 import JoinCommunity from '../../icons/JoinCommunity'
-import { assetsURL } from '../../core/functions'
+import { assetsURL, helpAssetURL } from '../../core/functions'
 import { __ } from '@wordpress/i18n'
 import { useLocation } from 'react-router-dom'
 
@@ -49,7 +49,7 @@ const FloatingAction = ({isPro}) => {
                         </div>
                     </div>
                     <div className='nx-floating-icon'  onClick={() => setShowAction(!showAction)}>
-                        <img src={ 'https://notificationx.com/wp-content/uploads/2024/09/main.gif' } alt="NX-Img" />
+                        <img src={ helpAssetURL('main.webp') } alt="NX-Img" />
                         {!isPro ? 
                             <div className='nx-floating-icon-wrapper-pro'>
                                 <svg width="100" height="auto" viewBox="0 0 85 80" fill="none" xmlns="http://www.w3.org/2000/svg">
