@@ -14,6 +14,8 @@
  * @package NotificationX
  */
 
+require_once __DIR__ . '/php-guard/class-old-php-syntax.php';
+
 class Test_Php_Guard extends WP_UnitTestCase {
 
 	protected function main_file() {
@@ -123,5 +125,56 @@ class Test_Php_Guard extends WP_UnitTestCase {
 		);
 		$this->assertSame( array( realpath( $this->main_file() ) ), array_map( 'realpath', $r['loaded'] ) );
 		$this->assertSame( array(), $r['classes'] );
+	}
+
+	/**
+	 * The main file has to parse on PHP 5.3 for the guard to run there.
+	 */
+	public function test_the_main_file_has_no_syntax_newer_than_php_5_3() {
+		$code = file_get_contents( $this->main_file() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file in a test.
+		$this->assertSame( array(), NX_Old_Php_Syntax::find( $code ) );
+	}
+
+	/**
+	 * The syntax check finds each construct it lists, and accepts PHP 5.3 code.
+	 */
+	public function test_the_syntax_check_finds_newer_constructs() {
+		$newer = array(
+			'namespace Foo;',
+			'$a = [1, 2];',
+			'$a = $b ?? 1;',
+			'$a = Foo::class;',
+			'foo(...$args);',
+			'$a = 2 ** 3;',
+			'$a = $b <=> $c;',
+			'function g() { yield 1; }',
+			'try { f(); } finally { g(); }',
+			'$f = fn($x) => $x;',
+			'function f(int $a) {}',
+			'function f(?Foo $a) {}',
+			'function f($a): bool { return true; }',
+			'$c = function() use ($a): int { return 1; };',
+			'foo($a, $b,);',
+			'$a = foo()[0];',
+			'$a = new class {};',
+			'use function Foo\bar;',
+			'$a = 0b101;',
+		);
+		foreach ( $newer as $snippet ) {
+			$this->assertNotSame( array(), NX_Old_Php_Syntax::find( '<?php ' . $snippet ), $snippet );
+		}
+
+		$old = '<?php
+			use Foo\Bar as Baz;
+			$a = array( 1, 2, );
+			list( $x, $y ) = $a;
+			$b = $a[0] . $this->items[1] . self::$map[2] . $a[0][1];
+			$c = isset( $a[1] ) ? $a[1] : null;
+			$d = $c ?: "x";
+			$e = function ( $x ) use ( $a ) { return $x; };
+			add_action( "init", $e, 10, 1 );
+			function f( array $a, Foo $b = null, &$c ) { return __DIR__; }
+			class C { public function m() { return array( "k" => "v" ); } }';
+		$this->assertSame( array(), NX_Old_Php_Syntax::find( $old ) );
 	}
 }
