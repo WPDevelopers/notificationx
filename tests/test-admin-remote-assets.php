@@ -26,6 +26,43 @@ class Test_Admin_Remote_Assets extends WP_UnitTestCase {
 		$this->assertSame( NOTIFICATIONX_ADMIN_URL . 'images/help/main.webp', Helper::admin_help_asset_url( '/main.webp' ) );
 	}
 
+	/**
+	 * Files referenced from JS (helpAssetURL()) in nxdev/notificationx/admin/Dashboard/.
+	 */
+	const JS_FILES = array( 'main.webp', 'sales_notification.webp', 'GDPR.webp', 'notification_bar.webp', 'growth_alert.webp', 'flash_tab.webp', 'cross_domain.webp', 'integration.webp', 'stories-2.webp' );
+
+	/**
+	 * File names in assets/admin/images/help/, exactly as stored (case-sensitive,
+	 * which file_exists() is not on every file system).
+	 */
+	private function help_files() {
+		return array_values( array_diff( scandir( NOTIFICATIONX_PATH . 'assets/admin/images/help/' ), array( '.', '..' ) ) );
+	}
+
+	public function test_every_referenced_help_file_is_shipped() {
+		$names = self::JS_FILES;
+
+		$property = new ReflectionProperty( InfoTooltipManager::class, 'tooltips' );
+		$property->setAccessible( true );
+		foreach ( $property->getValue() as $tooltip ) {
+			if ( in_array( $tooltip['type'], array( 'image', 'video' ), true ) ) {
+				$names[] = $tooltip['content'];
+			}
+		}
+		foreach ( GDPR::get_instance()->themes as $theme ) {
+			$names[] = substr( $theme['source'], strlen( NOTIFICATIONX_ADMIN_URL . 'images/help/' ) );
+		}
+
+		$this->assertCount( 31, array_unique( $names ) );
+		$files = $this->help_files();
+		foreach ( $names as $name ) {
+			$this->assertContains( $name, $files, "assets/admin/images/help/$name is shipped (exact case)." );
+			$this->assertGreaterThan( 0, filesize( NOTIFICATIONX_PATH . 'assets/admin/images/help/' . $name ), $name );
+		}
+		sort( $names );
+		$this->assertSame( array_values( array_unique( $names ) ), $files, 'No unused files in assets/admin/images/help/.' );
+	}
+
 	public function test_video_poster_link_opens_the_video_only_on_click() {
 		$html = Helper::video_poster_link( 'https://notificationx.com/wp-content/uploads/2024/01/x.mp4' );
 		$this->assertStringContainsString( 'class="nx-video-poster"', $html );
