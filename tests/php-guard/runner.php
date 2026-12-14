@@ -112,6 +112,17 @@ function plugin_basename( $file ) {
 	return basename( dirname( $file ) ) . '/' . basename( $file );
 }
 
+// PHP errors raised by the plugin files (while loading, in hooks and in the
+// notices) are collected here, not printed; startup messages of the PHP
+// binary itself are not counted.
+$nxg_errors = array();
+set_error_handler(
+	function ( $no, $message, $file, $line ) {
+		$GLOBALS['nxg_errors'][] = $message . ' in ' . basename( $file ) . ':' . $line;
+		return true;
+	}
+);
+
 $nxg_before = get_included_files();
 foreach ( $nxg_cfg['files'] as $nxg_file ) {
 	include $nxg_file;
@@ -147,5 +158,7 @@ $nxg_out['hooks_after_hooks']   = array_map(
 ob_start();
 do_action( is_network_admin() ? 'network_admin_notices' : 'admin_notices' );
 $nxg_out['notices'] = ob_get_clean();
+
+$nxg_out['errors'] = $nxg_errors;
 
 echo json_encode( $nxg_out );

@@ -28,8 +28,8 @@ class Test_Php_Guard extends WP_UnitTestCase {
 	 * Load plugin main files in a separate PHP process on a simulated PHP.
 	 *
 	 * @param array $cfg files, php, active, plugins, caps, network.
-	 * @return array Runner output. The run must print no PHP warning, notice
-	 *               or deprecation (stderr stays empty).
+	 * @return array Runner output. The plugin files must raise no PHP warning,
+	 *               notice or deprecation.
 	 */
 	protected function run_guard( $cfg ) {
 		$cfg += array(
@@ -51,7 +51,7 @@ class Test_Php_Guard extends WP_UnitTestCase {
 		proc_close( $proc );
 		$result = json_decode( (string) $out, true );
 		$this->assertIsArray( $result, 'Runner output: ' . $out . ' ' . $err );
-		$this->assertSame( '', $err, 'No PHP warning, notice or deprecation while paused.' );
+		$this->assertSame( array(), $result['errors'], 'No PHP warning, notice or deprecation while paused.' );
 		return $result;
 	}
 
