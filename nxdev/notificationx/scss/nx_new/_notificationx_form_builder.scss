@@ -497,9 +497,13 @@
                             border-top: 9px solid #fff;
                             z-index: 1;
                         }
+                        // Tooltip animations (assets/admin/images/help/*.mp4): scale to the
+                        // box width and keep their shape, like the images do.
                         video {
-                            max-width: 176px;
-                            height: 132px;
+                            display: block;
+                            width: 100%;
+                            max-width: 100%;
+                            height: auto;
                         }
                         h3 {
                             font-size: 14px;

@@ -84,6 +84,10 @@ class Test_Admin_Remote_Assets extends WP_UnitTestCase {
 				$this->assertStringContainsString( 'src="' . NOTIFICATIONX_ADMIN_URL . 'images/help/', $html, $id );
 				++$checked;
 			}
+			if ( 'video' === $tooltip['type'] ) {
+				// The animations are 704x528: the size attributes keep that shape (CT75).
+				$this->assertStringContainsString( '<video width="704" height="528" autoplay loop muted playsinline aria-hidden="true">', $html, $id );
+			}
 		}
 		$this->assertSame( 10, $checked );
 	}
