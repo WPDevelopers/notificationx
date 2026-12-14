@@ -632,12 +632,25 @@ abstract class Extension {
         
     }
 
+    /**
+     * Deletes stored entries by entry key, by notification, or by both.
+     *
+     * An entry key is only unique within one source (a comment ID and an order
+     * ID can be the same value), so a delete by key is limited to this
+     * extension's own source. A delete by $nx_id alone removes every row of
+     * that notification, whatever source wrote it: saved_post() clears a
+     * notification through its new source after the source is changed, and
+     * the old source's rows must go too.
+     *
+     * @param string|int|null $entry_key Entry key to delete, within this source.
+     * @param int|null        $nx_id     Notification ID to delete.
+     * @return int|false Rows deleted, or false when nothing was given.
+     */
     public function delete_notification($entry_key = null, $nx_id = null) {
-        $where = [
-            // 'source' => $this->id
-        ];
+        $where = [];
         if (!empty($entry_key)) {
             $where['entry_key'] = $entry_key;
+            $where['source']    = $this->id;
         }
         if (!empty($nx_id)) {
             $where['nx_id'] = $nx_id;
