@@ -15,7 +15,9 @@
  *   active  active_plugins option
  *   plugins what get_plugins() returns
  *   caps    capabilities the current user has
- *   network true to act as the network admin
+ *   network   true to act on the network admin screen of a multisite
+ *   multisite true for a multisite (default: the value of network)
+ *   fire    hooks to run, in order, before the admin notices
  *
  * @package NotificationX
  */
@@ -53,10 +55,15 @@ function add_filter( $hook, $cb, $priority = 10, $args = 1 ) {
 	return add_action( $hook, $cb, $priority, $args );
 }
 function do_action( $hook ) {
-	foreach ( $GLOBALS['nxg_hooks'] as $h ) {
+	$run = array();
+	foreach ( $GLOBALS['nxg_hooks'] as $n => $h ) {
 		if ( $h['hook'] === $hook ) {
-			call_user_func( $h['cb'] );
+			$run[ sprintf( '%05d-%05d', $h['priority'], $n ) ] = $h['cb'];
 		}
+	}
+	ksort( $run );
+	foreach ( $run as $cb ) {
+		call_user_func( $cb );
 	}
 }
 function register_activation_hook( $file, $cb ) {
@@ -64,6 +71,9 @@ function register_activation_hook( $file, $cb ) {
 }
 function register_deactivation_hook( $file, $cb ) {
 	$GLOBALS['nxg_calls'][] = 'register_deactivation_hook:' . nxg_callback_name( $cb );
+}
+function add_shortcode( $tag, $cb ) {
+	$GLOBALS['nxg_calls'][] = 'add_shortcode:' . $tag . ':' . nxg_callback_name( $cb );
 }
 function deactivate_plugins( $plugins ) {
 	$GLOBALS['nxg_calls'][] = 'deactivate_plugins';
@@ -75,7 +85,7 @@ function get_site_option( $name, $default = false ) {
 	return array();
 }
 function is_multisite() {
-	return ! empty( $GLOBALS['nxg_cfg']['network'] );
+	return isset( $GLOBALS['nxg_cfg']['multisite'] ) ? ! empty( $GLOBALS['nxg_cfg']['multisite'] ) : ! empty( $GLOBALS['nxg_cfg']['network'] );
 }
 function is_network_admin() {
 	return ! empty( $GLOBALS['nxg_cfg']['network'] );
@@ -120,6 +130,18 @@ $nxg_out       = array(
 		$nxg_hooks
 	),
 	'calls'     => $nxg_calls,
+);
+
+// Hooks to run before the notices, e.g. plugins_loaded.
+foreach ( isset( $nxg_cfg['fire'] ) ? $nxg_cfg['fire'] : array() as $nxg_hook ) {
+	do_action( $nxg_hook );
+}
+$nxg_out['classes_after_hooks'] = array_values( preg_grep( '/^NotificationX/i', get_declared_classes() ) );
+$nxg_out['hooks_after_hooks']   = array_map(
+	function ( $h ) {
+		return $h['hook'] . ':' . $h['callback'];
+	},
+	$nxg_hooks
 );
 
 ob_start();

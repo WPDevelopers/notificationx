@@ -33,7 +33,10 @@ if ( ! defined( 'WPINC' ) ) {
  * files would then stop every page with a critical error. On an older PHP this
  * guard loads nothing (not even Composer), shows an admin notice and returns,
  * so the plugin does nothing; once PHP is upgraded it runs again by itself. It
- * never deactivates the plugin.
+ * never deactivates the plugin. Its shortcode prints nothing meanwhile, as when
+ * Pro is not active. Clean-up hooks registered later (usage insights) are not
+ * registered while it is paused, so deactivating it then leaves those events
+ * for the next deactivation on a supported PHP.
  *
  * Keep this file parseable on PHP 5.3 and later, or the guard cannot run: no
  * namespace, no short arrays, no ??, no ::class, no argument or return types,
@@ -48,12 +51,14 @@ define( 'NOTIFICATIONX_MIN_PHP', '7.3' );
 
 /**
  * The PHP version the guard checks: the running one. The tests simulate an
- * older PHP by defining NOTIFICATIONX_TEST_PHP_VERSION before this file loads.
+ * older PHP by defining NOTIFICATIONX_TEST_PHP_VERSION before this file loads;
+ * it is honoured on the command line only, and only below the real version.
  *
  * @return string
  */
 function notificationx_php_version() {
-    if ( defined( 'NOTIFICATIONX_TEST_PHP_VERSION' ) ) {
+    if ( defined( 'NOTIFICATIONX_TEST_PHP_VERSION' ) && 'cli' === PHP_SAPI
+        && version_compare( NOTIFICATIONX_TEST_PHP_VERSION, PHP_VERSION, '<' ) ) {
         return (string) NOTIFICATIONX_TEST_PHP_VERSION;
     }
     return PHP_VERSION;
@@ -74,12 +79,13 @@ function notificationx_php_is_supported( $version = null ) {
 
 /**
  * Admin notice while the guard keeps NotificationX from running. Only for
- * users who can manage plugins; admin screens only.
+ * users who can manage plugins (on multisite: the network's, as PHP is the
+ * same for every site); admin screens only.
  *
  * @return void
  */
 function notificationx_php_version_notice() {
-    $capability = ( function_exists( 'is_network_admin' ) && is_network_admin() ) ? 'manage_network_plugins' : 'activate_plugins';
+    $capability = ( function_exists( 'is_multisite' ) && is_multisite() ) ? 'manage_network_plugins' : 'activate_plugins';
     if ( ! current_user_can( $capability ) ) {
         return;
     }
@@ -96,6 +102,8 @@ function notificationx_php_version_notice() {
 if ( ! notificationx_php_is_supported() ) {
     add_action( 'admin_notices', 'notificationx_php_version_notice' );
     add_action( 'network_admin_notices', 'notificationx_php_version_notice' );
+    // Visitors see nothing where the shortcode is used, not the raw tag.
+    add_shortcode( 'notificationx_inline', '__return_empty_string' );
     return;
 }
 

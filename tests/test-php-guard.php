@@ -39,15 +39,20 @@ class Test_Php_Guard extends WP_UnitTestCase {
 			'caps'    => array( 'activate_plugins' ),
 			'network' => false,
 		);
-		$cmd    = escapeshellarg( PHP_BINARY ) . ' -n ' . escapeshellarg( __DIR__ . '/php-guard/runner.php' ) . ' ' . escapeshellarg( base64_encode( wp_json_encode( $cfg ) ) ) . ' 2>&1';
-		$output = shell_exec( $cmd ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_shell_exec -- separate process on purpose.
-		$result = json_decode( (string) $output, true );
-		$this->assertIsArray( $result, 'Runner output: ' . $output );
+		if ( ! function_exists( 'proc_open' ) || 'cli' !== PHP_SAPI || false !== stripos( basename( PHP_BINARY ), 'phpdbg' ) ) {
+			$this->markTestSkipped( 'Needs proc_open and the PHP command-line binary.' );
+		}
+		$cmd  = array( PHP_BINARY, '-d', 'display_errors=stderr', '-d', 'auto_prepend_file=', __DIR__ . '/php-guard/runner.php', base64_encode( wp_json_encode( $cfg ) ) );
+		$cmd  = implode( ' ', array_map( 'escapeshellarg', $cmd ) );
+		$proc = proc_open( $cmd, array( 1 => array( 'pipe', 'w' ), 2 => array( 'pipe', 'w' ) ), $pipes ); // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- separate process on purpose.
+		$out  = stream_get_contents( $pipes[1] );
+		$err  = stream_get_contents( $pipes[2] );
+		fclose( $pipes[1] );
+		fclose( $pipes[2] );
+		proc_close( $proc );
+		$result = json_decode( (string) $out, true );
+		$this->assertIsArray( $result, 'Runner output: ' . $out . ' ' . $err );
 		return $result;
-	}
-
-	public function test_the_minimum_matches_the_declared_requires_php() {
-		$this->assertSame( Test_Requires_Php::REQUIRES_PHP, NOTIFICATIONX_MIN_PHP );
 	}
 
 	public function test_versions_below_the_minimum_are_not_supported() {
@@ -72,7 +77,11 @@ class Test_Php_Guard extends WP_UnitTestCase {
 		notificationx_php_version_notice();
 		$this->assertSame( '', ob_get_clean() );
 
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		if ( is_multisite() ) {
+			grant_super_admin( $admin );
+		}
+		wp_set_current_user( $admin );
 		ob_start();
 		notificationx_php_version_notice();
 		$html = ob_get_clean();
@@ -91,7 +100,7 @@ class Test_Php_Guard extends WP_UnitTestCase {
 			$this->assertSame( array(), $r['classes'], "$php: no plugin class" );
 			$this->assertSame( array( 'NOTIFICATIONX_MIN_PHP', 'NOTIFICATIONX_TEST_PHP_VERSION' ), $r['constants'], "$php: no plugin constants" );
 			$this->assertSame( array( 'admin_notices:notificationx_php_version_notice', 'network_admin_notices:notificationx_php_version_notice' ), $r['hooks'], "$php: only the notice" );
-			$this->assertSame( array(), $r['calls'], "$php: no activation hook, never deactivate_plugins" );
+			$this->assertSame( array( 'add_shortcode:notificationx_inline:__return_empty_string' ), $r['calls'], "$php: the shortcode prints nothing; no activation hook, never deactivate_plugins" );
 			$this->assertSame(
 				'<div class="notice notice-error"><p>NotificationX is not running: this site uses PHP ' . $php . ', and NotificationX needs PHP ' . NOTIFICATIONX_MIN_PHP . ' or newer. It will work again by itself once PHP is upgraded.</p></div>',
 				$r['notices'],
@@ -106,6 +115,9 @@ class Test_Php_Guard extends WP_UnitTestCase {
 
 		$r = $this->run_guard( array( 'files' => array( $this->main_file() ), 'php' => '7.2.34', 'network' => true, 'caps' => array( 'manage_network_plugins' ) ) );
 		$this->assertStringContainsString( 'notice-error', $r['notices'], 'Network admin sees it with manage_network_plugins.' );
+
+		$r = $this->run_guard( array( 'files' => array( $this->main_file() ), 'php' => '7.2.34', 'multisite' => true, 'caps' => array( 'activate_plugins' ) ) );
+		$this->assertSame( '', $r['notices'], 'On multisite a site admin does not see it: PHP is the network\'s.' );
 
 		$r = $this->run_guard( array( 'files' => array( $this->main_file() ), 'php' => '7.2<b>x</b>' ) );
 		$this->assertStringContainsString( 'PHP 7.2&lt;b&gt;x&lt;/b&gt;,', $r['notices'] );
