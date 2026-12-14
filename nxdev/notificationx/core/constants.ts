@@ -1,4 +1,5 @@
 import { __ } from "@wordpress/i18n";
+import { escapeHTML } from "@wordpress/escape-html";
 
 export const GET_STARTED_TXT = __('Display Social Proof Alerts With NotificationX', 'notificationx');
 export const GET_STARTED_DESC = __('Accelerate website engagement & conversions by creating dynamic notifications, sales banners, and more. Follow this guide to explore all advanced NotificationX\'s features & quickly get started.  ', 'notificationx');
@@ -58,7 +59,7 @@ export const DOCS = [
 
 // A local poster that opens a video only when clicked, in a new tab, instead of
 // embedding it (#242 G-14). Same markup as PHP Helper::video_poster_link().
-const videoPosterLink = (url: string) => `<a class="nx-video-poster" href="${url}" target="_blank" rel="noopener noreferrer"><span class="nx-video-poster__play" aria-hidden="true"></span><span class="nx-video-poster__label">${__('Watch the video on notificationx.com', 'notificationx')}</span></a>`;
+const videoPosterLink = (url: string) => `<a class="nx-video-poster" href="${url}" target="_blank" rel="noopener noreferrer"><span class="nx-video-poster__play" aria-hidden="true"></span><span class="nx-video-poster__label">${escapeHTML(__('Watch the video on notificationx.com', 'notificationx'))}</span></a>`;
 
 // `img`: a file in assets/admin/images/help/ (see helpAssetURL()).
 export const NotificationType = [

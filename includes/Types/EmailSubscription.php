@@ -52,7 +52,7 @@ class EmailSubscription extends Types {
         $this->popup = [
             "denyButtonText" => __("<a href='https://notificationx.com/docs/mailchimp-email-subscription-alert/' target='_blank'>More Info</a>", "notificationx"),
             "confirmButtonText" => __("<a href='https://notificationx.com/#pricing' target='_blank'>Upgrade to PRO</a>", "notificationx"),
-            "html"=> '<span>' . __('Show popups to display which users subscribed to your Newsletter.', 'notificationx') . '</span>' . \NotificationX\Core\Helper::video_poster_link('https://notificationx.com/wp-content/uploads/2024/01/How-to-Display-Email-Subscription-Alerts-using-NotificationX.mp4')
+            "html"=> '<span>' . esc_html__('Show popups to display which users subscribed to your Newsletter.', 'notificationx') . '</span>' . \NotificationX\Core\Helper::video_poster_link('https://notificationx.com/wp-content/uploads/2024/01/How-to-Display-Email-Subscription-Alerts-using-NotificationX.mp4')
         ];
 
         $common_fields = [

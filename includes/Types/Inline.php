@@ -46,7 +46,7 @@ class Inline extends Types {
         $this->popup = [
             "denyButtonText" => __("<a href='https://notificationx.com/growth-alert/' target='_blank'>More Info</a>", "notificationx"),
             "confirmButtonText" => __("<a href='https://notificationx.com/#pricing' target='_blank'>Upgrade to PRO</a>", "notificationx"),
-            "html"=> '<span>' . __('Highlight your sales, low stock updates with inline growth alert to boost sales', 'notificationx') . '</span>' . \NotificationX\Core\Helper::video_poster_link('https://notificationx.com/wp-content/uploads/2024/01/Introducing-Growth-Alert-Instant-Sales-Booster-With-NotificationX.mp4')
+            "html"=> '<span>' . esc_html__('Highlight your sales, low stock updates with inline growth alert to boost sales', 'notificationx') . '</span>' . \NotificationX\Core\Helper::video_poster_link('https://notificationx.com/wp-content/uploads/2024/01/Introducing-Growth-Alert-Instant-Sales-Booster-With-NotificationX.mp4')
         ];
     }
 

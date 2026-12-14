@@ -45,7 +45,7 @@ class FlashingTab extends Types {
         $this->popup = [
             "denyButtonText" => __("<a href='https://notificationx.com/flashing-tab/' target='_blank'>More Info</a>", "notificationx"),
             "confirmButtonText" => __("<a href='https://notificationx.com/#pricing' target='_blank'>Upgrade to PRO</a>", "notificationx"),
-            "html"=> '<span>' . __('Revive lost visitors and convert them into customers with captivating Flashing Tab alerts.', 'notificationx') . '</span>' . \NotificationX\Core\Helper::video_poster_link('https://notificationx.com/wp-content/uploads/2024/01/How-To-Configure-Flashing-Tab-Alert-With-NotificationX.mp4')
+            "html"=> '<span>' . esc_html__('Revive lost visitors and convert them into customers with captivating Flashing Tab alerts.', 'notificationx') . '</span>' . \NotificationX\Core\Helper::video_poster_link('https://notificationx.com/wp-content/uploads/2024/01/How-To-Configure-Flashing-Tab-Alert-With-NotificationX.mp4')
         ];
     }
 

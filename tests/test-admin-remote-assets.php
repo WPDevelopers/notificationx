@@ -64,13 +64,12 @@ class Test_Admin_Remote_Assets extends WP_UnitTestCase {
 	 * @dataProvider pro_type_boxes
 	 */
 	public function test_pro_type_box_shows_a_poster_not_the_video( $class ) {
-		$type = new $class();
+		$type = $class::get_instance();
 		$type->init(); // Sets the PRO box (normally run on `init`).
-		if ( empty( $type->popup['html'] ) ) {
-			$this->markTestSkipped( "$class has no PRO box here (NotificationX Pro replaces it)." );
-		}
+		$this->assertNotEmpty( $type->popup['html'], "$class has a PRO box." );
 		$html = $type->popup['html'];
 		$this->assertStringNotContainsString( '<video', $html );
+		$this->assertDoesNotMatchRegularExpression( '#(src|poster)=["\']https?://#i', $html );
 		$this->assertStringContainsString( 'class="nx-video-poster"', $html );
 		$this->assertMatchesRegularExpression( '#href="https://notificationx\.com/wp-content/uploads/[^"]+\.mp4"#', $html );
 	}

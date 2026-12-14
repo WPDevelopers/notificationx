@@ -48,7 +48,7 @@ class OfferAnnouncement extends Types {
         $this->popup = [
             "denyButtonText" => __("<a href='https://notificationx.com/docs/configure-discount-alert/' target='_blank'>More Info</a>", "notificationx"),
             "confirmButtonText" => __("<a href='https://notificationx.com/#pricing' target='_blank'>Upgrade to PRO</a>", "notificationx"),
-            "html"=> '<span>' . __('Discount Alert by NotificationX will allow you to display offers/discounts of your products/services on your website interactively & easily.', 'notificationx') . '</span>' . \NotificationX\Core\Helper::video_poster_link('https://notificationx.com/wp-content/uploads/2024/01/NX-Discount-Alert-1.mp4')
+            "html"=> '<span>' . esc_html__('Discount Alert by NotificationX will allow you to display offers/discounts of your products/services on your website interactively & easily.', 'notificationx') . '</span>' . \NotificationX\Core\Helper::video_poster_link('https://notificationx.com/wp-content/uploads/2024/01/NX-Discount-Alert-1.mp4')
         ];
     }
 

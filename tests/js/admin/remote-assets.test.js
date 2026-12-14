@@ -40,8 +40,10 @@ describe( 'Floating help button', () => {
 	it( 'shows its animation from the plugin folder', async () => {
 		const FloatingAction = require( '../../../nxdev/notificationx/admin/Dashboard/FloatingAction' ).default;
 		await render( <FloatingAction isPro={ false } /> );
-		// The component's inline SVGs use `clip-path` (an existing React warning, not under test).
+		// The component's inline SVGs use `clip-path` (an existing React warning, not under
+		// test). Only that warning is allowed.
 		expect( console ).toHaveErrored();
+		expect( console.error.mock.calls.every( ( call ) => call[ 1 ] === 'clip-path' ) ).toBe( true );
 		const sources = imageSources();
 		expect( sources ).toContain( `${ ADMIN }/images/help/main.webp` );
 		expect( sources.filter( ( src ) => REMOTE.test( src ) ) ).toEqual( [] );
@@ -53,7 +55,9 @@ describe( 'Dashboard', () => {
 		const NotificationTypeResource = require( '../../../nxdev/notificationx/admin/Dashboard/NotificationTypeResource' ).default;
 		await render( <NotificationTypeResource props={ {} } context={ { is_pro_active: true, setRedirect: jest.fn() } } /> );
 		// The component's lists have no `key` (an existing React warning, not under test).
+		// Only that warning is allowed.
 		expect( console ).toHaveErrored();
+		expect( console.error.mock.calls.every( ( call ) => String( call[ 0 ] ).includes( 'unique "key" prop' ) ) ).toBe( true );
 		const sources = imageSources();
 		[ 'sales_notification', 'GDPR', 'notification_bar', 'growth_alert', 'flash_tab', 'cross_domain', 'stories-2' ].forEach( ( name ) => {
 			expect( sources ).toContain( `${ ADMIN }/images/help/${ name }.webp` );
@@ -75,6 +79,7 @@ describe( 'Cross-Domain Notice PRO box', () => {
 		const { proFeaturePopupConfigCrossDomain } = require( '../../../nxdev/notificationx/core/constants' );
 		const html = proFeaturePopupConfigCrossDomain.html;
 		expect( html ).not.toMatch( /<video/ );
+		expect( html ).not.toMatch( /(src|poster)=["']https?:\/\//i );
 		expect( html ).toMatch( /class="nx-video-poster"/ );
 		expect( html ).toMatch( /href="https:\/\/notificationx\.com\/wp-content\/uploads\/[^"]+\.mp4" target="_blank" rel="noopener noreferrer"/ );
 	} );
