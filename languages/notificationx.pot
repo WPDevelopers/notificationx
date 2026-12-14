@@ -9877,7 +9877,7 @@ msgid ""
 msgstr ""
 
 #. translators: %s: URL of the wp-admin plugins page
-#: notificationx.php:92
+#: notificationx.php:177
 #, php-format
 msgid "<strong>Recommended: </strong> Seems like you haven't updated the NotificationX Pro version. Please make sure to update NotificationX Pro plugin from <a href='%s'><strong>wp-admin -> Plugins</strong></a>."
 msgstr ""
@@ -11881,4 +11881,10 @@ msgstr ""
 #: blocks/notificationx/components/inspector.js:301
 #: blocks/notificationx/index.js:1
 msgid "Link Color"
+msgstr ""
+
+#. translators: 1: plugin name, 2: PHP version of this site, 3: minimum PHP version.
+#: notificationx.php:94
+#, php-format
+msgid "%1$s is not running: this site uses PHP %2$s, and %1$s needs PHP %3$s or newer. It will work again by itself once PHP is upgraded."
 msgstr ""
