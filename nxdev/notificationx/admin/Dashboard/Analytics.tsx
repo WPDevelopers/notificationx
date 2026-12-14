@@ -1,7 +1,7 @@
 import React from "react";
 import { __ } from "@wordpress/i18n";
 import Analytics from "../Analytics/Analytics";
-import { assetsURL } from "../../core/functions";
+import { assetsURL, helpAssetURL } from "../../core/functions";
 import { Link } from "react-router-dom";
 import AnalyticsForDashboard from "../Analytics/AnalyticsForDashboard";
 
@@ -20,7 +20,7 @@ const AnalyticsDashboard = ({ props, context}) => {
                     </Link>
                 </div>
                 <div className='nx-integrations-body'>
-                    <img src={ `https://notificationx.com/wp-content/uploads/2024/09/integration.png` } alt="icon" />
+                    <img src={ helpAssetURL('integration.webp') } alt="icon" />
                 </div>
             </div>
         </div>

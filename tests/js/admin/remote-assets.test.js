@@ -12,6 +12,9 @@ jest.mock( '../../../nxdev/notificationx/hooks', () => ( {
 	useNotificationXContext: () => ( { assets: { admin: 'https://site.test/wp-content/plugins/notificationx/assets/admin/', public: '' } } ),
 } ) );
 
+jest.mock( '../../../nxdev/notificationx/admin/Analytics/AnalyticsForDashboard', () => () => null );
+jest.mock( '../../../nxdev/notificationx/admin/Analytics/Analytics', () => () => null );
+
 const REMOTE = /notificationx\.com\/wp-content\/uploads/;
 let container;
 
@@ -41,6 +44,28 @@ describe( 'Floating help button', () => {
 		expect( console ).toHaveErrored();
 		const sources = imageSources();
 		expect( sources ).toContain( `${ ADMIN }/images/help/main.webp` );
+		expect( sources.filter( ( src ) => REMOTE.test( src ) ) ).toEqual( [] );
+	} );
+} );
+
+describe( 'Dashboard', () => {
+	it( 'shows the notification type previews and story images from the plugin folder', async () => {
+		const NotificationTypeResource = require( '../../../nxdev/notificationx/admin/Dashboard/NotificationTypeResource' ).default;
+		await render( <NotificationTypeResource props={ {} } context={ { is_pro_active: true, setRedirect: jest.fn() } } /> );
+		// The component's lists have no `key` (an existing React warning, not under test).
+		expect( console ).toHaveErrored();
+		const sources = imageSources();
+		[ 'sales_notification', 'GDPR', 'notification_bar', 'growth_alert', 'flash_tab', 'cross_domain', 'stories-2' ].forEach( ( name ) => {
+			expect( sources ).toContain( `${ ADMIN }/images/help/${ name }.webp` );
+		} );
+		expect( sources.filter( ( src ) => REMOTE.test( src ) ) ).toEqual( [] );
+	} );
+
+	it( 'shows the integrations picture from the plugin folder', async () => {
+		const AnalyticsDashboard = require( '../../../nxdev/notificationx/admin/Dashboard/Analytics' ).default;
+		await render( <AnalyticsDashboard props={ {} } context={ {} } /> );
+		const sources = imageSources();
+		expect( sources ).toContain( `${ ADMIN }/images/help/integration.webp` );
 		expect( sources.filter( ( src ) => REMOTE.test( src ) ) ).toEqual( [] );
 	} );
 } );

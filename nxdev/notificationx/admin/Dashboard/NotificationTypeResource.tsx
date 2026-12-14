@@ -1,6 +1,6 @@
 import { __, sprintf } from '@wordpress/i18n';
 import React, { useEffect, useState } from 'react'
-import { assetsURL, getAlert, proAlert } from '../../core/functions';
+import { assetsURL, getAlert, helpAssetURL, proAlert } from '../../core/functions';
 import { Link } from 'react-router-dom';
 import { DOCS, NotificationType, proFeaturePopupConfigCrossDomain } from '../../core/constants';
 const NotificationTypeResource = ({ props, context }) => {
@@ -44,7 +44,7 @@ const NotificationTypeResource = ({ props, context }) => {
                     { NotificationType.map( (item, index) => (
                         <div className='nx-body-content-wrapper' key={index}>
                             <div className="type-image">
-                                <img src={ item?.img } alt="icon" />
+                                <img src={ helpAssetURL( item?.img ) } alt="icon" />
                             </div>
                             <div className='nx-body-content nx-content-details'>
                                 <h5>{ item?.title }</h5>
@@ -87,7 +87,7 @@ const NotificationTypeResource = ({ props, context }) => {
 
                     <div className='nx-stories-body'>
                         <div className='nx-stories-content'>
-                            <img className='stories-bg' src={`https://notificationx.com/wp-content/uploads/2024/09/stories-2.png`} alt="stories img" />
+                            <img className='stories-bg' src={ helpAssetURL('stories-2.webp') } alt="stories img" />
                             <div className='nx-content-details'>
                                 <h5 dangerouslySetInnerHTML={{ __html: __('How Emilio Johann <br> Got 1.4M+ Views with NotificationX Sales Alert') }}></h5>
                                 <p>{ __('eCom Founder Web & Ops AI Consultant', 'notificationx') }</p>
@@ -102,7 +102,7 @@ const NotificationTypeResource = ({ props, context }) => {
                         </div>
 
                         <div className='nx-stories-content'>
-                            <img className='stories-bg' src={`https://notificationx.com/wp-content/uploads/2024/09/stories-2.png`} alt="stories img" />
+                            <img className='stories-bg' src={ helpAssetURL('stories-2.webp') } alt="stories img" />
                             <div className='nx-content-details'>
                                 <h5>{ __('Converting Prospects to Customers: Barn2\'s Success Story with NotificationX', 'notificationx') }</h5>
                                 <p>{ __('WordPress Plugin Developer Company', 'notificationx') }</p>

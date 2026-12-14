@@ -56,9 +56,10 @@ export const DOCS = [
     },
 ]
 
+// `img`: a file in assets/admin/images/help/ (see helpAssetURL()).
 export const NotificationType = [
     {
-        'img'        : 'https://notificationx.com/wp-content/uploads/2024/09/sales_notification.gif',
+        'img'        : 'sales_notification.webp',
         'title'      : __('Sales Notification', 'notificationx'),
         'type'       : 'conversions',
         'button_text': __('Create Now', 'notificationx'),
@@ -66,7 +67,7 @@ export const NotificationType = [
         'source'     : 'woocommerce',
     },
     {
-        'img'        : 'https://notificationx.com/wp-content/uploads/2025/06/GDPR.gif',
+        'img'        : 'GDPR.webp',
         'title'      : __('Cookie Notice', 'notificationx'),
         'type'       : 'gdpr',
         'button_text': __('Create Now', 'notificationx'),
@@ -74,7 +75,7 @@ export const NotificationType = [
         'source'     : 'gdpr',
     },
     {
-        'img'        : 'https://notificationx.com/wp-content/uploads/2024/09/notification_bar.gif',
+        'img'        : 'notification_bar.webp',
         'title'      : __('Notification Bar', 'notificationx'),
         'type'       : 'notification_bar',
         'button_text': __('Create Now', 'notificationx'),
@@ -82,7 +83,7 @@ export const NotificationType = [
         'source'     : 'press_bar',
     },
     {
-        'img'        : 'https://notificationx.com/wp-content/uploads/2024/09/growth_alert.gif',
+        'img'        : 'growth_alert.webp',
         'title'      : __('Growth Alert', 'notificationx'),
         'type'       : 'inline',
         'button_text': __('Create Now', 'notificationx'),
@@ -90,7 +91,7 @@ export const NotificationType = [
         'source'     : 'woo_inline',
     },
     {
-        'img'        : 'https://notificationx.com/wp-content/uploads/2024/09/flash_tab.gif',
+        'img'        : 'flash_tab.webp',
         'title'      : __('Flashing Tabs', 'notificationx'),
         'type'       : 'flashing_tab',
         'button_text': __('Create Now', 'notificationx'),
@@ -98,7 +99,7 @@ export const NotificationType = [
         'source'     : 'flashing_tab',
     },
     {
-        'img'        : 'https://notificationx.com/wp-content/uploads/2024/09/cross_domain.gif',
+        'img'        : 'cross_domain.webp',
         'title'      : __('Cross - Domain Notice', 'notificationx'),
         'type'       : 'cross-domain',
         'button_text': __('Copy & Explore', 'notificationx'),
