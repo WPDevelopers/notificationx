@@ -28,7 +28,8 @@ class Test_Php_Guard extends WP_UnitTestCase {
 	 * Load plugin main files in a separate PHP process on a simulated PHP.
 	 *
 	 * @param array $cfg files, php, active, plugins, caps, network.
-	 * @return array Runner output.
+	 * @return array Runner output. The run must print no PHP warning, notice
+	 *               or deprecation (stderr stays empty).
 	 */
 	protected function run_guard( $cfg ) {
 		$cfg += array(
@@ -40,7 +41,7 @@ class Test_Php_Guard extends WP_UnitTestCase {
 		if ( ! function_exists( 'proc_open' ) || 'cli' !== PHP_SAPI || false !== stripos( basename( PHP_BINARY ), 'phpdbg' ) ) {
 			$this->fail( 'The PHP guard tests run the main file in a separate PHP process: they need proc_open and the PHP command-line binary (PHP_BINARY). Without them the guard is not tested.' );
 		}
-		$cmd  = array( PHP_BINARY, '-d', 'display_errors=stderr', '-d', 'auto_prepend_file=', __DIR__ . '/php-guard/runner.php', base64_encode( wp_json_encode( $cfg ) ) );
+		$cmd  = array( PHP_BINARY, '-d', 'display_errors=stderr', '-d', 'error_reporting=-1', '-d', 'auto_prepend_file=', __DIR__ . '/php-guard/runner.php', base64_encode( wp_json_encode( $cfg ) ) );
 		$cmd  = implode( ' ', array_map( 'escapeshellarg', $cmd ) );
 		$proc = proc_open( $cmd, array( 1 => array( 'pipe', 'w' ), 2 => array( 'pipe', 'w' ) ), $pipes ); // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- separate process on purpose.
 		$out  = stream_get_contents( $pipes[1] );
@@ -50,6 +51,7 @@ class Test_Php_Guard extends WP_UnitTestCase {
 		proc_close( $proc );
 		$result = json_decode( (string) $out, true );
 		$this->assertIsArray( $result, 'Runner output: ' . $out . ' ' . $err );
+		$this->assertSame( '', $err, 'No PHP warning, notice or deprecation while paused.' );
 		return $result;
 	}
 
@@ -122,13 +124,12 @@ class Test_Php_Guard extends WP_UnitTestCase {
 	}
 
 	/**
-	 * With Pro active, Free on an older PHP does not load Pro's main file
-	 * either (free loads it itself on a supported PHP).
+	 * With Pro active, Free on an older PHP returns before the code that loads
+	 * Pro's main file (free loads it itself on a supported PHP): only its own
+	 * notice and shortcode are added. Runs with or without a Pro checkout;
+	 * with one, it also shows that Pro's file is not loaded.
 	 */
-	public function test_on_an_older_php_free_does_not_load_pro() {
-		if ( ! file_exists( $this->pro_main_file() ) ) {
-			$this->markTestSkipped( 'No NotificationX Pro checkout next to this plugin (' . $this->pro_main_file() . '): this test needs it to show that free does not load Pro on an older PHP.' );
-		}
+	public function test_on_an_older_php_free_with_pro_active_adds_only_its_notice() {
 		$r = $this->run_guard(
 			array(
 				'files'  => array( $this->main_file() ),
@@ -136,8 +137,12 @@ class Test_Php_Guard extends WP_UnitTestCase {
 				'active' => array( 'notificationx-pro/notificationx-pro.php', 'notificationx/notificationx.php' ),
 			)
 		);
-		$this->assertSame( array( realpath( $this->main_file() ) ), array_map( 'realpath', $r['loaded'] ) );
 		$this->assertSame( array(), $r['classes'] );
+		$this->assertSame( array( 'admin_notices:notificationx_php_version_notice', 'network_admin_notices:notificationx_php_version_notice' ), $r['hooks'] );
+		$this->assertSame( array( 'add_shortcode:notificationx_inline:__return_empty_string' ), $r['calls'] );
+		if ( file_exists( $this->pro_main_file() ) ) {
+			$this->assertSame( array( realpath( $this->main_file() ) ), array_map( 'realpath', $r['loaded'] ), 'Pro\'s main file is not loaded.' );
+		}
 	}
 
 	/**
