@@ -54,8 +54,11 @@ class Entries {
      *
      * @param mixed  $source Value to count (a source slug, or an nx_id with $col 'nx_id').
      * @param string $col    Column to match.
-     * @return mixed The count, 0 when there are no rows, or the full
-     *               value => count array when $source is empty.
+     * @return string|int|array The count as a numeric string when there are
+     *                          rows, int 0 when there are none, or, when
+     *                          $source is empty ('', 0, '0', null), the
+     *                          value => count array for rows whose $col equals
+     *                          that empty value (usually an empty array).
      */
     public function count($source, $col = 'source'){
         $counts = Database::get_instance()->get_source_count(Database::$table_entries, $col, [$col => $source]);
