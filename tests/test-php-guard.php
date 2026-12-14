@@ -171,6 +171,12 @@ class Test_Php_Guard extends WP_UnitTestCase {
 			'$a = new class {};',
 			'use function Foo\bar;',
 			'$a = 0b101;',
+			'in_array( $a, $b, strict: true );',
+			'try { f(); } catch ( A | B $e ) {}',
+			'function f( callable $c ) {}',
+			'$a = empty( f() );',
+			'$a = ( new Foo() )->bar();',
+			'$a = new Foo()->bar();',
 		);
 		foreach ( $newer as $snippet ) {
 			$this->assertNotSame( array(), NX_Old_Php_Syntax::find( '<?php ' . $snippet ), $snippet );
@@ -183,6 +189,9 @@ class Test_Php_Guard extends WP_UnitTestCase {
 			$b = $a[0] . $this->items[1] . self::$map[2] . $a[0][1];
 			$c = isset( $a[1] ) ? $a[1] : null;
 			$d = $c ?: "x";
+			$o = new Foo( $a ); $o->bar( $c ? B : C, A::D );
+			$z = empty( $a );
+			try { f(); } catch ( Exception $ex ) { g(); }
 			$e = function ( $x ) use ( $a ) { return $x; };
 			add_action( "init", $e, 10, 1 );
 			function f( array $a, Foo $b = null, &$c ) { return __DIR__; }

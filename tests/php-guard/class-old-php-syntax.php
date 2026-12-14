@@ -8,12 +8,15 @@
  *   namespace declarations, short arrays and newer [] uses, ??, ::class, ...,
  *   **, <=>, yield, finally, fn and match expressions, nullsafe ->, attributes,
  *   anonymous classes, group use, use function/const, binary literals, <?=,
- *   argument and return types (scalar or nullable), and trailing commas in
- *   calls.
+ *   argument and return types (scalar, callable or nullable), trailing commas
+ *   in calls, named arguments, union types in catch, empty() on an expression,
+ *   (new Foo)->bar() and new Foo()->bar().
  *
- * It is a guard rail for that list, not a full PHP 5.3 parser. The real check
- * is linting the main file on an old PHP; this keeps the obvious cases out
- * between those runs.
+ * It is a guard rail for that list, not a full PHP 5.3 parser: for example it
+ * does not look for static closures, dereferencing a class constant or a
+ * closure call, or constant expressions. The real check is linting the main
+ * file on an old PHP (WordPress 5.2 and later need PHP 5.6.20 anyway); this
+ * keeps the common cases out between those runs.
  *
  * @package NotificationX
  */
@@ -66,7 +69,7 @@ class NX_Old_Php_Syntax {
 		}
 
 		$line   = 1;
-		$parens = array(); // Stack of '(' kinds: 'array', 'decl', 'call'.
+		$parens = array(); // Stack of '(' kinds: 'array', 'decl', 'catch', 'new', 'wrapnew', 'empty', 'call'.
 		$count  = count( $tokens );
 		for ( $i = 0; $i < $count; $i++ ) {
 			list( $id, $text ) = $tokens[ $i ];
@@ -118,16 +121,35 @@ class NX_Old_Php_Syntax {
 					$kind = 'array';
 				} elseif ( T_FUNCTION === $prev[0] || T_USE === $prev[0] || ( T_STRING === $prev[0] && T_FUNCTION === $prev2[0] ) ) {
 					$kind = 'decl';
+				} elseif ( T_CATCH === $prev[0] ) {
+					$kind = 'catch';
+				} elseif ( T_NEW === $prev2[0] ) {
+					$kind = 'new';
+				} elseif ( T_NEW === $next[0] ) {
+					$kind = 'wrapnew';
+				} elseif ( T_EMPTY === $prev[0] ) {
+					$kind = 'empty';
+					if ( T_VARIABLE !== $next[0] ) {
+						$found[] = "line $line: empty() on an expression";
+					}
 				} else {
 					$kind = 'call';
 				}
 				$parens[] = $kind;
 			}
+			if ( '|' === $id && 'catch' === end( $parens ) ) {
+				$found[] = "line $line: union type in catch";
+			}
+			// Named argument: a name and a colon right after ( or , in a call.
+			if ( T_STRING === $id && ':' === $next[0] && in_array( $prev[0], array( '(', ',' ), true )
+				&& in_array( end( $parens ), array( 'call', 'new', 'wrapnew', 'empty' ), true ) ) {
+				$found[] = "line $line: named argument";
+			}
 			if ( 'decl' === end( $parens ) ) {
 				if ( '?' === $id ) {
 					$found[] = "line $line: nullable type";
 				}
-				if ( T_STRING === $id && in_array( strtolower( $text ), array( 'int', 'float', 'string', 'bool', 'iterable', 'object', 'mixed' ), true )
+				if ( ( T_CALLABLE === $id || ( T_STRING === $id && in_array( strtolower( $text ), array( 'int', 'float', 'string', 'bool', 'iterable', 'object', 'mixed' ), true ) ) )
 					&& ( T_VARIABLE === $next[0] || '&' === $next[0] ) ) {
 					$found[] = "line $line: scalar type";
 				}
@@ -139,6 +161,9 @@ class NX_Old_Php_Syntax {
 				$kind = array_pop( $parens );
 				if ( 'decl' === $kind && ':' === $next[0] ) {
 					$found[] = "line $line: return type";
+				}
+				if ( in_array( $kind, array( 'new', 'wrapnew' ), true ) && in_array( $next[0], array( T_OBJECT_OPERATOR, T_DOUBLE_COLON, '[' ), true ) ) {
+					$found[] = "line $line: " . ( 'new' === $kind ? 'new Foo()->' : '(new Foo)->' );
 				}
 			}
 		}
