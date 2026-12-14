@@ -14,8 +14,6 @@
  * @package NotificationX
  */
 
-require_once __DIR__ . '/php-guard/class-old-php-syntax.php';
-
 class Test_Php_Guard extends WP_UnitTestCase {
 
 	protected function main_file() {
@@ -40,7 +38,7 @@ class Test_Php_Guard extends WP_UnitTestCase {
 			'network' => false,
 		);
 		if ( ! function_exists( 'proc_open' ) || 'cli' !== PHP_SAPI || false !== stripos( basename( PHP_BINARY ), 'phpdbg' ) ) {
-			$this->markTestSkipped( 'Needs proc_open and the PHP command-line binary.' );
+			$this->fail( 'The PHP guard tests run the main file in a separate PHP process: they need proc_open and the PHP command-line binary (PHP_BINARY). Without them the guard is not tested.' );
 		}
 		$cmd  = array( PHP_BINARY, '-d', 'display_errors=stderr', '-d', 'auto_prepend_file=', __DIR__ . '/php-guard/runner.php', base64_encode( wp_json_encode( $cfg ) ) );
 		$cmd  = implode( ' ', array_map( 'escapeshellarg', $cmd ) );
@@ -128,6 +126,9 @@ class Test_Php_Guard extends WP_UnitTestCase {
 	 * either (free loads it itself on a supported PHP).
 	 */
 	public function test_on_an_older_php_free_does_not_load_pro() {
+		if ( ! file_exists( $this->pro_main_file() ) ) {
+			$this->markTestSkipped( 'No NotificationX Pro checkout next to this plugin (' . $this->pro_main_file() . '): this test needs it to show that free does not load Pro on an older PHP.' );
+		}
 		$r = $this->run_guard(
 			array(
 				'files'  => array( $this->main_file() ),
@@ -140,62 +141,64 @@ class Test_Php_Guard extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The main file has to parse on PHP 5.3 for the guard to run there.
+	 * Newer constructs that must not appear in the main file, so that it parses
+	 * on an old PHP and its guard can run there. A short text check on the code
+	 * without comments, not a parser: the real check is php -l on PHP 5.6, 7.0
+	 * and 7.2 in the Docker run of the guard cases.
+	 *
+	 * @return array Name => pattern.
 	 */
-	public function test_the_main_file_has_no_syntax_newer_than_php_5_3() {
-		$code = file_get_contents( $this->main_file() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file in a test.
-		$this->assertSame( array(), NX_Old_Php_Syntax::find( $code ) );
+	public static function forbidden_constructs() {
+		return array(
+			'namespace'                => '/^\s*namespace\s/m',
+			'short array'              => '/(=|=>|\(|,|return|\[)\s*\[/',
+			'?? (null coalescing)'     => '/\?\?/',
+			'return type'              => '/\bfunction\b[^{;]*\)\s*:/',
+			'arrow function'           => '/\bfn\s*\(/',
+			'trailing comma before )'  => '/,\s*\)/',
+			'catch without a variable' => '/\bcatch\s*\([^$)]*\)/',
+		);
 	}
 
 	/**
-	 * The syntax check finds each construct it lists, and accepts PHP 5.3 code.
+	 * @param string $code PHP code.
+	 * @return string[] "name" for each forbidden construct found.
 	 */
-	public function test_the_syntax_check_finds_newer_constructs() {
-		$newer = array(
-			'namespace Foo;',
-			'$a = [1, 2];',
-			'$a = $b ?? 1;',
-			'$a = Foo::class;',
-			'foo(...$args);',
-			'$a = 2 ** 3;',
-			'$a = $b <=> $c;',
-			'function g() { yield 1; }',
-			'try { f(); } finally { g(); }',
-			'$f = fn($x) => $x;',
-			'function f(int $a) {}',
-			'function f(?Foo $a) {}',
-			'function f($a): bool { return true; }',
-			'$c = function() use ($a): int { return 1; };',
-			'foo($a, $b,);',
-			'$a = foo()[0];',
-			'$a = new class {};',
-			'use function Foo\bar;',
-			'$a = 0b101;',
-			'in_array( $a, $b, strict: true );',
-			'try { f(); } catch ( A | B $e ) {}',
-			'function f( callable $c ) {}',
-			'$a = empty( f() );',
-			'$a = ( new Foo() )->bar();',
-			'$a = new Foo()->bar();',
-		);
-		foreach ( $newer as $snippet ) {
-			$this->assertNotSame( array(), NX_Old_Php_Syntax::find( '<?php ' . $snippet ), $snippet );
+	public static function find_forbidden( $code ) {
+		$plain = '';
+		foreach ( token_get_all( $code ) as $token ) {
+			if ( is_array( $token ) && in_array( $token[0], array( T_COMMENT, T_DOC_COMMENT ), true ) ) {
+				continue;
+			}
+			$plain .= is_array( $token ) ? $token[1] : $token;
 		}
+		$found = array();
+		foreach ( self::forbidden_constructs() as $name => $pattern ) {
+			if ( preg_match( $pattern, $plain ) ) {
+				$found[] = $name;
+			}
+		}
+		return $found;
+	}
 
-		$old = '<?php
-			use Foo\Bar as Baz;
-			$a = array( 1, 2, );
-			list( $x, $y ) = $a;
-			$b = $a[0] . $this->items[1] . self::$map[2] . $a[0][1];
-			$c = isset( $a[1] ) ? $a[1] : null;
-			$d = $c ?: "x";
-			$o = new Foo( $a ); $o->bar( $c ? B : C, A::D );
-			$z = empty( $a );
-			try { f(); } catch ( Exception $ex ) { g(); }
-			$e = function ( $x ) use ( $a ) { return $x; };
-			add_action( "init", $e, 10, 1 );
-			function f( array $a, Foo $b = null, &$c ) { return __DIR__; }
-			class C { public function m() { return array( "k" => "v" ); } }';
-		$this->assertSame( array(), NX_Old_Php_Syntax::find( $old ) );
+	public function test_the_main_file_has_none_of_the_forbidden_constructs() {
+		$code = file_get_contents( $this->main_file() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file in a test.
+		$this->assertSame( array(), self::find_forbidden( $code ) );
+	}
+
+	public function test_each_forbidden_construct_is_found() {
+		$samples = array(
+			'namespace'                => 'namespace Foo;',
+			'short array'              => '$a = [ 1 ];',
+			'?? (null coalescing)'     => '$a = $b ?? 1;',
+			'return type'              => 'function f( $a ): bool { return true; }',
+			'arrow function'           => '$f = fn( $x ) => $x;',
+			'trailing comma before )'  => 'f( $a, );',
+			'catch without a variable' => 'try { f(); } catch ( Exception ) { g(); }',
+		);
+		foreach ( $samples as $name => $code ) {
+			$this->assertSame( array( $name ), self::find_forbidden( "<?php\n" . $code ), $name );
+		}
+		$this->assertSame( array(), self::find_forbidden( "<?php\n" . '$a = array( 1 ); $b = $a[0]; $c = $b ? f() : g(); try { f(); } catch ( Exception $e ) { g(); } // ?? [ ] fn(' ) );
 	}
 }
