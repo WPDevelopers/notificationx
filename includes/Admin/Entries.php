@@ -44,17 +44,28 @@ class Entries {
         $this->wpdb = $wpdb;
     }
 
+    /**
+     * Number of stored entries whose $col equals $source.
+     *
+     * Queried on every call: Limiter::remove() reads it before each write, for
+     * one notification after another in the same request, so a stored result
+     * would be for the wrong value or out of date. $this->count is no longer
+     * used; it stays declared for subclasses.
+     *
+     * @param mixed  $source Value to count (a source slug, or an nx_id with $col 'nx_id').
+     * @param string $col    Column to match.
+     * @return mixed The count, 0 when there are no rows, or the full
+     *               value => count array when $source is empty.
+     */
     public function count($source, $col = 'source'){
-        if(empty($this->count)){
-            $this->count = Database::get_instance()->get_source_count(Database::$table_entries, $col, [$col => $source]);
-        }
-        if(!empty($this->count[$source])){
-            return $this->count[$source];
+        $counts = Database::get_instance()->get_source_count(Database::$table_entries, $col, [$col => $source]);
+        if(!empty($counts[$source])){
+            return $counts[$source];
         }
         elseif(!empty($source)){
             return 0;
         }
-        return $this->count;
+        return $counts;
     }
 
 
