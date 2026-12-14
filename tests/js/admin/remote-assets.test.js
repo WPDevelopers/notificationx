@@ -36,6 +36,14 @@ const render = async ( element ) => {
 
 const imageSources = () => [ ...container.querySelectorAll( 'img' ) ].map( ( img ) => img.getAttribute( 'src' ) );
 
+// Exact names in assets/admin/images/help/ (case-sensitive, unlike some file systems).
+const HELP_FILES = require( 'fs' ).readdirSync( require( 'path' ).join( __dirname, '../../../assets/admin/images/help' ) );
+const expectShipped = ( sources ) => {
+	sources.filter( ( src ) => src.includes( '/images/help/' ) ).forEach( ( src ) => {
+		expect( HELP_FILES ).toContain( src.split( '/images/help/' )[ 1 ] );
+	} );
+};
+
 describe( 'Floating help button', () => {
 	it( 'shows its animation from the plugin folder', async () => {
 		const FloatingAction = require( '../../../nxdev/notificationx/admin/Dashboard/FloatingAction' ).default;
@@ -47,6 +55,7 @@ describe( 'Floating help button', () => {
 		const sources = imageSources();
 		expect( sources ).toContain( `${ ADMIN }/images/help/main.webp` );
 		expect( sources.filter( ( src ) => REMOTE.test( src ) ) ).toEqual( [] );
+		expectShipped( sources );
 	} );
 } );
 
@@ -63,6 +72,7 @@ describe( 'Dashboard', () => {
 			expect( sources ).toContain( `${ ADMIN }/images/help/${ name }.webp` );
 		} );
 		expect( sources.filter( ( src ) => REMOTE.test( src ) ) ).toEqual( [] );
+		expectShipped( sources );
 	} );
 
 	it( 'shows the integrations picture from the plugin folder', async () => {
@@ -71,6 +81,7 @@ describe( 'Dashboard', () => {
 		const sources = imageSources();
 		expect( sources ).toContain( `${ ADMIN }/images/help/integration.webp` );
 		expect( sources.filter( ( src ) => REMOTE.test( src ) ) ).toEqual( [] );
+		expectShipped( sources );
 	} );
 } );
 

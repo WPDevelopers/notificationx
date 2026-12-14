@@ -28,6 +28,8 @@ class Test_Admin_Remote_Assets extends WP_UnitTestCase {
 
 	/**
 	 * Files referenced from JS (helpAssetURL()) in nxdev/notificationx/admin/Dashboard/.
+	 * The Jest test (tests/js/admin/remote-assets.test.js) checks the rendered JS
+	 * references against the folder; this list keeps the "no unused file" check whole.
 	 */
 	const JS_FILES = array( 'main.webp', 'sales_notification.webp', 'GDPR.webp', 'notification_bar.webp', 'growth_alert.webp', 'flash_tab.webp', 'cross_domain.webp', 'integration.webp', 'stories-2.webp' );
 
@@ -36,7 +38,9 @@ class Test_Admin_Remote_Assets extends WP_UnitTestCase {
 	 * which file_exists() is not on every file system).
 	 */
 	private function help_files() {
-		return array_values( array_diff( scandir( NOTIFICATIONX_PATH . 'assets/admin/images/help/' ), array( '.', '..' ) ) );
+		$files = preg_grep( '/^[^.]/', scandir( NOTIFICATIONX_PATH . 'assets/admin/images/help/' ) ); // Skips ., .. and local dotfiles.
+		sort( $files );
+		return array_values( $files );
 	}
 
 	public function test_every_referenced_help_file_is_shipped() {
@@ -50,9 +54,11 @@ class Test_Admin_Remote_Assets extends WP_UnitTestCase {
 			}
 		}
 		foreach ( GDPR::get_instance()->themes as $theme ) {
+			$this->assertStringStartsWith( NOTIFICATIONX_ADMIN_URL . 'images/help/', $theme['source'] );
 			$names[] = substr( $theme['source'], strlen( NOTIFICATIONX_ADMIN_URL . 'images/help/' ) );
 		}
 
+		// 9 JS + 10 tooltips + 12 previews; also fails if the GDPR themes were not set up.
 		$this->assertCount( 31, array_unique( $names ) );
 		$files = $this->help_files();
 		foreach ( $names as $name ) {
