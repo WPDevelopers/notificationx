@@ -23,6 +23,82 @@
 if ( ! defined( 'WPINC' ) ) {
     die;
 }
+
+/*
+ * PHP version guard (#197).
+ *
+ * WordPress refuses to install, activate or update NotificationX on a PHP older
+ * than "Requires PHP", but it still loads a plugin that is already active when
+ * the host later moves the site to an older PHP. The newer syntax in the plugin
+ * files would then stop every page with a critical error. On an older PHP this
+ * guard loads nothing (not even Composer), shows an admin notice and returns,
+ * so the plugin does nothing; once PHP is upgraded it runs again by itself. It
+ * never deactivates the plugin.
+ *
+ * Keep this file parseable on PHP 5.3 and later, or the guard cannot run: no
+ * namespace, no short arrays, no ??, no ::class, no argument or return types,
+ * no trailing commas in calls (tests/test-php-guard.php checks this).
+ */
+
+/**
+ * The minimum PHP version. Defined only here; "Requires PHP" in the header
+ * above and in README.txt must be the same (tests/test-requires-php.php).
+ */
+define( 'NOTIFICATIONX_MIN_PHP', '7.3' );
+
+/**
+ * The PHP version the guard checks: the running one. The tests simulate an
+ * older PHP by defining NOTIFICATIONX_TEST_PHP_VERSION before this file loads.
+ *
+ * @return string
+ */
+function notificationx_php_version() {
+    if ( defined( 'NOTIFICATIONX_TEST_PHP_VERSION' ) ) {
+        return (string) NOTIFICATIONX_TEST_PHP_VERSION;
+    }
+    return PHP_VERSION;
+}
+
+/**
+ * Whether NotificationX can run on a PHP version.
+ *
+ * @param string|null $version PHP version; the running one when null.
+ * @return bool
+ */
+function notificationx_php_is_supported( $version = null ) {
+    if ( null === $version ) {
+        $version = notificationx_php_version();
+    }
+    return version_compare( $version, NOTIFICATIONX_MIN_PHP, '>=' );
+}
+
+/**
+ * Admin notice while the guard keeps NotificationX from running. Only for
+ * users who can manage plugins; admin screens only.
+ *
+ * @return void
+ */
+function notificationx_php_version_notice() {
+    $capability = ( function_exists( 'is_network_admin' ) && is_network_admin() ) ? 'manage_network_plugins' : 'activate_plugins';
+    if ( ! current_user_can( $capability ) ) {
+        return;
+    }
+    $message = sprintf(
+        /* translators: 1: plugin name, 2: PHP version of this site, 3: minimum PHP version. */
+        __( '%1$s is not running: this site uses PHP %2$s, and %1$s needs PHP %3$s or newer. It will work again by itself once PHP is upgraded.', 'notificationx' ),
+        'NotificationX',
+        notificationx_php_version(),
+        NOTIFICATIONX_MIN_PHP
+    );
+    echo '<div class="notice notice-error"><p>' . esc_html( $message ) . '</p></div>';
+}
+
+if ( ! notificationx_php_is_supported() ) {
+    add_action( 'admin_notices', 'notificationx_php_version_notice' );
+    add_action( 'network_admin_notices', 'notificationx_php_version_notice' );
+    return;
+}
+
 /**
  * Defines CONSTANTS for Whole plugins.
  */

@@ -1,0 +1,127 @@
+<?php
+/**
+ * PHP version guard at the top of notificationx.php (#197).
+ *
+ * On a PHP older than NOTIFICATIONX_MIN_PHP the main file must load nothing
+ * (no Composer, no plugin class, no Pro), add only the admin notice and
+ * return, so the plugin pauses instead of stopping the site with a critical
+ * error, and runs again by itself after a PHP upgrade.
+ *
+ * The suite runs on a supported PHP, so the older PHP is simulated: the main
+ * file is loaded in a separate PHP process (tests/php-guard/runner.php) with
+ * NOTIFICATIONX_TEST_PHP_VERSION set and a few stub WordPress functions.
+ *
+ * @package NotificationX
+ */
+
+class Test_Php_Guard extends WP_UnitTestCase {
+
+	protected function main_file() {
+		return dirname( __DIR__ ) . '/notificationx.php';
+	}
+
+	protected function pro_main_file() {
+		return dirname( dirname( __DIR__ ) ) . '/notificationx-pro/notificationx-pro.php';
+	}
+
+	/**
+	 * Load plugin main files in a separate PHP process on a simulated PHP.
+	 *
+	 * @param array $cfg files, php, active, plugins, caps, network.
+	 * @return array Runner output.
+	 */
+	protected function run_guard( $cfg ) {
+		$cfg += array(
+			'active'  => array( 'notificationx/notificationx.php' ),
+			'plugins' => array(),
+			'caps'    => array( 'activate_plugins' ),
+			'network' => false,
+		);
+		$cmd    = escapeshellarg( PHP_BINARY ) . ' -n ' . escapeshellarg( __DIR__ . '/php-guard/runner.php' ) . ' ' . escapeshellarg( base64_encode( wp_json_encode( $cfg ) ) ) . ' 2>&1';
+		$output = shell_exec( $cmd ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_shell_exec -- separate process on purpose.
+		$result = json_decode( (string) $output, true );
+		$this->assertIsArray( $result, 'Runner output: ' . $output );
+		return $result;
+	}
+
+	public function test_the_minimum_matches_the_declared_requires_php() {
+		$this->assertSame( Test_Requires_Php::REQUIRES_PHP, NOTIFICATIONX_MIN_PHP );
+	}
+
+	public function test_versions_below_the_minimum_are_not_supported() {
+		foreach ( array( '5.3.29', '5.6.40', '7.0.33', '7.2.34', '7.2.99' ) as $version ) {
+			$this->assertFalse( notificationx_php_is_supported( $version ), $version );
+		}
+		foreach ( array( '7.3', '7.3.0', '7.4.33', '8.2.30', PHP_VERSION ) as $version ) {
+			$this->assertTrue( notificationx_php_is_supported( $version ), $version );
+		}
+		$this->assertTrue( notificationx_php_is_supported(), 'The suite runs on a supported PHP.' );
+	}
+
+	public function test_the_plugin_runs_on_a_supported_php() {
+		$this->assertTrue( class_exists( 'NotificationX\NotificationX', false ) );
+		$this->assertFalse( has_action( 'admin_notices', 'notificationx_php_version_notice' ) );
+		$this->assertFalse( has_action( 'network_admin_notices', 'notificationx_php_version_notice' ) );
+	}
+
+	public function test_the_notice_is_for_users_who_can_manage_plugins_only() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		ob_start();
+		notificationx_php_version_notice();
+		$this->assertSame( '', ob_get_clean() );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		ob_start();
+		notificationx_php_version_notice();
+		$html = ob_get_clean();
+		$this->assertStringStartsWith( '<div class="notice notice-error"><p>NotificationX is not running: this site uses PHP ' . PHP_VERSION, $html );
+		$this->assertStringContainsString( 'needs PHP ' . NOTIFICATIONX_MIN_PHP . ' or newer. It will work again by itself once PHP is upgraded.</p></div>', $html );
+	}
+
+	/**
+	 * Free alone on PHP 7.2 and 5.6: nothing loads, only the notice is added.
+	 */
+	public function test_on_an_older_php_the_main_file_loads_nothing_and_adds_only_the_notice() {
+		foreach ( array( '7.2.34', '5.6.40' ) as $php ) {
+			$r = $this->run_guard( array( 'files' => array( $this->main_file() ), 'php' => $php ) );
+
+			$this->assertSame( array( realpath( $this->main_file() ) ), array_map( 'realpath', $r['loaded'] ), "$php: no other file (no Composer)" );
+			$this->assertSame( array(), $r['classes'], "$php: no plugin class" );
+			$this->assertSame( array( 'NOTIFICATIONX_MIN_PHP', 'NOTIFICATIONX_TEST_PHP_VERSION' ), $r['constants'], "$php: no plugin constants" );
+			$this->assertSame( array( 'admin_notices:notificationx_php_version_notice', 'network_admin_notices:notificationx_php_version_notice' ), $r['hooks'], "$php: only the notice" );
+			$this->assertSame( array(), $r['calls'], "$php: no activation hook, never deactivate_plugins" );
+			$this->assertSame(
+				'<div class="notice notice-error"><p>NotificationX is not running: this site uses PHP ' . $php . ', and NotificationX needs PHP ' . NOTIFICATIONX_MIN_PHP . ' or newer. It will work again by itself once PHP is upgraded.</p></div>',
+				$r['notices'],
+				"$php: notice"
+			);
+		}
+	}
+
+	public function test_on_an_older_php_the_notice_is_hidden_from_other_users_and_escaped() {
+		$r = $this->run_guard( array( 'files' => array( $this->main_file() ), 'php' => '7.2.34', 'caps' => array( 'read' ) ) );
+		$this->assertSame( '', $r['notices'], 'No notice without the capability.' );
+
+		$r = $this->run_guard( array( 'files' => array( $this->main_file() ), 'php' => '7.2.34', 'network' => true, 'caps' => array( 'manage_network_plugins' ) ) );
+		$this->assertStringContainsString( 'notice-error', $r['notices'], 'Network admin sees it with manage_network_plugins.' );
+
+		$r = $this->run_guard( array( 'files' => array( $this->main_file() ), 'php' => '7.2<b>x</b>' ) );
+		$this->assertStringContainsString( 'PHP 7.2&lt;b&gt;x&lt;/b&gt;,', $r['notices'] );
+	}
+
+	/**
+	 * With Pro active, Free on an older PHP does not load Pro's main file
+	 * either (free loads it itself on a supported PHP).
+	 */
+	public function test_on_an_older_php_free_does_not_load_pro() {
+		$r = $this->run_guard(
+			array(
+				'files'  => array( $this->main_file() ),
+				'php'    => '7.0.33',
+				'active' => array( 'notificationx-pro/notificationx-pro.php', 'notificationx/notificationx.php' ),
+			)
+		);
+		$this->assertSame( array( realpath( $this->main_file() ) ), array_map( 'realpath', $r['loaded'] ) );
+		$this->assertSame( array(), $r['classes'] );
+	}
+}

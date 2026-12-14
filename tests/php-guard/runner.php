@@ -1,0 +1,129 @@
+<?php
+/**
+ * PHP guard test runner (#197). Run as a separate PHP process by
+ * tests/test-php-guard.php, never by PHPUnit itself.
+ *
+ * It loads plugin main files the way WordPress does (in the global scope, in
+ * the given order) with a few stub WordPress functions, and with
+ * NOTIFICATIONX_TEST_PHP_VERSION set to a simulated PHP version. It then prints
+ * JSON: the files that were loaded, the NotificationX classes and constants that
+ * exist, the hooks that were added, and what the admin notice hooks print.
+ *
+ * Argument 1: base64 of a JSON object:
+ *   files   list of plugin main files to load, in order
+ *   php     simulated PHP version
+ *   active  active_plugins option
+ *   plugins what get_plugins() returns
+ *   caps    capabilities the current user has
+ *   network true to act as the network admin
+ *
+ * @package NotificationX
+ */
+
+// phpcs:disable -- Test tool with stub functions; not plugin code.
+
+$nxg_cfg = json_decode( base64_decode( $argv[1] ), true );
+
+define( 'WPINC', 'wp-includes' );
+define( 'ABSPATH', sys_get_temp_dir() . '/nx-php-guard-no-wp/' );
+define( 'NOTIFICATIONX_TEST_PHP_VERSION', $nxg_cfg['php'] );
+
+$nxg_hooks = array();
+$nxg_calls = array();
+
+function nxg_sorted( $list ) {
+	$list = array_values( $list );
+	sort( $list );
+	return $list;
+}
+function nxg_callback_name( $cb ) {
+	if ( is_string( $cb ) ) {
+		return $cb;
+	}
+	if ( is_array( $cb ) ) {
+		return ( is_object( $cb[0] ) ? get_class( $cb[0] ) : $cb[0] ) . '::' . $cb[1];
+	}
+	return 'closure';
+}
+function add_action( $hook, $cb, $priority = 10, $args = 1 ) {
+	$GLOBALS['nxg_hooks'][] = array( 'hook' => $hook, 'callback' => nxg_callback_name( $cb ), 'priority' => $priority, 'cb' => $cb );
+	return true;
+}
+function add_filter( $hook, $cb, $priority = 10, $args = 1 ) {
+	return add_action( $hook, $cb, $priority, $args );
+}
+function do_action( $hook ) {
+	foreach ( $GLOBALS['nxg_hooks'] as $h ) {
+		if ( $h['hook'] === $hook ) {
+			call_user_func( $h['cb'] );
+		}
+	}
+}
+function register_activation_hook( $file, $cb ) {
+	$GLOBALS['nxg_calls'][] = 'register_activation_hook:' . nxg_callback_name( $cb );
+}
+function register_deactivation_hook( $file, $cb ) {
+	$GLOBALS['nxg_calls'][] = 'register_deactivation_hook:' . nxg_callback_name( $cb );
+}
+function deactivate_plugins( $plugins ) {
+	$GLOBALS['nxg_calls'][] = 'deactivate_plugins';
+}
+function get_option( $name, $default = false ) {
+	return 'active_plugins' === $name ? $GLOBALS['nxg_cfg']['active'] : $default;
+}
+function get_site_option( $name, $default = false ) {
+	return array();
+}
+function is_multisite() {
+	return ! empty( $GLOBALS['nxg_cfg']['network'] );
+}
+function is_network_admin() {
+	return ! empty( $GLOBALS['nxg_cfg']['network'] );
+}
+function get_plugins() {
+	return $GLOBALS['nxg_cfg']['plugins'];
+}
+function current_user_can( $cap ) {
+	return in_array( $cap, $GLOBALS['nxg_cfg']['caps'], true );
+}
+function __( $text, $domain = 'default' ) {
+	return $text;
+}
+function esc_html( $text ) {
+	return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' );
+}
+function plugins_url( $path = '', $plugin = '' ) {
+	return 'http://example.test/wp-content/plugins/' . basename( dirname( $plugin ) ) . '/';
+}
+function plugin_dir_path( $file ) {
+	return dirname( $file ) . '/';
+}
+function plugin_basename( $file ) {
+	return basename( dirname( $file ) ) . '/' . basename( $file );
+}
+
+$nxg_before = get_included_files();
+foreach ( $nxg_cfg['files'] as $nxg_file ) {
+	include $nxg_file;
+}
+$nxg_loaded = array_values( array_diff( get_included_files(), $nxg_before ) );
+
+$nxg_constants = get_defined_constants( true );
+$nxg_out       = array(
+	'loaded'    => $nxg_loaded,
+	'classes'   => array_values( preg_grep( '/^NotificationX/i', get_declared_classes() ) ),
+	'constants' => nxg_sorted( preg_grep( '/^NOTIFICATIONX/', array_keys( $nxg_constants['user'] ) ) ),
+	'hooks'     => array_map(
+		function ( $h ) {
+			return $h['hook'] . ':' . $h['callback'];
+		},
+		$nxg_hooks
+	),
+	'calls'     => $nxg_calls,
+);
+
+ob_start();
+do_action( is_network_admin() ? 'network_admin_notices' : 'admin_notices' );
+$nxg_out['notices'] = ob_get_clean();
+
+echo json_encode( $nxg_out );

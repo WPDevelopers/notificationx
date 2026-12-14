@@ -49,6 +49,7 @@ class Test_Requires_Php extends WP_UnitTestCase {
 
 		$this->assertSame( self::REQUIRES_PHP, $m[1], 'README.txt' );
 		$this->assertSame( self::REQUIRES_PHP, $header['RequiresPHP'], 'notificationx.php header' );
+		$this->assertSame( self::REQUIRES_PHP, NOTIFICATIONX_MIN_PHP, 'NOTIFICATIONX_MIN_PHP, the value the guard in notificationx.php uses' );
 	}
 
 	/**
