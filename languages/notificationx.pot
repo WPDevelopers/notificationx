@@ -196,9 +196,9 @@ msgid "NotificationX Title"
 msgstr ""
 
 #: includes/Abilities/Read/ExportEntries.php:94
-#: includes/Core/Helper.php:788
-#: includes/Extensions/Elementor/FormWidget.php:177
+#: includes/Core/Helper.php:815
 #: assets/admin/js/admin.js:13
+#: includes/Extensions/Elementor/FormWidget.php:177
 msgid "Name"
 msgstr ""
 
@@ -210,10 +210,10 @@ msgstr ""
 #: includes/Abilities/Read/ExportEntries.php:97
 #: includes/Core/Rest/Popup.php:483
 #: includes/Extensions/Elementor/FormWidget.php:267
-#: includes/Types/GDPR.php:315
-#: includes/Types/GDPR.php:318
-#: includes/Types/GDPR.php:412
-#: includes/Types/GDPR.php:417
+#: includes/Types/GDPR.php:316
+#: includes/Types/GDPR.php:319
+#: includes/Types/GDPR.php:413
+#: includes/Types/GDPR.php:418
 #: assets/admin/js/admin.js:13
 msgid "Message"
 msgstr ""
@@ -235,7 +235,7 @@ msgid "NotificationX Pro needs a compatibility update. Please update to the v%s 
 msgstr ""
 
 #: includes/Admin/Admin.php:272
-#: includes/Extensions/GlobalFields.php:2798
+#: includes/Extensions/GlobalFields.php:2796
 #: assets/admin/js/admin.js:1
 #: assets/admin/js/admin.js:21
 msgid "Update"
@@ -262,7 +262,7 @@ msgid "I need help"
 msgstr ""
 
 #: includes/Admin/Admin.php:329
-#: includes/Core/Helper.php:1527
+#: includes/Core/Helper.php:1554
 msgid "Never show again"
 msgstr ""
 
@@ -334,8 +334,8 @@ msgstr ""
 #: includes/Admin/Settings.php:545
 #: includes/Core/Analytics.php:46
 #: includes/Extensions/GlobalFields.php:1524
-#: includes/FrontEnd/FrontEnd.php:317
 #: assets/admin/js/admin.js:1
+#: includes/FrontEnd/FrontEnd.php:317
 msgid "Analytics"
 msgstr ""
 
@@ -848,7 +848,7 @@ msgstr ""
 
 #: includes/Admin/Settings.php:351
 #: includes/Extensions/GlobalFields.php:1986
-#: includes/Types/GDPR.php:264
+#: includes/Types/GDPR.php:265
 msgid "Everyone"
 msgstr ""
 
@@ -1066,32 +1066,32 @@ msgstr ""
 msgid "Dashboard"
 msgstr ""
 
-#: includes/Core/Helper.php:637
-#: includes/Types/GDPR.php:385
+#: includes/Core/Helper.php:664
+#: includes/Types/GDPR.php:386
 #: assets/public/js/crossSite.js:2
 #: assets/public/js/frontend.js:2
 msgid "Enabled"
 msgstr ""
 
-#: includes/Core/Helper.php:643
+#: includes/Core/Helper.php:670
 #: assets/admin/js/admin.js:21
 msgid "Discovered"
 msgstr ""
 
-#: includes/Core/Helper.php:649
+#: includes/Core/Helper.php:676
 msgid "Cookie ID"
 msgstr ""
 
-#: includes/Core/Helper.php:655
+#: includes/Core/Helper.php:682
 msgid "Domain"
 msgstr ""
 
-#: includes/Core/Helper.php:661
+#: includes/Core/Helper.php:688
 msgid "Duration"
 msgstr ""
 
-#: includes/Core/Helper.php:686
-#: includes/Core/Helper.php:800
+#: includes/Core/Helper.php:713
+#: includes/Core/Helper.php:827
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1557
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1719
 #: assets/public/js/crossSite.js:2
@@ -1099,828 +1099,828 @@ msgstr ""
 msgid "Description"
 msgstr ""
 
-#: includes/Core/Helper.php:692
+#: includes/Core/Helper.php:719
 msgid "Add Script"
 msgstr ""
 
-#: includes/Core/Helper.php:696
+#: includes/Core/Helper.php:723
 msgid "Add Script on"
 msgstr ""
 
-#: includes/Core/Helper.php:702
+#: includes/Core/Helper.php:729
 msgid "Header"
 msgstr ""
 
-#: includes/Core/Helper.php:703
+#: includes/Core/Helper.php:730
 msgid "Body"
 msgstr ""
 
-#: includes/Core/Helper.php:704
+#: includes/Core/Helper.php:731
 msgid "Footer"
 msgstr ""
 
-#: includes/Core/Helper.php:710
+#: includes/Core/Helper.php:737
 msgid "Script"
 msgstr ""
 
-#: includes/Core/Helper.php:814
+#: includes/Core/Helper.php:841
 msgid "Indicates when a user is logged in and who they are, for most interface use."
 msgstr ""
 
-#: includes/Core/Helper.php:823
+#: includes/Core/Helper.php:850
 msgid "Used for security purposes for logged-in users."
 msgstr ""
 
-#: includes/Core/Helper.php:832
+#: includes/Core/Helper.php:859
 msgid "Used to persist a user's WordPress admin settings."
 msgstr ""
 
-#: includes/Core/Helper.php:841
-#: includes/Core/Helper.php:850
+#: includes/Core/Helper.php:868
+#: includes/Core/Helper.php:877
 msgid "Records the time that wp-settings-{user_id} was set."
 msgstr ""
 
-#: includes/Core/Helper.php:858
+#: includes/Core/Helper.php:885
 msgid "Manages the cookies on the site, ensuring user consent for GDPR compliance."
 msgstr ""
 
-#: includes/Core/Helper.php:1202
+#: includes/Core/Helper.php:1229
 msgid "All Countries"
 msgstr ""
 
-#: includes/Core/Helper.php:1203
+#: includes/Core/Helper.php:1230
 msgid "Afghanistan"
 msgstr ""
 
-#: includes/Core/Helper.php:1204
+#: includes/Core/Helper.php:1231
 msgid "Albania"
 msgstr ""
 
-#: includes/Core/Helper.php:1205
+#: includes/Core/Helper.php:1232
 msgid "Algeria"
 msgstr ""
 
-#: includes/Core/Helper.php:1206
+#: includes/Core/Helper.php:1233
 msgid "American Samoa"
 msgstr ""
 
-#: includes/Core/Helper.php:1207
+#: includes/Core/Helper.php:1234
 msgid "Andorra"
 msgstr ""
 
-#: includes/Core/Helper.php:1208
+#: includes/Core/Helper.php:1235
 msgid "Angola"
 msgstr ""
 
-#: includes/Core/Helper.php:1209
+#: includes/Core/Helper.php:1236
 msgid "Anguilla"
 msgstr ""
 
-#: includes/Core/Helper.php:1210
+#: includes/Core/Helper.php:1237
 msgid "Antarctica"
 msgstr ""
 
-#: includes/Core/Helper.php:1211
+#: includes/Core/Helper.php:1238
 msgid "Antigua and Barbuda"
 msgstr ""
 
-#: includes/Core/Helper.php:1212
+#: includes/Core/Helper.php:1239
 msgid "Argentina"
 msgstr ""
 
-#: includes/Core/Helper.php:1213
+#: includes/Core/Helper.php:1240
 msgid "Armenia"
 msgstr ""
 
-#: includes/Core/Helper.php:1214
+#: includes/Core/Helper.php:1241
 msgid "Aruba"
 msgstr ""
 
-#: includes/Core/Helper.php:1215
+#: includes/Core/Helper.php:1242
 msgid "Australia"
 msgstr ""
 
-#: includes/Core/Helper.php:1216
+#: includes/Core/Helper.php:1243
 msgid "Austria"
 msgstr ""
 
-#: includes/Core/Helper.php:1217
+#: includes/Core/Helper.php:1244
 msgid "Azerbaijan"
 msgstr ""
 
-#: includes/Core/Helper.php:1218
+#: includes/Core/Helper.php:1245
 msgid "Bahamas"
 msgstr ""
 
-#: includes/Core/Helper.php:1219
+#: includes/Core/Helper.php:1246
 msgid "Bahrain"
 msgstr ""
 
-#: includes/Core/Helper.php:1220
+#: includes/Core/Helper.php:1247
 msgid "Bangladesh"
 msgstr ""
 
-#: includes/Core/Helper.php:1221
+#: includes/Core/Helper.php:1248
 msgid "Barbados"
 msgstr ""
 
-#: includes/Core/Helper.php:1222
+#: includes/Core/Helper.php:1249
 msgid "Belarus"
 msgstr ""
 
-#: includes/Core/Helper.php:1223
+#: includes/Core/Helper.php:1250
 msgid "Belgium"
 msgstr ""
 
-#: includes/Core/Helper.php:1224
+#: includes/Core/Helper.php:1251
 msgid "Belize"
 msgstr ""
 
-#: includes/Core/Helper.php:1225
+#: includes/Core/Helper.php:1252
 msgid "Benin"
 msgstr ""
 
-#: includes/Core/Helper.php:1226
+#: includes/Core/Helper.php:1253
 msgid "Bermuda"
 msgstr ""
 
-#: includes/Core/Helper.php:1227
+#: includes/Core/Helper.php:1254
 msgid "Bhutan"
 msgstr ""
 
-#: includes/Core/Helper.php:1228
+#: includes/Core/Helper.php:1255
 msgid "Bolivia"
 msgstr ""
 
-#: includes/Core/Helper.php:1229
+#: includes/Core/Helper.php:1256
 msgid "Bosnia and Herzegovina"
 msgstr ""
 
-#: includes/Core/Helper.php:1230
+#: includes/Core/Helper.php:1257
 msgid "Botswana"
 msgstr ""
 
-#: includes/Core/Helper.php:1231
+#: includes/Core/Helper.php:1258
 msgid "Brazil"
 msgstr ""
 
-#: includes/Core/Helper.php:1232
+#: includes/Core/Helper.php:1259
 msgid "Brunei"
 msgstr ""
 
-#: includes/Core/Helper.php:1233
+#: includes/Core/Helper.php:1260
 msgid "Bulgaria"
 msgstr ""
 
-#: includes/Core/Helper.php:1234
+#: includes/Core/Helper.php:1261
 msgid "Burkina Faso"
 msgstr ""
 
-#: includes/Core/Helper.php:1235
+#: includes/Core/Helper.php:1262
 msgid "Burundi"
 msgstr ""
 
-#: includes/Core/Helper.php:1236
+#: includes/Core/Helper.php:1263
 msgid "Cambodia"
 msgstr ""
 
-#: includes/Core/Helper.php:1237
+#: includes/Core/Helper.php:1264
 msgid "Cameroon"
 msgstr ""
 
-#: includes/Core/Helper.php:1238
+#: includes/Core/Helper.php:1265
 msgid "Canada"
 msgstr ""
 
-#: includes/Core/Helper.php:1239
+#: includes/Core/Helper.php:1266
 msgid "Cape Verde"
 msgstr ""
 
-#: includes/Core/Helper.php:1240
+#: includes/Core/Helper.php:1267
 msgid "Central African Republic"
 msgstr ""
 
-#: includes/Core/Helper.php:1241
+#: includes/Core/Helper.php:1268
 msgid "Chad"
 msgstr ""
 
-#: includes/Core/Helper.php:1242
+#: includes/Core/Helper.php:1269
 msgid "Chile"
 msgstr ""
 
-#: includes/Core/Helper.php:1243
+#: includes/Core/Helper.php:1270
 msgid "China"
 msgstr ""
 
-#: includes/Core/Helper.php:1244
+#: includes/Core/Helper.php:1271
 msgid "Colombia"
 msgstr ""
 
-#: includes/Core/Helper.php:1245
+#: includes/Core/Helper.php:1272
 msgid "Comoros"
 msgstr ""
 
-#: includes/Core/Helper.php:1246
+#: includes/Core/Helper.php:1273
 msgid "Congo (Brazzaville)"
 msgstr ""
 
-#: includes/Core/Helper.php:1247
+#: includes/Core/Helper.php:1274
 msgid "Congo (Kinshasa)"
 msgstr ""
 
-#: includes/Core/Helper.php:1248
+#: includes/Core/Helper.php:1275
 msgid "Costa Rica"
 msgstr ""
 
-#: includes/Core/Helper.php:1249
+#: includes/Core/Helper.php:1276
 msgid "Croatia"
 msgstr ""
 
-#: includes/Core/Helper.php:1250
+#: includes/Core/Helper.php:1277
 msgid "Cuba"
 msgstr ""
 
-#: includes/Core/Helper.php:1251
+#: includes/Core/Helper.php:1278
 msgid "Cyprus"
 msgstr ""
 
-#: includes/Core/Helper.php:1252
+#: includes/Core/Helper.php:1279
 msgid "Czech Republic"
 msgstr ""
 
-#: includes/Core/Helper.php:1253
+#: includes/Core/Helper.php:1280
 msgid "Denmark"
 msgstr ""
 
-#: includes/Core/Helper.php:1254
+#: includes/Core/Helper.php:1281
 msgid "Djibouti"
 msgstr ""
 
-#: includes/Core/Helper.php:1255
+#: includes/Core/Helper.php:1282
 msgid "Dominica"
 msgstr ""
 
-#: includes/Core/Helper.php:1256
+#: includes/Core/Helper.php:1283
 msgid "Dominican Republic"
 msgstr ""
 
-#: includes/Core/Helper.php:1257
+#: includes/Core/Helper.php:1284
 msgid "Ecuador"
 msgstr ""
 
-#: includes/Core/Helper.php:1258
+#: includes/Core/Helper.php:1285
 msgid "Egypt"
 msgstr ""
 
-#: includes/Core/Helper.php:1259
+#: includes/Core/Helper.php:1286
 msgid "El Salvador"
 msgstr ""
 
-#: includes/Core/Helper.php:1260
+#: includes/Core/Helper.php:1287
 msgid "Equatorial Guinea"
 msgstr ""
 
-#: includes/Core/Helper.php:1261
+#: includes/Core/Helper.php:1288
 msgid "Eritrea"
 msgstr ""
 
-#: includes/Core/Helper.php:1262
+#: includes/Core/Helper.php:1289
 msgid "Estonia"
 msgstr ""
 
-#: includes/Core/Helper.php:1263
+#: includes/Core/Helper.php:1290
 msgid "Ethiopia"
 msgstr ""
 
-#: includes/Core/Helper.php:1264
+#: includes/Core/Helper.php:1291
 msgid "Fiji"
 msgstr ""
 
-#: includes/Core/Helper.php:1265
+#: includes/Core/Helper.php:1292
 msgid "Finland"
 msgstr ""
 
-#: includes/Core/Helper.php:1266
+#: includes/Core/Helper.php:1293
 msgid "France"
 msgstr ""
 
-#: includes/Core/Helper.php:1267
+#: includes/Core/Helper.php:1294
 msgid "Gabon"
 msgstr ""
 
-#: includes/Core/Helper.php:1268
+#: includes/Core/Helper.php:1295
 msgid "Gambia"
 msgstr ""
 
-#: includes/Core/Helper.php:1269
+#: includes/Core/Helper.php:1296
 msgid "Georgia"
 msgstr ""
 
-#: includes/Core/Helper.php:1270
+#: includes/Core/Helper.php:1297
 msgid "Germany"
 msgstr ""
 
-#: includes/Core/Helper.php:1271
+#: includes/Core/Helper.php:1298
 msgid "Ghana"
 msgstr ""
 
-#: includes/Core/Helper.php:1272
+#: includes/Core/Helper.php:1299
 msgid "Greece"
 msgstr ""
 
-#: includes/Core/Helper.php:1273
+#: includes/Core/Helper.php:1300
 msgid "Grenada"
 msgstr ""
 
-#: includes/Core/Helper.php:1274
+#: includes/Core/Helper.php:1301
 msgid "Guatemala"
 msgstr ""
 
-#: includes/Core/Helper.php:1275
+#: includes/Core/Helper.php:1302
 msgid "Guinea"
 msgstr ""
 
-#: includes/Core/Helper.php:1276
+#: includes/Core/Helper.php:1303
 msgid "Guinea-Bissau"
 msgstr ""
 
-#: includes/Core/Helper.php:1277
+#: includes/Core/Helper.php:1304
 msgid "Guyana"
 msgstr ""
 
-#: includes/Core/Helper.php:1278
+#: includes/Core/Helper.php:1305
 msgid "Haiti"
 msgstr ""
 
-#: includes/Core/Helper.php:1279
+#: includes/Core/Helper.php:1306
 msgid "Honduras"
 msgstr ""
 
-#: includes/Core/Helper.php:1280
+#: includes/Core/Helper.php:1307
 msgid "Hong Kong"
 msgstr ""
 
-#: includes/Core/Helper.php:1281
+#: includes/Core/Helper.php:1308
 msgid "Hungary"
 msgstr ""
 
-#: includes/Core/Helper.php:1282
+#: includes/Core/Helper.php:1309
 msgid "Iceland"
 msgstr ""
 
-#: includes/Core/Helper.php:1283
+#: includes/Core/Helper.php:1310
 msgid "India"
 msgstr ""
 
-#: includes/Core/Helper.php:1284
+#: includes/Core/Helper.php:1311
 msgid "Indonesia"
 msgstr ""
 
-#: includes/Core/Helper.php:1285
+#: includes/Core/Helper.php:1312
 msgid "Iran"
 msgstr ""
 
-#: includes/Core/Helper.php:1286
+#: includes/Core/Helper.php:1313
 msgid "Iraq"
 msgstr ""
 
-#: includes/Core/Helper.php:1287
+#: includes/Core/Helper.php:1314
 msgid "Ireland"
 msgstr ""
 
-#: includes/Core/Helper.php:1288
+#: includes/Core/Helper.php:1315
 msgid "Israel"
 msgstr ""
 
-#: includes/Core/Helper.php:1289
+#: includes/Core/Helper.php:1316
 msgid "Italy"
 msgstr ""
 
-#: includes/Core/Helper.php:1290
+#: includes/Core/Helper.php:1317
 msgid "Jamaica"
 msgstr ""
 
-#: includes/Core/Helper.php:1291
+#: includes/Core/Helper.php:1318
 msgid "Japan"
 msgstr ""
 
-#: includes/Core/Helper.php:1292
+#: includes/Core/Helper.php:1319
 msgid "Jordan"
 msgstr ""
 
-#: includes/Core/Helper.php:1293
+#: includes/Core/Helper.php:1320
 msgid "Kazakhstan"
 msgstr ""
 
-#: includes/Core/Helper.php:1294
+#: includes/Core/Helper.php:1321
 msgid "Kenya"
 msgstr ""
 
-#: includes/Core/Helper.php:1295
+#: includes/Core/Helper.php:1322
 msgid "Kiribati"
 msgstr ""
 
-#: includes/Core/Helper.php:1296
+#: includes/Core/Helper.php:1323
 msgid "Korea, South"
 msgstr ""
 
-#: includes/Core/Helper.php:1297
+#: includes/Core/Helper.php:1324
 msgid "Kuwait"
 msgstr ""
 
-#: includes/Core/Helper.php:1298
+#: includes/Core/Helper.php:1325
 msgid "Kyrgyzstan"
 msgstr ""
 
-#: includes/Core/Helper.php:1299
+#: includes/Core/Helper.php:1326
 msgid "Laos"
 msgstr ""
 
-#: includes/Core/Helper.php:1300
+#: includes/Core/Helper.php:1327
 msgid "Latvia"
 msgstr ""
 
-#: includes/Core/Helper.php:1301
+#: includes/Core/Helper.php:1328
 msgid "Lebanon"
 msgstr ""
 
-#: includes/Core/Helper.php:1302
+#: includes/Core/Helper.php:1329
 msgid "Lesotho"
 msgstr ""
 
-#: includes/Core/Helper.php:1303
+#: includes/Core/Helper.php:1330
 msgid "Liberia"
 msgstr ""
 
-#: includes/Core/Helper.php:1304
+#: includes/Core/Helper.php:1331
 msgid "Libya"
 msgstr ""
 
-#: includes/Core/Helper.php:1305
+#: includes/Core/Helper.php:1332
 msgid "Liechtenstein"
 msgstr ""
 
-#: includes/Core/Helper.php:1306
+#: includes/Core/Helper.php:1333
 msgid "Lithuania"
 msgstr ""
 
-#: includes/Core/Helper.php:1307
+#: includes/Core/Helper.php:1334
 msgid "Luxembourg"
 msgstr ""
 
-#: includes/Core/Helper.php:1308
+#: includes/Core/Helper.php:1335
 msgid "Madagascar"
 msgstr ""
 
-#: includes/Core/Helper.php:1309
+#: includes/Core/Helper.php:1336
 msgid "Malawi"
 msgstr ""
 
-#: includes/Core/Helper.php:1310
+#: includes/Core/Helper.php:1337
 msgid "Malaysia"
 msgstr ""
 
-#: includes/Core/Helper.php:1311
+#: includes/Core/Helper.php:1338
 msgid "Maldives"
 msgstr ""
 
-#: includes/Core/Helper.php:1312
+#: includes/Core/Helper.php:1339
 msgid "Mali"
 msgstr ""
 
-#: includes/Core/Helper.php:1313
+#: includes/Core/Helper.php:1340
 msgid "Malta"
 msgstr ""
 
-#: includes/Core/Helper.php:1314
+#: includes/Core/Helper.php:1341
 msgid "Marshall Islands"
 msgstr ""
 
-#: includes/Core/Helper.php:1315
+#: includes/Core/Helper.php:1342
 msgid "Mauritania"
 msgstr ""
 
-#: includes/Core/Helper.php:1316
+#: includes/Core/Helper.php:1343
 msgid "Mauritius"
 msgstr ""
 
-#: includes/Core/Helper.php:1317
+#: includes/Core/Helper.php:1344
 msgid "Mexico"
 msgstr ""
 
-#: includes/Core/Helper.php:1318
+#: includes/Core/Helper.php:1345
 msgid "Micronesia"
 msgstr ""
 
-#: includes/Core/Helper.php:1319
+#: includes/Core/Helper.php:1346
 msgid "Moldova"
 msgstr ""
 
-#: includes/Core/Helper.php:1320
+#: includes/Core/Helper.php:1347
 msgid "Monaco"
 msgstr ""
 
-#: includes/Core/Helper.php:1321
+#: includes/Core/Helper.php:1348
 msgid "Mongolia"
 msgstr ""
 
-#: includes/Core/Helper.php:1322
+#: includes/Core/Helper.php:1349
 msgid "Montenegro"
 msgstr ""
 
-#: includes/Core/Helper.php:1323
+#: includes/Core/Helper.php:1350
 msgid "Morocco"
 msgstr ""
 
-#: includes/Core/Helper.php:1324
+#: includes/Core/Helper.php:1351
 msgid "Mozambique"
 msgstr ""
 
-#: includes/Core/Helper.php:1325
+#: includes/Core/Helper.php:1352
 msgid "Myanmar (Burma)"
 msgstr ""
 
-#: includes/Core/Helper.php:1326
+#: includes/Core/Helper.php:1353
 msgid "Namibia"
 msgstr ""
 
-#: includes/Core/Helper.php:1327
+#: includes/Core/Helper.php:1354
 msgid "Nauru"
 msgstr ""
 
-#: includes/Core/Helper.php:1328
+#: includes/Core/Helper.php:1355
 msgid "Nepal"
 msgstr ""
 
-#: includes/Core/Helper.php:1329
+#: includes/Core/Helper.php:1356
 msgid "Netherlands"
 msgstr ""
 
-#: includes/Core/Helper.php:1330
+#: includes/Core/Helper.php:1357
 msgid "New Zealand"
 msgstr ""
 
-#: includes/Core/Helper.php:1331
+#: includes/Core/Helper.php:1358
 msgid "Nicaragua"
 msgstr ""
 
-#: includes/Core/Helper.php:1332
+#: includes/Core/Helper.php:1359
 msgid "Niger"
 msgstr ""
 
-#: includes/Core/Helper.php:1333
+#: includes/Core/Helper.php:1360
 msgid "Nigeria"
 msgstr ""
 
-#: includes/Core/Helper.php:1334
+#: includes/Core/Helper.php:1361
 msgid "North Macedonia"
 msgstr ""
 
-#: includes/Core/Helper.php:1335
+#: includes/Core/Helper.php:1362
 msgid "Norway"
 msgstr ""
 
-#: includes/Core/Helper.php:1336
+#: includes/Core/Helper.php:1363
 msgid "Oman"
 msgstr ""
 
-#: includes/Core/Helper.php:1337
+#: includes/Core/Helper.php:1364
 msgid "Pakistan"
 msgstr ""
 
-#: includes/Core/Helper.php:1338
+#: includes/Core/Helper.php:1365
 msgid "Palau"
 msgstr ""
 
-#: includes/Core/Helper.php:1339
+#: includes/Core/Helper.php:1366
 msgid "Panama"
 msgstr ""
 
-#: includes/Core/Helper.php:1340
+#: includes/Core/Helper.php:1367
 msgid "Papua New Guinea"
 msgstr ""
 
-#: includes/Core/Helper.php:1341
+#: includes/Core/Helper.php:1368
 msgid "Paraguay"
 msgstr ""
 
-#: includes/Core/Helper.php:1342
+#: includes/Core/Helper.php:1369
 msgid "Peru"
 msgstr ""
 
-#: includes/Core/Helper.php:1343
+#: includes/Core/Helper.php:1370
 msgid "Philippines"
 msgstr ""
 
-#: includes/Core/Helper.php:1344
+#: includes/Core/Helper.php:1371
 msgid "Poland"
 msgstr ""
 
-#: includes/Core/Helper.php:1345
+#: includes/Core/Helper.php:1372
 msgid "Portugal"
 msgstr ""
 
-#: includes/Core/Helper.php:1346
+#: includes/Core/Helper.php:1373
 msgid "Qatar"
 msgstr ""
 
-#: includes/Core/Helper.php:1347
+#: includes/Core/Helper.php:1374
 msgid "Romania"
 msgstr ""
 
-#: includes/Core/Helper.php:1348
+#: includes/Core/Helper.php:1375
 msgid "Russia"
 msgstr ""
 
-#: includes/Core/Helper.php:1349
+#: includes/Core/Helper.php:1376
 msgid "Rwanda"
 msgstr ""
 
-#: includes/Core/Helper.php:1350
+#: includes/Core/Helper.php:1377
 msgid "Saudi Arabia"
 msgstr ""
 
-#: includes/Core/Helper.php:1351
+#: includes/Core/Helper.php:1378
 msgid "Senegal"
 msgstr ""
 
-#: includes/Core/Helper.php:1352
+#: includes/Core/Helper.php:1379
 msgid "Serbia"
 msgstr ""
 
-#: includes/Core/Helper.php:1353
+#: includes/Core/Helper.php:1380
 msgid "Seychelles"
 msgstr ""
 
-#: includes/Core/Helper.php:1354
+#: includes/Core/Helper.php:1381
 msgid "Sierra Leone"
 msgstr ""
 
-#: includes/Core/Helper.php:1355
+#: includes/Core/Helper.php:1382
 msgid "Singapore"
 msgstr ""
 
-#: includes/Core/Helper.php:1356
+#: includes/Core/Helper.php:1383
 msgid "Slovakia"
 msgstr ""
 
-#: includes/Core/Helper.php:1357
+#: includes/Core/Helper.php:1384
 msgid "Slovenia"
 msgstr ""
 
-#: includes/Core/Helper.php:1358
+#: includes/Core/Helper.php:1385
 msgid "Solomon Islands"
 msgstr ""
 
-#: includes/Core/Helper.php:1359
+#: includes/Core/Helper.php:1386
 msgid "Somalia"
 msgstr ""
 
-#: includes/Core/Helper.php:1360
+#: includes/Core/Helper.php:1387
 msgid "South Africa"
 msgstr ""
 
-#: includes/Core/Helper.php:1361
+#: includes/Core/Helper.php:1388
 msgid "Spain"
 msgstr ""
 
-#: includes/Core/Helper.php:1362
+#: includes/Core/Helper.php:1389
 msgid "Sri Lanka"
 msgstr ""
 
-#: includes/Core/Helper.php:1363
+#: includes/Core/Helper.php:1390
 msgid "Sudan"
 msgstr ""
 
-#: includes/Core/Helper.php:1364
+#: includes/Core/Helper.php:1391
 msgid "Suriname"
 msgstr ""
 
-#: includes/Core/Helper.php:1365
+#: includes/Core/Helper.php:1392
 msgid "Sweden"
 msgstr ""
 
-#: includes/Core/Helper.php:1366
+#: includes/Core/Helper.php:1393
 msgid "Switzerland"
 msgstr ""
 
-#: includes/Core/Helper.php:1367
+#: includes/Core/Helper.php:1394
 msgid "Syria"
 msgstr ""
 
-#: includes/Core/Helper.php:1368
+#: includes/Core/Helper.php:1395
 msgid "Taiwan"
 msgstr ""
 
-#: includes/Core/Helper.php:1369
+#: includes/Core/Helper.php:1396
 msgid "Tajikistan"
 msgstr ""
 
-#: includes/Core/Helper.php:1370
+#: includes/Core/Helper.php:1397
 msgid "Tanzania"
 msgstr ""
 
-#: includes/Core/Helper.php:1371
+#: includes/Core/Helper.php:1398
 msgid "Thailand"
 msgstr ""
 
-#: includes/Core/Helper.php:1372
+#: includes/Core/Helper.php:1399
 msgid "Togo"
 msgstr ""
 
-#: includes/Core/Helper.php:1373
+#: includes/Core/Helper.php:1400
 msgid "Tonga"
 msgstr ""
 
-#: includes/Core/Helper.php:1374
+#: includes/Core/Helper.php:1401
 msgid "Trinidad and Tobago"
 msgstr ""
 
-#: includes/Core/Helper.php:1375
+#: includes/Core/Helper.php:1402
 msgid "Tunisia"
 msgstr ""
 
-#: includes/Core/Helper.php:1376
+#: includes/Core/Helper.php:1403
 msgid "Turkey"
 msgstr ""
 
-#: includes/Core/Helper.php:1377
+#: includes/Core/Helper.php:1404
 msgid "Turkmenistan"
 msgstr ""
 
-#: includes/Core/Helper.php:1378
+#: includes/Core/Helper.php:1405
 msgid "Uganda"
 msgstr ""
 
-#: includes/Core/Helper.php:1379
+#: includes/Core/Helper.php:1406
 msgid "Ukraine"
 msgstr ""
 
-#: includes/Core/Helper.php:1380
+#: includes/Core/Helper.php:1407
 msgid "United Arab Emirates"
 msgstr ""
 
-#: includes/Core/Helper.php:1381
+#: includes/Core/Helper.php:1408
 msgid "United Kingdom"
 msgstr ""
 
-#: includes/Core/Helper.php:1382
+#: includes/Core/Helper.php:1409
 msgid "United States"
 msgstr ""
 
-#: includes/Core/Helper.php:1383
+#: includes/Core/Helper.php:1410
 msgid "Uruguay"
 msgstr ""
 
-#: includes/Core/Helper.php:1384
+#: includes/Core/Helper.php:1411
 msgid "Uzbekistan"
 msgstr ""
 
-#: includes/Core/Helper.php:1385
+#: includes/Core/Helper.php:1412
 msgid "Vanuatu"
 msgstr ""
 
-#: includes/Core/Helper.php:1386
+#: includes/Core/Helper.php:1413
 msgid "Venezuela"
 msgstr ""
 
-#: includes/Core/Helper.php:1387
+#: includes/Core/Helper.php:1414
 msgid "Vietnam"
 msgstr ""
 
-#: includes/Core/Helper.php:1388
+#: includes/Core/Helper.php:1415
 msgid "Yemen"
 msgstr ""
 
-#: includes/Core/Helper.php:1389
+#: includes/Core/Helper.php:1416
 msgid "Zambia"
 msgstr ""
 
-#: includes/Core/Helper.php:1390
+#: includes/Core/Helper.php:1417
 msgid "Zimbabwe"
 msgstr ""
 
-#: includes/Core/Helper.php:1520
+#: includes/Core/Helper.php:1547
 msgid "After a Form Submission"
 msgstr ""
 
-#: includes/Core/Helper.php:1525
+#: includes/Core/Helper.php:1552
 msgid "Same as closing"
 msgstr ""
 
-#: includes/Core/Helper.php:1526
+#: includes/Core/Helper.php:1553
 msgid "Don't show again for a number of days"
 msgstr ""
 
-#: includes/Core/Helper.php:1529
+#: includes/Core/Helper.php:1556
 msgid "What a visitor sees after submitting the form. \"Same as closing\" uses the close rule. Safari may forget a submission after 7 days without a visit."
 msgstr ""
 
-#: includes/Core/Helper.php:1533
+#: includes/Core/Helper.php:1560
 msgid "Hide After Submitting For"
 msgstr ""
 
-#: includes/Core/Helper.php:1540
+#: includes/Core/Helper.php:1567
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2427
 msgid "days"
 msgstr ""
@@ -1996,6 +1996,19 @@ msgstr ""
 #: includes/Extensions/Give/Give.php:83
 #: includes/Extensions/Give/Give.php:84
 #: includes/Extensions/GlobalFields.php:927
+#: includes/Types/EmailSubscription.php:60
+#: includes/Types/GDPR.php:59
+#: includes/Types/GDPR.php:73
+#: includes/Types/GDPR.php:87
+#: includes/Types/GDPR.php:101
+#: includes/Types/GDPR.php:115
+#: includes/Types/GDPR.php:129
+#: includes/Types/GDPR.php:143
+#: includes/Types/GDPR.php:157
+#: includes/Types/GDPR.php:171
+#: includes/Types/GDPR.php:185
+#: includes/Types/GDPR.php:199
+#: includes/Types/GDPR.php:213
 #: includes/Extensions/Google/GoogleReviews.php:55
 #: includes/Extensions/Google/GoogleReviews.php:69
 #: includes/Extensions/Google/GoogleReviews.php:83
@@ -2064,20 +2077,7 @@ msgstr ""
 #: includes/Types/ELearning.php:71
 #: includes/Types/ELearning.php:84
 #: includes/Types/ELearning.php:140
-#: includes/Types/EmailSubscription.php:67
 #: includes/Types/ExitIntent.php:43
-#: includes/Types/GDPR.php:58
-#: includes/Types/GDPR.php:72
-#: includes/Types/GDPR.php:86
-#: includes/Types/GDPR.php:100
-#: includes/Types/GDPR.php:114
-#: includes/Types/GDPR.php:128
-#: includes/Types/GDPR.php:142
-#: includes/Types/GDPR.php:156
-#: includes/Types/GDPR.php:170
-#: includes/Types/GDPR.php:184
-#: includes/Types/GDPR.php:198
-#: includes/Types/GDPR.php:212
 #: includes/Types/Reviews.php:63
 #: includes/Types/Reviews.php:75
 #: includes/Types/Reviews.php:87
@@ -2096,11 +2096,11 @@ msgstr ""
 #: includes/Extensions/GlobalFields.php:1623
 #: includes/Extensions/GlobalFields.php:1677
 #: includes/Extensions/GlobalFields.php:1731
-#: includes/Extensions/PopupNotification/PopupNotification.php:1002
-#: includes/Extensions/PressBar/PressBar.php:1689
 #: assets/admin/js/admin.js:1
 #: assets/admin/js/admin.js:13
 #: assets/admin/js/admin.js:21
+#: includes/Extensions/PopupNotification/PopupNotification.php:1002
+#: includes/Extensions/PressBar/PressBar.php:1689
 msgid "Add New"
 msgstr ""
 
@@ -2186,17 +2186,17 @@ msgstr ""
 
 #: includes/Core/QuickBuild.php:282
 #: includes/Extensions/GlobalFields.php:2755
-#: includes/Extensions/WooCommerce/WooCommerceSalesInline.php:68
-#: includes/Extensions/WooCommerce/WooCommerceSalesInline.php:69
 #: includes/Types/Inline.php:45
 #: assets/admin/js/admin.js:11
 #: assets/admin/js/admin.js:13
+#: includes/Extensions/WooCommerce/WooCommerceSalesInline.php:68
+#: includes/Extensions/WooCommerce/WooCommerceSalesInline.php:69
 msgid "Growth Alert"
 msgstr ""
 
 #: includes/Core/QuickBuild.php:283
 #: includes/Extensions/GDPR/GDPR_Notification.php:83
-#: includes/Types/GDPR.php:50
+#: includes/Types/GDPR.php:51
 #: assets/admin/js/admin.js:11
 msgid "Cookie Notice"
 msgstr ""
@@ -3121,6 +3121,12 @@ msgstr ""
 #: includes/Extensions/Freemius/FreemiusReviews.php:48
 #: includes/Extensions/Freemius/FreemiusStats.php:49
 #: includes/Extensions/GlobalFields.php:2767
+#: includes/Types/EmailSubscription.php:54
+#: includes/Types/FlashingTab.php:47
+#: includes/Types/Inline.php:48
+#: includes/Types/OfferAnnouncement.php:50
+#: includes/Types/PageAnalytics.php:48
+#: includes/Types/Video.php:53
 #: includes/Extensions/Google/GoogleReviews.php:228
 #: includes/Extensions/Google/YouTube.php:256
 #: includes/Extensions/GRVF/GravityForms.php:50
@@ -3128,12 +3134,6 @@ msgstr ""
 #: includes/Extensions/WooCommerce/WooCommerceSalesInline.php:203
 #: includes/Extensions/Zapier/ZapierConversions.php:48
 #: includes/Extensions/Zapier/ZapierReviews.php:48
-#: includes/Types/EmailSubscription.php:54
-#: includes/Types/FlashingTab.php:47
-#: includes/Types/Inline.php:48
-#: includes/Types/OfferAnnouncement.php:50
-#: includes/Types/PageAnalytics.php:48
-#: includes/Types/Video.php:53
 msgid "<a href='https://notificationx.com/#pricing' target='_blank'>Upgrade to PRO</a>"
 msgstr ""
 
@@ -3678,7 +3678,7 @@ msgstr ""
 
 #: includes/Extensions/Elementor/CountdownWidget.php:308
 #: includes/Extensions/Elementor/CountdownWidget.php:652
-#: includes/Types/GDPR.php:275
+#: includes/Types/GDPR.php:276
 #: blocks/countdown/components/inspector.js:44
 #: blocks/countdown/index.js:1
 msgid "Seconds"
@@ -4097,9 +4097,9 @@ msgstr ""
 #: includes/Extensions/PopupNotification/PopupNotification.php:923
 #: includes/Extensions/PressBar/PressBar.php:1734
 #: includes/Extensions/PressBar/PressBar.php:1824
-#: includes/Types/GDPR.php:424
-#: includes/Types/GDPR.php:432
-#: includes/Types/GDPR.php:440
+#: includes/Types/GDPR.php:425
+#: includes/Types/GDPR.php:433
+#: includes/Types/GDPR.php:441
 msgid "Button Text"
 msgstr ""
 
@@ -4461,7 +4461,7 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1775
 #: includes/Extensions/OfferAnnouncement/Announcements.php:68
 #: includes/Extensions/OfferAnnouncement/Announcements.php:88
-#: includes/Types/PageAnalytics.php:127
+#: includes/Types/PageAnalytics.php:120
 #: assets/admin/js/admin.js:13
 msgid "Grab Now"
 msgstr ""
@@ -4583,9 +4583,9 @@ msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1171
 #: includes/Extensions/GlobalFields.php:252
+#: assets/admin/js/admin.js:13
 #: includes/Extensions/PressBar/PressBar.php:848
 #: includes/Extensions/PressBar/PressBar.php:1055
-#: assets/admin/js/admin.js:13
 msgid "Next"
 msgstr ""
 
@@ -4747,9 +4747,9 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1885
 #: includes/Extensions/PopupNotification/PopupNotification.php:712
 #: includes/Extensions/PopupNotification/PopupNotification.php:1013
-#: includes/Types/GDPR.php:294
-#: includes/Types/GDPR.php:297
-#: includes/Types/GDPR.php:404
+#: includes/Types/GDPR.php:295
+#: includes/Types/GDPR.php:298
+#: includes/Types/GDPR.php:405
 msgid "Title"
 msgstr ""
 
@@ -5673,7 +5673,7 @@ msgid "Reject Button"
 msgstr ""
 
 #: includes/Extensions/GDPR/GDPR_Notification.php:265
-#: includes/Types/GDPR.php:436
+#: includes/Types/GDPR.php:437
 msgid "Customize Button"
 msgstr ""
 
@@ -5700,7 +5700,21 @@ msgstr ""
 #: includes/Extensions/Give/Give.php:86
 #: includes/Extensions/GlobalFields.php:952
 #: includes/Extensions/GlobalFields.php:970
-#: includes/Extensions/GlobalFields.php:2842
+#: includes/Extensions/GlobalFields.php:2840
+#: includes/Types/EmailSubscription.php:65
+#: includes/Types/EmailSubscription.php:123
+#: includes/Types/GDPR.php:64
+#: includes/Types/GDPR.php:78
+#: includes/Types/GDPR.php:92
+#: includes/Types/GDPR.php:106
+#: includes/Types/GDPR.php:120
+#: includes/Types/GDPR.php:134
+#: includes/Types/GDPR.php:148
+#: includes/Types/GDPR.php:162
+#: includes/Types/GDPR.php:176
+#: includes/Types/GDPR.php:190
+#: includes/Types/GDPR.php:204
+#: includes/Types/GDPR.php:218
 #: includes/Extensions/Google/GoogleReviews.php:60
 #: includes/Extensions/Google/GoogleReviews.php:74
 #: includes/Extensions/Google/GoogleReviews.php:88
@@ -5751,20 +5765,6 @@ msgstr ""
 #: includes/Types/ELearning.php:76
 #: includes/Types/ELearning.php:89
 #: includes/Types/ELearning.php:145
-#: includes/Types/EmailSubscription.php:72
-#: includes/Types/EmailSubscription.php:130
-#: includes/Types/GDPR.php:63
-#: includes/Types/GDPR.php:77
-#: includes/Types/GDPR.php:91
-#: includes/Types/GDPR.php:105
-#: includes/Types/GDPR.php:119
-#: includes/Types/GDPR.php:133
-#: includes/Types/GDPR.php:147
-#: includes/Types/GDPR.php:161
-#: includes/Types/GDPR.php:175
-#: includes/Types/GDPR.php:189
-#: includes/Types/GDPR.php:203
-#: includes/Types/GDPR.php:217
 #: includes/Types/Reviews.php:67
 #: includes/Types/Reviews.php:79
 #: includes/Types/Reviews.php:106
@@ -5818,10 +5818,10 @@ msgstr ""
 #: includes/Extensions/GlobalFields.php:1766
 #: includes/Extensions/GlobalFields.php:2008
 #: includes/Extensions/GlobalFields.php:2016
-#: includes/FrontEnd/Preview.php:493
 #: assets/admin/js/admin.js:1
 #: assets/admin/js/admin.js:13
 #: assets/admin/js/admin.js:21
+#: includes/FrontEnd/Preview.php:493
 msgid "Preview"
 msgstr ""
 
@@ -6202,8 +6202,8 @@ msgid "Upload an Image"
 msgstr ""
 
 #: includes/Extensions/GlobalFields.php:1830
-#: includes/Extensions/PressBar/PressBar.php:561
 #: assets/admin/js/admin.js:21
+#: includes/Extensions/PressBar/PressBar.php:561
 msgid "Upload"
 msgstr ""
 
@@ -6221,17 +6221,17 @@ msgid "Gravatar"
 msgstr ""
 
 #: includes/Extensions/GlobalFields.php:1949
-#: includes/Types/GDPR.php:238
+#: includes/Types/GDPR.php:239
 msgid "Visibility"
 msgstr ""
 
 #: includes/Extensions/GlobalFields.php:1954
-#: includes/Types/GDPR.php:245
+#: includes/Types/GDPR.php:246
 msgid "Show On"
 msgstr ""
 
 #: includes/Extensions/GlobalFields.php:1961
-#: includes/Types/GDPR.php:251
+#: includes/Types/GDPR.php:252
 msgid "Show Everywhere"
 msgstr ""
 
@@ -6249,7 +6249,7 @@ msgstr ""
 
 #: includes/Extensions/GlobalFields.php:1980
 #: includes/Extensions/GlobalFields.php:2540
-#: includes/Types/GDPR.php:258
+#: includes/Types/GDPR.php:259
 msgid "Display For"
 msgstr ""
 
@@ -6266,7 +6266,7 @@ msgid "More Control in Pro"
 msgstr ""
 
 #: includes/Extensions/GlobalFields.php:1997
-#: includes/Types/GDPR.php:441
+#: includes/Types/GDPR.php:442
 #: assets/public/js/crossSite.js:2
 #: assets/public/js/frontend.js:2
 #: nxdev/notificationx/frontend/gdpr/utils/GdprActions.jsx:148
@@ -6552,9 +6552,9 @@ msgid "Delay Before First Notification"
 msgstr ""
 
 #: includes/Extensions/GlobalFields.php:2533
+#: includes/Types/GDPR.php:277
 #: includes/Extensions/PressBar/PressBar.php:1303
 #: includes/Extensions/PressBar/PressBar.php:1308
-#: includes/Types/GDPR.php:276
 msgid "Initial Delay"
 msgstr ""
 
@@ -6608,30 +6608,30 @@ msgstr ""
 msgid "<a href='https://notificationx.com/docs/how-to-create-a-cart-peek-notification/' target='_blank'>More Info</a>"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2769
+#: includes/Extensions/GlobalFields.php:2768
 msgid "Show the live count of shoppers who currently have a product in their cart to spark urgency and boost conversions."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2774
-#: includes/Extensions/GlobalFields.php:2775
-#: includes/Extensions/OfferAnnouncement/Announcements.php:47
-#: includes/Extensions/OfferAnnouncement/Announcements.php:48
+#: includes/Extensions/GlobalFields.php:2772
+#: includes/Extensions/GlobalFields.php:2773
 #: includes/Types/OfferAnnouncement.php:47
 #: assets/admin/js/admin.js:13
+#: includes/Extensions/OfferAnnouncement/Announcements.php:47
+#: includes/Extensions/OfferAnnouncement/Announcements.php:48
 msgid "Discount Alert"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2792
+#: includes/Extensions/GlobalFields.php:2790
 msgid "NotificationX Pro needs a compatibility update."
 msgstr ""
 
 #. translators: %s: required NotificationX Pro version.
-#: includes/Extensions/GlobalFields.php:2795
+#: includes/Extensions/GlobalFields.php:2793
 #, php-format
 msgid "Please update to the v%s or later version."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2802
+#: includes/Extensions/GlobalFields.php:2800
 #: assets/admin/js/admin.js:1
 #: assets/admin/js/admin.js:13
 #: assets/admin/js/admin.js:18
@@ -6642,23 +6642,24 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2830
+#: includes/Extensions/GlobalFields.php:2828
 msgid "Full Name"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2831
+#: includes/Extensions/GlobalFields.php:2829
 msgid "First Name"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2832
+#: includes/Extensions/GlobalFields.php:2830
 msgid "Last Name"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2835
+#: includes/Extensions/GlobalFields.php:2833
 msgid "Display Name"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2841
+#: includes/Extensions/GlobalFields.php:2839
+#: includes/Types/EmailSubscription.php:122
 #: includes/Extensions/Google/GoogleReviews.php:180
 #: includes/Extensions/OfferAnnouncement/Announcements.php:238
 #: includes/Extensions/ReviewX/ReviewX.php:193
@@ -6670,7 +6671,6 @@ msgstr ""
 #: includes/Types/Conversions.php:298
 #: includes/Types/Donations.php:199
 #: includes/Types/ELearning.php:208
-#: includes/Types/EmailSubscription.php:129
 #: includes/Types/Reviews.php:243
 #: includes/Types/WooCommerceSales.php:286
 msgid "Definite Time"
@@ -6868,7 +6868,7 @@ msgstr ""
 #: includes/FrontEnd/FrontEnd.php:652
 #: includes/Types/Donations.php:54
 #: includes/Types/Donations.php:129
-#: includes/Types/EmailSubscription.php:70
+#: includes/Types/EmailSubscription.php:63
 #: includes/Types/Reviews.php:239
 #: includes/Types/Reviews.php:259
 msgid "Anonymous Title"
@@ -8447,7 +8447,7 @@ msgstr ""
 #: includes/Extensions/WooCommerce/WooCommerceSalesInline.php:193
 #: includes/Extensions/WooCommerce/WooInline.php:147
 #: includes/Extensions/WooCommerce/WooInline.php:197
-#: includes/Types/PageAnalytics.php:102
+#: includes/Types/PageAnalytics.php:95
 msgid "right now"
 msgstr ""
 
@@ -8551,18 +8551,18 @@ msgstr ""
 #: includes/Types/Comments.php:136
 #: includes/Types/Comments.php:150
 #: includes/Types/Comments.php:176
-#: includes/Types/GDPR.php:61
-#: includes/Types/GDPR.php:75
-#: includes/Types/GDPR.php:89
-#: includes/Types/GDPR.php:103
-#: includes/Types/GDPR.php:117
-#: includes/Types/GDPR.php:131
-#: includes/Types/GDPR.php:145
-#: includes/Types/GDPR.php:159
-#: includes/Types/GDPR.php:173
-#: includes/Types/GDPR.php:187
-#: includes/Types/GDPR.php:201
-#: includes/Types/GDPR.php:215
+#: includes/Types/GDPR.php:62
+#: includes/Types/GDPR.php:76
+#: includes/Types/GDPR.php:90
+#: includes/Types/GDPR.php:104
+#: includes/Types/GDPR.php:118
+#: includes/Types/GDPR.php:132
+#: includes/Types/GDPR.php:146
+#: includes/Types/GDPR.php:160
+#: includes/Types/GDPR.php:174
+#: includes/Types/GDPR.php:188
+#: includes/Types/GDPR.php:202
+#: includes/Types/GDPR.php:216
 msgid "Anonymous Post"
 msgstr ""
 
@@ -9313,18 +9313,18 @@ msgstr ""
 #: includes/Types/Comments.php:134
 #: includes/Types/Comments.php:148
 #: includes/Types/Comments.php:174
-#: includes/Types/GDPR.php:59
-#: includes/Types/GDPR.php:73
-#: includes/Types/GDPR.php:87
-#: includes/Types/GDPR.php:101
-#: includes/Types/GDPR.php:115
-#: includes/Types/GDPR.php:129
-#: includes/Types/GDPR.php:143
-#: includes/Types/GDPR.php:157
-#: includes/Types/GDPR.php:171
-#: includes/Types/GDPR.php:185
-#: includes/Types/GDPR.php:199
-#: includes/Types/GDPR.php:213
+#: includes/Types/GDPR.php:60
+#: includes/Types/GDPR.php:74
+#: includes/Types/GDPR.php:88
+#: includes/Types/GDPR.php:102
+#: includes/Types/GDPR.php:116
+#: includes/Types/GDPR.php:130
+#: includes/Types/GDPR.php:144
+#: includes/Types/GDPR.php:158
+#: includes/Types/GDPR.php:172
+#: includes/Types/GDPR.php:186
+#: includes/Types/GDPR.php:200
+#: includes/Types/GDPR.php:214
 #: assets/admin/js/admin.js:13
 msgid "commented on"
 msgstr ""
@@ -9339,7 +9339,7 @@ msgid "Post Comment"
 msgstr ""
 
 #: includes/Types/Comments.php:285
-#: includes/Types/OfferAnnouncement.php:81
+#: includes/Types/OfferAnnouncement.php:74
 msgid "Comment URL"
 msgstr ""
 
@@ -9510,21 +9510,11 @@ msgstr ""
 msgid "<a href='https://notificationx.com/docs/mailchimp-email-subscription-alert/' target='_blank'>More Info</a>"
 msgstr ""
 
-#: includes/Types/EmailSubscription.php:56
-msgid ""
-"\n"
-"                <span>Show popups to display which users subscribed to your Newsletter.</span>\n"
-"                <video id=\"pro_alert_video_popup\" type=\"text/html\" allowfullscreen width=\"450\" height=\"235\" autoplay loop muted>\n"
-"                    <source src=\"https://notificationx.com/wp-content/uploads/2024/01/How-to-Display-Email-Subscription-Alerts-using-NotificationX.mp4\" type=\"video/mp4\">\n"
-"                </video>\n"
-"            "
-msgstr ""
-
-#: includes/Types/EmailSubscription.php:68
+#: includes/Types/EmailSubscription.php:61
 msgid "just subscribed to"
 msgstr ""
 
-#: includes/Types/EmailSubscription.php:125
+#: includes/Types/EmailSubscription.php:118
 msgid "List Title"
 msgstr ""
 
@@ -9552,196 +9542,166 @@ msgstr ""
 msgid "<a href='https://notificationx.com/flashing-tab/' target='_blank'>More Info</a>"
 msgstr ""
 
-#: includes/Types/FlashingTab.php:49
-msgid ""
-"\n"
-"                <span>Revive lost visitors and convert them into customers with captivating Flashing Tab alerts.</span>\n"
-"                <video id=\"pro_alert_video_popup\" type=\"text/html\" allowfullscreen width=\"450\" height=\"235\" autoplay loop muted>\n"
-"                    <source src=\"https://notificationx.com/wp-content/uploads/2024/01/How-To-Configure-Flashing-Tab-Alert-With-NotificationX.mp4\" type=\"video/mp4\">\n"
-"                </video>\n"
-"            "
-msgstr ""
-
-#: includes/Types/GDPR.php:271
+#: includes/Types/GDPR.php:272
 msgid "Delay Before Appearance"
 msgstr ""
 
-#: includes/Types/GDPR.php:298
+#: includes/Types/GDPR.php:299
 msgid "Customized Cookie Preferences"
 msgstr ""
 
-#: includes/Types/GDPR.php:301
-#: includes/Types/GDPR.php:304
+#: includes/Types/GDPR.php:302
+#: includes/Types/GDPR.php:305
 msgid "Privacy Overview"
 msgstr ""
 
-#: includes/Types/GDPR.php:305
+#: includes/Types/GDPR.php:306
 msgid "We use cookies and similar technologies to enhance your experience and analyze site usage. Manage your preferences to control which data is collected."
 msgstr ""
 
-#: includes/Types/GDPR.php:308
+#: includes/Types/GDPR.php:309
 msgid "Show Google Privacy Policy"
 msgstr ""
 
-#: includes/Types/GDPR.php:312
+#: includes/Types/GDPR.php:313
 msgid "If you use services offered by Google, such as AdSense, Firebase, and Analytics on your website, the Digital Markets Act (DMA) requires you to display Google's Privacy Policy on the second layer of your banner."
 msgstr ""
 
-#: includes/Types/GDPR.php:319
+#: includes/Types/GDPR.php:320
 msgid "To learn more about how Google's third-party cookies function and manage your data, read from here."
 msgstr ""
 
-#: includes/Types/GDPR.php:325
+#: includes/Types/GDPR.php:326
 msgid "Link text"
 msgstr ""
 
-#: includes/Types/GDPR.php:328
 #: includes/Types/GDPR.php:329
+#: includes/Types/GDPR.php:330
 msgid "Google Privacy Policy"
 msgstr ""
 
-#: includes/Types/GDPR.php:335
+#: includes/Types/GDPR.php:336
 msgid "URL"
 msgstr ""
 
-#: includes/Types/GDPR.php:338
+#: includes/Types/GDPR.php:339
 msgid "Google Privacy Policy URL"
 msgstr ""
 
-#: includes/Types/GDPR.php:345
+#: includes/Types/GDPR.php:346
 msgid "Save My Preferences Button"
 msgstr ""
 
-#: includes/Types/GDPR.php:348
+#: includes/Types/GDPR.php:349
 #: assets/public/js/crossSite.js:2
 #: assets/public/js/frontend.js:2
 msgid "Save My Preferences"
 msgstr ""
 
-#: includes/Types/GDPR.php:349
-#: includes/Types/GDPR.php:356
-#: includes/Types/GDPR.php:363
+#: includes/Types/GDPR.php:350
+#: includes/Types/GDPR.php:357
+#: includes/Types/GDPR.php:364
 msgid "Button text"
 msgstr ""
 
-#: includes/Types/GDPR.php:352
+#: includes/Types/GDPR.php:353
 msgid "See more Button"
 msgstr ""
 
-#: includes/Types/GDPR.php:355
+#: includes/Types/GDPR.php:356
 msgid "See more"
 msgstr ""
 
-#: includes/Types/GDPR.php:359
+#: includes/Types/GDPR.php:360
 msgid "See less Button"
 msgstr ""
 
-#: includes/Types/GDPR.php:362
+#: includes/Types/GDPR.php:363
 msgid "See less"
 msgstr ""
 
-#: includes/Types/GDPR.php:376
+#: includes/Types/GDPR.php:377
 msgid "Show Cookie List"
 msgstr ""
 
-#: includes/Types/GDPR.php:382
+#: includes/Types/GDPR.php:383
 msgid "Enabled Label"
 msgstr ""
 
-#: includes/Types/GDPR.php:386
-#: includes/Types/GDPR.php:392
+#: includes/Types/GDPR.php:387
+#: includes/Types/GDPR.php:393
 msgid "Label text"
 msgstr ""
 
-#: includes/Types/GDPR.php:389
+#: includes/Types/GDPR.php:390
 msgid "No Cookies Available Label"
 msgstr ""
 
-#: includes/Types/GDPR.php:393
+#: includes/Types/GDPR.php:394
 msgid "No Cookies Available"
 msgstr ""
 
-#: includes/Types/GDPR.php:408
+#: includes/Types/GDPR.php:409
 msgid "We value your privacy"
 msgstr ""
 
-#: includes/Types/GDPR.php:409
+#: includes/Types/GDPR.php:410
 msgid "Cookie Notice Title"
 msgstr ""
 
-#: includes/Types/GDPR.php:416
+#: includes/Types/GDPR.php:417
 msgid "We use cookies to improve your experience. By continuing to use our site, you agree to our use of cookies and data collection. You can learn more in our Privacy Policy and change your preferences anytime."
 msgstr ""
 
-#: includes/Types/GDPR.php:420
+#: includes/Types/GDPR.php:421
 msgid "Accept All Button"
 msgstr ""
 
-#: includes/Types/GDPR.php:425
+#: includes/Types/GDPR.php:426
 #: assets/public/js/crossSite.js:2
 #: assets/public/js/frontend.js:2
 #: nxdev/notificationx/frontend/gdpr/utils/GdprActions.jsx:140
 msgid "Accept All"
 msgstr ""
 
-#: includes/Types/GDPR.php:428
+#: includes/Types/GDPR.php:429
 msgid "Reject All Button"
 msgstr ""
 
-#: includes/Types/GDPR.php:433
+#: includes/Types/GDPR.php:434
 #: assets/public/js/crossSite.js:2
 #: assets/public/js/frontend.js:2
 #: nxdev/notificationx/frontend/gdpr/utils/GdprActions.jsx:159
 msgid "Reject All"
 msgstr ""
 
-#: includes/Types/GDPR.php:444
+#: includes/Types/GDPR.php:445
 msgid "Cookies Policy Link"
 msgstr ""
 
-#: includes/Types/GDPR.php:451
+#: includes/Types/GDPR.php:452
 msgid "Cookies Policy Link Text"
 msgstr ""
 
-#: includes/Types/GDPR.php:455
+#: includes/Types/GDPR.php:456
 msgid "Link Text"
 msgstr ""
 
-#: includes/Types/GDPR.php:456
+#: includes/Types/GDPR.php:457
 msgid "Cookies Policy"
 msgstr ""
 
-#: includes/Types/GDPR.php:462
-#: includes/Types/GDPR.php:466
+#: includes/Types/GDPR.php:463
+#: includes/Types/GDPR.php:467
 msgid "Cookies Policy URL"
 msgstr ""
 
-#: includes/Types/GDPR.php:472
+#: includes/Types/GDPR.php:473
 msgid "Custom Logo"
-msgstr ""
-
-#: includes/Types/Inline.php:50
-msgid ""
-"\n"
-"                <span>Highlight your sales, low stock updates with inline growth alert to boost sales</span>\n"
-"                <video id=\"pro_alert_video_popup\" type=\"text/html\" allowfullscreen width=\"450\" height=\"235\" autoplay loop muted>\n"
-"                    <source src=\"https://notificationx.com/wp-content/uploads/2024/01/Introducing-Growth-Alert-Instant-Sales-Booster-With-NotificationX.mp4\" type=\"video/mp4\">\n"
-"                </video>\n"
-"            "
 msgstr ""
 
 #: includes/Types/OfferAnnouncement.php:49
 msgid "<a href='https://notificationx.com/docs/configure-discount-alert/' target='_blank'>More Info</a>"
-msgstr ""
-
-#: includes/Types/OfferAnnouncement.php:52
-msgid ""
-"\n"
-"                <span>Discount Alert by NotificationX will allow you to display offers/discounts of your products/services on your website interactively & easily.</span>\n"
-"                <video id=\"pro_alert_video_popup\" type=\"text/html\" allowfullscreen width=\"450\" height=\"235\" autoplay loop muted>\n"
-"                    <source src=\"https://notificationx.com/wp-content/uploads/2024/01/NX-Discount-Alert-1.mp4\" type=\"video/mp4\">\n"
-"                </video>\n"
-"            "
 msgstr ""
 
 #: includes/Types/PageAnalytics.php:45
@@ -9752,99 +9712,89 @@ msgstr ""
 msgid "<a href='https://notificationx.com/docs/google-analytics/' target='_blank'>More Info</a>"
 msgstr ""
 
-#: includes/Types/PageAnalytics.php:50
-msgid ""
-"\n"
-"                <span>Connect Google Analytics to display the total number of real-time site visitors</span>\n"
-"                <video id=\"pro_alert_video_popup\" type=\"text/html\" allowfullscreen width=\"450\" height=\"235\" autoplay loop muted>\n"
-"                    <source src=\"https://notificationx.com/wp-content/uploads/2024/01/Google-Analytics-Integration-With-NotificationX-How-To-Show-Active-Users-Traffic-in-WordPress.mp4\" type=\"video/mp4\">\n"
-"                </video>\n"
-"            "
-msgstr ""
-
-#: includes/Types/PageAnalytics.php:63
+#: includes/Types/PageAnalytics.php:56
 msgid "marketers"
 msgstr ""
 
-#: includes/Types/PageAnalytics.php:65
+#: includes/Types/PageAnalytics.php:58
 msgid "Surfed this page"
 msgstr ""
 
-#: includes/Types/PageAnalytics.php:66
-#: includes/Types/PageAnalytics.php:84
+#: includes/Types/PageAnalytics.php:59
+#: includes/Types/PageAnalytics.php:77
 msgid "in last "
 msgstr ""
 
-#: includes/Types/PageAnalytics.php:67
-#: includes/Types/PageAnalytics.php:104
-#: includes/Types/PageAnalytics.php:123
+#: includes/Types/PageAnalytics.php:60
+#: includes/Types/PageAnalytics.php:97
+#: includes/Types/PageAnalytics.php:116
 msgid "30"
 msgstr ""
 
-#: includes/Types/PageAnalytics.php:81
+#: includes/Types/PageAnalytics.php:74
 msgid "people visited"
 msgstr ""
 
-#: includes/Types/PageAnalytics.php:83
+#: includes/Types/PageAnalytics.php:76
 msgid "this page"
 msgstr ""
 
-#: includes/Types/PageAnalytics.php:85
+#: includes/Types/PageAnalytics.php:78
 msgid "1"
 msgstr ""
 
-#: includes/Types/PageAnalytics.php:99
+#: includes/Types/PageAnalytics.php:92
 msgid "people looking"
 msgstr ""
 
-#: includes/Types/PageAnalytics.php:101
+#: includes/Types/PageAnalytics.php:94
 msgid "this deal"
 msgstr ""
 
-#: includes/Types/PageAnalytics.php:118
+#: includes/Types/PageAnalytics.php:111
 msgid "People Is Now Visiting"
 msgstr ""
 
-#: includes/Types/PageAnalytics.php:120
+#: includes/Types/PageAnalytics.php:113
 msgid "Holiday Deal Page"
 msgstr ""
 
-#: includes/Types/PageAnalytics.php:121
+#: includes/Types/PageAnalytics.php:114
 msgid "Check out now & grab exceptional deals"
 msgstr ""
 
-#: includes/Types/PageAnalytics.php:156
+#: includes/Types/PageAnalytics.php:149
 msgid "Total Site View"
 msgstr ""
 
-#: includes/Types/PageAnalytics.php:157
+#: includes/Types/PageAnalytics.php:150
 msgid "Realtime site view"
 msgstr ""
 
-#: includes/Types/PageAnalytics.php:160
+#: includes/Types/PageAnalytics.php:153
 msgid "Site Title"
 msgstr ""
 
-#: includes/Types/PageAnalytics.php:163
-#: includes/Types/PageAnalytics.php:181
+#: includes/Types/PageAnalytics.php:156
+#: includes/Types/PageAnalytics.php:174
 msgid "Day"
 msgstr ""
 
-#: includes/Types/PageAnalytics.php:164
-#: includes/Types/PageAnalytics.php:182
+#: includes/Types/PageAnalytics.php:157
+#: includes/Types/PageAnalytics.php:175
 msgid "Month"
 msgstr ""
 
-#: includes/Types/PageAnalytics.php:165
-#: includes/Types/PageAnalytics.php:183
+#: includes/Types/PageAnalytics.php:158
+#: includes/Types/PageAnalytics.php:176
 msgid "Year"
 msgstr ""
 
-#: includes/Types/PageAnalytics.php:175
+#: includes/Types/PageAnalytics.php:168
 msgid "Current Page View"
 msgstr ""
 
-#: includes/Types/PageAnalytics.php:178
+#: includes/Types/PageAnalytics.php:171
 msgid "Page Title"
 msgstr ""
 
@@ -9864,16 +9814,6 @@ msgstr ""
 
 #: includes/Types/Video.php:52
 msgid "<a href='https://notificationx.com/docs/youtube-video-activities-popups/' target='_blank'>More Info</a>"
-msgstr ""
-
-#: includes/Types/Video.php:55
-msgid ""
-"\n"
-"                <span>NotificationX will help you increasing engagement of your YouTube channel and gaining more credibility.</span>\n"
-"                <video id=\"pro_alert_video_popup\" type=\"text/html\" allowfullscreen width=\"450\" height=\"235\" autoplay loop muted>\n"
-"                    <source src=\"https://notificationx.com/wp-content/uploads/2024/01/How-To-Show-YouTube-Activities-Popup-With-NotificationX.mp4\" type=\"video/mp4\">\n"
-"                </video>\n"
-"            "
 msgstr ""
 
 #. translators: %s: URL of the wp-admin plugins page
@@ -11881,4 +11821,33 @@ msgstr ""
 #: blocks/notificationx/components/inspector.js:301
 #: blocks/notificationx/index.js:1
 msgid "Link Color"
+msgstr ""
+
+#: includes/Core/Helper.php:451
+#: assets/admin/js/admin.js:11
+msgid "Watch the video on notificationx.com"
+msgstr ""
+
+#: includes/Types/EmailSubscription.php:55
+msgid "Show popups to display which users subscribed to your Newsletter."
+msgstr ""
+
+#: includes/Types/FlashingTab.php:48
+msgid "Revive lost visitors and convert them into customers with captivating Flashing Tab alerts."
+msgstr ""
+
+#: includes/Types/Inline.php:49
+msgid "Highlight your sales, low stock updates with inline growth alert to boost sales"
+msgstr ""
+
+#: includes/Types/OfferAnnouncement.php:51
+msgid "Discount Alert by NotificationX will allow you to display offers/discounts of your products/services on your website interactively & easily."
+msgstr ""
+
+#: includes/Types/PageAnalytics.php:49
+msgid "Connect Google Analytics to display the total number of real-time site visitors"
+msgstr ""
+
+#: includes/Types/Video.php:54
+msgid "NotificationX will help you increasing engagement of your YouTube channel and gaining more credibility."
 msgstr ""
