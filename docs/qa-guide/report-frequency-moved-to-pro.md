@@ -27,7 +27,7 @@ A site that saved Once Daily or Once Monthly while Pro was active and then runs 
 |---|---|---|
 | 1 | New free + new Pro: set Once Daily, save | Field unlocked; day picker hidden; cron has `daily_email_reporting` (WP Crontrol or `wp cron event list`) |
 | 2 | Same: Test Report | Email says "Yesterday" |
-| 3 | Deactivate Pro, open the settings | Field locked, still showing Once Daily, with the "need NotificationX Pro" note under it; day picker shown; no monthly note |
+| 3 | Deactivate Pro, open the settings | Field locked, still showing Once Daily, with the "need NotificationX Pro" note visible under it (check it on screen, not only in the page source); day picker shown; no monthly note |
 | 4 | Same: open any admin page, check the cron | `daily_email_reporting` gone, `weekly_email_reporting` scheduled |
 | 5 | Same: Test Report | Email says "In the last 7 Days" |
 | 6 | Reactivate Pro | Daily report scheduled again; saved value unchanged |

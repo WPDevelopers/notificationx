@@ -130,10 +130,23 @@ class ReportEmail {
         unset( $fields['reporting_monthly_help_text'] );
         if ( NotificationX::is_pro() ) {
             unset( $fields['reporting_frequency'] );
-        } elseif ( isset( $fields['reporting_frequency'] ) && is_array( $fields['reporting_frequency'] ) && 'nx_weekly' !== Settings::get_instance()->get( 'settings.reporting_frequency', 'nx_weekly' ) ) {
-            $fields['reporting_frequency']['description'] = __( 'Daily and monthly reports need NotificationX Pro. The weekly report is sent until Pro is active.', 'notificationx' );
+        } elseif ( isset( $fields['reporting_frequency'] ) && is_array( $fields['reporting_frequency'] ) && $this->saved_frequency_is_pro( $fields['reporting_frequency'] ) ) {
+            // `help`, not `description`: a locked field hides its description.
+            $fields['reporting_frequency']['help'] = __( 'Daily and monthly reports need NotificationX Pro. The weekly report is sent until Pro is active.', 'notificationx' );
         }
         return $tab;
+    }
+
+    /**
+     * Whether the saved frequency is one the Reporting Frequency field offers
+     * other than the weekly report free sends (a daily or monthly report).
+     *
+     * @param array $field The Reporting Frequency field.
+     * @return bool
+     */
+    private function saved_frequency_is_pro( $field ) {
+        $saved = Settings::get_instance()->get( 'settings.reporting_frequency', 'nx_weekly' );
+        return is_string( $saved ) && 'nx_weekly' !== $saved && ! empty( $field['options'] ) && is_array( $field['options'] ) && isset( $field['options'][ $saved ] );
     }
 
     /**

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-15T08:45:27+00:00\n"
+"POT-Creation-Date: 2026-12-15T08:57:04+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: notificationx\n"
@@ -677,31 +677,31 @@ msgstr ""
 msgid "You have to enable Reporting first."
 msgstr ""
 
-#: includes/Admin/Reports/ReportEmail.php:134
+#: includes/Admin/Reports/ReportEmail.php:135
 msgid "Daily and monthly reports need NotificationX Pro. The weekly report is sent until Pro is active."
 msgstr ""
 
-#: includes/Admin/Reports/ReportEmail.php:272
+#: includes/Admin/Reports/ReportEmail.php:285
 #: includes/Admin/Settings.php:450
 msgid "Once Weekly"
 msgstr ""
 
 #. translators: %s: site name
-#: includes/Admin/Reports/ReportEmail.php:309
+#: includes/Admin/Reports/ReportEmail.php:322
 #: includes/Admin/Settings.php:500
 #, php-format
 msgid "Weekly Engagement Summary of “%s”"
 msgstr ""
 
-#: includes/Admin/Reports/ReportEmail.php:358
+#: includes/Admin/Reports/ReportEmail.php:371
 msgid "No data found."
 msgstr ""
 
-#: includes/Admin/Reports/ReportEmail.php:361
+#: includes/Admin/Reports/ReportEmail.php:374
 msgid "Analytics disabled. No data found."
 msgstr ""
 
-#: includes/Admin/Reports/ReportEmail.php:365
+#: includes/Admin/Reports/ReportEmail.php:378
 msgid "No email found."
 msgstr ""
 

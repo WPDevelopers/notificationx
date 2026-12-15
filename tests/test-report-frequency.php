@@ -139,17 +139,23 @@ class Test_Report_Frequency extends WP_UnitTestCase {
 		$before   = $settings->get( 'settings.reporting_frequency', 'nx_weekly' );
 		$note     = 'Daily and monthly reports need NotificationX Pro. The weekly report is sent until Pro is active.';
 
-		foreach ( array( 'nx_daily', 'nx_monthly' ) as $frequency ) {
-			$settings->set( 'settings.reporting_frequency', $frequency );
-			$fields = $this->reporting_fields();
-			$this->assertSame( $note, $fields['reporting_frequency']['description'] ?? null, $frequency );
+		try {
+			foreach ( array( 'nx_daily', 'nx_monthly' ) as $frequency ) {
+				$settings->set( 'settings.reporting_frequency', $frequency );
+				$fields = $this->reporting_fields();
+				// A locked field shows its help; its description is hidden.
+				$this->assertSame( $note, $fields['reporting_frequency']['help'] ?? null, $frequency );
+				$this->assertArrayNotHasKey( 'description', $fields['reporting_frequency'], $frequency );
+			}
+
+			foreach ( array( 'nx_weekly', '', 'something-else' ) as $frequency ) {
+				$settings->set( 'settings.reporting_frequency', $frequency );
+				$fields = $this->reporting_fields();
+				$this->assertArrayNotHasKey( 'help', $fields['reporting_frequency'], "'$frequency': nothing to explain." );
+			}
+		} finally {
+			$settings->set( 'settings.reporting_frequency', $before );
 		}
-
-		$settings->set( 'settings.reporting_frequency', 'nx_weekly' );
-		$fields = $this->reporting_fields();
-		$this->assertArrayNotHasKey( 'description', $fields['reporting_frequency'], 'Weekly: nothing to explain.' );
-
-		$settings->set( 'settings.reporting_frequency', $before );
 	}
 
 	/**
@@ -181,7 +187,7 @@ class Test_Report_Frequency extends WP_UnitTestCase {
 		$this->assertArrayHasKey( 'reporting_monthly_help_text', $fields );
 		Settings::get_instance()->set( 'settings.reporting_frequency', 'nx_monthly' );
 		$fields = $this->reporting_fields();
-		$this->assertArrayNotHasKey( 'description', $fields['reporting_frequency'], 'Pro that sends them: no "needs Pro" note.' );
+		$this->assertArrayNotHasKey( 'help', $fields['reporting_frequency'], 'Pro that sends them: no "needs Pro" note.' );
 		$this->assertStringContainsString( 'reporting_frequency', wp_json_encode( $fields['reporting_day']['rules'] ), 'Day picker only for weekly, as before.' );
 	}
 
