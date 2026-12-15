@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T06:38:05+00:00\n"
+"POT-Creation-Date: 2026-12-15T08:45:27+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: notificationx\n"
@@ -661,53 +661,47 @@ msgstr ""
 msgid "[IMPORTANT] New feedback received from a NotificationX user"
 msgstr ""
 
-#: includes/Admin/Reports/ReportEmail.php:59
+#: includes/Admin/Reports/ReportEmail.php:64
 msgid "Successfully Sent an Email"
 msgstr ""
 
-#: includes/Admin/Reports/ReportEmail.php:63
+#: includes/Admin/Reports/ReportEmail.php:68
 msgid "Email cannot be sent for some reason."
 msgstr ""
 
-#: includes/Admin/Reports/ReportEmail.php:66
+#: includes/Admin/Reports/ReportEmail.php:71
 msgid "Invalid email address."
 msgstr ""
 
-#: includes/Admin/Reports/ReportEmail.php:68
+#: includes/Admin/Reports/ReportEmail.php:73
 msgid "You have to enable Reporting first."
 msgstr ""
 
-#: includes/Admin/Reports/ReportEmail.php:224
+#: includes/Admin/Reports/ReportEmail.php:134
+msgid "Daily and monthly reports need NotificationX Pro. The weekly report is sent until Pro is active."
+msgstr ""
+
+#: includes/Admin/Reports/ReportEmail.php:272
 #: includes/Admin/Settings.php:450
 msgid "Once Weekly"
 msgstr ""
 
-#: includes/Admin/Reports/ReportEmail.php:228
-#: includes/Admin/Settings.php:449
-msgid "Once Daily"
-msgstr ""
-
-#: includes/Admin/Reports/ReportEmail.php:232
-#: includes/Admin/Settings.php:451
-msgid "Once Monthly"
-msgstr ""
-
 #. translators: %s: site name
-#: includes/Admin/Reports/ReportEmail.php:268
+#: includes/Admin/Reports/ReportEmail.php:309
 #: includes/Admin/Settings.php:500
 #, php-format
 msgid "Weekly Engagement Summary of “%s”"
 msgstr ""
 
-#: includes/Admin/Reports/ReportEmail.php:316
+#: includes/Admin/Reports/ReportEmail.php:358
 msgid "No data found."
 msgstr ""
 
-#: includes/Admin/Reports/ReportEmail.php:319
+#: includes/Admin/Reports/ReportEmail.php:361
 msgid "Analytics disabled. No data found."
 msgstr ""
 
-#: includes/Admin/Reports/ReportEmail.php:323
+#: includes/Admin/Reports/ReportEmail.php:365
 msgid "No email found."
 msgstr ""
 
@@ -906,6 +900,14 @@ msgstr ""
 
 #: includes/Admin/Settings.php:443
 msgid "Reporting Frequency"
+msgstr ""
+
+#: includes/Admin/Settings.php:449
+msgid "Once Daily"
+msgstr ""
+
+#: includes/Admin/Settings.php:451
+msgid "Once Monthly"
 msgstr ""
 
 #: includes/Admin/Settings.php:462

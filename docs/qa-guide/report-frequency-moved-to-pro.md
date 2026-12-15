@@ -9,7 +9,7 @@ Free sends the weekly email report. The daily and monthly reports (their date ra
 
 | Setup | Reporting Frequency field | Report sent | "Select Reporting Day" | Test Report button |
 |---|---|---|---|---|
-| New free alone | Locked, shows the saved value | Weekly, whatever is saved | Shown whenever reporting is on | Sends the weekly report |
+| New free alone | Locked, shows the saved value; with Once Daily or Once Monthly saved, a note under it: "Daily and monthly reports need NotificationX Pro. The weekly report is sent until Pro is active." | Weekly, whatever is saved | Shown whenever reporting is on | Sends the weekly report |
 | New free + new Pro | Unlocked | As chosen | Only for Once Weekly (as before) | Sends the chosen frequency |
 | New free + older Pro | Hidden | Weekly | Shown whenever reporting is on | Sends the weekly report |
 | Older free + new Pro | Unlocked (as before) | As chosen | As before | As before |
@@ -27,7 +27,7 @@ A site that saved Once Daily or Once Monthly while Pro was active and then runs 
 |---|---|---|
 | 1 | New free + new Pro: set Once Daily, save | Field unlocked; day picker hidden; cron has `daily_email_reporting` (WP Crontrol or `wp cron event list`) |
 | 2 | Same: Test Report | Email says "Yesterday" |
-| 3 | Deactivate Pro, open the settings | Field locked, still showing Once Daily; day picker shown; no monthly note |
+| 3 | Deactivate Pro, open the settings | Field locked, still showing Once Daily, with the "need NotificationX Pro" note under it; day picker shown; no monthly note |
 | 4 | Same: open any admin page, check the cron | `daily_email_reporting` gone, `weekly_email_reporting` scheduled |
 | 5 | Same: Test Report | Email says "In the last 7 Days" |
 | 6 | Reactivate Pro | Daily report scheduled again; saved value unchanged |
