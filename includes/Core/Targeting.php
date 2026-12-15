@@ -39,6 +39,57 @@ class Targeting {
      */
     public function __construct() {
         add_filter('nx_customize_fields', [$this, 'add_targeting_fields'], 20);
+        add_filter('nx_show_on_exclude', [$this, 'exclude_restricted_without_pro_targeting'], 10, 2);
+    }
+
+    /**
+     * Fail closed with a Pro that does not apply targeting (an older Pro: it
+     * does not answer `targeting` on nx_pro_supports). Such a Pro cannot
+     * check a saved country or user-role restriction, so a notification that
+     * carries one is not shown at all rather than shown to everyone. Saved
+     * values are kept and apply again once Pro is updated. Free alone and a
+     * Pro that applies targeting are not affected: free alone ignores the
+     * restriction (the section is locked), and Pro checks it itself.
+     *
+     * @param bool  $exclude  Current exclusion status.
+     * @param array $settings Notification settings.
+     * @return bool True if the notification should be excluded.
+     */
+    public function exclude_restricted_without_pro_targeting($exclude, $settings) {
+        if ($exclude || !is_array($settings)) {
+            return $exclude;
+        }
+        if (!\NotificationX\NotificationX::is_pro() || \NotificationX\Admin\Admin::pro_supports('targeting')) {
+            return $exclude;
+        }
+        return self::has_restriction($settings) ? true : $exclude;
+    }
+
+    /**
+     * Whether the settings carry a country or user-role restriction: a
+     * country list without "All", or a role list without "Show for All Users".
+     *
+     * @param array $settings Notification settings.
+     * @return bool
+     */
+    public static function has_restriction($settings) {
+        if (!empty($settings['country_targeting']) && is_array($settings['country_targeting'])) {
+            // The better-select stores {value,label} objects; older or imported
+            // settings may hold plain strings.
+            $countries = array_column($settings['country_targeting'], 'value');
+            if (empty($countries)) {
+                $countries = array_filter($settings['country_targeting'], 'is_string');
+            }
+            $countries = array_map('strtoupper', array_filter($countries, 'is_string'));
+            if (!empty($countries) && !in_array('ALL', $countries, true)) {
+                return true;
+            }
+        }
+        if (!empty($settings['targeting_user_roles']) && is_array($settings['targeting_user_roles'])
+            && !in_array('all_users', $settings['targeting_user_roles'], true)) {
+            return true;
+        }
+        return false;
     }
 
     /**
@@ -66,8 +117,10 @@ class Targeting {
         // Decision D5 (#242, G-2), kept in its own commit so it can change:
         // with a Pro that does not apply targeting (an older Pro: it does not
         // answer `targeting` on nx_pro_supports), the section is not shown,
-        // because nothing would apply it; such a notification shows to
-        // everyone. Saved values are kept and apply again once Pro is updated.
+        // because nothing would apply it; a notification with a saved
+        // restriction is then not shown at all (fail closed, see
+        // exclude_restricted_without_pro_targeting()). Saved values are kept
+        // and apply again once Pro is updated.
         if (\NotificationX\NotificationX::is_pro() && !\NotificationX\Admin\Admin::pro_supports('targeting')) {
             return $fields;
         }
