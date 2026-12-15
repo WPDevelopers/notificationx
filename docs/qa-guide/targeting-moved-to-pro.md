@@ -1,7 +1,7 @@
 # Test Plan: country and user-role targeting moved to Pro
 
 **Audience:** QA tester running the NotificationX (free) and NotificationX Pro release candidates that carry this change.
-**Release under test:** free from branch `fix/242-g2-targeting` (cut from `fix/242-g5-4-bar-schedule`, which adds the Pro gate), Pro from branch `fix/242-g2-targeting` (cut from `dev`). Release Pro first.
+**Release under test:** free from branch `fix/242-g2-targeting` (cut from `fix/242-g5-4-bar-schedule`, which adds the Pro gate) with `fix/242-g2-older-pro-fail-closed` on top, Pro from branch `fix/242-g2-targeting` (cut from `dev`). Release Pro first.
 
 ## What changed
 
@@ -11,7 +11,7 @@ The Targeting section (Customize → Targeting: Country Targeting, Set Target Au
 |---|---|---|---|---|
 | New free alone | Locked, shows the saved values | Shows | Shows; no country request | "Every visitor can see it" |
 | New free + new Pro | Unlocked | Hidden | Hidden | "Only some user roles see it" / "Only visitors from some countries see it" (from Pro) |
-| New free + older Pro | Hidden (decision D5) | Shows | Shows | "Every visitor can see it" |
+| New free + older Pro | Hidden (decision D5) | Hidden, also for Editors (fail closed: that Pro cannot check it) | Hidden, in every country | "Every visitor can see it" (the panel does not report this case) |
 | Older free + new Pro | Unlocked (as before) | Hidden | Hidden | As before (from older free) |
 
 ## Setup
@@ -31,7 +31,7 @@ The Targeting section (Customize → Targeting: Country Targeting, Set Target Au
 | 5 | Same: R in the builder, Customize | Targeting section locked; Editor still saved |
 | 6 | Same: no mu-plugin, any page with C (Query Monitor HTTP panel or a request log) | No request to api.country.is |
 | 7 | Reactivate Pro | As case 1 (the saved values apply again) |
-| 8 | New free + previous Pro release: the builder, then the home page | No Targeting section; R and C show |
+| 8 | New free + previous Pro release: the builder, then the home page (logged out, then as an Editor and as an administrator) | No Targeting section; R and C do not show for anyone; a notification without a restriction still shows; the "update NotificationX Pro" notice explains it to administrators (free branch `fix/242-older-pro-notice`) |
 | 9 | Previous free release + new Pro | As cases 1–3; one country request per visitor IP at most (12-hour cache) |
 
 The builder caches its field list per free and Pro version: with a Pro test build that has the same version number as the one installed before, save the settings once before checking the fields.
