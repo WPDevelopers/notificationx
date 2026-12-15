@@ -591,12 +591,15 @@ class FluentCart extends Extension {
             return [];
         }
 
+        // A request for the full list (search_empty) may come without inputValue.
+        $input_value = isset( $args['inputValue'] ) ? $args['inputValue'] : '';
+
         // Use FluentCart's native search if available, otherwise fallback to WordPress search
-        $products = $this->search_fluentcart_products($args['inputValue']);
+        $products = $this->search_fluentcart_products($input_value);
 
         // If FluentCart search didn't work, fallback to WordPress post search
         if (empty($products)) {
-            $products = Helper::get_post_titles_by_search($this->post_type, $args['inputValue']);
+            $products = Helper::get_post_titles_by_search($this->post_type, $input_value);
         }
 
         // Normalize the fields and return as an indexed array

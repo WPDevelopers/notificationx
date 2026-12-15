@@ -57,8 +57,10 @@ trait Woo {
         if ( empty( $args['search_empty']) && empty($args['inputValue'] ) ) {
             return [];
         }
+        // A request for the full list (search_empty) may come without inputValue.
+        $input_value = isset( $args['inputValue'] ) ? $args['inputValue'] : '';
         // Get the products that match the inputValue
-        $products = Helper::get_post_titles_by_search($this->post_type, $args['inputValue']);
+        $products = Helper::get_post_titles_by_search($this->post_type, $input_value);
         // Normalize the fields and return as an indexed array
         return array_values(GlobalFields::get_instance()->normalize_fields($products, 'source', $this->id));
     }
