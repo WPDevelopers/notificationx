@@ -10,7 +10,7 @@ With a new free and a Pro from before the feature gate (it does not answer `nx_p
 | Setup | Notice |
 |---|---|
 | New free alone | None |
-| New free + new Pro | None |
+| New free + new Pro | None (also with every module off; needs a Pro that has at least one always-loaded answer, see the release dependency in the architecture doc) |
 | New free + previous Pro release | "NotificationX Pro needs a compatibility update." with an Update link to the Plugins screen; no dismiss button |
 | Older free + new Pro | None (older free has no such check) |
 | New free + a Pro older than the minimum version | Unchanged: "NotificationX Pro needs a compatibility update. Please update to the v… or later version." |
@@ -24,3 +24,4 @@ With a new free and a Pro from before the feature gate (it does not answer `nx_p
 | 3 | Update Pro to the release candidate, reload | No notice |
 | 4 | Deactivate Pro (free alone), reload | No notice |
 | 5 | Previous free release + new Pro | No notice |
+| 6 | New free + new Pro: Settings → Modules, turn every module off, save, reload | No notice |

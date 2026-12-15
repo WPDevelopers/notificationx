@@ -125,4 +125,19 @@ class Test_Older_Pro_Notice extends WP_UnitTestCase {
 		$html = $this->notice_as( 'administrator' );
 		$this->assertStringContainsString( 'Please update to the v' . Admin::MIN_PRO_VERSION . ' or later version.', $html );
 	}
+
+	/**
+	 * Below MIN_PRO_VERSION and without the gate: the versioned text wins.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_a_pro_below_the_minimum_without_the_gate_keeps_the_versioned_text() {
+		$this->simulate_pro( '3.2.2' );
+		$this->assertTrue( Admin::pro_misses_gate() );
+
+		$html = $this->notice_as( 'administrator' );
+		$this->assertStringContainsString( 'Please update to the v' . Admin::MIN_PRO_VERSION . ' or later version.', $html );
+		$this->assertSame( 1, substr_count( $html, 'nx-pro-version-notice' ), 'One notice, not two.' );
+	}
 }

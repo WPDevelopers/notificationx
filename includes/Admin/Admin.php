@@ -256,8 +256,11 @@ class Admin {
      * is active but nothing answers `nx_pro_supports` (see pro_supports()).
      * Such a Pro does not apply the features #242 moved to Pro, so free hides
      * their fields and they stop working until Pro is updated. No version
-     * number is involved: a Pro that has the gate registers its answer when it
-     * loads (its engine boots the classes that answer), an older Pro has none.
+     * number is involved: an older Pro never hooks the filter. A Pro with the
+     * gate must hook it from a class that always loads (its engine, a Feature
+     * or a Core/Admin class), not only from a Type or Extension, which load
+     * only while their module is on; see
+     * docs/architecture/pro-free-relationship.md.
      *
      * Call it after plugins are loaded, for example from an admin notice.
      *

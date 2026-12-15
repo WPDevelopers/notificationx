@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-15T09:26:10+00:00\n"
+"POT-Creation-Date: 2026-12-15T09:32:17+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: notificationx\n"
@@ -228,62 +228,62 @@ msgid "All NotificationX"
 msgstr ""
 
 #. translators: %s: required NotificationX Pro version.
-#: includes/Admin/Admin.php:305
+#: includes/Admin/Admin.php:308
 #: includes/Core/PostType.php:229
 #, php-format
 msgid "NotificationX Pro needs a compatibility update. Please update to the v%s or later version."
 msgstr ""
 
-#: includes/Admin/Admin.php:311
+#: includes/Admin/Admin.php:314
 #: includes/Extensions/GlobalFields.php:2792
 msgid "NotificationX Pro needs a compatibility update."
 msgstr ""
 
-#: includes/Admin/Admin.php:319
+#: includes/Admin/Admin.php:322
 #: includes/Extensions/GlobalFields.php:2798
 #: assets/admin/js/admin.js:1
 #: assets/admin/js/admin.js:21
 msgid "Update"
 msgstr ""
 
-#: includes/Admin/Admin.php:348
+#: includes/Admin/Admin.php:351
 msgid "We hope you're enjoying NotificationX! Could you please do us a BIG favor and give it a 5-star rating on WordPress to help us spread the word and boost our motivation?"
 msgstr ""
 
-#: includes/Admin/Admin.php:353
+#: includes/Admin/Admin.php:356
 msgid "Ok, you deserve it!"
 msgstr ""
 
-#: includes/Admin/Admin.php:357
+#: includes/Admin/Admin.php:360
 msgid "I already did"
 msgstr ""
 
-#: includes/Admin/Admin.php:364
+#: includes/Admin/Admin.php:367
 msgid "Maybe Later"
 msgstr ""
 
-#: includes/Admin/Admin.php:372
+#: includes/Admin/Admin.php:375
 msgid "I need help"
 msgstr ""
 
-#: includes/Admin/Admin.php:376
+#: includes/Admin/Admin.php:379
 #: includes/Core/Helper.php:1527
 msgid "Never show again"
 msgstr ""
 
-#: includes/Admin/Admin.php:409
+#: includes/Admin/Admin.php:412
 msgid "<p><strong>Black Friday Exclusive:</strong> SAVE up to 40% & access to <strong>NotificationX Pro</strong> features.</p>"
 msgstr ""
 
-#: includes/Admin/Admin.php:409
+#: includes/Admin/Admin.php:412
 msgid "Grab The Offer"
 msgstr ""
 
-#: includes/Admin/Admin.php:601
+#: includes/Admin/Admin.php:604
 msgid "Want to help make <strong>NotificationX</strong> even more awesome? You can get a <strong>10% discount coupon</strong> for Premium extensions if you allow us to track the usage."
 msgstr ""
 
-#: includes/Admin/Admin.php:605
+#: includes/Admin/Admin.php:608
 msgid "Only if you allow it, NotificationX sends this to WPDeveloper (send.wpinsight.com): once right away, once a day after that, and once if you deactivate the plugin. It includes your site URL and name; WordPress, PHP and server versions; language, charset, text direction and whether it is a multisite; your active plugins and theme, and how many plugins are inactive; the NotificationX version; a site ID the service assigns; how many notifications you have of each type and source; your email address, to send you the discount coupon; and, if you deactivate the plugin, the reason you choose. No spam, I promise."
 msgstr ""
 
