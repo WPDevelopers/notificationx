@@ -113,7 +113,8 @@ class ReportEmail {
      * Without Pro the Reporting Frequency field stays locked; with a Pro that
      * does not send them (an older Pro: it does not answer `report_frequency`
      * on nx_pro_supports) it is hidden, because nothing would use it. Saved
-     * values are kept.
+     * values are kept; when the saved frequency is daily or monthly, the
+     * locked field says that the weekly report is sent until Pro is active.
      *
      * @param array $tab The Analytics & Reporting settings tab.
      * @return array
@@ -129,6 +130,8 @@ class ReportEmail {
         unset( $fields['reporting_monthly_help_text'] );
         if ( NotificationX::is_pro() ) {
             unset( $fields['reporting_frequency'] );
+        } elseif ( isset( $fields['reporting_frequency'] ) && is_array( $fields['reporting_frequency'] ) && 'nx_weekly' !== Settings::get_instance()->get( 'settings.reporting_frequency', 'nx_weekly' ) ) {
+            $fields['reporting_frequency']['description'] = __( 'Daily and monthly reports need NotificationX Pro. The weekly report is sent until Pro is active.', 'notificationx' );
         }
         return $tab;
     }

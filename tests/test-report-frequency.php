@@ -134,6 +134,24 @@ class Test_Report_Frequency extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'disable_reporting', wp_json_encode( $fields['reporting_day']['rules'] ) );
 	}
 
+	public function test_free_alone_says_a_saved_daily_or_monthly_frequency_is_not_used() {
+		$settings = Settings::get_instance();
+		$before   = $settings->get( 'settings.reporting_frequency', 'nx_weekly' );
+		$note     = 'Daily and monthly reports need NotificationX Pro. The weekly report is sent until Pro is active.';
+
+		foreach ( array( 'nx_daily', 'nx_monthly' ) as $frequency ) {
+			$settings->set( 'settings.reporting_frequency', $frequency );
+			$fields = $this->reporting_fields();
+			$this->assertSame( $note, $fields['reporting_frequency']['description'] ?? null, $frequency );
+		}
+
+		$settings->set( 'settings.reporting_frequency', 'nx_weekly' );
+		$fields = $this->reporting_fields();
+		$this->assertArrayNotHasKey( 'description', $fields['reporting_frequency'], 'Weekly: nothing to explain.' );
+
+		$settings->set( 'settings.reporting_frequency', $before );
+	}
+
 	/**
 	 * A Pro that does not answer `report_frequency` (an older Pro) gets no
 	 * frequency field; a Pro that answers gets the fields as before.
@@ -161,6 +179,9 @@ class Test_Report_Frequency extends WP_UnitTestCase {
 		$fields = $this->reporting_fields();
 		$this->assertArrayHasKey( 'reporting_frequency', $fields, 'Pro that sends them: frequency shown.' );
 		$this->assertArrayHasKey( 'reporting_monthly_help_text', $fields );
+		Settings::get_instance()->set( 'settings.reporting_frequency', 'nx_monthly' );
+		$fields = $this->reporting_fields();
+		$this->assertArrayNotHasKey( 'description', $fields['reporting_frequency'], 'Pro that sends them: no "needs Pro" note.' );
 		$this->assertStringContainsString( 'reporting_frequency', wp_json_encode( $fields['reporting_day']['rules'] ), 'Day picker only for weekly, as before.' );
 	}
 
