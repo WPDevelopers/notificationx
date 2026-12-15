@@ -430,7 +430,8 @@ export const assetsURL = (path = "", admin = true) => {
 
 // Help images and animations shipped in assets/admin/images/help/, so the admin
 // does not load them from notificationx.com (#242 G-14).
-export const helpAssetURL = (file: string) => assetsURL(`/images/help/${file}`);
+// assets.admin already ends with a slash.
+export const helpAssetURL = (file: string) => assetsURL(`images/help/${file}`);
 
 export const commonAssetsURL = (path = "") => {
     const builderContext = useNotificationXContext();

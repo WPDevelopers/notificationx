@@ -53,7 +53,7 @@ describe( 'Floating help button', () => {
 		expect( console ).toHaveErrored();
 		expect( console.error.mock.calls.every( ( call ) => call[ 1 ] === 'clip-path' ) ).toBe( true );
 		const sources = imageSources();
-		expect( sources ).toContain( `${ ADMIN }/images/help/main.webp` );
+		expect( sources ).toContain( `${ ADMIN }images/help/main.webp` );
 		expect( sources.filter( ( src ) => REMOTE.test( src ) ) ).toEqual( [] );
 		expectShipped( sources );
 	} );
@@ -69,7 +69,7 @@ describe( 'Dashboard', () => {
 		expect( console.error.mock.calls.every( ( call ) => String( call[ 0 ] ).includes( 'unique "key" prop' ) ) ).toBe( true );
 		const sources = imageSources();
 		[ 'sales_notification', 'GDPR', 'notification_bar', 'growth_alert', 'flash_tab', 'cross_domain', 'stories-2' ].forEach( ( name ) => {
-			expect( sources ).toContain( `${ ADMIN }/images/help/${ name }.webp` );
+			expect( sources ).toContain( `${ ADMIN }images/help/${ name }.webp` );
 		} );
 		expect( sources.filter( ( src ) => REMOTE.test( src ) ) ).toEqual( [] );
 		expectShipped( sources );
@@ -79,9 +79,18 @@ describe( 'Dashboard', () => {
 		const AnalyticsDashboard = require( '../../../nxdev/notificationx/admin/Dashboard/Analytics' ).default;
 		await render( <AnalyticsDashboard props={ {} } context={ {} } /> );
 		const sources = imageSources();
-		expect( sources ).toContain( `${ ADMIN }/images/help/integration.webp` );
+		expect( sources ).toContain( `${ ADMIN }images/help/integration.webp` );
 		expect( sources.filter( ( src ) => REMOTE.test( src ) ) ).toEqual( [] );
 		expectShipped( sources );
+	} );
+} );
+
+describe( 'Help asset URLs', () => {
+	it( 'have no double slash after the scheme', () => {
+		const { helpAssetURL } = require( '../../../nxdev/notificationx/core/functions' );
+		const url = helpAssetURL( 'main.webp' );
+		expect( url ).toBe( `${ ADMIN }images/help/main.webp` );
+		expect( url.replace( /^https?:\/\//, '' ) ).not.toMatch( /\/\// );
 	} );
 } );
 
