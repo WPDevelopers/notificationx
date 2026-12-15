@@ -31,6 +31,32 @@ class Popup {
     }
 
     /**
+     * One form entry as listed by the Feedback Entries screen (`rest`) or by
+     * the MCP `list_entries` ability (`mcp`).
+     *
+     * Free lists no name or email. NotificationX Pro adds them through the
+     * filter (feature key `lead_fields`). Saved values stay in the database
+     * either way.
+     *
+     * @param array  $item    The listed entry.
+     * @param array  $data    The entry's stored data.
+     * @param string $context `rest` or `mcp`.
+     * @return array
+     */
+    public static function entry_item( $item, $data, $context ) {
+        /**
+         * Filters one listed form entry (Feedback Entries screen and MCP).
+         *
+         * @param array  $item    The listed entry.
+         * @param array  $data    The entry's stored data.
+         * @param string $context `rest` (Feedback Entries screen) or `mcp`.
+         */
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- nx_ is this plugin's hook prefix.
+        $filtered = apply_filters( 'nx_feedback_entries_item', $item, is_array( $data ) ? $data : [], $context );
+        return is_array( $filtered ) ? $filtered : $item;
+    }
+
+    /**
      * Constructor.
      *
      * @since 4.7.0
@@ -258,11 +284,10 @@ class Popup {
         $formatted_entries = [];
         foreach ($entries as $entry) {
             $data = maybe_unserialize($entry['data']);
-            $formatted_entries[] = [
+            $data = is_array( $data ) ? $data : [];
+            $item = [
                 'id'                => $entry['entry_id'],
                 'date'              => $entry['created_at'],
-                'name'              => $data['name'] ?? '',
-                'email'             => $data['email'] ?? '',
                 'message'           => $data['message'] ?? '',
                 'title'             => $data['title'] ?? '',
                 'theme'             => $data['theme'] ?? '',
@@ -271,6 +296,7 @@ class Popup {
                 'notification_id'   => $entry['notification_id'] ?? 0,
                 'nx_id'             => $entry['nx_id'] ?? 0,
             ];
+            $formatted_entries[] = self::entry_item( $item, $data, 'rest' );
         }
 
         return new \WP_REST_Response([

@@ -2,11 +2,14 @@
 /**
  * NotificationX Elementor Form Widget
  *
- * A simple Name / Email / Message form whose submissions are saved into
- * the NotificationX `nx_entries` table via the existing
- * `notificationx/v1/popup-submit` REST endpoint. The widget must be bound
- * to an existing NotificationX campaign of source `popup_notification`
- * or `exit_intent_custom`.
+ * A simple Message form whose submissions are saved into the NotificationX
+ * `nx_entries` table via the existing `notificationx/v1/popup-submit` REST
+ * endpoint. The widget must be bound to an existing NotificationX campaign
+ * of source `popup_notification` or `exit_intent_custom`.
+ *
+ * NotificationX Pro adds the Name and Email fields (feature key
+ * `lead_fields`): their controls through Elementor's own control hooks,
+ * their inputs through `nx_form_widget_lead_fields` in render().
  *
  * @package NotificationX\Extensions\Elementor
  */
@@ -18,6 +21,7 @@ use Elementor\Group_Control_Border;
 use Elementor\Group_Control_Box_Shadow;
 use Elementor\Group_Control_Typography;
 use Elementor\Widget_Base;
+use NotificationX\Admin\Admin;
 use NotificationX\Core\PostType;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -110,19 +114,19 @@ class FormWidget extends Widget_Base {
     }
 
     /**
-     * Whether NotificationX Pro is active. Pro unlocks the Email field and the
-     * per-field Column Width controls; the free version forces a single-column
-     * (100%) layout and does not collect email.
+     * Whether the active NotificationX Pro provides the Name and Email fields
+     * (feature key `lead_fields`). Without it the widget collects the Message
+     * field only.
      *
      * @return bool
      */
-    private function is_pro() {
-        return class_exists( '\\NotificationXPro\\NotificationX' );
+    private function pro_has_lead_fields() {
+        return Admin::pro_supports( 'lead_fields' );
     }
 
     protected function register_controls() {
 
-        $is_pro = $this->is_pro();
+        $pro_has_lead_fields = $this->pro_has_lead_fields();
 
         // ── Form Settings ─────────────────────────────────────────────────
         $this->start_controls_section(
@@ -157,36 +161,8 @@ class FormWidget extends Widget_Base {
             [ 'label' => esc_html__( 'Name Field', 'notificationx' ), 'type' => Controls_Manager::HEADING, 'separator' => 'before' ]
         );
 
-        if ( $is_pro ) {
-            $this->add_control(
-                'nx_show_name',
-                [ 'label' => esc_html__( 'Show Name', 'notificationx' ), 'type' => Controls_Manager::SWITCHER, 'return_value' => 'yes', 'default' => 'yes' ]
-            );
-            $this->add_responsive_control(
-                'nx_name_width',
-                [
-                    'label'     => esc_html__( 'Column Width', 'notificationx' ),
-                    'type'      => Controls_Manager::SELECT,
-                    'options'   => nx_form_widths(),
-                    'default'   => '100',
-                    'condition' => [ 'nx_show_name' => 'yes' ],
-                ]
-            );
-            $this->add_control(
-                'nx_name_label',
-                [ 'label' => esc_html__( 'Label', 'notificationx' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'Name', 'notificationx' ), 'condition' => [ 'nx_show_name' => 'yes' ] ]
-            );
-            $this->add_control(
-                'nx_name_placeholder',
-                [ 'label' => esc_html__( 'Placeholder', 'notificationx' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'Your name', 'notificationx' ), 'condition' => [ 'nx_show_name' => 'yes' ] ]
-            );
-            $this->add_control(
-                'nx_name_required',
-                [ 'label' => esc_html__( 'Required', 'notificationx' ), 'type' => Controls_Manager::SWITCHER, 'return_value' => 'yes', 'default' => '', 'condition' => [ 'nx_show_name' => 'yes' ] ]
-            );
-        } else {
-            // Free version: the Name field is a Pro-only feature. Show a notice
-            // instead of the controls so the field can't be enabled.
+        // NotificationX Pro adds the Name controls after this heading.
+        if ( ! $pro_has_lead_fields ) {
             $this->add_control(
                 'nx_name_pro_notice',
                 [
@@ -203,36 +179,8 @@ class FormWidget extends Widget_Base {
             [ 'label' => esc_html__( 'Email Field', 'notificationx' ), 'type' => Controls_Manager::HEADING, 'separator' => 'before' ]
         );
 
-        if ( $is_pro ) {
-            $this->add_control(
-                'nx_show_email',
-                [ 'label' => esc_html__( 'Show Email', 'notificationx' ), 'type' => Controls_Manager::SWITCHER, 'return_value' => 'yes', 'default' => 'yes' ]
-            );
-            $this->add_responsive_control(
-                'nx_email_width',
-                [
-                    'label'     => esc_html__( 'Column Width', 'notificationx' ),
-                    'type'      => Controls_Manager::SELECT,
-                    'options'   => nx_form_widths(),
-                    'default'   => '100',
-                    'condition' => [ 'nx_show_email' => 'yes' ],
-                ]
-            );
-            $this->add_control(
-                'nx_email_label',
-                [ 'label' => esc_html__( 'Label', 'notificationx' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'Email', 'notificationx' ), 'condition' => [ 'nx_show_email' => 'yes' ] ]
-            );
-            $this->add_control(
-                'nx_email_placeholder',
-                [ 'label' => esc_html__( 'Placeholder', 'notificationx' ), 'type' => Controls_Manager::TEXT, 'default' => esc_html__( 'you@example.com', 'notificationx' ), 'condition' => [ 'nx_show_email' => 'yes' ] ]
-            );
-            $this->add_control(
-                'nx_email_required',
-                [ 'label' => esc_html__( 'Required', 'notificationx' ), 'type' => Controls_Manager::SWITCHER, 'return_value' => 'yes', 'default' => 'yes', 'condition' => [ 'nx_show_email' => 'yes' ] ]
-            );
-        } else {
-            // Free version: the Email field is a Pro-only feature. Show a notice
-            // instead of the controls so the field can't be enabled.
+        // NotificationX Pro adds the Email controls after this heading.
+        if ( ! $pro_has_lead_fields ) {
             $this->add_control(
                 'nx_email_pro_notice',
                 [
@@ -544,12 +492,13 @@ class FormWidget extends Widget_Base {
 
     /**
      * Build the class string for a row given per-breakpoint width settings.
+     * Public so that the rows NotificationX Pro prints get the same classes.
      *
      * @param array  $s        Settings array.
-     * @param string $base_key The control base name (e.g. `nx_name_width`).
+     * @param string $base_key The control base name (e.g. `nx_message_width`).
      * @return string
      */
-    private function row_width_classes( $s, $base_key ) {
+    public function row_width_classes( $s, $base_key ) {
         $classes = [ 'nx-form-row' ];
         $map = [
             ''        => $s[ $base_key ]              ?? '100',
@@ -571,17 +520,7 @@ class FormWidget extends Widget_Base {
         $rest_url    = esc_url_raw( rest_url( 'notificationx/v1/popup-submit' ) );
 
         $form_id     = 'nx-form-' . esc_attr( $this->get_id() );
-        $show_name    = ! empty( $s['nx_show_name'] );
-        $show_email   = ! empty( $s['nx_show_email'] );
         $show_message = ! empty( $s['nx_show_message'] );
-
-        // Free version: Name and Email are Pro-only fields, so only the Message
-        // field is collected. Enforce this at render time too, so settings saved
-        // while Pro was active don't leak through after Pro is deactivated.
-        if ( ! $this->is_pro() ) {
-            $show_name  = false;
-            $show_email = false;
-        }
 
         // Don't render the form at all if no campaign is selected — show a
         // friendly editor-only notice.
@@ -612,43 +551,20 @@ class FormWidget extends Widget_Base {
             >
                 <div class="nx-form-rows">
 
-                <?php if ( $show_name ) : ?>
-                    <div class="<?php echo esc_attr( $this->row_width_classes( $s, 'nx_name_width' ) ); ?>">
-                        <?php if ( ! empty( $s['nx_name_label'] ) ) : ?>
-                            <label class="nx-form-label" for="<?php echo esc_attr( $form_id ); ?>-name">
-                                <?php echo esc_html( $s['nx_name_label'] ); ?>
-                                <?php if ( ! empty( $s['nx_name_required'] ) ) echo ' <span class="nx-form-required">*</span>'; ?>
-                            </label>
-                        <?php endif; ?>
-                        <input
-                            type="text"
-                            id="<?php echo esc_attr( $form_id ); ?>-name"
-                            name="name"
-                            class="nx-form-input"
-                            placeholder="<?php echo esc_attr( $s['nx_name_placeholder'] ?? '' ); ?>"
-                            <?php if ( ! empty( $s['nx_name_required'] ) ) echo 'required'; ?>
-                        >
-                    </div>
-                <?php endif; ?>
-
-                <?php if ( $show_email ) : ?>
-                    <div class="<?php echo esc_attr( $this->row_width_classes( $s, 'nx_email_width' ) ); ?>">
-                        <?php if ( ! empty( $s['nx_email_label'] ) ) : ?>
-                            <label class="nx-form-label" for="<?php echo esc_attr( $form_id ); ?>-email">
-                                <?php echo esc_html( $s['nx_email_label'] ); ?>
-                                <?php if ( ! empty( $s['nx_email_required'] ) ) echo ' <span class="nx-form-required">*</span>'; ?>
-                            </label>
-                        <?php endif; ?>
-                        <input
-                            type="email"
-                            id="<?php echo esc_attr( $form_id ); ?>-email"
-                            name="email"
-                            class="nx-form-input"
-                            placeholder="<?php echo esc_attr( $s['nx_email_placeholder'] ?? '' ); ?>"
-                            <?php if ( ! empty( $s['nx_email_required'] ) ) echo 'required'; ?>
-                        >
-                    </div>
-                <?php endif; ?>
+                <?php
+                /**
+                 * Fires in the form rows, before the Message field.
+                 *
+                 * NotificationX Pro prints the Name and Email fields here
+                 * (feature key `lead_fields`); free prints none.
+                 *
+                 * @param FormWidget $widget  This widget.
+                 * @param array      $s       Widget settings for display.
+                 * @param string     $form_id The form element ID.
+                 */
+                // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- nx_ is this plugin's hook prefix.
+                do_action( 'nx_form_widget_lead_fields', $this, $s, $form_id );
+                ?>
 
                 <?php if ( $show_message ) : ?>
                     <div class="<?php echo esc_attr( $this->row_width_classes( $s, 'nx_message_width' ) ); ?>">

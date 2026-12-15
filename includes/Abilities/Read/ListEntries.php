@@ -16,9 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Lists the submissions collected by NotificationX form notifications (the
  * Popup and Exit Intent forms) — the same data as the admin "Feedback Entries"
- * screen. Each entry always includes its message; the submitter's name and
- * email are included only when NotificationX Pro is active (mirroring the
- * admin CSV export).
+ * screen. Each entry always includes its message; NotificationX Pro adds the
+ * submitter's name and email (`nx_feedback_entries_item`, feature key
+ * `lead_fields`), as on the Feedback Entries screen.
  *
  * These entries are personal data (messages, and on Pro, names and email
  * addresses). The ability is administrator-only like every NotificationX
@@ -84,7 +84,7 @@ class ListEntries extends AbilityBase {
         $is_pro  = $this->entries_is_pro();
         $entries = array();
         foreach ( $rows as $row ) {
-            $entries[] = $this->map_entry_row( $row, $is_pro );
+            $entries[] = $this->map_entry_row( $row );
         }
 
         return array(

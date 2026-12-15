@@ -8,6 +8,7 @@
 
 namespace NotificationX\Extensions\Popup;
 
+use NotificationX\Admin\Admin;
 use NotificationX\Admin\InfoTooltipManager;
 use NotificationX\Core\PostType;
 use NotificationX\Core\Helper;
@@ -15,6 +16,7 @@ use NotificationX\GetInstance;
 use NotificationX\Core\Rules;
 use NotificationX\Extensions\GlobalFields;
 use NotificationX\Extensions\Extension;
+use NotificationX\NotificationX;
 
 /**
  * Popup Extension
@@ -1221,8 +1223,16 @@ class PopupNotification extends Extension {
             'timestamp' => time(),
         ];
 
-        // Add email if provided
-        if (!empty($params['email'])) {
+        // TEMPORARY, for a NotificationX Pro that does not answer `lead_fields`
+        // (an older Pro): store the name and email here as before, so the leads
+        // its Popup and Exit Intent forms post are not lost. A Pro that answers
+        // stores them itself through `nx_popup_submission_data` below; free
+        // alone stores neither. Remove this once the minimum Pro version
+        // (Admin::MIN_PRO_VERSION) is a Pro that answers `lead_fields`.
+        $older_pro = NotificationX::is_pro() && ! Admin::pro_supports( 'lead_fields' );
+
+        // Add email if provided (older Pro only, see above)
+        if ( $older_pro && ! empty( $params['email'] ) ) {
             $data['email'] = $params['email'];
         }
 
@@ -1231,7 +1241,8 @@ class PopupNotification extends Extension {
             $data['message'] = $params['message'];
         }
 
-        if (!empty($params['name'])) {
+        // Add name if provided (older Pro only, see above)
+        if ( $older_pro && ! empty( $params['name'] ) ) {
             $data['name'] = $params['name'];
         }
 
@@ -1242,6 +1253,22 @@ class PopupNotification extends Extension {
 
         // Add IP address
         $data['ip'] = $this->get_user_ip();
+
+        /**
+         * Filters the data stored for a Popup or Exit Intent form submission.
+         *
+         * NotificationX Pro adds the visitor's name and email here (feature
+         * key `lead_fields`); free stores neither.
+         *
+         * @param array $data         Entry data: title, timestamp, message, theme, ip.
+         * @param array $params       Request parameters, sanitised by the route.
+         * @param array $notification The notification the form belongs to.
+         */
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- nx_ is this plugin's hook prefix.
+        $filtered = apply_filters( 'nx_popup_submission_data', $data, $params, $notificationx );
+        if ( is_array( $filtered ) ) {
+            $data = $filtered;
+        }
 
         // Use the post's own source so exit-intent submissions aren't mis-tagged as
         // popup_notification (the same /popup-submit endpoint serves both types).

@@ -15,8 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Exports NotificationX form entries as CSV, byte-for-byte matching the admin
- * "Feedback Entries" export: columns No, Date, Title and Message on Free, with
- * Name and Email Address added when Pro is active.
+ * "Feedback Entries" export: columns No, Date, Title and Message on Free.
+ * NotificationX Pro adds Name and Email Address through the same CSV filters
+ * as that export (`nx_feedback_entries_csv_headers` / `_cells`).
  *
  * A single response is capped to keep the payload reasonable; the full match
  * count is always reported so a truncated export is never mistaken for a
@@ -84,22 +85,22 @@ class ExportEntries extends AbilityBase {
 
         $is_pro = $this->entries_is_pro();
 
-        // Header row — same columns and order as the admin CSV export.
+        // Header row — same columns and order as the admin CSV export, with the
+        // same filter for the columns between Title and Message
+        // (Rest\Popup::generate_csv_data()).
         $headers = array(
             __( 'No', 'notificationx' ),
             __( 'Date', 'notificationx' ),
             __( 'NotificationX Title', 'notificationx' ),
         );
-        if ( $is_pro ) {
-            $headers[] = __( 'Name', 'notificationx' );
-            $headers[] = __( 'Email Address', 'notificationx' );
-        }
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- nx_ is this plugin's hook prefix.
+        $headers   = array_merge( $headers, (array) apply_filters( 'nx_feedback_entries_csv_headers', array() ) );
         $headers[] = __( 'Message', 'notificationx' );
 
         $table   = array( $headers );
         $counter = 1;
         foreach ( $rows as $row ) {
-            $entry = $this->map_entry_row( $row, $is_pro );
+            $entry = $this->map_entry_row( $row );
 
             $date = $entry['created_at'];
             $ts   = strtotime( (string) $date );
@@ -112,10 +113,8 @@ class ExportEntries extends AbilityBase {
                 $date,
                 $entry['notification'],
             );
-            if ( $is_pro ) {
-                $line[] = $entry['name'];
-                $line[] = $entry['email'];
-            }
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- nx_ is this plugin's hook prefix.
+            $line   = array_merge( $line, (array) apply_filters( 'nx_feedback_entries_csv_cells', array(), $this->entry_data( $row ) ) );
             $line[] = $entry['message'];
 
             $table[] = $line;
