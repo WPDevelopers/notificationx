@@ -252,6 +252,22 @@ class Admin {
     }
 
     /**
+     * Whether the active NotificationX Pro predates the Pro feature gate: Pro
+     * is active but nothing answers `nx_pro_supports` (see pro_supports()).
+     * Such a Pro does not apply the features #242 moved to Pro, so free hides
+     * their fields and they stop working until Pro is updated. No version
+     * number is involved: a Pro that has the gate registers its answer when it
+     * loads (its engine boots the classes that answer), an older Pro has none.
+     *
+     * Call it after plugins are loaded, for example from an admin notice.
+     *
+     * @return bool False without Pro and with a Pro that answers the gate.
+     */
+    public static function pro_misses_gate() {
+        return NotificationX::is_pro() && ! has_filter( 'nx_pro_supports' );
+    }
+
+    /**
      * Whether the active NotificationX Pro is older than MIN_PRO_VERSION.
      *
      * @since 3.3.3
@@ -272,20 +288,30 @@ class Admin {
     }
 
     /**
-     * Non-dismissible notice asking to update an outdated NotificationX Pro.
+     * Non-dismissible notice asking to update an outdated NotificationX Pro:
+     * older than MIN_PRO_VERSION, or one that predates the Pro feature gate
+     * (pro_misses_gate()).
      *
      * @since 3.3.3
      * @return void
      */
     public function pro_version_notice() {
-        if ( ! current_user_can( 'update_plugins' ) || ! self::pro_needs_update() ) {
+        if ( ! current_user_can( 'update_plugins' ) ) {
             return;
         }
-        $message = sprintf(
-            /* translators: %s: required NotificationX Pro version. */
-            __( 'NotificationX Pro needs a compatibility update. Please update to the v%s or later version.', 'notificationx' ),
-            self::MIN_PRO_VERSION
-        );
+        if ( self::pro_needs_update() ) {
+            $message = sprintf(
+                /* translators: %s: required NotificationX Pro version. */
+                __( 'NotificationX Pro needs a compatibility update. Please update to the v%s or later version.', 'notificationx' ),
+                self::MIN_PRO_VERSION
+            );
+        } elseif ( self::pro_misses_gate() ) {
+            // A Pro at or above MIN_PRO_VERSION that predates the feature gate:
+            // the same notice without the version, which it already meets.
+            $message = __( 'NotificationX Pro needs a compatibility update.', 'notificationx' );
+        } else {
+            return;
+        }
         printf(
             '<div class="notice notice-warning nx-pro-version-notice"><p>%1$s <a href="%2$s">%3$s</a></p></div>',
             esc_html( $message ),
