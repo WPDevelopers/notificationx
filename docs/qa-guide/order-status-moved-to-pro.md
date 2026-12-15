@@ -13,11 +13,11 @@ The Order Status field (Content tab, for the WooCommerce, WooCommerce Sales, the
 | SureCart | Processing, Fulfilled |
 | FluentCart | On Hold, Completed, Processing |
 
-These are the fields' defaults, which is what free alone counted before for any notification whose Order Status was never changed. With Pro, an Order Status that was cleared (nothing selected) also counts these defaults; before, SureCart counted Processing only and FluentCart Paid and Processing in that case.
+The FluentCart field's help now names these defaults (it said Processing & Fulfilled before). These are the fields' defaults, which is what free alone counted before for any notification whose Order Status was never changed. With Pro, an Order Status that was cleared (nothing selected) also counts these defaults; before, SureCart counted Processing only and FluentCart Paid and Processing in that case.
 
 | Setup | Order Status field | A notification with Order Status = Completed only |
 |---|---|---|
-| New free alone | Locked, shows the saved value | Counts Completed and Processing orders (the saved value is not used) |
+| New free alone | Locked, shows the saved value; its help starts "Order Status needs NotificationX Pro, so a saved choice is not used until Pro is active." | Counts Completed and Processing orders (the saved value is not used) |
 | New free + new Pro | Unlocked | Counts Completed orders only |
 | New free + older Pro | Hidden | Counts Completed and Processing orders |
 | Older free + new Pro | Unlocked (as before) | Counts Completed orders only (older free reads the field itself) |
@@ -33,9 +33,9 @@ These are the fields' defaults, which is what free alone counted before for any 
 | # | Steps | Expected |
 |---|---|---|
 | 1 | New free + new Pro: open the home page | Only the Completed order's product shows |
-| 2 | Same: open the notification in the builder, Content tab | Order Status unlocked, "Completed" selected |
+| 2 | Same: open the notification in the builder, Content tab | Order Status unlocked, "Completed" selected; the help names the default statuses only (no "needs NotificationX Pro" note) |
 | 3 | Deactivate Pro, Regenerate the notification, open the home page | Both orders show |
-| 4 | Same: the builder | Order Status locked with the Pro label; "Completed" still saved |
+| 4 | Same: the builder | Order Status locked with the Pro label; "Completed" still saved; the help under it says a saved choice is not used until Pro is active, then names the default statuses |
 | 5 | Reactivate Pro, Regenerate | As case 1 (the saved value applies again) |
 | 6 | New free + previous Pro release: the builder | No Order Status field; Regenerate shows both orders |
 | 7 | Previous free release + new Pro | As cases 1 and 2 |
