@@ -1203,7 +1203,7 @@ class GlobalFields {
                                     'is_pro'   => true,
                                     'priority' => 99.8,
                                     'default'  => \NotificationX\Extensions\FluentCart\FluentCart::DEFAULT_ORDER_STATUSES,
-                                    'help'     => __("By default it will show On hold, Completed & Processing status.",'notificationx'),
+                                    'help'     => __("By default it will show On Hold, Completed & Processing status.",'notificationx'),
                                     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
                                     'options'  => apply_filters('nx_fluentcart_order_status', []),
                                     'info'     => InfoTooltipManager::get_instance()->render('order_status'),

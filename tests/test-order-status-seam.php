@@ -181,7 +181,7 @@ class Test_Order_Status_Seam extends WP_UnitTestCase {
 		$defaults = array(
 			'order_status'            => 'Processing & Completed',
 			'surecart_order_status'   => 'Processing & Fulfilled',
-			'fluentcart_order_status' => 'On hold, Completed & Processing',
+			'fluentcart_order_status' => 'On Hold, Completed & Processing',
 		);
 		foreach ( $defaults as $name => $statuses ) {
 			$help = $fields[ $name ]['help'];
@@ -196,7 +196,7 @@ class Test_Order_Status_Seam extends WP_UnitTestCase {
 			'wc-processing' => 'Processing',
 			'processing'    => 'Processing',
 			'fulfilled'     => 'Fulfilled',
-			'on-hold'       => 'On hold',
+			'on-hold'       => 'On Hold',
 			'completed'     => 'Completed',
 		);
 		$fields = $this->fields_by_name();

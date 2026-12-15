@@ -43,4 +43,4 @@ The FluentCart field's help now names these defaults (it said Processing & Fulfi
 
 ## Note for test builds
 
-The builder caches its field list per free and Pro version. When a Pro test build has the same version number as the Pro installed before it, clear the cache (save the settings once, or deactivate and reactivate NotificationX) before checking which Order Status fields show.
+The builder caches its field list per free and Pro version. When a test build has the same version number as the build installed before it, clear the cache (save the settings once, or deactivate and reactivate NotificationX) before checking which Order Status fields show and what their help says.
