@@ -47,7 +47,41 @@ class GDPR_Notification extends Extension {
         add_filter('nx_design_tab_fields', [$this, 'design_fields'], 99);
         add_filter('nx_content_fields', array($this, 'content_fields'), 999);
         add_filter('nx_customize_fields', array($this, 'customize_fields'), 999);
+        // Before localize_default_logo(), which then serves an old remote default locally.
+        add_filter('nx_filtered_post', [$this, 'custom_logo'], 9, 2);
+        add_filter("nx_preview_settings_{$this->id}", [$this, 'custom_logo']);
         add_filter('nx_filtered_post', [$this, 'localize_default_logo'], 10, 2);
+    }
+
+    /**
+     * The default Custom Logo: the bundled cookie image (the field's default).
+     *
+     * @return array
+     */
+    public static function default_logo() {
+        return ['url' => NOTIFICATIONX_PUBLIC_URL . 'image/gdpr/cookie-image.png'];
+    }
+
+    /**
+     * The logo a Cookie Notice shows. The Custom Logo field is a NotificationX
+     * Pro feature: free shows the default cookie image and asks Pro, through
+     * the `nx_gdpr_custom_logo` filter, for the saved logo. Without Pro the
+     * saved value is kept in the notification but not used.
+     *
+     * Runs on the settings sent to the browser (`nx_filtered_post`) and on the
+     * builder preview (`nx_preview_settings_gdpr_notification`).
+     *
+     * @param array $settings Notification settings.
+     * @param array $params   Request params.
+     * @return array
+     */
+    public function custom_logo($settings, $params = []) {
+        if (!is_array($settings) || empty($settings['source']) || $settings['source'] !== $this->id) {
+            return $settings;
+        }
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- nx_ is this plugin's hook prefix.
+        $settings['gdpr_custom_logo'] = apply_filters('nx_gdpr_custom_logo', self::default_logo(), $settings);
+        return $settings;
     }
 
     /**

@@ -8,6 +8,7 @@
 
 namespace NotificationX\Types;
 
+use NotificationX\Admin\Admin;
 use NotificationX\Admin\InfoTooltipManager;
 use NotificationX\Core\Rule;
 use NotificationX\Core\Rules;
@@ -15,6 +16,7 @@ use NotificationX\Extensions\ExtensionFactory;
 use NotificationX\Extensions\GlobalFields;
 use NotificationX\GetInstance;
 use NotificationX\Modules;
+use NotificationX\NotificationX;
 
 /**
  * Extension Abstract for all Extension.
@@ -487,6 +489,12 @@ class GDPR extends Types {
                 Rules::is('themes', 'gdpr_theme-dark-two', true),
             ]),     
         ];
+        // The Custom Logo is NotificationX Pro's (GDPR_Notification::custom_logo()):
+        // locked without Pro (is_pro), hidden with a Pro that does not show it (an
+        // older Pro does not answer `gdpr_custom_logo`). Saved values are kept.
+        if ( NotificationX::is_pro() && ! Admin::pro_supports( 'gdpr_custom_logo' ) ) {
+            unset( $_fields['gdpr_custom_logo'] );
+        }
         return $fields;
     }
 
