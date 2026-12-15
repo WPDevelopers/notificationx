@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T06:38:05+00:00\n"
+"POT-Creation-Date: 2026-12-15T13:38:50+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: notificationx\n"
@@ -210,10 +210,10 @@ msgstr ""
 #: includes/Abilities/Read/ExportEntries.php:97
 #: includes/Core/Rest/Popup.php:483
 #: includes/Extensions/Elementor/FormWidget.php:267
-#: includes/Types/GDPR.php:315
-#: includes/Types/GDPR.php:318
-#: includes/Types/GDPR.php:412
-#: includes/Types/GDPR.php:417
+#: includes/Types/GDPR.php:317
+#: includes/Types/GDPR.php:320
+#: includes/Types/GDPR.php:414
+#: includes/Types/GDPR.php:419
 #: assets/admin/js/admin.js:13
 msgid "Message"
 msgstr ""
@@ -848,7 +848,7 @@ msgstr ""
 
 #: includes/Admin/Settings.php:351
 #: includes/Extensions/GlobalFields.php:1986
-#: includes/Types/GDPR.php:264
+#: includes/Types/GDPR.php:266
 msgid "Everyone"
 msgstr ""
 
@@ -1067,7 +1067,7 @@ msgid "Dashboard"
 msgstr ""
 
 #: includes/Core/Helper.php:637
-#: includes/Types/GDPR.php:385
+#: includes/Types/GDPR.php:387
 #: assets/public/js/crossSite.js:2
 #: assets/public/js/frontend.js:2
 msgid "Enabled"
@@ -2066,18 +2066,18 @@ msgstr ""
 #: includes/Types/ELearning.php:140
 #: includes/Types/EmailSubscription.php:67
 #: includes/Types/ExitIntent.php:43
-#: includes/Types/GDPR.php:58
-#: includes/Types/GDPR.php:72
-#: includes/Types/GDPR.php:86
-#: includes/Types/GDPR.php:100
-#: includes/Types/GDPR.php:114
-#: includes/Types/GDPR.php:128
-#: includes/Types/GDPR.php:142
-#: includes/Types/GDPR.php:156
-#: includes/Types/GDPR.php:170
-#: includes/Types/GDPR.php:184
-#: includes/Types/GDPR.php:198
-#: includes/Types/GDPR.php:212
+#: includes/Types/GDPR.php:60
+#: includes/Types/GDPR.php:74
+#: includes/Types/GDPR.php:88
+#: includes/Types/GDPR.php:102
+#: includes/Types/GDPR.php:116
+#: includes/Types/GDPR.php:130
+#: includes/Types/GDPR.php:144
+#: includes/Types/GDPR.php:158
+#: includes/Types/GDPR.php:172
+#: includes/Types/GDPR.php:186
+#: includes/Types/GDPR.php:200
+#: includes/Types/GDPR.php:214
 #: includes/Types/Reviews.php:63
 #: includes/Types/Reviews.php:75
 #: includes/Types/Reviews.php:87
@@ -2195,8 +2195,8 @@ msgid "Growth Alert"
 msgstr ""
 
 #: includes/Core/QuickBuild.php:283
-#: includes/Extensions/GDPR/GDPR_Notification.php:83
-#: includes/Types/GDPR.php:50
+#: includes/Extensions/GDPR/GDPR_Notification.php:117
+#: includes/Types/GDPR.php:52
 #: assets/admin/js/admin.js:11
 msgid "Cookie Notice"
 msgstr ""
@@ -3647,7 +3647,7 @@ msgstr ""
 
 #: includes/Extensions/Elementor/CountdownWidget.php:308
 #: includes/Extensions/Elementor/CountdownWidget.php:652
-#: includes/Types/GDPR.php:275
+#: includes/Types/GDPR.php:277
 #: blocks/countdown/components/inspector.js:44
 #: blocks/countdown/index.js:1
 msgid "Seconds"
@@ -3838,10 +3838,10 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2115
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2162
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2313
-#: includes/Extensions/GDPR/GDPR_Notification.php:111
-#: includes/Extensions/GDPR/GDPR_Notification.php:193
-#: includes/Extensions/GDPR/GDPR_Notification.php:237
-#: includes/Extensions/GDPR/GDPR_Notification.php:275
+#: includes/Extensions/GDPR/GDPR_Notification.php:145
+#: includes/Extensions/GDPR/GDPR_Notification.php:227
+#: includes/Extensions/GDPR/GDPR_Notification.php:271
+#: includes/Extensions/GDPR/GDPR_Notification.php:309
 #: includes/Extensions/GlobalFields.php:715
 #: includes/Extensions/PopupNotification/PopupNotification.php:312
 #: includes/Extensions/PopupNotification/PopupNotification.php:447
@@ -3882,9 +3882,9 @@ msgid "Digit Color"
 msgstr ""
 
 #: includes/Extensions/Elementor/CountdownWidget.php:700
-#: includes/Extensions/GDPR/GDPR_Notification.php:199
-#: includes/Extensions/GDPR/GDPR_Notification.php:243
-#: includes/Extensions/GDPR/GDPR_Notification.php:281
+#: includes/Extensions/GDPR/GDPR_Notification.php:233
+#: includes/Extensions/GDPR/GDPR_Notification.php:277
+#: includes/Extensions/GDPR/GDPR_Notification.php:315
 #: includes/Extensions/GlobalFields.php:752
 #: includes/Extensions/PopupNotification/PopupNotification.php:469
 #: blocks/countdown/components/inspector.js:399
@@ -3905,7 +3905,7 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2173
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2202
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2265
-#: includes/Extensions/GDPR/GDPR_Notification.php:123
+#: includes/Extensions/GDPR/GDPR_Notification.php:157
 #: includes/Extensions/PopupNotification/PopupNotification.php:368
 #: blocks/countdown/components/inspector.js:416
 #: blocks/countdown/index.js:1
@@ -3915,9 +3915,9 @@ msgstr ""
 #: includes/Extensions/Elementor/CountdownWidget.php:760
 #: includes/Extensions/Elementor/FormWidget.php:479
 #: includes/Extensions/Elementor/FormWidget.php:490
-#: includes/Extensions/GDPR/GDPR_Notification.php:205
-#: includes/Extensions/GDPR/GDPR_Notification.php:249
-#: includes/Extensions/GDPR/GDPR_Notification.php:287
+#: includes/Extensions/GDPR/GDPR_Notification.php:239
+#: includes/Extensions/GDPR/GDPR_Notification.php:283
+#: includes/Extensions/GDPR/GDPR_Notification.php:321
 #: includes/Extensions/GlobalFields.php:721
 #: includes/Extensions/PopupNotification/PopupNotification.php:458
 #: includes/Extensions/PressBar/PressBar.php:566
@@ -4066,9 +4066,9 @@ msgstr ""
 #: includes/Extensions/PopupNotification/PopupNotification.php:923
 #: includes/Extensions/PressBar/PressBar.php:1744
 #: includes/Extensions/PressBar/PressBar.php:1834
-#: includes/Types/GDPR.php:424
-#: includes/Types/GDPR.php:432
-#: includes/Types/GDPR.php:440
+#: includes/Types/GDPR.php:426
+#: includes/Types/GDPR.php:434
+#: includes/Types/GDPR.php:442
 msgid "Button Text"
 msgstr ""
 
@@ -4716,9 +4716,9 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1885
 #: includes/Extensions/PopupNotification/PopupNotification.php:712
 #: includes/Extensions/PopupNotification/PopupNotification.php:1013
-#: includes/Types/GDPR.php:294
-#: includes/Types/GDPR.php:297
-#: includes/Types/GDPR.php:404
+#: includes/Types/GDPR.php:296
+#: includes/Types/GDPR.php:299
+#: includes/Types/GDPR.php:406
 msgid "Title"
 msgstr ""
 
@@ -4889,7 +4889,7 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2174
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2203
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2266
-#: includes/Extensions/GDPR/GDPR_Notification.php:129
+#: includes/Extensions/GDPR/GDPR_Notification.php:163
 #: includes/Extensions/PopupNotification/PopupNotification.php:373
 msgid "Title Font Size"
 msgstr ""
@@ -4982,7 +4982,7 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2198
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2261
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2318
-#: includes/Extensions/GDPR/GDPR_Notification.php:151
+#: includes/Extensions/GDPR/GDPR_Notification.php:185
 #: includes/Extensions/PopupNotification/PopupNotification.php:343
 #: includes/Extensions/PressBar/PressBar.php:591
 msgid "Close Button Color"
@@ -4995,7 +4995,7 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2199
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2262
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2319
-#: includes/Extensions/GDPR/GDPR_Notification.php:165
+#: includes/Extensions/GDPR/GDPR_Notification.php:199
 #: includes/Extensions/PopupNotification/PopupNotification.php:348
 #: includes/Extensions/PressBar/PressBar.php:596
 msgid "Close Button Size"
@@ -5042,14 +5042,14 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2092
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2214
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2337
-#: includes/Extensions/GDPR/GDPR_Notification.php:137
+#: includes/Extensions/GDPR/GDPR_Notification.php:171
 msgid "Description Color"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2093
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2215
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2338
-#: includes/Extensions/GDPR/GDPR_Notification.php:143
+#: includes/Extensions/GDPR/GDPR_Notification.php:177
 msgid "Description Font Size"
 msgstr ""
 
@@ -5600,35 +5600,35 @@ msgid ""
 "            "
 msgstr ""
 
-#: includes/Extensions/GDPR/GDPR_Notification.php:82
+#: includes/Extensions/GDPR/GDPR_Notification.php:116
 msgid "GDPR"
 msgstr ""
 
-#: includes/Extensions/GDPR/GDPR_Notification.php:101
+#: includes/Extensions/GDPR/GDPR_Notification.php:135
 #: includes/Extensions/GlobalFields.php:413
 #: includes/Extensions/GlobalFields.php:707
 msgid "Design"
 msgstr ""
 
-#: includes/Extensions/GDPR/GDPR_Notification.php:117
+#: includes/Extensions/GDPR/GDPR_Notification.php:151
 msgid "Footer Background Color"
 msgstr ""
 
-#: includes/Extensions/GDPR/GDPR_Notification.php:134
+#: includes/Extensions/GDPR/GDPR_Notification.php:168
 msgid "This font size will be applied for <mark>Title</mark> only"
 msgstr ""
 
-#: includes/Extensions/GDPR/GDPR_Notification.php:148
+#: includes/Extensions/GDPR/GDPR_Notification.php:182
 msgid "This font size will be applied for <mark>Description</mark> only"
 msgstr ""
 
-#: includes/Extensions/GDPR/GDPR_Notification.php:183
+#: includes/Extensions/GDPR/GDPR_Notification.php:217
 msgid "Accept Button"
 msgstr ""
 
-#: includes/Extensions/GDPR/GDPR_Notification.php:211
-#: includes/Extensions/GDPR/GDPR_Notification.php:255
-#: includes/Extensions/GDPR/GDPR_Notification.php:293
+#: includes/Extensions/GDPR/GDPR_Notification.php:245
+#: includes/Extensions/GDPR/GDPR_Notification.php:289
+#: includes/Extensions/GDPR/GDPR_Notification.php:327
 #: includes/Extensions/GlobalFields.php:787
 #: includes/Extensions/GlobalFields.php:795
 #: includes/Extensions/GlobalFields.php:803
@@ -5637,17 +5637,17 @@ msgstr ""
 msgid "Font Size"
 msgstr ""
 
-#: includes/Extensions/GDPR/GDPR_Notification.php:221
+#: includes/Extensions/GDPR/GDPR_Notification.php:255
 msgid "Reject Button"
 msgstr ""
 
-#: includes/Extensions/GDPR/GDPR_Notification.php:265
-#: includes/Types/GDPR.php:436
+#: includes/Extensions/GDPR/GDPR_Notification.php:299
+#: includes/Types/GDPR.php:438
 msgid "Customize Button"
 msgstr ""
 
 #. translators: %1$s: step-by-step guides link URL, %2$s: tutorial link URL, %3$s: How to Display WordPress Cookie Notice Using NotificationX? link URL, %4$s: WP Consent API link URL
-#: includes/Extensions/GDPR/GDPR_Notification.php:339
+#: includes/Extensions/GDPR/GDPR_Notification.php:373
 #, php-format
 msgid ""
 "<p>You can showcase Cookie Notice effortlessly on your WordPress site to ensure compliance with visitors. Need help? Follow our <a href=\"%1$s\" target=\"_blank\">step-by-step guides</a> for creating a Cookie Notice on the WordPress website.</p>\n"
@@ -5722,18 +5722,18 @@ msgstr ""
 #: includes/Types/ELearning.php:145
 #: includes/Types/EmailSubscription.php:72
 #: includes/Types/EmailSubscription.php:130
-#: includes/Types/GDPR.php:63
-#: includes/Types/GDPR.php:77
-#: includes/Types/GDPR.php:91
-#: includes/Types/GDPR.php:105
-#: includes/Types/GDPR.php:119
-#: includes/Types/GDPR.php:133
-#: includes/Types/GDPR.php:147
-#: includes/Types/GDPR.php:161
-#: includes/Types/GDPR.php:175
-#: includes/Types/GDPR.php:189
-#: includes/Types/GDPR.php:203
-#: includes/Types/GDPR.php:217
+#: includes/Types/GDPR.php:65
+#: includes/Types/GDPR.php:79
+#: includes/Types/GDPR.php:93
+#: includes/Types/GDPR.php:107
+#: includes/Types/GDPR.php:121
+#: includes/Types/GDPR.php:135
+#: includes/Types/GDPR.php:149
+#: includes/Types/GDPR.php:163
+#: includes/Types/GDPR.php:177
+#: includes/Types/GDPR.php:191
+#: includes/Types/GDPR.php:205
+#: includes/Types/GDPR.php:219
 #: includes/Types/Reviews.php:67
 #: includes/Types/Reviews.php:79
 #: includes/Types/Reviews.php:106
@@ -6190,17 +6190,17 @@ msgid "Gravatar"
 msgstr ""
 
 #: includes/Extensions/GlobalFields.php:1949
-#: includes/Types/GDPR.php:238
+#: includes/Types/GDPR.php:240
 msgid "Visibility"
 msgstr ""
 
 #: includes/Extensions/GlobalFields.php:1954
-#: includes/Types/GDPR.php:245
+#: includes/Types/GDPR.php:247
 msgid "Show On"
 msgstr ""
 
 #: includes/Extensions/GlobalFields.php:1961
-#: includes/Types/GDPR.php:251
+#: includes/Types/GDPR.php:253
 msgid "Show Everywhere"
 msgstr ""
 
@@ -6218,7 +6218,7 @@ msgstr ""
 
 #: includes/Extensions/GlobalFields.php:1980
 #: includes/Extensions/GlobalFields.php:2540
-#: includes/Types/GDPR.php:258
+#: includes/Types/GDPR.php:260
 msgid "Display For"
 msgstr ""
 
@@ -6235,7 +6235,7 @@ msgid "More Control in Pro"
 msgstr ""
 
 #: includes/Extensions/GlobalFields.php:1997
-#: includes/Types/GDPR.php:441
+#: includes/Types/GDPR.php:443
 #: assets/public/js/crossSite.js:2
 #: assets/public/js/frontend.js:2
 #: nxdev/notificationx/frontend/gdpr/utils/GdprActions.jsx:148
@@ -6523,7 +6523,7 @@ msgstr ""
 #: includes/Extensions/GlobalFields.php:2533
 #: includes/Extensions/PressBar/PressBar.php:1303
 #: includes/Extensions/PressBar/PressBar.php:1308
-#: includes/Types/GDPR.php:276
+#: includes/Types/GDPR.php:278
 msgid "Initial Delay"
 msgstr ""
 
@@ -8520,18 +8520,18 @@ msgstr ""
 #: includes/Types/Comments.php:136
 #: includes/Types/Comments.php:150
 #: includes/Types/Comments.php:176
-#: includes/Types/GDPR.php:61
-#: includes/Types/GDPR.php:75
-#: includes/Types/GDPR.php:89
-#: includes/Types/GDPR.php:103
-#: includes/Types/GDPR.php:117
-#: includes/Types/GDPR.php:131
-#: includes/Types/GDPR.php:145
-#: includes/Types/GDPR.php:159
-#: includes/Types/GDPR.php:173
-#: includes/Types/GDPR.php:187
-#: includes/Types/GDPR.php:201
-#: includes/Types/GDPR.php:215
+#: includes/Types/GDPR.php:63
+#: includes/Types/GDPR.php:77
+#: includes/Types/GDPR.php:91
+#: includes/Types/GDPR.php:105
+#: includes/Types/GDPR.php:119
+#: includes/Types/GDPR.php:133
+#: includes/Types/GDPR.php:147
+#: includes/Types/GDPR.php:161
+#: includes/Types/GDPR.php:175
+#: includes/Types/GDPR.php:189
+#: includes/Types/GDPR.php:203
+#: includes/Types/GDPR.php:217
 msgid "Anonymous Post"
 msgstr ""
 
@@ -9282,18 +9282,18 @@ msgstr ""
 #: includes/Types/Comments.php:134
 #: includes/Types/Comments.php:148
 #: includes/Types/Comments.php:174
-#: includes/Types/GDPR.php:59
-#: includes/Types/GDPR.php:73
-#: includes/Types/GDPR.php:87
-#: includes/Types/GDPR.php:101
-#: includes/Types/GDPR.php:115
-#: includes/Types/GDPR.php:129
-#: includes/Types/GDPR.php:143
-#: includes/Types/GDPR.php:157
-#: includes/Types/GDPR.php:171
-#: includes/Types/GDPR.php:185
-#: includes/Types/GDPR.php:199
-#: includes/Types/GDPR.php:213
+#: includes/Types/GDPR.php:61
+#: includes/Types/GDPR.php:75
+#: includes/Types/GDPR.php:89
+#: includes/Types/GDPR.php:103
+#: includes/Types/GDPR.php:117
+#: includes/Types/GDPR.php:131
+#: includes/Types/GDPR.php:145
+#: includes/Types/GDPR.php:159
+#: includes/Types/GDPR.php:173
+#: includes/Types/GDPR.php:187
+#: includes/Types/GDPR.php:201
+#: includes/Types/GDPR.php:215
 #: assets/admin/js/admin.js:13
 msgid "commented on"
 msgstr ""
@@ -9531,161 +9531,161 @@ msgid ""
 "            "
 msgstr ""
 
-#: includes/Types/GDPR.php:271
+#: includes/Types/GDPR.php:273
 msgid "Delay Before Appearance"
 msgstr ""
 
-#: includes/Types/GDPR.php:298
+#: includes/Types/GDPR.php:300
 msgid "Customized Cookie Preferences"
 msgstr ""
 
-#: includes/Types/GDPR.php:301
-#: includes/Types/GDPR.php:304
+#: includes/Types/GDPR.php:303
+#: includes/Types/GDPR.php:306
 msgid "Privacy Overview"
 msgstr ""
 
-#: includes/Types/GDPR.php:305
+#: includes/Types/GDPR.php:307
 msgid "We use cookies and similar technologies to enhance your experience and analyze site usage. Manage your preferences to control which data is collected."
 msgstr ""
 
-#: includes/Types/GDPR.php:308
+#: includes/Types/GDPR.php:310
 msgid "Show Google Privacy Policy"
 msgstr ""
 
-#: includes/Types/GDPR.php:312
+#: includes/Types/GDPR.php:314
 msgid "If you use services offered by Google, such as AdSense, Firebase, and Analytics on your website, the Digital Markets Act (DMA) requires you to display Google's Privacy Policy on the second layer of your banner."
 msgstr ""
 
-#: includes/Types/GDPR.php:319
+#: includes/Types/GDPR.php:321
 msgid "To learn more about how Google's third-party cookies function and manage your data, read from here."
 msgstr ""
 
-#: includes/Types/GDPR.php:325
+#: includes/Types/GDPR.php:327
 msgid "Link text"
 msgstr ""
 
-#: includes/Types/GDPR.php:328
-#: includes/Types/GDPR.php:329
+#: includes/Types/GDPR.php:330
+#: includes/Types/GDPR.php:331
 msgid "Google Privacy Policy"
 msgstr ""
 
-#: includes/Types/GDPR.php:335
+#: includes/Types/GDPR.php:337
 msgid "URL"
 msgstr ""
 
-#: includes/Types/GDPR.php:338
+#: includes/Types/GDPR.php:340
 msgid "Google Privacy Policy URL"
 msgstr ""
 
-#: includes/Types/GDPR.php:345
+#: includes/Types/GDPR.php:347
 msgid "Save My Preferences Button"
 msgstr ""
 
-#: includes/Types/GDPR.php:348
+#: includes/Types/GDPR.php:350
 #: assets/public/js/crossSite.js:2
 #: assets/public/js/frontend.js:2
 msgid "Save My Preferences"
 msgstr ""
 
-#: includes/Types/GDPR.php:349
-#: includes/Types/GDPR.php:356
-#: includes/Types/GDPR.php:363
+#: includes/Types/GDPR.php:351
+#: includes/Types/GDPR.php:358
+#: includes/Types/GDPR.php:365
 msgid "Button text"
 msgstr ""
 
-#: includes/Types/GDPR.php:352
+#: includes/Types/GDPR.php:354
 msgid "See more Button"
 msgstr ""
 
-#: includes/Types/GDPR.php:355
+#: includes/Types/GDPR.php:357
 msgid "See more"
 msgstr ""
 
-#: includes/Types/GDPR.php:359
+#: includes/Types/GDPR.php:361
 msgid "See less Button"
 msgstr ""
 
-#: includes/Types/GDPR.php:362
+#: includes/Types/GDPR.php:364
 msgid "See less"
 msgstr ""
 
-#: includes/Types/GDPR.php:376
+#: includes/Types/GDPR.php:378
 msgid "Show Cookie List"
 msgstr ""
 
-#: includes/Types/GDPR.php:382
+#: includes/Types/GDPR.php:384
 msgid "Enabled Label"
 msgstr ""
 
-#: includes/Types/GDPR.php:386
-#: includes/Types/GDPR.php:392
+#: includes/Types/GDPR.php:388
+#: includes/Types/GDPR.php:394
 msgid "Label text"
 msgstr ""
 
-#: includes/Types/GDPR.php:389
+#: includes/Types/GDPR.php:391
 msgid "No Cookies Available Label"
 msgstr ""
 
-#: includes/Types/GDPR.php:393
+#: includes/Types/GDPR.php:395
 msgid "No Cookies Available"
 msgstr ""
 
-#: includes/Types/GDPR.php:408
+#: includes/Types/GDPR.php:410
 msgid "We value your privacy"
 msgstr ""
 
-#: includes/Types/GDPR.php:409
+#: includes/Types/GDPR.php:411
 msgid "Cookie Notice Title"
 msgstr ""
 
-#: includes/Types/GDPR.php:416
+#: includes/Types/GDPR.php:418
 msgid "We use cookies to improve your experience. By continuing to use our site, you agree to our use of cookies and data collection. You can learn more in our Privacy Policy and change your preferences anytime."
 msgstr ""
 
-#: includes/Types/GDPR.php:420
+#: includes/Types/GDPR.php:422
 msgid "Accept All Button"
 msgstr ""
 
-#: includes/Types/GDPR.php:425
+#: includes/Types/GDPR.php:427
 #: assets/public/js/crossSite.js:2
 #: assets/public/js/frontend.js:2
 #: nxdev/notificationx/frontend/gdpr/utils/GdprActions.jsx:140
 msgid "Accept All"
 msgstr ""
 
-#: includes/Types/GDPR.php:428
+#: includes/Types/GDPR.php:430
 msgid "Reject All Button"
 msgstr ""
 
-#: includes/Types/GDPR.php:433
+#: includes/Types/GDPR.php:435
 #: assets/public/js/crossSite.js:2
 #: assets/public/js/frontend.js:2
 #: nxdev/notificationx/frontend/gdpr/utils/GdprActions.jsx:159
 msgid "Reject All"
 msgstr ""
 
-#: includes/Types/GDPR.php:444
+#: includes/Types/GDPR.php:446
 msgid "Cookies Policy Link"
 msgstr ""
 
-#: includes/Types/GDPR.php:451
+#: includes/Types/GDPR.php:453
 msgid "Cookies Policy Link Text"
 msgstr ""
 
-#: includes/Types/GDPR.php:455
+#: includes/Types/GDPR.php:457
 msgid "Link Text"
 msgstr ""
 
-#: includes/Types/GDPR.php:456
+#: includes/Types/GDPR.php:458
 msgid "Cookies Policy"
 msgstr ""
 
-#: includes/Types/GDPR.php:462
-#: includes/Types/GDPR.php:466
+#: includes/Types/GDPR.php:464
+#: includes/Types/GDPR.php:468
 msgid "Cookies Policy URL"
 msgstr ""
 
-#: includes/Types/GDPR.php:472
+#: includes/Types/GDPR.php:474
 msgid "Custom Logo"
 msgstr ""
 

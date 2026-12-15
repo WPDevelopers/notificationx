@@ -96,6 +96,7 @@ Fired, roughly in order, as [FrontEnd.php](../../includes/FrontEnd/FrontEnd.php)
 | `nx_filtered_entry` / `_{type}` / `_{source}` | A single processed entry ([:338-340](../../includes/FrontEnd/FrontEnd.php#L338)). | `$entry`, `$settings` |
 | `nx_filtered_data` / `_{type}` / `_{source}` | The entries array for one notification ([:376-378](../../includes/FrontEnd/FrontEnd.php#L376)). | `$entries`, `$post`, `$params` |
 | `nx_filtered_post` | The notification's settings/post array ([:379](../../includes/FrontEnd/FrontEnd.php#L379), and bar/other branches). | `$post`, `$params` |
+| `nx_gdpr_custom_logo` | The logo a Cookie Notice shows, in the settings sent to the browser and in the builder preview (`GDPR_Notification::custom_logo()`). Free passes its default cookie image; NotificationX Pro returns the saved Custom Logo. See [../architecture/pro-free-relationship.md](../architecture/pro-free-relationship.md). | `$logo`, `$settings` |
 | `nx_filtered_notice` | The assembled result for all notifications ([:382](../../includes/FrontEnd/FrontEnd.php#L382)). | `$result`, `$params` |
 | `nx_notification_link` / `nx_notification_link_{source}` | The click-through URL of an entry ([:742-743](../../includes/FrontEnd/FrontEnd.php#L742)). | `$link`, `$post`, `$entry`, `$params` |
 | `nx_notification_image` / `nx_notification_image_{source}` | Resolved image data for an entry ([:793-794](../../includes/FrontEnd/FrontEnd.php#L793)). | `$image_data`, `$data`, `$settings` |

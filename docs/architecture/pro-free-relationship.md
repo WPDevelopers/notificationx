@@ -15,3 +15,4 @@ The keys are the same in free and Pro. Add a row here with each move.
 | Key | Feature | Free alone | Free + a Pro that answers | Free + a Pro that does not answer (older Pro) | Pro class that answers |
 |---|---|---|---|---|---|
 | `bar_schedule` | Notification Bar schedule (Customize → Schedule) | Fields locked; `NotificationBar::schedule_excludes()` answers false, so bars always show | Fields unlocked; Pro's `schedule_excludes()` applies the schedule; "Why isn't it showing?" gets Pro's schedule reason | Fields hidden (decision D5); bars always show | `NotificationXPro\Types\NotificationBar` |
+| `gdpr_custom_logo` | Cookie Notice Custom Logo (Content → Custom Logo) | Field locked; every Cookie Notice shows the bundled cookie image (`GDPR_Notification::default_logo()`, the field's default) | Field unlocked; Pro returns the saved logo on `nx_gdpr_custom_logo` | Field hidden; the cookie image shows | `NotificationXPro\FrontEnd\FrontEnd` (hooked from the Pro engine) |
