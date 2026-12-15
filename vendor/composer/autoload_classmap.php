@@ -37,6 +37,7 @@ return array(
     'NotificationX\\Admin\\Notice' => $baseDir . '/includes/Admin/Notice.php',
     'NotificationX\\Admin\\OfferPointer' => $baseDir . '/includes/Admin/OfferPointer.php',
     'NotificationX\\Admin\\PluginInsights' => $baseDir . '/includes/Admin/PluginInsights.php',
+    'NotificationX\\Admin\\PrivacyPolicy' => $baseDir . '/includes/Admin/PrivacyPolicy.php',
     'NotificationX\\Admin\\Rating\\EmailTemplate' => $baseDir . '/includes/Admin/Rating/EmailTemplate.php',
     'NotificationX\\Admin\\Rating\\RatingEmail' => $baseDir . '/includes/Admin/Rating/RatingEmail.php',
     'NotificationX\\Admin\\Reports\\EmailTemplate' => $baseDir . '/includes/Admin/Reports/EmailTemplate.php',

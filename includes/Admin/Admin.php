@@ -124,6 +124,7 @@ class Admin {
         Settings::get_instance()->init();
         Entries::get_instance();
         Scanner::get_instance();
+        PrivacyPolicy::get_instance();
     }
 
     /**
