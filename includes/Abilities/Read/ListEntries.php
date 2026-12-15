@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * submitter's name and email (`nx_feedback_entries_item`, feature key
  * `lead_fields`), as on the Feedback Entries screen.
  *
- * These entries are personal data (messages, and on Pro, names and email
+ * These entries are personal data (messages, and with Pro, names and email
  * addresses). The ability is administrator-only like every NotificationX
  * ability, and the MCP server additionally refuses non-admin grants.
  */
@@ -30,7 +30,7 @@ class ListEntries extends AbilityBase {
 
     protected $id          = 'notificationx/list-entries';
     protected $label       = 'List form entries';
-    protected $description = 'List submissions collected by NotificationX Popup and Exit Intent forms (the "Feedback Entries"). Each entry includes its message; on Pro the submitter name and email are also returned. Supports filtering by notification (nx_id), source and a search term, with pagination. Note: entries contain personal data.';
+    protected $description = 'List submissions collected by NotificationX Popup and Exit Intent forms (the "Feedback Entries"). Each entry includes its message; the submitter name and email are also returned when NotificationX Pro adds them. Supports filtering by notification (nx_id), source and a search term, with pagination. Note: entries contain personal data.';
 
     public function input_schema() {
         return array(

@@ -1227,8 +1227,10 @@ class PopupNotification extends Extension {
         // (an older Pro): store the name and email here as before, so the leads
         // its Popup and Exit Intent forms post are not lost. A Pro that answers
         // stores them itself through `nx_popup_submission_data` below; free
-        // alone stores neither. Remove this once the minimum Pro version
-        // (Admin::MIN_PRO_VERSION) is a Pro that answers `lead_fields`.
+        // alone stores neither. Remove this only once free no longer runs with a
+        // Pro that does not answer `lead_fields` (raising Admin::MIN_PRO_VERSION
+        // alone is not enough: an older Pro keeps running, with a notice).
+        // With such a Pro, $data already holds `email` and `name` below.
         $older_pro = NotificationX::is_pro() && ! Admin::pro_supports( 'lead_fields' );
 
         // Add email if provided (older Pro only, see above)
@@ -1260,8 +1262,11 @@ class PopupNotification extends Extension {
          * NotificationX Pro adds the visitor's name and email here (feature
          * key `lead_fields`); free stores neither.
          *
-         * @param array $data         Entry data: title, timestamp, message, theme, ip.
-         * @param array $params       Request parameters, sanitised by the route.
+         * @param array $data         Entry data: title, timestamp, message, theme, ip
+         *                            (plus email and name with an older Pro, see above).
+         * @param array $params       Request parameters. The route sanitises the ones it
+         *                            declares (name, email, message, title, theme);
+         *                            any other key arrives as posted.
          * @param array $notification The notification the form belongs to.
          */
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- nx_ is this plugin's hook prefix.

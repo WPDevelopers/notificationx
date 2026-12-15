@@ -102,10 +102,11 @@ Entries admin screen (`/feedback-entries` REST routes in the same
 - `From` supplies no extension-specific builder fields beyond the base
   `Extension` (`init_extension()` only sets `title`, `module_title`, and
   `popup` copy for the source-selection UI).
-- `FormWidget`'s fields (`nx_campaign_id`, `nx_form_title`, per-field Name/
-  Email/Message controls, column-width controls) are native Elementor
-  `Controls_Manager` controls defined directly in `register_controls()` —
-  they are not sourced from `GlobalFields`.
+- `FormWidget`'s fields (`nx_campaign_id`, `nx_form_title`, the Message
+  controls, column-width controls) are native Elementor `Controls_Manager`
+  controls defined directly in `register_controls()`; the Name/Email controls
+  are injected by NotificationX Pro (feature key `lead_fields`). None are
+  sourced from `GlobalFields`.
 - `CountdownWidget`'s fields (`nx_countdown_type`, due-date/evergreen
   controls, recurring options, styling groups) are likewise native Elementor
   controls, unrelated to `GlobalFields`.

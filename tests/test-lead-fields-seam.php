@@ -252,6 +252,22 @@ class Test_Lead_Fields_Seam extends WP_UnitTestCase {
 		$this->assertSame( self::MESSAGE, $lines[1][4] );
 	}
 
+	public function test_a_filter_answer_that_is_not_an_array_is_ignored() {
+		$nx_id = $this->create_popup();
+		$this->insert_pro_era_entry( $nx_id );
+		add_filter( 'nx_popup_submission_data', '__return_null' );
+		add_filter( 'nx_feedback_entries_item', '__return_false' );
+
+		$this->submit( $nx_id );
+		$data = $this->stored_data( $nx_id );
+		$this->assertSame( self::MESSAGE, $data[1]['message'] );
+
+		$items = $this->list_entries_over_rest( $nx_id );
+		$this->assertSame( self::MESSAGE, $items[0]['message'] );
+		$mcp = ( new ListEntries() )->execute( array( 'nx_id' => $nx_id ) );
+		$this->assertSame( self::MESSAGE, $mcp['entries'][0]['message'] );
+	}
+
 	/* ---------------------------------------------------------------------
 	 * With Pro (stand-in for the Pro main class)
 	 * ------------------------------------------------------------------ */
@@ -368,6 +384,19 @@ class Test_Lead_Fields_Seam extends WP_UnitTestCase {
 	public function test_widget_free_alone_keeps_the_two_notices_and_collects_the_message_only() {
 		$widget   = $this->widget();
 		$controls = $widget->nx_register();
+
+		// The contract Pro relies on: widget `nx-form`, headings in `section_form_settings`.
+		$this->assertSame( 'nx-form', $widget->get_name() );
+		$sections = array_keys( array_filter( $widget->nx_controls, function ( $args ) { return 'section' === ( $args['type'] ?? '' ); } ) );
+		$owner    = null;
+		foreach ( $controls as $id ) {
+			if ( in_array( $id, $sections, true ) ) {
+				$owner = $id;
+			}
+			if ( in_array( $id, array( 'nx_name_heading', 'nx_email_heading' ), true ) ) {
+				$this->assertSame( 'section_form_settings', $owner, $id );
+			}
+		}
 
 		$this->assertContains( 'nx_name_pro_notice', $controls );
 		$this->assertContains( 'nx_email_pro_notice', $controls );
