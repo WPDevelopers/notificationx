@@ -536,7 +536,20 @@ class WhyNotShowing {
 
         // The user-role and country limits (Targeting section) are applied and
         // reported by NotificationX Pro (#242, G-2) on nx_why_not_showing_reasons;
-        // free alone ignores them.
+        // free alone ignores them. With a Pro that does not apply them, free
+        // hides a restricted notification (Targeting fail closed): say so.
+        if ( NotificationX::is_pro() && ! \NotificationX\Admin\Admin::pro_supports( 'targeting' ) && Targeting::has_restriction( $post ) ) {
+            $reasons[] = self::reason(
+                'audience',
+                self::BLOCKED,
+                __( 'It needs NotificationX Pro, or a newer version of it', 'notificationx' ),
+                '',
+                [
+                    'label' => __( 'Open Plugins', 'notificationx' ),
+                    'url'   => admin_url( 'plugins.php' ),
+                ]
+            );
+        }
 
         if ( empty( $reasons ) ) {
             $reasons[] = self::reason( 'audience', self::OK, __( 'Every visitor can see it', 'notificationx' ) );

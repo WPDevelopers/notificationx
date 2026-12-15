@@ -11,7 +11,9 @@
  * Targeting::get_instance() returns it through GetInstance), enforces the
  * fields on `nx_show_on_exclude` and looks the visitor's country up. Without
  * Pro the saved values are kept but not used, so the notification shows to
- * everyone. Keep this class, add_targeting_fields() and restResponse(): Pro
+ * everyone. With a Pro that does not apply it (an older Pro), a
+ * notification that carries a restriction is not shown at all (fail
+ * closed). Keep this class, add_targeting_fields() and restResponse(): Pro
  * builds on them.
  *
  * @package NotificationX\Core
@@ -75,18 +77,20 @@ class Targeting {
     public static function has_restriction($settings) {
         if (!empty($settings['country_targeting']) && is_array($settings['country_targeting'])) {
             // The better-select stores {value,label} objects; older or imported
-            // settings may hold plain strings.
+            // settings may hold plain strings. Like Pro's check, a non-empty
+            // list without "All" is a restriction, even if no entry is usable.
             $countries = array_column($settings['country_targeting'], 'value');
             if (empty($countries)) {
                 $countries = array_filter($settings['country_targeting'], 'is_string');
             }
             $countries = array_map('strtoupper', array_filter($countries, 'is_string'));
-            if (!empty($countries) && !in_array('ALL', $countries, true)) {
+            if (!in_array('ALL', $countries, true)) {
                 return true;
             }
         }
-        if (!empty($settings['targeting_user_roles']) && is_array($settings['targeting_user_roles'])
-            && !in_array('all_users', $settings['targeting_user_roles'], true)) {
+        // A role list saved as a single string (an import) counts too, as in Pro.
+        $roles = !empty($settings['targeting_user_roles']) ? (array) $settings['targeting_user_roles'] : [];
+        if (!empty($roles) && !in_array('all_users', $roles, true)) {
             return true;
         }
         return false;

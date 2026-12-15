@@ -34,6 +34,8 @@ class Test_Targeting_Older_Pro extends WP_UnitTestCase {
 			'one country (object)'       => array( array( 'source' => 'press_bar', 'country_targeting' => array( array( 'value' => 'US', 'label' => 'United States' ) ) ) ),
 			'one country (plain string)' => array( array( 'source' => 'press_bar', 'country_targeting' => array( 'bd' ) ) ),
 			'role and all countries'     => array( array( 'source' => 'press_bar', 'targeting_user_roles' => array( 'editor' ), 'country_targeting' => array( array( 'value' => 'ALL', 'label' => 'All' ) ) ) ),
+			'role saved as a string'     => array( array( 'source' => 'press_bar', 'targeting_user_roles' => 'editor' ) ),
+			'country list, no values'    => array( array( 'source' => 'press_bar', 'country_targeting' => array( array( 'label' => 'United States' ) ) ) ),
 		);
 	}
 
@@ -44,6 +46,7 @@ class Test_Targeting_Older_Pro extends WP_UnitTestCase {
 			'all users and a role'    => array( array( 'source' => 'press_bar', 'targeting_user_roles' => array( 'all_users', 'editor' ) ) ),
 			'all countries'           => array( array( 'source' => 'press_bar', 'country_targeting' => array( array( 'value' => 'ALL', 'label' => 'All' ) ) ) ),
 			'empty lists'             => array( array( 'source' => 'press_bar', 'targeting_user_roles' => array(), 'country_targeting' => array() ) ),
+			'all users as a string'   => array( array( 'source' => 'press_bar', 'targeting_user_roles' => 'all_users' ) ),
 		);
 	}
 
@@ -125,14 +128,52 @@ class Test_Targeting_Older_Pro extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A Pro that answers the gate for other features but not `targeting`
+	 * does not apply targeting either: fail closed too.
+	 *
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled
 	 */
-	public function test_saved_values_are_not_changed() {
+	public function test_a_pro_that_answers_other_features_only_also_fails_closed() {
 		$this->simulate_pro();
-		$settings = array( 'source' => 'press_bar', 'targeting_user_roles' => array( 'administrator' ), 'country_targeting' => array( 'US' ) );
-		$copy     = $settings;
-		$this->excluded( $settings );
-		$this->assertSame( $copy, $settings );
+		add_filter(
+			'nx_pro_supports',
+			function ( $supported, $feature ) {
+				return 'bar_schedule' === $feature ? true : $supported;
+			},
+			10,
+			2
+		);
+		$this->assertTrue( $this->excluded( array( 'source' => 'press_bar', 'targeting_user_roles' => array( 'administrator' ) ) ) );
+		$this->assertFalse( $this->excluded( array( 'source' => 'press_bar' ) ) );
+	}
+
+	private function audience( $settings ) {
+		return wp_list_pluck( \NotificationX\Core\WhyNotShowing::get_instance()->check_audience( $settings + array( 'nx_id' => 1 ) ), 'level', 'key' );
+	}
+
+	public function test_why_not_showing_is_unchanged_for_free_alone() {
+		if ( class_exists( '\NotificationXPro\NotificationX' ) ) {
+			$this->markTestSkipped( 'NotificationX Pro is loaded in this test run.' );
+		}
+		$this->assertSame( array( 'audience' => 'ok' ), $this->audience( array( 'targeting_user_roles' => array( 'administrator' ) ) ) );
+	}
+
+	/**
+	 * "Why isn't it showing?" says the restricted notification is blocked,
+	 * not that every visitor can see it.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_why_not_showing_reports_the_fail_closed_case() {
+		$this->simulate_pro();
+		$reasons = \NotificationX\Core\WhyNotShowing::get_instance()->check_audience( array( 'nx_id' => 1, 'targeting_user_roles' => array( 'administrator' ) ) );
+		$this->assertCount( 1, $reasons );
+		$this->assertSame( 'blocked', $reasons[0]['level'] );
+		$this->assertSame( 'It needs NotificationX Pro, or a newer version of it', $reasons[0]['title'] );
+		$this->assertStringContainsString( 'plugins.php', $reasons[0]['fix']['url'] );
+
+		$this->assertSame( array( 'audience' => 'ok' ), $this->audience( array( 'source' => 'press_bar' ) ), 'No restriction: every visitor can see it.' );
 	}
 }

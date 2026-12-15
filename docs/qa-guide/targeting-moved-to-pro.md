@@ -11,7 +11,7 @@ The Targeting section (Customize → Targeting: Country Targeting, Set Target Au
 |---|---|---|---|---|
 | New free alone | Locked, shows the saved values | Shows | Shows; no country request | "Every visitor can see it" |
 | New free + new Pro | Unlocked | Hidden | Hidden | "Only some user roles see it" / "Only visitors from some countries see it" (from Pro) |
-| New free + older Pro | Hidden (decision D5) | Hidden, also for Editors (fail closed: that Pro cannot check it) | Hidden, in every country | "Every visitor can see it" (the panel does not report this case) |
+| New free + older Pro | Hidden (decision D5) | Hidden, also for Editors (fail closed: that Pro cannot check it) | Hidden, in every country | "It needs NotificationX Pro, or a newer version of it" with Open Plugins |
 | Older free + new Pro | Unlocked (as before) | Hidden | Hidden | As before (from older free) |
 
 ## Setup
@@ -33,5 +33,7 @@ The Targeting section (Customize → Targeting: Country Targeting, Set Target Au
 | 7 | Reactivate Pro | As case 1 (the saved values apply again) |
 | 8 | New free + previous Pro release: the builder, then the home page (logged out, then as an Editor and as an administrator) | No Targeting section; R and C do not show for anyone; a notification without a restriction still shows; the "update NotificationX Pro" notice explains it to administrators (free branch `fix/242-older-pro-notice`) |
 | 9 | Previous free release + new Pro | As cases 1–3; one country request per visitor IP at most (12-hour cache) |
+
+Fail closed covers notifications placed automatically (Display → where they show). A notification placed with the `[notificationx id=…]` shortcode is loaded by ID and skips that check, with any Pro, as before #242: with a previous Pro release it still shows.
 
 The builder caches its field list per free and Pro version: with a Pro test build that has the same version number as the one installed before, save the settings once before checking the fields.

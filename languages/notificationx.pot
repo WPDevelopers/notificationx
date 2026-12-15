@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-15T09:51:30+00:00\n"
+"POT-Creation-Date: 2026-12-15T09:58:55+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: notificationx\n"
@@ -2372,23 +2372,23 @@ msgstr ""
 msgid "Setup Wizard"
 msgstr ""
 
-#: includes/Core/Targeting.php:140
+#: includes/Core/Targeting.php:144
 msgid "Targeting"
 msgstr ""
 
-#: includes/Core/Targeting.php:153
+#: includes/Core/Targeting.php:157
 msgid "Country Targeting"
 msgstr ""
 
-#: includes/Core/Targeting.php:176
+#: includes/Core/Targeting.php:180
 msgid "Show for All Users"
 msgstr ""
 
-#: includes/Core/Targeting.php:177
+#: includes/Core/Targeting.php:181
 msgid "Logged-out Visitors (Guests)"
 msgstr ""
 
-#: includes/Core/Targeting.php:182
+#: includes/Core/Targeting.php:186
 msgid "Set Target Audience"
 msgstr ""
 
@@ -2426,6 +2426,7 @@ msgstr ""
 #: includes/Core/WhyNotShowing.php:241
 #: includes/Core/WhyNotShowing.php:255
 #: includes/Core/WhyNotShowing.php:313
+#: includes/Core/WhyNotShowing.php:548
 msgid "Open Plugins"
 msgstr ""
 
@@ -2440,6 +2441,7 @@ msgid "%s is a Pro source, and NotificationX Pro isn’t active."
 msgstr ""
 
 #: includes/Core/WhyNotShowing.php:252
+#: includes/Core/WhyNotShowing.php:545
 msgid "It needs NotificationX Pro, or a newer version of it"
 msgstr ""
 
@@ -2659,177 +2661,177 @@ msgstr ""
 msgid "“Display For” is Logged Out User: you don’t see it while logged in. Check in a private window."
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:542
+#: includes/Core/WhyNotShowing.php:555
 msgid "Every visitor can see it"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:550
+#: includes/Core/WhyNotShowing.php:563
 msgid "desktop"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:551
+#: includes/Core/WhyNotShowing.php:564
 msgid "tablet"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:552
+#: includes/Core/WhyNotShowing.php:565
 msgid "mobile"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:560
+#: includes/Core/WhyNotShowing.php:573
 msgid "Change “Notification Visibility”"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:562
+#: includes/Core/WhyNotShowing.php:575
 msgid "It’s hidden on every device"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:562
+#: includes/Core/WhyNotShowing.php:575
 msgid "Desktop, Tablet and Mobile are all off under Notification Visibility."
 msgstr ""
 
 #. translators: %s: list of devices.
-#: includes/Core/WhyNotShowing.php:566
+#: includes/Core/WhyNotShowing.php:579
 msgid "It’s hidden on some devices"
 msgstr ""
 
 #. translators: %s: list of devices.
-#: includes/Core/WhyNotShowing.php:566
+#: includes/Core/WhyNotShowing.php:579
 #, php-format
 msgid "Not on %s."
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:568
+#: includes/Core/WhyNotShowing.php:581
 msgid "Shows on desktop, tablet and mobile"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:578
-#: includes/Core/WhyNotShowing.php:586
+#: includes/Core/WhyNotShowing.php:591
+#: includes/Core/WhyNotShowing.php:599
 msgid "Once closed, it stays closed until the browser is closed"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:578
+#: includes/Core/WhyNotShowing.php:591
 msgid "A visitor who closed this popup doesn’t see it again in the same browser session."
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:584
+#: includes/Core/WhyNotShowing.php:597
 msgid "Change “Do Not Show Again For”"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:586
+#: includes/Core/WhyNotShowing.php:599
 msgid "A visitor who closed it doesn’t see it again in the same browser session. It also needs the visitor to move to leave the page."
 msgstr ""
 
 #. translators: %d: number of days.
-#: includes/Core/WhyNotShowing.php:589
+#: includes/Core/WhyNotShowing.php:602
 msgid "Once closed, it waits"
 msgstr ""
 
 #. translators: %d: number of days.
-#: includes/Core/WhyNotShowing.php:589
+#: includes/Core/WhyNotShowing.php:602
 #, php-format
 msgid "A visitor who closed it doesn’t see it again for %d day. It also needs the visitor to move to leave the page."
 msgid_plural "A visitor who closed it doesn’t see it again for %d days. It also needs the visitor to move to leave the page."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Core/WhyNotShowing.php:595
+#: includes/Core/WhyNotShowing.php:608
 msgid "Change “Bar Reappearance”"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:595
+#: includes/Core/WhyNotShowing.php:608
 msgid "Change “Notification Reappearance”"
 msgstr ""
 
 #. translators: %d: number of days.
-#: includes/Core/WhyNotShowing.php:599
+#: includes/Core/WhyNotShowing.php:612
 msgid "Once closed, it stays hidden for that visitor"
 msgstr ""
 
 #. translators: %d: number of days.
-#: includes/Core/WhyNotShowing.php:599
+#: includes/Core/WhyNotShowing.php:612
 #, php-format
 msgid "A visitor who closes it doesn’t see it again in that browser for %d day."
 msgid_plural "A visitor who closes it doesn’t see it again in that browser for %d days."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Core/WhyNotShowing.php:602
+#: includes/Core/WhyNotShowing.php:615
 msgid "Once closed, it comes back on the next visit"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:602
+#: includes/Core/WhyNotShowing.php:615
 msgid "A visitor who closes it doesn’t see it again until they close the browser and come back."
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:604
+#: includes/Core/WhyNotShowing.php:617
 msgid "Closing it hides it only on that page"
 msgstr ""
 
 #. translators: %d: seconds.
-#: includes/Core/WhyNotShowing.php:634
+#: includes/Core/WhyNotShowing.php:647
 msgid "It waits a while before appearing"
 msgstr ""
 
 #. translators: %d: seconds.
-#: includes/Core/WhyNotShowing.php:634
+#: includes/Core/WhyNotShowing.php:647
 #, php-format
 msgid "The first notification appears %d seconds after the page loads."
 msgstr ""
 
 #. translators: %d: seconds.
-#: includes/Core/WhyNotShowing.php:634
+#: includes/Core/WhyNotShowing.php:647
 msgid "Change the timing"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:637
+#: includes/Core/WhyNotShowing.php:650
 msgid "It doesn’t loop"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:637
+#: includes/Core/WhyNotShowing.php:650
 msgid "Each entry shows once per page view, then it stops until the next page."
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:637
+#: includes/Core/WhyNotShowing.php:650
 msgid "Change “Loop Notification”"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:640
+#: includes/Core/WhyNotShowing.php:653
 msgid "Appears soon after the page loads"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:676
+#: includes/Core/WhyNotShowing.php:689
 msgid "No other notification shares its place"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:683
+#: includes/Core/WhyNotShowing.php:696
 msgid "It shares the global queue"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:683
+#: includes/Core/WhyNotShowing.php:696
 msgid "Other notifications share its place"
 msgstr ""
 
 #. translators: %s: list of notifications.
-#: includes/Core/WhyNotShowing.php:685
+#: includes/Core/WhyNotShowing.php:698
 #, php-format
 msgid "Notifications in the global queue take turns, so it may appear later: %s."
 msgstr ""
 
 #. translators: %s: list of notifications.
-#: includes/Core/WhyNotShowing.php:685
+#: includes/Core/WhyNotShowing.php:698
 #, php-format
 msgid "They take turns or stack at the same position, so it may appear later or under another one: %s."
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:687
+#: includes/Core/WhyNotShowing.php:700
 msgid "Change the position"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:694
+#: includes/Core/WhyNotShowing.php:707
 msgid "A page cache is on"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:694
+#: includes/Core/WhyNotShowing.php:707
 msgid "Cached pages can keep the old set of notifications until the cache refreshes. After a change, clear the page cache or check in a private window."
 msgstr ""
 
