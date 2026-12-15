@@ -17,6 +17,7 @@ Everything below is defined in `includes/`. Naming conventions to keep in mind:
 | `nx_saved_post` / `nx_saved_post_{source}` | A notification (CPT) is saved/updated ([PostType.php:216-218](../../includes/Core/PostType.php#L216)). | `$post`, `$data`, `$nx_id` |
 | `nx_status_updated` | A notification is enabled or disabled via the list toggle or a bulk action, which do not fire `nx_saved_post` ([PostType.php:267](../../includes/Core/PostType.php#L267)). Not fired when the status is unchanged or enabling is refused. Use it to purge page caches; see [../features/frontend-performance/01-optimizer-compatibility.md](../features/frontend-performance/01-optimizer-compatibility.md). | `int $nx_id`, `bool $enabled`, `string $source` (`''` when not supplied) |
 | `nx_delete_post` | A notification is deleted ([PostType.php:531](../../includes/Core/PostType.php#L531)). | `$post_id`, `$post` |
+| `nx_form_widget_lead_fields` | In the Elementor "NotificationX Form" widget's form rows, before the Message field ([FormWidget.php](../../includes/Extensions/Elementor/FormWidget.php), `render()`). NotificationX Pro prints the Name and Email fields here (feature key `lead_fields`); free prints none. `FormWidget::row_width_classes()` gives a row its width classes. | `$widget`, `$settings`, `$form_id` |
 | `nx_after_entry_inserted` | An analytics/data entry row is inserted ([Entries.php:75](../../includes/Admin/Entries.php#L75)). | `$entry` |
 | `nx_settings_saved` | Global settings are persisted ([Settings.php:677](../../includes/Admin/Settings.php#L677)). | `$settings` |
 | `nx_before_settings_fields` | Before the settings field schema is assembled ([Settings.php:105](../../includes/Admin/Settings.php#L105)). | — |
@@ -77,6 +78,12 @@ These are how a plugin (Pro or third-party) adds new Types, Extensions, sources,
 | `nx_get_entry` / `nx_get_entries` | Entries read back from the table ([Entries.php:104-114](../../includes/Admin/Entries.php#L104)). | `$entry` / `$entries` |
 | `nx_feedback_entries_csv_headers` | Feedback entries CSV columns between "NotificationX Title" and "Message" ([Rest/Popup.php](../../includes/Core/Rest/Popup.php), `generate_csv_data()`). NotificationX Pro adds Name and Email Address. Since 3.3.4. | `$columns` |
 | `nx_feedback_entries_csv_cells` | The matching cells for one feedback entry ([Rest/Popup.php](../../includes/Core/Rest/Popup.php)). Must match `nx_feedback_entries_csv_headers`. Since 3.3.4. | `$cells`, `$data` |
+| `nx_popup_submission_data` | The data stored for a Popup or Exit Intent form submission (`popup-submit`, [PopupNotification.php](../../includes/Extensions/PopupNotification/PopupNotification.php), `handle_popup_submission()`): title, timestamp, message, theme, ip. NotificationX Pro adds the visitor's name and email (feature key `lead_fields`); free alone stores neither. | `$data`, `$params` (sanitised by the route), `$notification` |
+| `nx_feedback_entries_item` | One listed form entry: the Feedback Entries REST list (`rest`) and the MCP `list-entries` ability (`mcp`) ([Rest/Popup.php](../../includes/Core/Rest/Popup.php), `Popup::entry_item()`). NotificationX Pro adds `name` and `email` before `message`. | `$item`, `$data` (stored entry data), `$context` |
+
+The MCP `export-entries` ability builds its columns with the same two CSV filters as the admin export.
+
+**Feedback Entries JS filters** ([admin/FeedbackEntries/FeedbackEntries.tsx](../../nxdev/notificationx/admin/FeedbackEntries/FeedbackEntries.tsx), `@wordpress/hooks`): `nx_feedback_entries_columns` adds table columns (`{ key, label, position: 'before_message' | 'after_message', render( entry ) }`, args `{ builderContext }`), `nx_feedback_entry_details` adds rows to the entry details before the message (`{ key, label, value }`, empty values are skipped, args `{ entry, builderContext }`). NotificationX Pro adds Email Address and Name; free adds none. Anything malformed is ignored.
 
 ### Frontend render pipeline
 

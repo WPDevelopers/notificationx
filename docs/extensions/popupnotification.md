@@ -62,8 +62,9 @@ For the form-capture themes, submitting the popup's form POSTs to the shared
 ([`includes/Core/Rest/Popup.php`](../../includes/Core/Rest/Popup.php) →
 `handle_popup_submission()`), which delegates to
 `PopupNotification::handle_popup_submission()`. That method builds an entry
-(`title`, `timestamp`, optional `email`/`message`/`name`/`theme`, IP) and calls
-`Extension::update_notification()` to persist it, tagging the entry with the post's
+(`title`, `timestamp`, optional `message`/`theme`, IP; NotificationX Pro adds
+`name`/`email` through `nx_popup_submission_data`, feature key `lead_fields`)
+and calls `Extension::update_notification()` to persist it, tagging the entry with the post's
 own `source` (so exit-intent conversions of an Announcement aren't mis-tagged).
 `Popup::form_sources()` treats `popup_notification` as one of its two sources
 (alongside `exit_intent_custom`) for the Feedback Entries screen (list/search/

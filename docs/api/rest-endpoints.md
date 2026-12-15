@@ -88,8 +88,8 @@ These handle popup **and** exit-intent form submissions (`source IN ('popup_noti
 
 | Method | Route | Permission | Purpose |
 | --- | --- | --- | --- |
-| POST | `/popup-submit` | `__return_true` (public) | **Frontend**: accept a popup/exit-intent form submission. Only for a notification whose source is in `Popup::form_sources()` (`popup_notification`, `exit_intent_custom`), enabled or disabled; any other ID gets `404`. |
-| GET | `/feedback-entries` | `read_notificationx` | List submissions (paginated, searchable). |
+| POST | `/popup-submit` | `__return_true` (public) | **Frontend**: accept a popup/exit-intent form submission. Only for a notification whose source is in `Popup::form_sources()` (`popup_notification`, `exit_intent_custom`), enabled or disabled; any other ID gets `404`. Stores no `name` or `email` unless NotificationX Pro adds them (`nx_popup_submission_data`, feature key `lead_fields`). |
+| GET | `/feedback-entries` | `read_notificationx` | List submissions (paginated, searchable). Each item has no `name` or `email` unless NotificationX Pro adds them (`nx_feedback_entries_item`). |
 | DELETE | `/feedback-entries/(?P<id>\d+)` | `edit_notificationx` | Delete one submission. |
 | POST | `/feedback-entries/bulk-delete` | `edit_notificationx` | Delete many submissions by `ids`. |
 | POST | `/feedback-entries/export` | `read_notificationx` | Export submissions as CSV. |

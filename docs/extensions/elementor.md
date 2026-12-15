@@ -37,7 +37,7 @@ There are three distinct pieces in this directory, wired up separately:
    `render()` at line 782) that enqueues the `nx-countdown` script/style via
    `get_script_depends()`/`get_style_depends()` and references no NX campaign,
    entry, or Type.
-3. **`FormWidget`** — a Name/Email/Message Elementor widget that must be bound
+3. **`FormWidget`** — a Message Elementor widget (NotificationX Pro adds Name and Email) that must be bound
    (via its `nx_campaign_id` control) to an *existing* NotificationX campaign
    whose `source` is `popup_notification` or `exit_intent_custom`
    (`get_nx_campaigns()` reads these via
@@ -45,9 +45,13 @@ There are three distinct pieces in this directory, wired up separately:
    posts to the existing `notificationx/v1/popup-submit` REST route
    ([`Core/Rest/Popup.php`](../../includes/Core/Rest/Popup.php)), the same
    endpoint the built-in Popup/Exit-Intent forms use — it is **not** tied to
-   the `elementor_form` module/Extension at all. Free vs Pro gating inside the
-   widget (`is_pro()`) checks `class_exists('\NotificationXPro\NotificationX')`
-   directly: free forces single-column layout and drops the Email field.
+   the `elementor_form` module/Extension at all. The Name and Email fields are
+   NotificationX Pro's (feature key `lead_fields`, asked through
+   `Admin::pro_supports()`): Pro injects their controls after the "Name Field" /
+   "Email Field" headings and prints the inputs through
+   `nx_form_widget_lead_fields`. Without a Pro that answers, the widget shows
+   the two "available in NotificationX Pro" notices and collects the Message
+   only.
 4. **`From`** — the actual `Extension` subclass. It pairs `$types = 'form'`
    with `$id = 'elementor_form'` so that, once the user installs **Elementor
    Pro** and turns on the `elementor_form` module, Elementor Pro form
@@ -123,9 +127,9 @@ Entries admin screen (`/feedback-entries` REST routes in the same
   never run, and `source_error_message()` injects an admin error ("You have
   to install Elementor Pro plugin first.") scoped via
   `Rules::is('source', 'elementor_form')`.
-- **`FormWidget`'s own Pro check** (`is_pro()`) is unrelated to either of the
-  above — it tests `class_exists('\NotificationXPro\NotificationX')`, i.e.
-  whether the **NotificationX Pro** plugin (not Elementor Pro) is active.
+- **`FormWidget`'s Pro question** (`Admin::pro_supports( 'lead_fields' )`) is
+  unrelated to either of the above: it asks whether the **NotificationX Pro**
+  plugin (not Elementor Pro) provides the Name and Email fields.
 
 ## Key files
 
