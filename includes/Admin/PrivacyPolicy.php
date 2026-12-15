@@ -99,7 +99,7 @@ class PrivacyPolicy {
         $html[] = sprintf( $para, __( 'When you place an order, leave a comment or review, enroll in a course, make a donation or submit a form on this site, NotificationX may save a copy of some of those details to show notifications about recent activity to other visitors. This can include your name, email address, IP address, city, state or country, the product or course, and the time. Your name (or part of it), your general location, the product, the text and rating of a comment or review, and a profile picture may be shown publicly in these notifications. Your email address and IP address are not shown.', 'notificationx' ) );
 
         $html[] = sprintf( $title, __( 'Forms in popups', 'notificationx' ) );
-        $html[] = sprintf( $para, __( 'If you submit a form in a popup on this site, the details you enter and your IP address are saved with the time, so the site owner can read them. They may also be sent to the site owner by email.', 'notificationx' ) );
+        $html[] = sprintf( $para, __( 'If you submit a form in a popup on this site, the details you enter and your IP address are saved with the time, so the site owner can read them.', 'notificationx' ) );
 
         $html[] = sprintf( $title, __( 'Statistics', 'notificationx' ) );
         $html[] = sprintf( $para, __( 'NotificationX counts how many times each notification is shown and clicked each day. These counts are totals: they do not identify you, and no cookie or IP address is stored for them.', 'notificationx' ) );
@@ -109,7 +109,7 @@ class PrivacyPolicy {
             $para,
             sprintf(
                 /* translators: 1, 2, 3: beginnings of cookie names. */
-                __( 'NotificationX stores small values in your browser to remember that you closed a notification or already submitted a form, so it is not shown again too soon, and when a countdown started. Cookies whose names start with %1$s, %2$s or %3$s are kept for a period set in the notification\'s settings; some values are kept in your browser\'s local storage until you clear it.', 'notificationx' ),
+                __( 'NotificationX stores small values in your browser to remember that you closed a notification or already submitted a form, so it is not shown again too soon, and when a countdown started. Cookies whose names start with %1$s, %2$s or %3$s are kept for up to a year, depending on the notification\'s settings, or, for an exit-intent popup, for the number of days set by this site; some values are kept in your browser\'s local storage until you clear it.', 'notificationx' ),
                 sprintf( $code, 'notificationx_' ),
                 sprintf( $code, 'nx_exit_intent_' ),
                 sprintf( $code, 'pressbar-evergreen-' )

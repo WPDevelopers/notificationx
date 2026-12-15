@@ -187,6 +187,14 @@ class Test_Privacy_Policy extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'Your email address and IP address are not shown.', $suggested );
 	}
 
+	public function test_cookie_lifetimes_and_popup_forms_are_worded_as_the_code_behaves() {
+		$suggested = $this->suggested_of( PrivacyPolicy::policy_text() );
+
+		$this->assertStringContainsString( 'are kept for up to a year, depending on the notification\'s settings, or, for an exit-intent popup, for the number of days set by this site', $suggested );
+		$this->assertStringNotContainsString( 'for a period set in the notification\'s settings', $suggested );
+		$this->assertStringNotContainsString( 'sent to the site owner by email', $suggested, 'Entry emails are covered by the guidance note.' );
+	}
+
 	public function test_suggested_text_names_the_visitor_facing_third_parties() {
 		$suggested = $this->suggested_of( PrivacyPolicy::policy_text() );
 
