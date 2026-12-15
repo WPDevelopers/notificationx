@@ -37,14 +37,23 @@ class Test_Privacy_Policy extends WP_UnitTestCase {
 	 */
 	const COOKIE_NAMES = array( 'notificationx_', 'nx_exit_intent_', 'pressbar-evergreen-', 'nx_cookie_manager' );
 
+	/**
+	 * Cache Limit before the test (the settings object keeps values beyond the database rollback).
+	 *
+	 * @var mixed
+	 */
+	private $cache_limit;
+
 	public function set_up() {
 		parent::set_up();
+		$this->cache_limit = \NotificationX\Admin\Settings::get_instance()->get( 'settings.cache_limit' );
 		require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		require_once ABSPATH . 'wp-admin/includes/class-wp-privacy-policy-content.php';
 		$this->registered_sections( array() );
 	}
 
 	public function tear_down() {
+		\NotificationX\Admin\Settings::get_instance()->set( 'settings.cache_limit', $this->cache_limit );
 		$this->registered_sections( array() );
 		set_current_screen( 'front' );
 		parent::tear_down();
@@ -166,9 +175,16 @@ class Test_Privacy_Policy extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'Only the latest entries per notification are kept.', $suggested );
 		$this->assertStringContainsString( 'contact the site to ask about your data', $suggested );
 		$this->assertStringContainsString( 'for the period set by this site', $suggested );
-		foreach ( array( '100', '30', 'Export', 'Erase', 'usage data', 'cookie scanner', 'rating', 'MCP', 'legal', 'guarantee', 'GDPR', 'compliant', 'compliance' ) as $not_here ) {
+		foreach ( array( '100', '30', 'Export', 'Erase', 'usage data', 'cookie scanner', 'feedback message', 'MCP', 'legal', 'guarantee', 'GDPR', 'compliant', 'compliance' ) as $not_here ) {
 			$this->assertStringNotContainsString( $not_here, $suggested, "The suggested text does not say \"$not_here\"." );
 		}
+	}
+
+	public function test_suggested_text_says_what_may_be_shown_publicly() {
+		$suggested = $this->suggested_of( PrivacyPolicy::policy_text() );
+
+		$this->assertStringContainsString( 'the text and rating of a comment or review, and a profile picture may be shown publicly', $suggested );
+		$this->assertStringContainsString( 'Your email address and IP address are not shown.', $suggested );
 	}
 
 	public function test_suggested_text_names_the_visitor_facing_third_parties() {

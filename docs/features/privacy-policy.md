@@ -46,6 +46,7 @@ Every change to the text, including a fixed typo, shows admins WordPress's "Upda
 - `tests/test-privacy-policy.php` (PHPUnit, group `privacy-policy`):
   - one section named "NotificationX", registered on `admin_init` before priority 100, and nothing else registered with Free alone;
   - the seven headings and no Pro wording;
+  - what may be shown publicly (name, location, product, comment or review text and rating, profile picture), and that email and IP addresses are not;
   - the guidance note comes first and holds the defaults, the admin-only services and the export and erase gap;
   - the suggested text is neutral: no numbers, admin-only services, compliance claims or export tools;
   - cookie names shown in `<code>`, never inside a translatable string;
