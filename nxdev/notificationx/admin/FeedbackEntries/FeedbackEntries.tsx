@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useRef, Fragment, useCallback } from 'react';
 import { __, sprintf, _n } from '@wordpress/i18n';
+import { applyFilters } from '@wordpress/hooks';
 import withDocumentTitle from '../../core/withDocumentTitle';
-import nxHelper, { assetsURL, getAlert, proAlert } from '../../core/functions';
+import nxHelper, { assetsURL } from '../../core/functions';
 import { toPositiveInt } from '../listParams';
 import Pagination from "rc-pagination";
 import localeInfo from 'rc-pagination/es/locale/en_US';
@@ -11,15 +12,16 @@ import nxToast from '../../core/ToasterMsg';
 import { Link } from 'react-router-dom';
 import searchIcon from '../../icons/searchIcon.svg';
 import Select from "react-select";
-import ProIcon from '../../icons/ProIcon';
 import ChevronUp from '../../icons/ChevronUp';
 import ChevronDown from '../../icons/ChevronDown';
 
 interface FeedbackEntry {
     id: number;
     date: string;
-    name: string;
-    email: string;
+    /** Only when NotificationX Pro adds it (`nx_feedback_entries_item`). */
+    name?: string;
+    /** Only when NotificationX Pro adds it (`nx_feedback_entries_item`). */
+    email?: string;
     message: string;
     title: string;
     theme: string;
@@ -30,10 +32,50 @@ interface FeedbackEntry {
     checked?: boolean;
 }
 
+/**
+ * A column NotificationX Pro adds to the entries table through the
+ * `nx_feedback_entries_columns` filter (the Email Address and Name columns,
+ * feature key `lead_fields`). Free adds none.
+ */
+interface EntryColumn {
+    key: string;
+    label: string;
+    /** Before the Message column (the default) or after it. */
+    position?: 'before_message' | 'after_message';
+    render: (entry: FeedbackEntry) => React.ReactNode;
+}
+
+/**
+ * A row NotificationX Pro adds to the entry details through the
+ * `nx_feedback_entry_details` filter, before the message. Empty values are
+ * not shown.
+ */
+interface EntryDetail {
+    key: string;
+    label: string;
+    value: React.ReactNode;
+}
+
+const isEntryColumn = (column: any): column is EntryColumn =>
+    !!column && typeof column === 'object' && typeof column.key === 'string'
+    && typeof column.label === 'string' && typeof column.render === 'function';
+
+const isEntryDetail = (detail: any): detail is EntryDetail =>
+    !!detail && typeof detail === 'object' && typeof detail.key === 'string'
+    && typeof detail.label === 'string' && !!detail.value;
+
 const FeedbackEntries = (props: any) => {
     const builderContext = useNotificationXContext();
-    const is_pro    = builderContext?.is_pro_active;
     const urlParams = new URLSearchParams(window.location.search);
+
+    const addedColumns: unknown = applyFilters('nx_feedback_entries_columns', [], { builderContext });
+    const extraColumns = Array.isArray(addedColumns) ? addedColumns.filter(isEntryColumn) : [];
+    const columnsBeforeMessage = extraColumns.filter((column) => column.position !== 'after_message');
+    const columnsAfterMessage  = extraColumns.filter((column) => column.position === 'after_message');
+    const entryDetails = (entry: FeedbackEntry): EntryDetail[] => {
+        const details: unknown = applyFilters('nx_feedback_entry_details', [], { entry, builderContext });
+        return Array.isArray(details) ? details.filter(isEntryDetail) : [];
+    };
 
     const [entries, setEntries] = useState<FeedbackEntry[]>([]);
     const [loading, setLoading] = useState(true);
@@ -483,15 +525,13 @@ const FeedbackEntries = (props: any) => {
                                                             {sortDirection === 'asc' ? <ChevronUp /> :  <ChevronDown />}
                                                         </div>
                                                     </td>
-                                                    <td>
-                                                        {__("Email Address", 'notificationx')} 
-                                                        <span style={ { marginLeft: '8px' } }>{!is_pro && <ProIcon />}</span>
-                                                    </td>
+                                                    {columnsBeforeMessage.map((column) => (
+                                                        <td key={column.key}>{column.label}</td>
+                                                    ))}
                                                     <td>{__("Message", 'notificationx')}</td>
-                                                    <td>
-                                                        {__("Name", 'notificationx')}
-                                                        <span style={ { marginLeft: '8px' } }>{!is_pro && <ProIcon />}</span>
-                                                    </td>
+                                                    {columnsAfterMessage.map((column) => (
+                                                        <td key={column.key}>{column.label}</td>
+                                                    ))}
                                                     <td>{__("Action", 'notificationx')}</td>
                                                     </tr>
                                                 </thead>
@@ -515,24 +555,9 @@ const FeedbackEntries = (props: any) => {
                                                                 }}>{entry.notification_name || entry.notification_id}</Link>
                                                             </td>
                                                             <td>{formatDate(entry.date)}</td>
-                                                            <td
-                                                                onClick={ () => {
-                                                                    if( !is_pro ) {
-                                                                         const popup = getAlert('popup', builderContext);
-                                                                        proAlert(popup).fire();
-                                                                    }
-                                                                } }
-                                                                style={{
-                                                                    filter: !is_pro && entry.email ? "blur(3px)" : "none",
-                                                                    userSelect: is_pro ? "auto" : "none",
-                                                                }}
-                                                            >
-                                                            {
-                                                            is_pro
-                                                                ? (entry.email || '-')
-                                                                : (entry.email ? 'example@mail.com' : '-')
-                                                            }
-                                                            </td>
+                                                            {columnsBeforeMessage.map((column) => (
+                                                                <td key={column.key}>{column.render(entry)}</td>
+                                                            ))}
                                                             <td>
                                                             <div style={{
                                                                 maxWidth: '200px',
@@ -543,24 +568,9 @@ const FeedbackEntries = (props: any) => {
                                                                 {entry.message || '-'}
                                                             </div>
                                                             </td>
-                                                            <td
-                                                                onClick={ () => {
-                                                                    if( !is_pro ) {
-                                                                         const popup = getAlert('popup', builderContext);
-                                                                        proAlert(popup).fire();
-                                                                    }
-                                                                } }
-                                                                style={{
-                                                                    filter: !is_pro && entry.name ? "blur(3px)" : "none",
-                                                                    userSelect: is_pro ? "auto" : "none",
-                                                                }}
-                                                            >
-                                                            {
-                                                            is_pro
-                                                                ? (entry.name || '-')
-                                                                : (entry.name ? 'John Doe' : '-')
-                                                            }
-                                                            </td>
+                                                            {columnsAfterMessage.map((column) => (
+                                                                <td key={column.key}>{column.render(entry)}</td>
+                                                            ))}
 
                                                             <td>
                                                                 <div className="nx-action-buttons">
@@ -632,18 +642,12 @@ const FeedbackEntries = (props: any) => {
                                                             <strong>{__('Date:', 'notificationx')}</strong>
                                                             <span>{formatDate(viewEntry.date)}</span>
                                                         </div>
-                                                        {(viewEntry.name && is_pro) && (
-                                                            <div className="nx-entry-field">
-                                                                <strong>{__('Name:', 'notificationx')}</strong>
-                                                                <span>{viewEntry.name}</span>
+                                                        {entryDetails(viewEntry).map((detail) => (
+                                                            <div className="nx-entry-field" key={detail.key}>
+                                                                <strong>{detail.label}</strong>
+                                                                <span>{detail.value}</span>
                                                             </div>
-                                                        )}
-                                                        {(viewEntry.email && is_pro) && (
-                                                            <div className="nx-entry-field">
-                                                                <strong>{__('Email:', 'notificationx')}</strong>
-                                                                <span>{viewEntry.email}</span>
-                                                            </div>
-                                                        )}
+                                                        ))}
                                                         {viewEntry.message && (
                                                             <div className="nx-entry-field">
                                                                 <strong>{__('Message:', 'notificationx')}</strong>
