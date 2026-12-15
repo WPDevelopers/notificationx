@@ -85,6 +85,15 @@ describe( 'Dashboard', () => {
 	} );
 } );
 
+describe( 'Cookie Notice scanner', () => {
+	it( 'shows its scan animation from the plugin folder', () => {
+		const source = require( 'fs' ).readFileSync( require( 'path' ).join( __dirname, '../../../nxdev/notificationx/fields/CookieScanner.tsx' ), 'utf8' );
+		expect( source ).not.toMatch( /notificationx\.com/ );
+		expect( source ).toMatch( /helpAssetURL\('Cookie-Scan\.webp'\)/ );
+		expect( HELP_FILES ).toContain( 'Cookie-Scan.webp' );
+	} );
+} );
+
 describe( 'Cross-Domain Notice PRO box', () => {
 	it( 'shows a poster that opens the video only when clicked', () => {
 		const { proFeaturePopupConfigCrossDomain } = require( '../../../nxdev/notificationx/core/constants' );

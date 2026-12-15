@@ -27,11 +27,12 @@ class Test_Admin_Remote_Assets extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Files referenced from JS (helpAssetURL()) in nxdev/notificationx/admin/Dashboard/.
-	 * The Jest test (tests/js/admin/remote-assets.test.js) checks the rendered JS
-	 * references against the folder; this list keeps the "no unused file" check whole.
+	 * Files referenced from JS (helpAssetURL()) in nxdev/notificationx/admin/Dashboard/
+	 * and the Cookie Notice scanner (nxdev/notificationx/fields/CookieScanner.tsx).
+	 * The Jest test (tests/js/admin/remote-assets.test.js) checks the JS references
+	 * against the folder; this list keeps the "no unused file" check whole.
 	 */
-	const JS_FILES = array( 'main.webp', 'sales_notification.webp', 'GDPR.webp', 'notification_bar.webp', 'growth_alert.webp', 'flash_tab.webp', 'cross_domain.webp', 'integration.webp', 'stories-2.webp' );
+	const JS_FILES = array( 'main.webp', 'sales_notification.webp', 'GDPR.webp', 'notification_bar.webp', 'growth_alert.webp', 'flash_tab.webp', 'cross_domain.webp', 'integration.webp', 'stories-2.webp', 'Cookie-Scan.webp' );
 
 	/**
 	 * File names in assets/admin/images/help/, exactly as stored (case-sensitive,
@@ -58,8 +59,8 @@ class Test_Admin_Remote_Assets extends WP_UnitTestCase {
 			$names[] = substr( $theme['source'], strlen( NOTIFICATIONX_ADMIN_URL . 'images/help/' ) );
 		}
 
-		// 9 JS + 10 tooltips + 12 previews; also fails if the GDPR themes were not set up.
-		$this->assertCount( 31, array_unique( $names ) );
+		// 10 JS + 10 tooltips + 12 previews; also fails if the GDPR themes were not set up.
+		$this->assertCount( 32, array_unique( $names ) );
 		$files = $this->help_files();
 		foreach ( $names as $name ) {
 			$this->assertContains( $name, $files, "assets/admin/images/help/$name is shipped (exact case)." );
@@ -67,6 +68,25 @@ class Test_Admin_Remote_Assets extends WP_UnitTestCase {
 		}
 		sort( $names );
 		$this->assertSame( array_values( array_unique( $names ) ), $files, 'No unused files in assets/admin/images/help/.' );
+	}
+
+	public function test_cookie_scanner_animation_comes_from_the_plugin() {
+		$source = file_get_contents( NOTIFICATIONX_PATH . 'nxdev/notificationx/fields/CookieScanner.tsx' );
+		$this->assertStringNotContainsString( 'notificationx.com', $source );
+		$this->assertStringContainsString( "helpAssetURL('Cookie-Scan.webp')", $source );
+		$this->assertStringNotContainsString( 'Cookie-Scan.gif', file_get_contents( NOTIFICATIONX_PATH . 'assets/admin/js/admin.js' ), 'The built admin bundle is rebuilt too.' );
+		$this->assertContains( 'Cookie-Scan.webp', $this->help_files() );
+	}
+
+	/**
+	 * The PRO boxes open inside #notificationx, where `#notificationx a:focus`
+	 * removes the outline: the poster's keyboard focus ring needs a rule that
+	 * outranks it, in the built stylesheet.
+	 */
+	public function test_video_poster_keeps_a_visible_keyboard_focus_ring() {
+		$css = file_get_contents( NOTIFICATIONX_PATH . 'assets/admin/css/admin.css' );
+		$this->assertStringContainsString( '#notificationx a:focus{box-shadow:none;outline:0}', $css, 'The rule this guards against is still there.' );
+		$this->assertStringContainsString( '#notificationx .nx-video-poster:focus-visible{outline:2px solid #25396f;outline-offset:2px}', $css );
 	}
 
 	public function test_video_poster_link_opens_the_video_only_on_click() {

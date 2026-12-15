@@ -159,6 +159,13 @@
         outline-offset: 2px;
     }
 
+    // The PRO boxes open inside #notificationx, where `#notificationx a:focus`
+    // removes the outline; this selector outranks it for keyboard focus.
+    #notificationx &:focus-visible {
+        outline: 2px solid #25396f;
+        outline-offset: 2px;
+    }
+
     .nx-video-poster__play {
         width: 64px;
         height: 64px;

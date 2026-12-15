@@ -8,6 +8,7 @@ import { useBuilderContext } from 'quickbuilder';
 import { addCookiesAddedClass, cookieCategoryPrefix, formatDateTime } from '../frontend/gdpr/utils/helper';
 import nxToast from '../core/ToasterMsg';
 import { useNotificationXContext } from '../hooks';
+import { helpAssetURL } from '../core/functions';
 
 const addCookiesToList = (builderContext: any, fieldName: string, newCookies: any[]) => {
   const existingCookies = builderContext.getFieldValue(fieldName) || [];
@@ -42,6 +43,8 @@ const CookieScanner = () => {
   const [scanId, setScanId] = useState<string | null>(null);
   const builderContext = useBuilderContext();
   const nxContext = useNotificationXContext();
+  // The scan animation ships in assets/admin/images/help/ (#242, G-14).
+  const scanAnimation = helpAssetURL('Cookie-Scan.webp');
   const [isReadyToScanModalOpen, setIsReadyToScanModalOpen] = useState(false);
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
   const [isDiscoveredCookieModalOpen, setIsDiscoveredCookieModalOpen] = useState(false);
@@ -219,7 +222,7 @@ useEffect(() => {
       <div className='scan-controls'>
         <div className='scan-controls-items'>
           <div className='scan-img'>
-            { isScanning ? <img src={`https://notificationx.com/wp-content/uploads/2025/05/Cookie-Scan.gif`} alt={'Scan cookie'} />
+            { isScanning ? <img src={ scanAnimation } alt={'Scan cookie'} />
             : <img src={`${nxContext.assets.admin}images/cookie-notice/scan.png`} alt={'Scan cookie'} /> }
           </div>
           <div className='scan-actions'>
