@@ -176,6 +176,65 @@ class Test_Order_Status_Seam extends WP_UnitTestCase {
 		}
 	}
 
+	public function test_free_alone_help_says_a_saved_choice_is_not_used() {
+		$fields   = $this->fields_by_name();
+		$defaults = array(
+			'order_status'            => 'Processing & Completed',
+			'surecart_order_status'   => 'Processing & Fulfilled',
+			'fluentcart_order_status' => 'On hold, Completed & Processing',
+		);
+		foreach ( $defaults as $name => $statuses ) {
+			$help = $fields[ $name ]['help'];
+			$this->assertStringStartsWith( 'Order Status needs NotificationX Pro, so a saved choice is not used until Pro is active.', $help, $name );
+			$this->assertStringEndsWith( 'By default it will show ' . $statuses . ' status.', $help, $name );
+		}
+	}
+
+	public function test_help_names_the_default_statuses_free_counts() {
+		$labels = array(
+			'wc-completed'  => 'Completed',
+			'wc-processing' => 'Processing',
+			'processing'    => 'Processing',
+			'fulfilled'     => 'Fulfilled',
+			'on-hold'       => 'On hold',
+			'completed'     => 'Completed',
+		);
+		$fields = $this->fields_by_name();
+		foreach ( array(
+			'order_status'            => \NotificationX\Extensions\WooCommerce\WooCommerce::DEFAULT_ORDER_STATUSES,
+			'surecart_order_status'   => \NotificationX\Extensions\SureCart\SureCart::DEFAULT_ORDER_STATUSES,
+			'fluentcart_order_status' => \NotificationX\Extensions\FluentCart\FluentCart::DEFAULT_ORDER_STATUSES,
+		) as $name => $statuses ) {
+			foreach ( $statuses as $status ) {
+				$this->assertStringContainsString( $labels[ $status ], $fields[ $name ]['help'], $name . ' names ' . $status );
+			}
+		}
+	}
+
+	/**
+	 * With a Pro that applies Order Status the help has no "needs Pro" note.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_with_pro_the_help_has_no_note() {
+		if ( ! class_exists( '\NotificationXPro\NotificationX' ) ) {
+			eval( 'namespace NotificationXPro; class NotificationX {}' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test double for the Pro main class.
+		}
+		add_filter(
+			'nx_pro_supports',
+			function ( $supported, $feature ) {
+				return 'order_status' === $feature ? true : $supported;
+			},
+			10,
+			2
+		);
+		$fields = $this->fields_by_name();
+		foreach ( array( 'order_status', 'surecart_order_status', 'fluentcart_order_status' ) as $name ) {
+			$this->assertStringStartsWith( 'By default it will show', $fields[ $name ]['help'], $name );
+		}
+	}
+
 	/**
 	 * A Pro that does not answer `order_status` (an older Pro) gets no Order
 	 * Status fields; a Pro that answers gets them.

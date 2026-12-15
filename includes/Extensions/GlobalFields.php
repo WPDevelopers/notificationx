@@ -38,8 +38,10 @@ class GlobalFields {
      */
     public function __construct() {
         // Order Status is NotificationX Pro's (#242, G-5.2): hidden with an
-        // older Pro, see hide_order_status_for_older_pro().
+        // older Pro, see hide_order_status_for_older_pro(); without Pro the
+        // locked fields say the saved choice is not used.
         add_filter( 'nx_content_field', [ $this, 'hide_order_status_for_older_pro' ], 20 );
+        add_filter( 'nx_content_field', [ $this, 'order_status_without_pro_help' ], 20 );
         // After the type/extension template filters (priority 7-10), like the
         // Cart Peek Type that used to add this rule from free.
         add_filter( 'nx_notification_template', [ $this, 'verb_field_rule' ], 20 );
@@ -1201,7 +1203,7 @@ class GlobalFields {
                                     'is_pro'   => true,
                                     'priority' => 99.8,
                                     'default'  => \NotificationX\Extensions\FluentCart\FluentCart::DEFAULT_ORDER_STATUSES,
-                                    'help'     => __("By default it will show Processing & Fulfilled status.",'notificationx'),
+                                    'help'     => __("By default it will show On hold, Completed & Processing status.",'notificationx'),
                                     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
                                     'options'  => apply_filters('nx_fluentcart_order_status', []),
                                     'info'     => InfoTooltipManager::get_instance()->render('order_status'),
@@ -2863,6 +2865,30 @@ class GlobalFields {
         }
         if ( NotificationX::is_pro() && ! Admin::pro_supports( 'order_status' ) ) {
             unset( $section['fields']['order_status'], $section['fields']['surecart_order_status'], $section['fields']['fluentcart_order_status'] );
+        }
+        return $section;
+    }
+
+    /**
+     * Without Pro the Order Status fields stay locked and can still show a
+     * status saved earlier with Pro, which free does not use: free counts the
+     * default statuses. The field help says so, before the default statuses
+     * it already names. Saved values are kept.
+     *
+     * @param array $section The Content section.
+     * @return array
+     */
+    public function order_status_without_pro_help( $section ) {
+        if ( NotificationX::is_pro() || ! is_array( $section ) || empty( $section['fields'] ) || ! is_array( $section['fields'] ) ) {
+            return $section;
+        }
+        $note = __( 'Order Status needs NotificationX Pro, so a saved choice is not used until Pro is active.', 'notificationx' );
+        foreach ( [ 'order_status', 'surecart_order_status', 'fluentcart_order_status' ] as $name ) {
+            if ( ! isset( $section['fields'][ $name ] ) || ! is_array( $section['fields'][ $name ] ) ) {
+                continue;
+            }
+            $help = isset( $section['fields'][ $name ]['help'] ) && is_string( $section['fields'][ $name ]['help'] ) ? $section['fields'][ $name ]['help'] : '';
+            $section['fields'][ $name ]['help'] = trim( $note . ' ' . $help );
         }
         return $section;
     }
