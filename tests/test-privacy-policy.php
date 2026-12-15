@@ -190,8 +190,10 @@ class Test_Privacy_Policy extends WP_UnitTestCase {
 	public function test_cookie_lifetimes_and_popup_forms_are_worded_as_the_code_behaves() {
 		$suggested = $this->suggested_of( PrivacyPolicy::policy_text() );
 
-		$this->assertStringContainsString( 'are kept for up to a year, depending on the notification\'s settings, or, for an exit-intent popup, for the number of days set by this site', $suggested );
-		$this->assertStringNotContainsString( 'for a period set in the notification\'s settings', $suggested );
+		// Countdown and "close for good" cookies: 1 day or 365 days, fixed in the front end. "Don't show
+		// again" and exit-intent cookies: the days saved in the notification, used as saved (no cap).
+		$this->assertStringContainsString( 'are kept for one day, one year, or the number of days set by this site, depending on the notification\'s settings', $suggested );
+		$this->assertStringNotContainsString( 'up to a year', $suggested, 'No cap is enforced on saved day settings.' );
 		$this->assertStringNotContainsString( 'sent to the site owner by email', $suggested, 'Entry emails are covered by the guidance note.' );
 	}
 

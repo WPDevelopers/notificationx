@@ -109,7 +109,7 @@ class PrivacyPolicy {
             $para,
             sprintf(
                 /* translators: 1, 2, 3: beginnings of cookie names. */
-                __( 'NotificationX stores small values in your browser to remember that you closed a notification or already submitted a form, so it is not shown again too soon, and when a countdown started. Cookies whose names start with %1$s, %2$s or %3$s are kept for up to a year, depending on the notification\'s settings, or, for an exit-intent popup, for the number of days set by this site; some values are kept in your browser\'s local storage until you clear it.', 'notificationx' ),
+                __( 'NotificationX stores small values in your browser to remember that you closed a notification or already submitted a form, so it is not shown again too soon, and when a countdown started. Cookies whose names start with %1$s, %2$s or %3$s are kept for one day, one year, or the number of days set by this site, depending on the notification\'s settings; some values are kept in your browser\'s local storage until you clear it.', 'notificationx' ),
                 sprintf( $code, 'notificationx_' ),
                 sprintf( $code, 'nx_exit_intent_' ),
                 sprintf( $code, 'pressbar-evergreen-' )

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-15T12:14:25+00:00\n"
+"POT-Creation-Date: 2026-12-15T12:18:56+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: notificationx\n"
@@ -710,7 +710,7 @@ msgstr ""
 #. translators: 1, 2, 3: beginnings of cookie names.
 #: includes/Admin/PrivacyPolicy.php:112
 #, php-format
-msgid "NotificationX stores small values in your browser to remember that you closed a notification or already submitted a form, so it is not shown again too soon, and when a countdown started. Cookies whose names start with %1$s, %2$s or %3$s are kept for up to a year, depending on the notification's settings, or, for an exit-intent popup, for the number of days set by this site; some values are kept in your browser's local storage until you clear it."
+msgid "NotificationX stores small values in your browser to remember that you closed a notification or already submitted a form, so it is not shown again too soon, and when a countdown started. Cookies whose names start with %1$s, %2$s or %3$s are kept for one day, one year, or the number of days set by this site, depending on the notification's settings; some values are kept in your browser's local storage until you clear it."
 msgstr ""
 
 #. translators: %s: cookie name.

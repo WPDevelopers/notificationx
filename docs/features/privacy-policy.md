@@ -50,6 +50,6 @@ Every change to the text, including a fixed typo, shows admins WordPress's "Upda
   - the guidance note comes first and holds the defaults, the admin-only services and the export and erase gap;
   - the suggested text is neutral: no numbers, admin-only services, compliance claims or export tools;
   - cookie names shown in `<code>`, never inside a translatable string;
-  - cookie lifetimes as the front end sets them: up to a year ("Don't show again", the popup's exit-intent cookie and the countdown cookies are capped at 365 days), or the number of days the site sets for an Exit Intent popup, which has no maximum; and no email sentence in the popup paragraph (entry emails are in the guidance note);
+  - cookie lifetimes as the front end sets them: one day or one year for countdown cookies and for notifications closed for good (fixed in the front end), or the number of days saved in the notification for "Don't show again" and exit-intent cookies (used as saved; the builder's 365-day field maximum is not enforced elsewhere, so the text names no cap); and no email sentence in the popup paragraph (entry emails are in the guidance note);
   - nothing for `wp_kses_post()` to remove, no `<br>`, and the same text after a setting changes.
 - Manual check: on **Settings → Privacy → Policy Guide**, open "NotificationX". Then check that the note and the suggested text show, and that "Copy suggested policy text to clipboard" copies the text without the note.
