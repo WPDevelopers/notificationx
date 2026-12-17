@@ -8,6 +8,7 @@
 
 namespace NotificationX\Extensions\Popup;
 
+use NotificationX\Admin\Entries;
 use NotificationX\Admin\InfoTooltipManager;
 use NotificationX\Core\PostType;
 use NotificationX\Core\Helper;
@@ -33,6 +34,30 @@ class PopupNotification extends Extension {
     public $doc_link        = 'https://notificationx.com/docs/how-to-show-announcement-using-notificationx/';
     public $types           = 'popup';
     public $module          = 'modules_popup';
+
+    /**
+     * Form submissions one visitor may send to one popup per window
+     * (filter `nx_popup_submit_rate_limit`; 0 or less turns the limit off).
+     */
+    const SUBMIT_RATE_LIMIT = 30;
+
+    /**
+     * Length of that window in seconds (filter `nx_popup_submit_rate_window`).
+     */
+    const SUBMIT_RATE_WINDOW = 600;
+
+    /**
+     * Longest value kept for each submitted field, in characters
+     * (filter `nx_popup_submit_max_lengths`). Longer values are cut, except
+     * the email: a longer email is dropped and the rest is kept.
+     */
+    const SUBMIT_MAX_LENGTHS = array(
+        'message' => 5000,
+        'name'    => 255,
+        'title'   => 500,
+        'email'   => 254,
+        'theme'   => 100,
+    );
 
     /**
      * Initially Invoked when initialized.
@@ -1215,29 +1240,45 @@ class PopupNotification extends Extension {
             ], 404);
         }
 
+        // The route is public: limit how often one visitor can submit to one
+        // popup. Nothing is saved and no email is sent while the limit applies.
+        $retry_after = $this->submit_rate_limited( (int) $id );
+        if ( $retry_after > 0 ) {
+            $response = new \WP_REST_Response(
+                array(
+                    'success' => false,
+                    'message' => __( 'Too many submissions. Please try again later.', 'notificationx' ),
+                ),
+                429
+            );
+            $response->header( 'Retry-After', (string) $retry_after );
+            return $response;
+        }
+
         // Prepare entry data
         $data = [
-            'title' => ! empty( $params['title'] ) ? $params['title'] : __('Popup Submission', 'notificationx'),
+            'title'     => ! empty( $params['title'] ) ? $this->submit_cut( $params['title'], 'title' ) : __( 'Popup Submission', 'notificationx' ),
             'timestamp' => time(),
         ];
 
-        // Add email if provided
-        if (!empty($params['email'])) {
+        // Add email if provided. An email longer than the limit can't be real:
+        // it is dropped, and the rest of the submission is kept.
+        if ( ! empty( $params['email'] ) && mb_strlen( (string) $params['email'], 'UTF-8' ) <= $this->submit_max_length( 'email' ) ) {
             $data['email'] = $params['email'];
         }
 
         // Add message if provided
         if (!empty($params['message'])) {
-            $data['message'] = $params['message'];
+            $data['message'] = $this->submit_cut( $params['message'], 'message' );
         }
 
         if (!empty($params['name'])) {
-            $data['name'] = $params['name'];
+            $data['name'] = $this->submit_cut( $params['name'], 'name' );
         }
 
         // Add theme information
         if (!empty($params['theme'])) {
-            $data['theme'] = $params['theme'];
+            $data['theme'] = $this->submit_cut( $params['theme'], 'theme' );
         }
 
         // Add IP address
@@ -1253,13 +1294,298 @@ class PopupNotification extends Extension {
             'data'      => $data,
         ];
 
-        // Save the entry
-        $this->update_notification($entry);
+        // Save the entry. Form submissions are leads, not display data, so they
+        // are kept out of the Cache Limit clean-up.
+        $this->save_submission( $entry, $notificationx );
 
         return new \WP_REST_Response([
             'success' => true,
             'message' => __('Submission saved successfully', 'notificationx'),
         ], 200);
+    }
+
+    /**
+     * Save one popup / exit-intent form submission.
+     *
+     * Same as Extension::update_notification() (the `nx_can_entry_{$this->id}`
+     * filter still decides), but without the Cache Limit clean-up
+     * (Limiter): the Cache Limit trims display data such as sales and reviews,
+     * and must never remove leads. Owners delete or export leads on the
+     * Feedback Entries screen.
+     *
+     * @param array $entry Entry to insert.
+     * @param array $post  The notification the entry belongs to.
+     * @return int|false Insert result, or false when a filter refused the entry.
+     */
+    protected function save_submission( $entry, $post ) {
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $can_entry = apply_filters( "nx_can_entry_{$this->id}", true, $entry, $post );
+        if ( ! $can_entry ) {
+            return false;
+        }
+        return Entries::get_instance()->insert_entry( $entry );
+    }
+
+    /**
+     * Count one form submission from this visitor to this popup.
+     *
+     * A fixed window per visitor address and popup that starts with the first
+     * submission. The counter is increased atomically (one SQL statement, or
+     * wp_cache_incr() with a persistent object cache), so submissions that
+     * arrive at the same moment can't get past the limit. Every submission
+     * counts, refused ones too; that doesn't make the window longer.
+     *
+     * @param int $nx_id Notification ID.
+     * @return int 0 when the submission may go ahead, otherwise the seconds until it may be sent again.
+     */
+    protected function submit_rate_limited( $nx_id ) {
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $limit = (int) apply_filters( 'nx_popup_submit_rate_limit', self::SUBMIT_RATE_LIMIT, $nx_id );
+        if ( $limit <= 0 ) {
+            return 0;
+        }
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $window = max( 1, (int) apply_filters( 'nx_popup_submit_rate_window', self::SUBMIT_RATE_WINDOW, $nx_id ) );
+        $key    = self::submit_rate_key( self::submit_address_group( self::submit_client_ip() ), $nx_id );
+
+        if ( wp_using_ext_object_cache() ) {
+            $hit = self::submit_count_in_cache( $key, $window );
+        } else {
+            $hit = self::submit_count_in_db( $key, $window );
+            if ( false === $hit ) {
+                // The counter row stayed locked by submissions arriving at the
+                // same moment: refuse this one for a few seconds.
+                return min( $window, 10 );
+            }
+            if ( null === $hit ) {
+                // The database can't run the statement (e.g. not MySQL or
+                // MariaDB): count with a plain transient, which isn't atomic.
+                $hit = self::submit_count_in_transient( $key, $window );
+            }
+        }
+        if ( $hit['count'] <= $limit ) {
+            return 0;
+        }
+        return max( 1, $hit['start'] + $window - time() );
+    }
+
+    /**
+     * Add one to the counter in a persistent object cache.
+     *
+     * In a window, only the first submission's wp_cache_add() succeeds, and
+     * wp_cache_incr() is atomic in persistent caches.
+     *
+     * @param string $key    Counter name (see submit_rate_key()).
+     * @param int    $window Window length in seconds.
+     * @return array `count` (this submission's number in the window) and `start` (window start).
+     */
+    public static function submit_count_in_cache( $key, $window ) {
+        $group = 'nx_popup_submit';
+        $now   = time();
+        if ( wp_cache_add( $key, 1, $group, $window ) ) {
+            // A new window: its start is stored with the counter.
+            wp_cache_set( $key . '_start', $now, $group, $window );
+            return array(
+                'count' => 1,
+                'start' => $now,
+            );
+        }
+        $count = wp_cache_incr( $key, 1, $group );
+        if ( false === $count || (int) $count <= 1 ) {
+            // The counter expired between the two calls. Some caches (Redis)
+            // then create it again without an expiry: set it with one.
+            wp_cache_set( $key, 1, $group, $window );
+            wp_cache_set( $key . '_start', $now, $group, $window );
+            return array(
+                'count' => 1,
+                'start' => $now,
+            );
+        }
+        $start = (int) wp_cache_get( $key . '_start', $group );
+        return array(
+            'count' => (int) $count,
+            'start' => $start > 0 ? $start : $now,
+        );
+    }
+
+    /**
+     * Add one to the counter in the options table, in a single statement.
+     *
+     * The row holds "count|start". The statement either starts a new window
+     * or adds one to the count, using the database clock, and hands this
+     * submission's own count back through LAST_INSERT_ID(expr), which wpdb
+     * reads into $wpdb->insert_id on the same connection. The rows are named
+     * like transients, so WordPress' daily clean-up of expired transients
+     * removes them.
+     *
+     * @param string $key    Counter name (see submit_rate_key()).
+     * @param int    $window Window length in seconds.
+     * @return array|false|null `count` and `start`; false when the row stayed
+     *                          locked; null when the database can't run the statement.
+     */
+    public static function submit_count_in_db( $key, $window ) {
+        global $wpdb;
+        $name    = '_transient_' . $key;
+        $expired = "SUBSTRING_INDEX( option_value, '|', -1 ) + %d <= UNIX_TIMESTAMP() OR SUBSTRING_INDEX( option_value, '|', -1 ) > UNIX_TIMESTAMP()";
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.NotPrepared -- An atomic counter has to be one statement. $expired is a fixed SQL fragment holding one %d, used twice (so two replacements), and $sql is the prepared statement.
+        $sql = $wpdb->prepare(
+            "INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, CONCAT( '1|', UNIX_TIMESTAMP() ), 'no')
+            ON DUPLICATE KEY UPDATE option_value = CONCAT(
+                LAST_INSERT_ID( IF( {$expired}, 1, SUBSTRING_INDEX( option_value, '|', 1 ) + 1 ) ),
+                '|',
+                IF( {$expired}, UNIX_TIMESTAMP(), SUBSTRING_INDEX( option_value, '|', -1 ) )
+            )",
+            $name,
+            $window,
+            $window
+        );
+        // A burst can make submissions wait on the same row; try once more.
+        for ( $try = 0; $try < 2; $try++ ) {
+            $affected = $wpdb->query( $sql );
+            if ( false !== $affected ) {
+                break;
+            }
+            if ( ! self::is_lock_error( $wpdb->last_error ) ) {
+                return null;
+            }
+        }
+        if ( false === $affected ) {
+            return false;
+        }
+        // 1 row affected: a new row; 2: an existing row was updated.
+        $count = 1 === (int) $affected ? 1 : (int) $wpdb->insert_id;
+        $value = explode( '|', (string) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name ) ) );
+        if ( $count < 1 ) {
+            // A database layer that doesn't report the value: use the stored count.
+            $count = max( 1, (int) $value[0] );
+        }
+        $start = isset( $value[1] ) && (int) $value[1] > 0 ? (int) $value[1] : time();
+        if ( 1 === $count ) {
+            // A new window: let WordPress' expired-transient clean-up find the row.
+            $wpdb->query(
+                $wpdb->prepare(
+                    "INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no') ON DUPLICATE KEY UPDATE option_value = %s",
+                    '_transient_timeout_' . $key,
+                    (string) ( $start + $window ),
+                    (string) ( $start + $window )
+                )
+            );
+        }
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.NotPrepared
+        return array(
+            'count' => $count,
+            'start' => $start,
+        );
+    }
+
+    /**
+     * Whether a database error is a deadlock or a lock wait timeout.
+     *
+     * @param string $error $wpdb->last_error.
+     * @return bool
+     */
+    public static function is_lock_error( $error ) {
+        $error = (string) $error;
+        return false !== stripos( $error, 'deadlock' ) || false !== stripos( $error, 'lock wait timeout' );
+    }
+
+    /**
+     * Fallback counter in a transient (read, then write; not atomic).
+     *
+     * @param string $key    Counter name (see submit_rate_key()).
+     * @param int    $window Window length in seconds.
+     * @return array `count` and `start`.
+     */
+    public static function submit_count_in_transient( $key, $window ) {
+        $now   = time();
+        $state = get_transient( $key . '_fallback' );
+        if ( ! is_array( $state ) || empty( $state['start'] ) || $now - (int) $state['start'] >= $window || $now < (int) $state['start'] ) {
+            $state = array(
+                'count' => 0,
+                'start' => $now,
+            );
+        }
+        $state['count'] = (int) $state['count'] + 1;
+        set_transient( $key . '_fallback', $state, max( 1, (int) $state['start'] + $window - $now ) );
+        return array(
+            'count' => $state['count'],
+            'start' => (int) $state['start'],
+        );
+    }
+
+    /**
+     * The visitor address used to rate-limit form submissions.
+     *
+     * `REMOTE_ADDR` is the only value a visitor can't set. Sites behind a proxy
+     * or CDN that doesn't pass the real address on can supply it with the
+     * `nx_popup_submit_client_ip` filter.
+     *
+     * @return string
+     */
+    public static function submit_client_ip() {
+        $ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        return (string) apply_filters( 'nx_popup_submit_client_ip', $ip );
+    }
+
+    /**
+     * The group an address is counted in: an IPv4 address on its own (also
+     * when written as an IPv4-mapped IPv6 address), an IPv6 address by its
+     * /64 network, since one home or device usually holds a whole /64.
+     *
+     * @param string $ip Visitor address.
+     * @return string
+     */
+    public static function submit_address_group( $ip ) {
+        $ip = trim( (string) $ip );
+        if ( ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ) {
+            return $ip;
+        }
+        $bin = inet_pton( $ip );
+        if ( false === $bin || 16 !== strlen( $bin ) ) {
+            return $ip;
+        }
+        if ( str_repeat( "\0", 10 ) . "\xff\xff" === substr( $bin, 0, 12 ) ) {
+            return inet_ntop( substr( $bin, 12 ) );
+        }
+        return inet_ntop( substr( $bin, 0, 8 ) . str_repeat( "\0", 8 ) ) . '/64';
+    }
+
+    /**
+     * Counter name for one address group and popup (used as a transient or
+     * object-cache key). The address is hashed, so it is never stored.
+     *
+     * @param string $group Address group (see submit_address_group()).
+     * @param int    $nx_id Notification ID.
+     * @return string
+     */
+    public static function submit_rate_key( $group, $nx_id ) {
+        return 'nx_popup_submit_rl_' . md5( wp_hash( $group . '|' . (int) $nx_id ) );
+    }
+
+    /**
+     * Longest value kept for a submitted field, in characters.
+     *
+     * @param string $field message, name, title, email or theme.
+     * @return int
+     */
+    protected function submit_max_length( $field ) {
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $lengths = apply_filters( 'nx_popup_submit_max_lengths', self::SUBMIT_MAX_LENGTHS );
+        $length  = is_array( $lengths ) && isset( $lengths[ $field ] ) ? (int) $lengths[ $field ] : 0;
+        return $length > 0 ? $length : self::SUBMIT_MAX_LENGTHS[ $field ];
+    }
+
+    /**
+     * Cut a submitted value to its field's length, counting characters (a
+     * multibyte character is never split).
+     *
+     * @param mixed  $value Submitted value.
+     * @param string $field Field name.
+     * @return string
+     */
+    protected function submit_cut( $value, $field ) {
+        return mb_substr( (string) $value, 0, $this->submit_max_length( $field ), 'UTF-8' );
     }
 
 
