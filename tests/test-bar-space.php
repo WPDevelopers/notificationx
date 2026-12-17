@@ -263,10 +263,11 @@ class Test_Bar_Space extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Without a submit rule the pre-paint script is exactly today's.
+	 * Without a submit rule the pre-paint script checks only the close cookie,
+	 * or its session copy (kept instead of the cookie without consent).
 	 */
-	public function test_reserve_script_is_unchanged_without_a_submit_rule() {
-		$today = "<script data-no-optimize=\"1\" data-cfasync=\"false\" data-no-defer=\"1\" nowprocket>(function(n){try{if(document.cookie.split('; ').some(function(c){var i=c.indexOf('=');return c.slice(0,i)===n&&c.slice(i+1)!==''&&c.slice(i+1)!=='false';}))document.documentElement.classList.add('nx-bar-reserve-off');}catch(e){}})(%s);</script>\n";
+	public function test_reserve_script_checks_only_the_close_cookie_without_a_submit_rule() {
+		$today = "<script data-no-optimize=\"1\" data-cfasync=\"false\" data-no-defer=\"1\" nowprocket>(function(n){var d=document.documentElement;try{if(document.cookie.split('; ').some(function(c){var i=c.indexOf('=');return c.slice(0,i)===n&&c.slice(i+1)!==''&&c.slice(i+1)!=='false';}))d.classList.add('nx-bar-reserve-off');}catch(e){}try{var v=sessionStorage.getItem('nx_session:'+n);if(v!==null&&v!==''&&v!=='false')d.classList.add('nx-bar-reserve-off');}catch(e){}})(%s);</script>\n";
 		$cases = array(
 			'saved before the setting'        => array(),
 			'Same as closing'                 => array( 'submit_reappearance' => 'same_as_close' ),

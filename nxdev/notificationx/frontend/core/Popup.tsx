@@ -13,6 +13,7 @@ import NXBranding from '../themes/helpers/NXBranding';
 import PopupHeader from './helper/PopupHeader';
 import { nxApplyFilters } from "./hooks";
 import { markClickOpened, markOpen, mayOpenAutomatically, returnFocus } from "./clickOpen";
+import { hasCookie, writeCookie } from "./consent";
 
 const useMediaQuery = (query: string) => {
     const mediaQuery = window.matchMedia(query);
@@ -37,14 +38,13 @@ const EXIT_INTENT_COOKIE_PREFIX = 'nx_exit_intent_';
 
 const readExitIntentCookie = (nxId: any) => {
     if (typeof document === 'undefined') return false;
-    const key = `${EXIT_INTENT_COOKIE_PREFIX}${nxId}=`;
-    return document.cookie.split(';').some(c => c.trim().startsWith(key));
+    return hasCookie(`${EXIT_INTENT_COOKIE_PREFIX}${nxId}`);
 };
 
 const writeExitIntentCookie = (nxId: any, days: number) => {
     if (typeof document === 'undefined') return;
     const maxAge = Math.max(1, days) * 24 * 60 * 60;
-    document.cookie = `${EXIT_INTENT_COOKIE_PREFIX}${nxId}=1; path=/; max-age=${maxAge}; SameSite=Lax`;
+    writeCookie(`${EXIT_INTENT_COOKIE_PREFIX}${nxId}`, '1', `path=/; max-age=${maxAge}; SameSite=Lax`);
 };
 
 const Popup = (props: any) => {

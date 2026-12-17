@@ -1,5 +1,5 @@
 import { GetTemplate } from "../themes";
-import cookie from "react-cookies";
+import { loadCookie } from "./consent";
 import nxHelper from "../core/functions";
 import { opensOnClick } from "./clickOpen";
 // @ts-ignore
@@ -28,7 +28,7 @@ export const isNotClosed = (entry) => {
     const nx_id = entry?.nx_id || entry?.post?.nx_id;
     if (nx_id) {
         let countRand = entry?.post?.countdown_rand ? `-${entry.post.countdown_rand}` : '';
-        if (cookie.load("notificationx_" + nx_id + countRand)) {
+        if (loadCookie("notificationx_" + nx_id + countRand)) {
             return false;
         }
 

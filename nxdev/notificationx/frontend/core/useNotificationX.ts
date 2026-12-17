@@ -2,7 +2,7 @@ import { useReducer, useEffect, useRef, useState, useCallback } from "react";
 import { frontendReducer } from ".";
 import { isNotClosed, normalize, normalizePressBar, normalizeResponse } from "./utils";
 import { v4 } from "uuid";
-import cookie from "react-cookies";
+import { saveCookie } from "./consent";
 import sortArray from "sort-array";
 import nxHelper, { parseDelaySeconds } from "./functions";
 import moment from "moment";
@@ -466,7 +466,7 @@ const useNotificationX = (props: any) => {
                                 const expires = new Date();
                                 expires.setDate(expires.getDate() + (config?.time_reset ? 1 : 365));
                                 const countRand = config?.countdown_rand ? `-${config.countdown_rand}` : '';
-                                cookie.save(
+                                saveCookie(
                                     "notificationx_" + config?.nx_id + countRand,
                                     true,
                                     { path: "/", expires }
@@ -541,7 +541,7 @@ const useNotificationX = (props: any) => {
                                     (config?.time_reset ? 1 : 365)
                             );
                             let countRand = config?.countdown_rand ? `-${config.countdown_rand}` : '';
-                            cookie.save(
+                            saveCookie(
                                 "notificationx_" + config?.nx_id + countRand,
                                 true,
                                 { path: "/", expires }
@@ -607,7 +607,7 @@ const useNotificationX = (props: any) => {
                                     (config?.time_reset ? 1 : 365)
                             );
                             let countRand = config?.countdown_rand ? `-${config.countdown_rand}` : '';
-                            cookie.save(
+                            saveCookie(
                                 "notificationx_" + config?.nx_id + countRand,
                                 true,
                                 { path: "/", expires }

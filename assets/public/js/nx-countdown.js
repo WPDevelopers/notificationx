@@ -5,9 +5,63 @@
  * editor preview and on the public-facing frontend.
  */
 
-/* global elementorFrontend, localStorage */
+/* global elementorFrontend, localStorage, sessionStorage */
 (function ($) {
     'use strict';
+
+    // Consent (WP Consent API), as in nxdev/notificationx/frontend/core/consent.ts:
+    // without consent the evergreen times are kept for this visit only
+    // (sessionStorage, "nx_session:" + key). Without the API nothing changes.
+    var SESSION_PREFIX = "nx_session:";
+
+    function isWaiting() {
+        return typeof window.wp_has_consent === "function" && !!window.waitfor_consent_hook && typeof window.wp_consent_type === "undefined";
+    }
+
+    function canStore() {
+        if (typeof window.wp_has_consent !== "function") return true;
+        if (isWaiting()) return false;
+        var category = (window.notificationxPublic && window.notificationxPublic.consent_category) || window.nxConsentCategory || "preferences";
+        try {
+            return !!window.wp_has_consent(category);
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function storeGet(key) {
+        try {
+            if (canStore()) {
+                var value = localStorage.getItem(key);
+                return value !== null ? value : sessionStorage.getItem(SESSION_PREFIX + key);
+            }
+            var copy = sessionStorage.getItem(SESSION_PREFIX + key);
+            var old = localStorage.getItem(key);
+            if (old !== null) {
+                // The consent plugin is still deciding: use it, move nothing yet.
+                if (isWaiting()) return copy !== null ? copy : old;
+                // Stored before the visitor said no: keep it for this visit only.
+                if (copy === null) {
+                    sessionStorage.setItem(SESSION_PREFIX + key, old);
+                    copy = old;
+                }
+                localStorage.removeItem(key);
+            }
+            return copy;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function storeSet(key, value) {
+        try {
+            if (canStore()) {
+                localStorage.setItem(key, value);
+            } else {
+                sessionStorage.setItem(SESSION_PREFIX + key, value);
+            }
+        } catch (e) {}
+    }
 
     // Track active intervals so re-renders in the editor don't leak timers
     var activeIntervals = {};
@@ -45,15 +99,15 @@
         if (countdownType === 'evergreen') {
             var storageKeyTime     = 'nx_countdown_evergreen_time_'     + widgetId;
             var storageKeyInterval = 'nx_countdown_evergreen_interval_' + widgetId;
-            var storedTime         = localStorage.getItem(storageKeyTime);
-            var storedInterval     = localStorage.getItem(storageKeyInterval);
+            var storedTime         = storeGet(storageKeyTime);
+            var storedInterval     = storeGet(storageKeyInterval);
             var HOUR_MS            = 60 * 60 * 1000;
 
             // Reset if the evergreen duration changed or no stored value
             if (storedTime === null || storedInterval === null || parseInt(storedInterval, 10) !== evergreenTime) {
                 storedTime = Date.now() + evergreenTime * 1000;
-                localStorage.setItem(storageKeyInterval, String(evergreenTime));
-                localStorage.setItem(storageKeyTime, String(storedTime));
+                storeSet(storageKeyInterval, String(evergreenTime));
+                storeSet(storageKeyTime, String(storedTime));
             }
 
             storedTime = parseInt(storedTime, 10);
@@ -63,7 +117,7 @@
                 // If enough time has passed, restart
                 if (storedTime + recurringAfterMs < Date.now()) {
                     storedTime = Date.now() + evergreenTime * 1000;
-                    localStorage.setItem(storageKeyTime, String(storedTime));
+                    storeSet(storageKeyTime, String(storedTime));
                 }
                 // Cap at the recurring stop time
                 if (recurringStop) {

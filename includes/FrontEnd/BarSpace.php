@@ -39,7 +39,9 @@ class BarSpace {
      * Pre-paint check for a bar with an "After a form submit" rule, called
      * with the close cookie's name and `{k: submitted key, d: days, 0 for
      * never}`. Turns the reservation off when the close cookie is set or when
-     * the visitor's submit still hides the bar; the submit part decides as
+     * the visitor's submit still hides the bar. Without consent (WP Consent
+     * API) both are kept for the visit as session copies, "nx_session:" + the
+     * name (frontend/core/consent.ts), which count too. The submit part decides as
      * isHiddenBySubmit() in submitRule.ts does (a submit time more than a day
      * ahead counts as nothing, one slightly ahead as now). Kept identical to
      * tests/js/fixtures/bar-reserve-script.json, which a JS test runs against
@@ -47,7 +49,7 @@ class BarSpace {
      *
      * @since 3.4.0
      */
-    const PRE_PAINT_SUBMIT_JS = '(function(n,s){var off=false;try{off=document.cookie.split("; ").some(function(c){var i=c.indexOf("=");return c.slice(0,i)===n&&c.slice(i+1)!==""&&c.slice(i+1)!=="false";});}catch(e){}if(!off){try{var r=JSON.parse(localStorage.getItem(s.k)),a=r&&typeof r==="object"?Number(r.at):NaN,t=Date.now();off=a>0&&a<=t+864e5&&(!s.d||t<Math.min(a,t)+s.d*864e5);}catch(e){}}if(off){try{document.documentElement.classList.add("nx-bar-reserve-off");}catch(e){}}})';
+    const PRE_PAINT_SUBMIT_JS = '(function(n,s){var off=false,p="nx_session:";try{off=document.cookie.split("; ").some(function(c){var i=c.indexOf("=");return c.slice(0,i)===n&&c.slice(i+1)!==""&&c.slice(i+1)!=="false";});}catch(e){}if(!off){try{var v=sessionStorage.getItem(p+n);off=v!==null&&v!==""&&v!=="false";}catch(e){}}[["localStorage",s.k],["sessionStorage",p+s.k]].forEach(function(x){if(!off){try{var r=JSON.parse(window[x[0]].getItem(x[1])),a=r&&typeof r==="object"?Number(r.at):NaN,t=Date.now();off=a>0&&a<=t+864e5&&(!s.d||t<Math.min(a,t)+s.d*864e5);}catch(e){}}});if(off){try{document.documentElement.classList.add("nx-bar-reserve-off");}catch(e){}}})';
 
     /**
      * Viewport buckets as [ key => max width (exclusive) ]. Text wrapping
@@ -348,13 +350,14 @@ class BarSpace {
                 );
                 // A page cache serves this reservation to visitors who closed the
                 // bar too; for them the bar never mounts and the page would jump
-                // up once the frontend releases it. Check the close cookie before
-                // first paint. Tagged so optimizers do not delay it.
+                // up once the frontend releases it. Check the close cookie (or its
+                // session copy, kept without consent) before first paint. Tagged
+                // so optimizers do not delay it.
                 $cookie      = 'notificationx_' . $nx_id . ( ! empty( $settings['countdown_rand'] ) ? '-' . $settings['countdown_rand'] : '' );
                 $submit_days = Helper::submit_hide_days( $settings );
                 if ( null === $submit_days ) {
                     printf(
-                        "<script data-no-optimize=\"1\" data-cfasync=\"false\" data-no-defer=\"1\" nowprocket>(function(n){try{if(document.cookie.split('; ').some(function(c){var i=c.indexOf('=');return c.slice(0,i)===n&&c.slice(i+1)!==''&&c.slice(i+1)!=='false';}))document.documentElement.classList.add('nx-bar-reserve-off');}catch(e){}})(%s);</script>\n",
+                        "<script data-no-optimize=\"1\" data-cfasync=\"false\" data-no-defer=\"1\" nowprocket>(function(n){var d=document.documentElement;try{if(document.cookie.split('; ').some(function(c){var i=c.indexOf('=');return c.slice(0,i)===n&&c.slice(i+1)!==''&&c.slice(i+1)!=='false';}))d.classList.add('nx-bar-reserve-off');}catch(e){}try{var v=sessionStorage.getItem('nx_session:'+n);if(v!==null&&v!==''&&v!=='false')d.classList.add('nx-bar-reserve-off');}catch(e){}})(%s);</script>\n",
                         wp_json_encode( $cookie ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-encoded string literal.
                     );
                 } else {

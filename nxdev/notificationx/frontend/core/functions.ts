@@ -1,4 +1,4 @@
-import cookie from "react-cookies";
+import { saveCookie } from "./consent";
 import { nxApplyFilters } from "./hooks";
 
 export const isArray = (args) => {
@@ -128,7 +128,7 @@ export const handleCloseNotification = (config, id, dispatch) => {
     }
 
     if (reappearance === 'dont_show_welcomebar' || reappearance === 'dont_show_notification') {
-        cookie.save(cookieKey, true, options);
+        saveCookie(cookieKey, true, options);
     }
 
     dispatch({

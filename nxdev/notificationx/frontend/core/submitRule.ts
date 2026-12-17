@@ -18,6 +18,8 @@
  * @since 3.4.0
  */
 
+import { canStore, SESSION_PREFIX } from "./consent";
+
 export type SubmitRule = 'same_as_close' | 'days' | 'never';
 
 /**
@@ -109,6 +111,16 @@ const getStorage = (): Storage | null => {
     }
 };
 
+// sessionStorage, the same way. Without consent (consent.ts) a submit is kept
+// there for the visit, under SESSION_PREFIX + its key.
+const getSessionStorage = (): Storage | null => {
+    try {
+        return typeof window !== 'undefined' && window.sessionStorage ? window.sessionStorage : null;
+    } catch (e) {
+        return null;
+    }
+};
+
 const removeKey = (storage: Storage, key: string) => {
     try {
         storage.removeItem(key);
@@ -151,8 +163,15 @@ export const rememberSubmit = (settings, entry: SubmitEntry, now: number = Date.
         return false;
     }
     const key = submittedKey(settings?.nx_id, entry);
+    if (!key) {
+        return false;
+    }
+    if (!canStore()) {
+        const session = getSessionStorage();
+        return !!session && writeAt(session, SESSION_PREFIX + key, now);
+    }
     const storage = getStorage();
-    if (!key || !storage) {
+    if (!storage) {
         return false;
     }
     return writeAt(storage, key, now);
@@ -165,28 +184,36 @@ export const rememberSubmit = (settings, entry: SubmitEntry, now: number = Date.
  * sub-directory multisite) are kept. Returns how many keys were removed.
  */
 export const clearSubmittedKeys = (entry: SubmitEntry): number => {
-    const storage = getStorage();
-    if (!storage) {
-        return 0;
-    }
     const scope = getStorageScope(entry);
     const prefix = SUBMITTED_KEY_PREFIX + (scope ? `${scope}_` : '');
     // Only this site's keys: its prefix followed by a notification ID alone, so
     // a site whose scope starts with this one's (example_com_sub) is not matched.
-    const own = new RegExp('^' + prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[0-9]+$');
-    const keys: string[] = [];
-    try {
-        for (let i = 0; i < storage.length; i++) {
-            const key = storage.key(i);
-            if (key && own.test(key)) {
-                keys.push(key);
-            }
+    const own = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[0-9]+$';
+    // The session copies kept without consent go too.
+    const places: Array<[Storage | null, RegExp]> = [
+        [getStorage(), new RegExp('^' + own)],
+        [getSessionStorage(), new RegExp('^' + SESSION_PREFIX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + own)],
+    ];
+    let removed = 0;
+    places.forEach(([storage, pattern]) => {
+        if (!storage) {
+            return;
         }
-    } catch (e) {
-        return 0;
-    }
-    keys.forEach((key) => removeKey(storage, key));
-    return keys.length;
+        const keys: string[] = [];
+        try {
+            for (let i = 0; i < storage.length; i++) {
+                const key = storage.key(i);
+                if (key && pattern.test(key)) {
+                    keys.push(key);
+                }
+            }
+        } catch (e) {
+            return;
+        }
+        keys.forEach((key) => removeKey(storage, key));
+        removed += keys.length;
+    });
+    return removed;
 };
 
 /**
@@ -207,8 +234,18 @@ export const isHiddenBySubmit = (settings, entry: SubmitEntry, now: number = Dat
         return false;
     }
     const key = submittedKey(settings?.nx_id, entry);
-    const storage = getStorage();
-    if (!key || !storage) {
+    if (!key) {
+        return false;
+    }
+    // localStorage, then the session copy kept without consent (consent.ts).
+    const inLocal = hiddenIn(getStorage(), key, rule, settings, now);
+    const inSession = hiddenIn(getSessionStorage(), SESSION_PREFIX + key, rule, settings, now);
+    return inLocal || inSession;
+};
+
+// isHiddenBySubmit() for one stored record.
+const hiddenIn = (storage: Storage | null, key: string, rule: SubmitRule, settings, now: number): boolean => {
+    if (!storage) {
         return false;
     }
     let raw: string | null;

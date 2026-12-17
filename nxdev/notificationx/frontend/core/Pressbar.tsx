@@ -2,7 +2,7 @@ import { __ } from "@wordpress/i18n";
 import classNames from "classnames";
 import delegate from "delegate";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import cookie from "react-cookies";
+import { loadCookie, saveCookie } from "./consent";
 import { createPortal } from "react-dom";
 import usePortal from "../hooks/usePortal";
 import { Close } from "../themes/helpers";
@@ -56,16 +56,16 @@ const Pressbar = ({ position, nxBar, dispatch }) => {
         let expiredTime: number;
         let countRand = settings?.countdown_rand ? `-${settings.countdown_rand}` : '';
         if (settings?.evergreen_timer) {
-            let startedAt = cookie.load(`pressbar-evergreen-started-at-${settings.nx_id}${countRand}`);
+            let startedAt = loadCookie(`pressbar-evergreen-started-at-${settings.nx_id}${countRand}`);
             if (!startedAt) {
                 startedAt = currentTime;
                 const expires = new Date();
                 expires.setDate(expires.getDate() + (settings?.time_reset ? 1 : 365));
-                cookie.save(`pressbar-evergreen-started-at-${settings.nx_id}${countRand}`, currentTime, { path: '/', expires })
+                saveCookie(`pressbar-evergreen-started-at-${settings.nx_id}${countRand}`, currentTime, { path: '/', expires })
             }
 
             if (settings?.time_randomize) {
-                let timeBetween = cookie.load(`pressbar-evergreen-random-expire-${settings.nx_id}${countRand}`);
+                let timeBetween = loadCookie(`pressbar-evergreen-random-expire-${settings.nx_id}${countRand}`);
 
                 if (!timeBetween) {
                     const start_time = settings?.time_randomize_between?.start_time;
@@ -73,7 +73,7 @@ const Pressbar = ({ position, nxBar, dispatch }) => {
                     timeBetween = Math.round((Math.random() * (end_time - start_time) + start_time));
                     const expires = new Date();
                     expires.setDate(expires.getDate() + (settings?.time_reset ? 1 : 365));
-                    cookie.save(`pressbar-evergreen-random-expire-${settings.nx_id}${countRand}`, timeBetween, { path: '/', expires })
+                    saveCookie(`pressbar-evergreen-random-expire-${settings.nx_id}${countRand}`, timeBetween, { path: '/', expires })
                 }                
                 expiredTime = parseInt(startedAt) + timeBetween * 60 * 60 * 1000;
             }

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import nxHelper from './functions';
+import { writeCookie } from './consent';
 import useNotificationContext from './NotificationProvider';
 import { nxApplyFilters } from "./hooks";
 import { msUntilExitIntentEnd } from "./exitIntentEnd";
@@ -66,7 +67,7 @@ const ExitIntentPopup = (props: any) => {
             const days = parseInt(settings?.exit_intent_cookie_days, 10);
             if (Number.isFinite(days) && days > 0) {
                 const exp = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
-                document.cookie = `${key}=closed; expires=${exp.toUTCString()}; path=/; SameSite=Lax`;
+                writeCookie(key, 'closed', `expires=${exp.toUTCString()}; path=/; SameSite=Lax`);
             }
         }
         setIsVisible(false);

@@ -8,6 +8,7 @@ import { getResThemeName, getThemeName } from "../core/functions";
 import { __, _x } from "@wordpress/i18n";
 import { nxApplyFilters } from "../core/hooks";
 import Cookies from 'js-cookie';
+import { canStore, sessionGet, sessionSet } from "../core/consent";
 import { isVcTheme, vcCompactRows, VerifiedCard } from "./vc";
 
 const Theme = (props) => {
@@ -104,7 +105,7 @@ const Theme = (props) => {
                 */
 
                 let matches = key.match(/(random):(\d+)-(\d+)(?::(\d+))?(?::(\d+))?/);
-                let cookieValue = Cookies.get('randomNumber');
+                let cookieValue = Cookies.get('randomNumber') ?? sessionGet('randomNumber') ?? undefined;
 
                 if (randomNumber) {
                     val = randomNumber;
@@ -123,7 +124,12 @@ const Theme = (props) => {
                     }
 
                     setRandomNumber(val);
-                    Cookies.set('randomNumber', val.toString(), { expires: expiry / (24 * 60) }); // Cookie will expire after expiry minutes
+                    if (canStore()) {
+                        Cookies.set('randomNumber', val.toString(), { expires: expiry / (24 * 60) }); // Cookie will expire after expiry minutes
+                    } else {
+                        // No consent (WP Consent API): keep it for this visit only.
+                        sessionSet('randomNumber', val);
+                    }
                     // console.log('views', key, val);
                 }
             }

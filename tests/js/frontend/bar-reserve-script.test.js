@@ -1,5 +1,8 @@
+import fs from 'fs';
+import path from 'path';
 import SCRIPT from '../fixtures/bar-reserve-script.json';
 import { isHiddenBySubmit, submittedKey } from '../../../nxdev/notificationx/frontend/core/submitRule';
+import { SESSION_PREFIX } from '../../../nxdev/notificationx/frontend/core/consent';
 
 /**
  * The pre-paint script FrontEnd\BarSpace prints for a top bar with an "After a
@@ -34,6 +37,8 @@ beforeEach( () => {
 	jest.useFakeTimers();
 	jest.setSystemTime( NOW );
 	localStorage.clear();
+	sessionStorage.clear();
+	delete window.wp_has_consent;
 	clearCookies();
 	document.documentElement.classList.remove( 'nx-bar-reserve-off' );
 } );
@@ -108,5 +113,54 @@ describe( 'the close cookie', () => {
 		} );
 		prePaint( COOKIE, { k: KEY, d: 0 } );
 		expect( reserveOff() ).toBe( false );
+	} );
+} );
+
+// Without consent (WP Consent API) the close and the submit are kept as
+// session copies (frontend/core/consent.ts); the pre-paint check reads them too.
+describe.each( RULES )( 'without consent, rule %s', ( label, settings, days ) => {
+	it.each( RECORDS )( 'with %s in the session, matches isHiddenBySubmit()', ( recordLabel, record ) => {
+		window.wp_has_consent = () => false;
+		const raw = null === record ? null : ( 'string' === typeof record ? record : JSON.stringify( record ) );
+		if ( null !== raw ) {
+			sessionStorage.setItem( SESSION_PREFIX + KEY, raw );
+		}
+		prePaint( COOKIE, { k: KEY, d: days } );
+		const off = reserveOff();
+		expect( off ).toBe( isHiddenBySubmit( { nx_id: 12, ...settings }, ENTRY, NOW ) );
+	} );
+} );
+
+describe( 'the session copy of the close cookie', () => {
+	it( 'turns the reservation off', () => {
+		sessionStorage.setItem( SESSION_PREFIX + COOKIE, 'true' );
+		prePaint( COOKIE, { k: KEY, d: 0 } );
+		expect( reserveOff() ).toBe( true );
+	} );
+
+	it.each( [ 'false', '' ] )( 'keeps it with the value "%s"', ( value ) => {
+		sessionStorage.setItem( SESSION_PREFIX + COOKIE, value );
+		prePaint( COOKIE, { k: KEY, d: 0 } );
+		expect( reserveOff() ).toBe( false );
+	} );
+} );
+
+describe( 'the pre-paint script without a submit rule', () => {
+	// The close-only script BarSpace prints, read from the PHP.
+	const php = fs.readFileSync( path.resolve( __dirname, '../../../includes/FrontEnd/BarSpace.php' ), 'utf8' );
+	const match = php.match( /nowprocket>(\(function\(n\)\{.*?\}\))\(%s\);<\/script>/ );
+	// eslint-disable-next-line no-new-func
+	const closeOnly = new Function( 'n', `${ match[ 1 ] }(n);` );
+
+	it.each( [
+		[ 'nothing stored', () => {}, false ],
+		[ 'the close cookie', () => ( document.cookie = `${ COOKIE }=true; path=/` ), true ],
+		[ 'the close cookie set to "false"', () => ( document.cookie = `${ COOKIE }=false; path=/` ), false ],
+		[ 'its session copy', () => sessionStorage.setItem( SESSION_PREFIX + COOKIE, 'true' ), true ],
+		[ 'an empty session copy', () => sessionStorage.setItem( SESSION_PREFIX + COOKIE, '' ), false ],
+	] )( 'with %s', ( label, seed, off ) => {
+		seed();
+		closeOnly( COOKIE );
+		expect( reserveOff() ).toBe( off );
 	} );
 } );

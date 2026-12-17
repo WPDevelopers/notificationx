@@ -5,6 +5,7 @@ import { setLocaleData } from "@wordpress/i18n";
 import { NotificationXFrontEnd } from "./core";
 import { exposeFrontendRuntime } from "./core/runtime";
 import { applyDeferredStyles, loadExternalStyles, whenStyled } from "./core/external-styles";
+import { watchConsent } from "./core/consent";
 
 declare let __webpack_public_path__: string;
 
@@ -27,6 +28,9 @@ const setChunkPath = (assets?: unknown) => {
 function notificationXWrapper(notificationX, id) {
     if (!notificationX?.rest)
         return;
+
+    // Without consent (WP Consent API), keep NotificationX's stored values for the visit only.
+    watchConsent();
 
     setChunkPath(notificationX.assets);
 
