@@ -6,6 +6,7 @@ use NotificationX\Admin\Settings;
 use NotificationX\Core\Helper;
 use NotificationX\Core\PostType;
 use NotificationX\Core\REST;
+use NotificationX\Core\SettingsSanitizer;
 use NotificationX\Extensions\ExtensionFactory;
 use NotificationX\GetInstance;
 use WP_Error;
@@ -195,8 +196,8 @@ class WPML {
             $_key = isset($param[2]) ? $param[2] : $key;
             if($value = $settings->get($_key)){
                 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
-                $value = apply_filters( 'wpml_translate_string', $value, $key, $package );
-                $settings->set($_key, $value);
+                $translated = apply_filters( 'wpml_translate_string', $value, $key, $package );
+                $settings->set( $_key, $this->clean_translation( $key, $value, $translated ) );
             }
         }
 
@@ -205,12 +206,42 @@ class WPML {
                 $_key = "notification-template.$key";
                 if($value = $settings->get($_key)){
                     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
-                    $value = apply_filters( 'wpml_translate_string', $value, $key, $package );
-                    $settings->set($_key, $value);
+                    $translated = apply_filters( 'wpml_translate_string', $value, $key, $package );
+                    $settings->set( $_key, $this->clean_translation( $key, $value, $translated ) );
                 }
             }
         }
         return $settings->get();
+    }
+
+    /**
+     * Translations are entered in WPML, often by translators without
+     * unfiltered_html, and never pass through PostType::save_post(). Give a
+     * translated value the save-time HTML and title rules, and keep a
+     * translated link only with an allowed scheme or the original link's
+     * scheme, for every visitor; the original value is returned unchanged.
+     *
+     * @param string $key        Field key.
+     * @param mixed  $original   Stored value.
+     * @param mixed  $translated Value from WPML.
+     * @return mixed
+     */
+    public function clean_translation( $key, $original, $translated ) {
+        if ( $translated === $original || ! is_string( $translated ) ) {
+            return $translated;
+        }
+        $sanitizer = SettingsSanitizer::get_instance();
+        if ( 'title' === (string) $key ) {
+            return $sanitizer->clean_title( $translated );
+        }
+        // Embeds the original already has are kept (an administrator may have added them).
+        $value = $sanitizer->clean_html( $translated, SettingsSanitizer::iframe_sources( $original ) );
+        if ( in_array( (string) $key, $sanitizer->url_keys(), true ) ) {
+            // Allowed schemes, or the original link's own scheme (which passed
+            // the save rules), and never a blocked one.
+            $value = SettingsSanitizer::clean_translated_url( $original, $value );
+        }
+        return $value;
     }
 
     public function delete_translation($nx_id, $post){
