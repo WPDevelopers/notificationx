@@ -58,6 +58,7 @@ class FrontEnd {
     public function __construct() {
         Analytics::get_instance();
         BarSpace::get_instance();
+        Consent::get_instance();
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reviewed for the NotificationX codebase: acceptable in this context.
         if (!is_admin() || !empty($_GET['frontend'])) {
             add_action('init', [$this, 'init'], 10);
@@ -330,6 +331,8 @@ class FrontEnd {
                     'desc' => __("Uncategorized cookies are those that don't fall into any specific category but may still be used for various purposes on the site. These cookies help us improve user experience by tracking interactions that don't fit into other cookie types.", 'notificationx'),
                 ],
                 'is_enabled_wp_consent_api' => is_plugin_active('wp-consent-api/wp-consent-api.php'),
+                // The WP Consent API category asked for before storing anything beyond the visit (consent.ts).
+                'consent_category'          => Consent::category(),
             )
         );
 
