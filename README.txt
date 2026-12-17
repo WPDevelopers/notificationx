@@ -5,7 +5,7 @@ Tags: sales notification, fomo, social proof, woocommerce sales, notification ba
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 5.6
-Stable tag: 3.4.2
+Stable tag: 3.4.3
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -226,6 +226,13 @@ Yes. Your data is legally safe and we guarantee to not make use of your data und
 10. Notification Bar with Countdown
 
 == Changelog ==
+
+= 3.4.3 - 17/12/2026 =
+Improved: Popup and Exit Intent submissions are no longer removed by the Cache Limit.
+Improved: Spam protection for popup form submissions.
+Fixed: Free Shipping Progress and Order Soon were missing from the Notification Type list without Pro.
+Fixed: PHP warnings when a notification uses a Pro source while NotificationX Pro is inactive.
+Few minor bug fixes and improvements.
 
 = 3.4.2 - 10/12/2026 =
 Improved: Security enhancements.
