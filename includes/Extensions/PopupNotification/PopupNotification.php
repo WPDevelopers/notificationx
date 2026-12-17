@@ -1425,6 +1425,12 @@ class PopupNotification extends Extension {
      */
     public static function submit_count_in_db( $key, $window ) {
         global $wpdb;
+        // The SQLite Database Integration plugin (WordPress Playground, some
+        // local setups) can't run this MySQL statement: use the fallback
+        // counter instead of failing (and logging an error) on every submit.
+        if ( defined( 'DB_ENGINE' ) && 'sqlite' === DB_ENGINE ) {
+            return null;
+        }
         $name    = '_transient_' . $key;
         $expired = "SUBSTRING_INDEX( option_value, '|', -1 ) + %d <= UNIX_TIMESTAMP() OR SUBSTRING_INDEX( option_value, '|', -1 ) > UNIX_TIMESTAMP()";
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.NotPrepared -- An atomic counter has to be one statement. $expired is a fixed SQL fragment holding one %d, used twice (so two replacements), and $sql is the prepared statement.
@@ -1440,15 +1446,20 @@ class PopupNotification extends Extension {
             $window
         );
         // A burst can make submissions wait on the same row; try once more.
+        // A failure here is handled below, so wpdb must not print it: with
+        // WP_DEBUG_DISPLAY on it would be echoed before the JSON reply.
+        $suppressed = $wpdb->suppress_errors( true );
         for ( $try = 0; $try < 2; $try++ ) {
             $affected = $wpdb->query( $sql );
             if ( false !== $affected ) {
                 break;
             }
             if ( ! self::is_lock_error( $wpdb->last_error ) ) {
+                $wpdb->suppress_errors( $suppressed );
                 return null;
             }
         }
+        $wpdb->suppress_errors( $suppressed );
         if ( false === $affected ) {
             return false;
         }

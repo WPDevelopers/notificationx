@@ -684,6 +684,35 @@ class Test_Popup_Leads extends WP_UnitTestCase {
 		$this->assertSame( 2, get_transient( $key . '_fallback' )['count'] );
 	}
 
+	/**
+	 * A database that can't run the counting statement (SQLite, for one) must
+	 * not print the error: with WP_DEBUG_DISPLAY on it would go out before the
+	 * JSON reply, and the front end could not read it.
+	 */
+	public function test_a_failing_counting_statement_prints_nothing() {
+		global $wpdb;
+		$this->limit_to( 1 );
+		$nx_id = $this->popup();
+		add_filter(
+			'query',
+			function ( $query ) {
+				return false !== strpos( $query, 'LAST_INSERT_ID( IF' ) ? 'SELECT nx_counter_unavailable(' : $query;
+			}
+		);
+		$suppress = $wpdb->suppress_errors( false );
+		$shown    = $wpdb->show_errors( true );
+
+		ob_start();
+		$codes  = array( $this->submit( $nx_id )->get_status(), $this->submit( $nx_id )->get_status() );
+		$output = ob_get_clean();
+
+		$wpdb->show_errors( $shown );
+		$wpdb->suppress_errors( $suppress );
+		$this->assertSame( array( 200, 429 ), $codes );
+		$this->assertSame( '', $output );
+		$this->assertFalse( $wpdb->suppress_errors, 'wpdb error suppression is restored' );
+	}
+
 	/* ---------------------------------------------------------------------
 	 * Front end
 	 * ------------------------------------------------------------------ */
