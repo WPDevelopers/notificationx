@@ -108,6 +108,8 @@ export const LiveFrames = ({ values, device, url, replay }: FramesProps) => {
         timers: [] as number[],
         hiddenChange: false,
         mounted: true,
+        // The first render still plays the entrance animation.
+        entrance: true,
     });
     const latest = useRef({ values, device, url });
     latest.current = { values, device, url };
@@ -131,14 +133,18 @@ export const LiveFrames = ({ values, device, url, replay }: FramesProps) => {
         const name = FRAME_NAMES[target];
         s.inFlight = target;
         s.sent = key;
+        if (payload["nx-preview-replay"]) {
+            s.entrance = false;
+        }
         setBusy(true);
         nameFrame(frames.current[target], name);
         postToTarget(latest.current.url, "post", name, payload);
     };
 
     // Builds the request from the current values; skipped when nothing
-    // changed. Returns whether a request was sent or queued.
-    const update = (replayIt = false): boolean => {
+    // changed. Returns whether a request was sent or queued. `force` (the
+    // Replay button) sends even unchanged values or in a hidden tab.
+    const update = (replayIt = false, force = false): boolean => {
         const s = state.current;
         const { values: current, device: currentDevice } = latest.current;
         // A change that waits for the request in flight is out of date now,
@@ -152,14 +158,14 @@ export const LiveFrames = ({ values, device, url, replay }: FramesProps) => {
             dropQueued();
             return false;
         }
-        if (typeof document !== "undefined" && document.hidden && !replayIt) {
+        if (typeof document !== "undefined" && document.hidden && !force) {
             dropQueued();
             s.hiddenChange = true;
             return false;
         }
         const payload = livePayload(current, currentDevice, replayIt);
         const key = `${currentDevice}:${payload["nx-preview"]}`;
-        if (!replayIt && key === s.sent) {
+        if (!force && key === s.sent) {
             // Back to what is shown or loading.
             dropQueued();
             return false;
@@ -232,15 +238,13 @@ export const LiveFrames = ({ values, device, url, replay }: FramesProps) => {
         look();
     };
 
-    // First load, with the entrance animation.
     useEffect(() => {
         const s = state.current;
         s.mounted = true;
-        update(true);
         const onVisibility = () => {
             if (!document.hidden && state.current.hiddenChange) {
                 state.current.hiddenChange = false;
-                update();
+                update(state.current.entrance);
             }
         };
         document.addEventListener("visibilitychange", onVisibility);
@@ -251,14 +255,11 @@ export const LiveFrames = ({ values, device, url, replay }: FramesProps) => {
         };
     }, []);
 
-    // Changes: LIVE_DELAY after the last one.
-    const first = useRef(true);
+    // The first load and every change: LIVE_DELAY after the last change, so
+    // the values the builder fills in while it opens make one request. The
+    // first one plays the entrance animation.
     useEffect(() => {
-        if (first.current) {
-            first.current = false;
-            return;
-        }
-        const id = window.setTimeout(() => update(), LIVE_DELAY);
+        const id = window.setTimeout(() => update(state.current.entrance), LIVE_DELAY);
         return () => window.clearTimeout(id);
     }, [values]);
 
@@ -270,7 +271,7 @@ export const LiveFrames = ({ values, device, url, replay }: FramesProps) => {
             return;
         }
         setCard(null);
-        if (!update()) {
+        if (!update(state.current.entrance)) {
             // That width's render is already loaded: measure the card again
             // once the frame has its new size.
             later(() => {
@@ -285,7 +286,7 @@ export const LiveFrames = ({ values, device, url, replay }: FramesProps) => {
     // Replay: at once, with the entrance animation.
     useEffect(() => {
         if (replay > 0) {
-            update(true);
+            update(true, true);
         }
     }, [replay]);
 

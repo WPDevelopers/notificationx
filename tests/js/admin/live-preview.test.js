@@ -53,6 +53,13 @@ const render = () => {
 		ReactDOM.render( <LivePreview />, container );
 	} );
 };
+// Mount, then wait for the first request (LIVE_DELAY after the values settle).
+const start = () => {
+	render();
+	act( () => {
+		jest.advanceTimersByTime( 600 );
+	} );
+};
 const setValues = ( values ) => {
 	mockBuilder = { ...mockBuilder, values };
 	render();
@@ -238,6 +245,9 @@ describe( 'what part of the frame shows', () => {
 describe( 'the panel', () => {
 	test( 'first load: one request, into the first frame, with the entrance animation', () => {
 		render();
+		advance( 599 );
+		expect( submitted ).toHaveLength( 0 );
+		advance( 1 );
 		expect( submitted ).toHaveLength( 1 );
 		const first = sent();
 		expect( first.action ).toBe( HOME );
@@ -250,7 +260,7 @@ describe( 'the panel', () => {
 	} );
 
 	test( 'changes: one request 600 ms after the last one, into the other frame', () => {
-		render();
+		start();
 		load( 0 );
 		expect( frames()[ 0 ].className ).toBe( 'is-visible' );
 
@@ -273,8 +283,33 @@ describe( 'the panel', () => {
 		expect( frames()[ 0 ].getAttribute( 'aria-hidden' ) ).toBe( 'true' );
 	} );
 
-	test( 'the same values are not sent again', () => {
+	test( 'values the builder fills in while it opens make one request', () => {
 		render();
+		advance( 200 );
+		setValues( comments( { nx_id: 36 } ) );
+		advance( 200 );
+		setValues( comments( { nx_id: 36, bg_color: '#ffffff' } ) );
+		advance( 600 );
+		expect( submitted ).toHaveLength( 1 );
+		expect( sent().fields[ 'nx-preview-replay' ] ).toBe( '1' );
+		expect( sent().values.bg_color ).toBe( '#ffffff' );
+	} );
+
+	test( 'a hidden tab sends no first request either', () => {
+		const hidden = jest.spyOn( document, 'hidden', 'get' ).mockReturnValue( true );
+		render();
+		advance( 1000 );
+		expect( submitted ).toHaveLength( 0 );
+		hidden.mockReturnValue( false );
+		act( () => {
+			document.dispatchEvent( new Event( 'visibilitychange' ) );
+		} );
+		expect( submitted ).toHaveLength( 1 );
+		expect( sent().fields[ 'nx-preview-replay' ] ).toBe( '1' );
+	} );
+
+	test( 'the same values are not sent again', () => {
+		start();
 		load( 0 );
 		setValues( { ...comments() } );
 		advance( 1000 );
@@ -282,7 +317,7 @@ describe( 'the panel', () => {
 	} );
 
 	test( 'one request at a time: a change during loading waits, only the latest is sent', () => {
-		render();
+		start();
 		setValues( comments( { text_color: '#111111' } ) );
 		advance( 600 );
 		setValues( comments( { text_color: '#222222' } ) );
@@ -295,7 +330,7 @@ describe( 'the panel', () => {
 	} );
 
 	test( 'going back to the values in flight drops the waiting change', () => {
-		render();
+		start();
 		load( 0 );
 		setValues( comments( { bg_color: '#111111' } ) );
 		advance( 600 );
@@ -311,7 +346,7 @@ describe( 'the panel', () => {
 	} );
 
 	test( 'Mobile, Desktop, Mobile during a load: the phone render stays', () => {
-		render();
+		start();
 		load( 0 );
 		click( button( 'Mobile' ) );
 		expect( submitted ).toHaveLength( 2 );
@@ -323,7 +358,7 @@ describe( 'the panel', () => {
 	} );
 
 	test( 'a waiting change is dropped when the card is hidden on mobile', () => {
-		render();
+		start();
 		load( 0 );
 		click( button( 'Mobile' ) );
 		setValues( comments( { bg_color: '#222222' } ) );
@@ -335,7 +370,7 @@ describe( 'the panel', () => {
 	} );
 
 	test( 'a waiting Replay is kept', () => {
-		render();
+		start();
 		load( 0 );
 		setValues( comments( { bg_color: '#333333' } ) );
 		advance( 600 );
@@ -350,7 +385,7 @@ describe( 'the panel', () => {
 
 	test( 'the frame waits for its card before it shows', () => {
 		live.findCard.mockReturnValue( null );
-		render();
+		start();
 		load( 0 );
 		expect( frames()[ 0 ].className ).toBe( '' );
 		expect( container.querySelector( '.nx-live-preview__body' ).getAttribute( 'aria-busy' ) ).toBe( 'true' );
@@ -362,7 +397,7 @@ describe( 'the panel', () => {
 
 	test( 'no card after the timeout: the note', () => {
 		live.findCard.mockReturnValue( null );
-		render();
+		start();
 		load( 0 );
 		advance( actual.CARD_TIMEOUT + 200 );
 		expect( container.textContent ).toContain( "The live preview couldn't load on this site. Use Preview instead." );
@@ -378,21 +413,21 @@ describe( 'the panel', () => {
 
 	test( 'a frame on another origin shows the corner of the position, no note', () => {
 		live.canRead.mockReturnValue( false );
-		render();
+		start();
 		load( 0 );
 		expect( frames()[ 0 ].className ).toBe( 'is-visible' );
 		expect( container.textContent ).not.toContain( "couldn't load" );
 	} );
 
 	test( 'the empty document a new frame starts with is ignored', () => {
-		render();
+		start();
 		load( 1 );
 		expect( frames()[ 1 ].className ).toBe( '' );
 		expect( submitted ).toHaveLength( 1 );
 	} );
 
 	test( 'Desktop / Mobile: sent at once, with the frame width', () => {
-		render();
+		start();
 		load( 0 );
 		const mobile = button( 'Mobile' );
 		click( mobile );
@@ -410,7 +445,7 @@ describe( 'the panel', () => {
 	} );
 
 	test( 'Replay: sent at once with the entrance animation, even unchanged', () => {
-		render();
+		start();
 		load( 0 );
 		click( button( 'Replay' ) );
 		expect( submitted ).toHaveLength( 2 );
@@ -419,7 +454,7 @@ describe( 'the panel', () => {
 
 	test( 'hidden on mobile: the note, no request, Replay off', () => {
 		mockBuilder = builder( comments( { hide_on_mobile: false } ) );
-		render();
+		start();
 		load( 0 );
 		click( button( 'Mobile' ) );
 		expect( submitted ).toHaveLength( 1 );
@@ -428,7 +463,7 @@ describe( 'the panel', () => {
 	} );
 
 	test( 'collapsed: no frames and no requests', () => {
-		render();
+		start();
 		load( 0 );
 		const toggle = container.querySelector( '.nx-live-preview__toggle' );
 		click( toggle );
@@ -441,12 +476,14 @@ describe( 'the panel', () => {
 
 		// Opening it again loads the current values.
 		click( toggle );
+		advance( 600 );
 		expect( submitted ).toHaveLength( 2 );
+		expect( sent().fields[ 'nx-preview-replay' ] ).toBe( '1' );
 		expect( sent().values.bg_color ).toBe( '#ffffff' );
 	} );
 
 	test( 'a hidden browser tab sends nothing until it is visible again', () => {
-		render();
+		start();
 		load( 0 );
 		const hidden = jest.spyOn( document, 'hidden', 'get' ).mockReturnValue( true );
 		setValues( comments( { bg_color: '#ffffff' } ) );
@@ -460,10 +497,10 @@ describe( 'the panel', () => {
 	} );
 
 	test( 'leaving the step stops the panel', () => {
-		render();
+		start();
 		load( 0 );
 		mockBuilder = builder( comments( { bg_color: '#ffffff' } ), 'display_tab' );
-		render();
+		start();
 		expect( container.innerHTML ).toBe( '' );
 		advance( 2000 );
 		expect( submitted ).toHaveLength( 1 );
@@ -481,29 +518,30 @@ describe( 'screens and accessibility', () => {
 
 	test( 'narrower than 1024px: no panel', () => {
 		media( 1000 );
-		render();
+		start();
 		expect( container.innerHTML ).toBe( '' );
 		expect( submitted ).toHaveLength( 0 );
 	} );
 
 	test( '1024 to 1279px: collapsed at first, no request until opened', () => {
 		media( 1100 );
-		render();
+		start();
 		const toggle = container.querySelector( '.nx-live-preview__toggle' );
 		expect( toggle.getAttribute( 'aria-expanded' ) ).toBe( 'false' );
 		expect( submitted ).toHaveLength( 0 );
 		click( toggle );
+		advance( 600 );
 		expect( submitted ).toHaveLength( 1 );
 	} );
 
 	test( '1280px and wider: open', () => {
 		media( 1440 );
-		render();
+		start();
 		expect( container.querySelector( '.nx-live-preview__toggle' ).getAttribute( 'aria-expanded' ) ).toBe( 'true' );
 	} );
 
 	test( 'labelled region, real buttons, frames out of the tab order', () => {
-		render();
+		start();
 		load( 0 );
 		const section = container.querySelector( 'section.nx-live-preview' );
 		const title = container.querySelector( `#${ section.getAttribute( 'aria-labelledby' ) }` );
