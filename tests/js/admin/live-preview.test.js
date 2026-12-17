@@ -24,13 +24,13 @@ let mockBuilder;
 let container;
 let submitted;
 
-const HOME = 'http://storefy.local/';
+const HOME = 'http://example.org/';
 const LIVE = {
 	types: [ 'notification_bar', 'popup', 'exit_intent', 'gdpr', 'inline', 'flashing_tab' ],
 	sources: [ 'press_bar', 'popup_notification', 'gdpr_notification', 'flashing_tab' ],
 };
 const preview = ( extra = {} ) => ( {
-	urls: { default: HOME, woocommerce_sales_inline: 'http://storefy.local/product/bread/' },
+	urls: { default: HOME, woocommerce_sales_inline: 'http://example.org/product/bread/' },
 	live_preview: LIVE,
 	...extra,
 } );
@@ -142,7 +142,7 @@ describe( 'which notifications show the panel', () => {
 	test( 'inline sources and sources with their own Preview page do not', () => {
 		expect( actual.livePanelSupported( { type: 'conversions', source: 'woocommerce_sales_inline' }, preview() ) ).toBe( false );
 		expect( actual.livePanelSupported( { type: 'conversions', source: 'edd_inline' }, preview() ) ).toBe( false );
-		const own = preview( { urls: { default: HOME, free_shipping: 'http://storefy.local/product/bread/' } } );
+		const own = preview( { urls: { default: HOME, free_shipping: 'http://example.org/product/bread/' } } );
 		expect( actual.livePanelSupported( { type: 'woocommerce_sales', source: 'free_shipping' }, own ) ).toBe( false );
 	} );
 
