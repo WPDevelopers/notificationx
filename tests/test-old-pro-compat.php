@@ -122,6 +122,38 @@ class Test_Old_Pro_Compat extends WP_UnitTestCase {
 		$this->assertNotContains( 'woocommerce_cart_peek', $values );
 	}
 
+	/**
+	 * Free Shipping Progress and Order Soon (Pro 3.3.1) are listed locked
+	 * without Pro, like every other Pro type, with their upsell popup.
+	 */
+	public function test_picker_lists_free_shipping_and_order_soon_locked_without_pro() {
+		$options = array_column( GlobalFields::get_instance()->get_type_options(), null, 'value' );
+		foreach ( [ 'free_shipping_progress' => 52, 'order_soon' => 53 ] as $id => $priority ) {
+			$this->assertArrayHasKey( $id, $options, $id );
+			$this->assertTrue( $options[ $id ]['is_pro'], $id );
+			$this->assertSame( $priority, $options[ $id ]['priority'], $id );
+			$this->assertStringContainsString( 'Upgrade to PRO', $options[ $id ]['popup']['confirmButtonText'], $id );
+			$this->assertNotEmpty( $options[ $id ]['popup']['html'], $id );
+			$this->assertSame( 1, count( array_keys( wp_list_pluck( $options, 'value' ), $id, true ) ), $id );
+		}
+		$this->assertSame( 'Free Shipping Progress 🚚', $options['free_shipping_progress']['label'] );
+		$this->assertSame( 'Order Soon ⏰', $options['order_soon']['label'] );
+	}
+
+	public function test_picker_hides_free_shipping_and_order_soon_with_the_woocommerce_module_off() {
+		$modules = (array) Settings::get_instance()->get( 'settings.modules' );
+		Settings::get_instance()->set( 'settings.modules', array_merge( $modules, [ 'modules_woocommerce' => false ] ) );
+		$values = wp_list_pluck( GlobalFields::get_instance()->get_type_options(), 'value' );
+		Settings::get_instance()->set( 'settings.modules', $modules );
+		$this->assertNotContains( 'free_shipping_progress', $values );
+		$this->assertNotContains( 'order_soon', $values );
+	}
+
+	public function test_free_shipping_and_order_soon_do_not_render_without_pro() {
+		$this->assertTrue( NotificationX::is_type_unrenderable( 'free_shipping_progress' ) );
+		$this->assertTrue( NotificationX::is_type_unrenderable( 'order_soon' ) );
+	}
+
 	public function test_list_labels_an_unregistered_cart_peek_notification() {
 		$nx_id = $this->insert_row( 'woocommerce_cart_peek', 'woocommerce_cart_peek', 'woocommerce_cart_peek_conv-theme-fourteen' );
 		global $wpdb;

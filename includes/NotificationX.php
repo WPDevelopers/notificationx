@@ -262,14 +262,15 @@ class NotificationX {
      *
      * Free 3.3.4 removed their frontend code (Growth Alert, Cart Peek,
      * Discount Alert). Pro older than Admin::MIN_PRO_VERSION does not ship
-     * that code either, so these types cannot render with it.
+     * that code either, so these types cannot render with it. Free Shipping
+     * Progress and Order Soon (Pro 3.3.1) never had free code.
      *
      * Flashing Tab is not listed: Pro 3.2.3 already has its own Flashing Tab
      * script.
      *
      * @since 3.3.4
      */
-    const PRO_RENDERED_TYPES = [ 'inline', 'woocommerce_cart_peek', 'offer_announcement' ];
+    const PRO_RENDERED_TYPES = [ 'inline', 'woocommerce_cart_peek', 'offer_announcement', 'free_shipping_progress', 'order_soon' ];
 
     /**
      * Whether a notification of this type cannot render on this site.
