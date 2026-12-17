@@ -67,7 +67,7 @@ rows that are then polled/streamed to the frontend.
 ## Dependency & detection
 
 - **No third-party plugin/service dependency.** `GDPR_Notification` leaves the base `Extension` properties `$class`, `$function`, and `$constant` unset, so `Extension::is_active()` never fails a `class_exists()`/`function_exists()`/`defined()` check for this extension — it is considered active whenever the `modules_gdpr` module is enabled and a `gdpr`-type notification exists (`PostType::get_active_items()`).
-- The `doc()` method recommends installing the **WP Consent API** plugin (`https://wordpress.org/plugins/wp-consent-api/`) in its help copy. This extension class never checks for it, but the plugin does elsewhere: [`includes/FrontEnd/FrontEnd.php`](../../includes/FrontEnd/FrontEnd.php) (line 112) sets `is_enabled_wp_consent_api => is_plugin_active('wp-consent-api/wp-consent-api.php')`, exposing that flag to the frontend runtime.
+- The `doc()` method recommends installing the **WP Consent API** plugin (`https://wordpress.org/plugins/wp-consent-api/`) in its help copy. This extension class never checks for it, but the plugin does elsewhere: [`includes/FrontEnd/FrontEnd.php`](../../includes/FrontEnd/FrontEnd.php) (line 112) sets `is_enabled_wp_consent_api => is_plugin_active('wp-consent-api/wp-consent-api.php')`, exposing that flag to the frontend runtime. NotificationX's own stored values (close cookies, timers, form-submit records) check the visitor's consent through the API; see [../features/wp-consent-api.md](../features/wp-consent-api.md).
 
 ## Key files
 

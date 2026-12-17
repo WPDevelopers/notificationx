@@ -21,6 +21,7 @@ Manual test plans for NotificationX (free) releases. Each guide says what change
 | [bfcm-2026-offer-campaign.md](bfcm-2026-offer-campaign.md) | Black Friday / Cyber Monday 2026 campaign: the offer notice on the WordPress Dashboard and the pointer beside the NotificationX menu item, their copy, link and dates, dismissal per user, admin colour schemes, Pro active, and other WPDeveloper plugins' notices and pointers. |
 | [why-not-showing.md](why-not-showing.md) | "Why isn't it showing?": the row menu item, the modal, each reason with its fix link (switched off, no data, the chosen period, Show On, audience, devices, close rules, bar schedule and countdown, a source this site doesn't have, Pro sources), the admin's own browser, the tab deep link, phones, admin-only REST. Free + Pro. |
 | [click-open-popup.md](click-open-popup.md) | Click-open popup: the builder setting, click / link / keyboard / elements added later, opening after being closed, Show On, automatic popups unchanged, "both", Preview, phones, target cleaning. |
+| [wp-consent-api.md](wp-consent-api.md) | WP Consent API: without consent nothing is kept beyond the visit (close, evergreen, exit-intent, form-submit and countdown values), withdrawing consent, consent given later, Site Health, the cookie list, the Cookie Notice, Pro's random number cookie, mixed versions. Free + Pro. |
 
 ## Conventions
 

@@ -44,6 +44,7 @@ Test with Free only, then with Free + Pro. Use a real browser with DevTools open
 - [ ] Customize: the preferences modal looks right (overlay, width, tabs, accordion, buttons) on desktop and mobile. Save My Preferences stores the chosen categories.
 - [ ] Scripts added to cookie categories load only after consent for that category.
 - [ ] With the WP Consent API plugin active: consent is passed through (`wp_set_consent`).
+- [ ] With the WP Consent API plugin active and no consent: no NotificationX close, timer or form-submit values outlive the visit ([../qa-guide/wp-consent-api.md](../qa-guide/wp-consent-api.md)).
 - [ ] Custom CSS on the GDPR notice still applies.
 
 ## Popup and exit intent
