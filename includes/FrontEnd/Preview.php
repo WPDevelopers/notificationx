@@ -10,6 +10,7 @@ namespace NotificationX\FrontEnd;
 
 use NotificationX\Core\CardSize;
 use NotificationX\Core\Helper;
+use NotificationX\Core\PostType;
 use NotificationX\Core\Rules;
 use NotificationX\GetInstance;
 
@@ -30,6 +31,33 @@ class Preview {
      */
     const NONCE_ACTION = 'nx-preview';
     const NONCE_FIELD  = 'nx-preview-nonce';
+
+    /**
+     * Request field for "My data": `real` asks for the notification's own
+     * latest entries instead of the sample. Read only together with an
+     * authorised preview POST (is_authorized_preview_request()).
+     */
+    const DATA_FIELD = 'nx-preview-data';
+
+    /**
+     * How many of the notification's own entries "My data" shows.
+     */
+    const REAL_ENTRIES = 3;
+
+    /**
+     * Notification types whose entries are stored, so "My data" can show them.
+     * Bars, the cookie notice, popups and exit intent (whose form submissions
+     * are never shown), inline types, Flashing Tab and types built from the
+     * builder's own rows always preview the sample.
+     */
+    const REAL_DATA_TYPES = array( 'conversions', 'woocommerce_sales', 'comments', 'reviews', 'download_stats', 'elearning', 'donation', 'form', 'email_subscription' );
+
+    /**
+     * Sources of those types that still preview the sample: Custom
+     * Notification builds its entries from the builder's own rows. Inline
+     * sources (`*_inline`) never get a frame preview.
+     */
+    const SAMPLE_ONLY_SOURCES = array( 'custom_notification', 'custom_notification_conversions' );
 
     protected $notificationXArr = [];
 
@@ -83,7 +111,11 @@ class Preview {
                 'exit_intent' => [],
             ];
 
-            $settings = $this->preview_settings();
+            $posted     = $this->get_settings();
+            $wants_real = $this->wants_real_data();
+            // The saved notification's id: preview_settings() gives the preview a random one.
+            $real_id    = $wants_real && ! empty($posted['nx_id']) ? absint($posted['nx_id']) : 0;
+            $settings   = $this->preview_settings($posted);
             if (empty($settings['source']) || empty($settings['type']))
                 return;
             if ('inline' === $settings['type'] || 'woocommerce_sales_inline' == $settings['source'] ){
@@ -96,12 +128,17 @@ class Preview {
 
             $source = $settings['source'];
             $type   = $settings['type'];
+
+            // Bars show their own content, not entries.
+            $entries               = array();
+            $args['nxPreviewData'] = array( 'mode' => 'sample', 'fallback' => false );
+            if ('press_bar' !== $source) {
+                list($entries, $args['nxPreviewData']) = $this->preview_entries($settings, $wants_real, $real_id);
+            }
             if ($type === 'exit_intent') {
                 $args['exit_intent'] = [
                     $source => [
-                        'entries' => [
-                            $this->preview_entry($settings),
-                        ],
+                        'entries' => $entries,
                         'post'    => $settings,
                     ]
                 ];
@@ -115,27 +152,21 @@ class Preview {
             } else if($source === 'gdpr_notification') {
                 $args['gdpr'] = [
                     $source => [
-                        'entries' => [
-                            $this->preview_entry($settings),
-                        ],
+                        'entries' => $entries,
                         'post'    => $settings,
                     ]
                 ];
             }  else if($source === 'popup_notification') {
                 $args['popup'] = [
                     $source => [
-                        'entries' => [
-                            $this->preview_entry($settings),
-                        ],
+                        'entries' => $entries,
                         'post'    => $settings,
                     ]
                 ];
             } else {
                 $args['active'] = [
                     $source => [
-                        'entries' => [
-                            $this->preview_entry($settings),
-                        ],
+                        'entries' => $entries,
                         'post'    => $settings,
                     ]
                 ];
@@ -212,6 +243,128 @@ class Preview {
         }
     }
 
+
+    /**
+     * Whether this preview asked for "My data". Only an authorised preview POST
+     * can: the trusted-settings path (for example Pro's share links) always
+     * shows the sample.
+     *
+     * @return bool
+     */
+    public function wants_real_data() {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in is_authorized_preview_request().
+        if ( empty( $_POST[ self::DATA_FIELD ] ) || 'real' !== sanitize_key( wp_unslash( $_POST[ self::DATA_FIELD ] ) ) ) {
+            return false;
+        }
+        return (bool) $this->is_authorized_preview_request();
+    }
+
+    /**
+     * Whether "My data" can show this notification type's own entries.
+     *
+     * @param array $settings Preview settings.
+     * @return bool
+     */
+    public static function supports_real_data( $settings ) {
+        $source = isset( $settings['source'] ) && is_string( $settings['source'] ) ? $settings['source'] : '';
+        return ! empty( $settings['type'] )
+            && in_array( $settings['type'], self::REAL_DATA_TYPES, true )
+            && '' !== $source
+            && '_inline' !== substr( $source, -7 )
+            && ! in_array( $source, self::SAMPLE_ONLY_SOURCES, true );
+    }
+
+    /**
+     * The entries a preview shows, and what the builder is told about them.
+     *
+     * "My data" shows up to REAL_ENTRIES of the saved notification's own
+     * entries, prepared as for visitors (real_entries()). Without any (an
+     * unsaved notification, no entries, all of them filtered out, or another
+     * source in the unsaved form), it shows the sample and says so.
+     *
+     * Also meant for the builder's live preview panel.
+     *
+     * @param array $settings   Preview settings (preview_settings()).
+     * @param bool  $wants_real "My data" was asked for.
+     * @param int   $real_id    The saved notification's id, 0 when unsaved.
+     * @return array [ entries, [ 'mode' => 'sample'|'real', 'fallback' => bool ] ]
+     */
+    public function preview_entries( $settings, $wants_real = false, $real_id = 0 ) {
+        $info = array(
+            'mode'     => 'sample',
+            'fallback' => false,
+        );
+        if ( $wants_real && self::supports_real_data( $settings ) ) {
+            $info['mode'] = 'real';
+            $entries      = $this->real_entries( $settings, $real_id );
+            if ( ! empty( $entries ) ) {
+                return array( $entries, $info );
+            }
+            $info['fallback'] = true;
+        }
+        return array( array( $this->preview_entry( $settings ) ), $info );
+    }
+
+    /**
+     * The saved notification's latest entries, through the same code as on the
+     * site: get_entries(), FrontEnd::prepare_entry() and the nx_filtered_data
+     * filters, which keep only the fields the template shows. Reads only; the
+     * entries get the preview's own id, so nothing is counted or remembered.
+     *
+     * @param array $settings Preview settings (unsaved builder values).
+     * @param int   $real_id  The saved notification's id.
+     * @return array Up to REAL_ENTRIES entries, newest first.
+     */
+    protected function real_entries( $settings, $real_id ) {
+        $real_id = absint( $real_id );
+        if ( ! $real_id ) {
+            return array();
+        }
+        $saved = PostType::get_instance()->get_post( $real_id );
+        // The entries belong to the saved source: another source in the unsaved form has none yet.
+        if ( empty( $saved['source'] ) || $saved['source'] !== $settings['source'] ) {
+            return array();
+        }
+
+        // nx_filtered_data also counts a view (Analytics::insert_views()): a preview counts nothing.
+        do_action( 'nx_ignore_analytics' );
+
+        $frontend      = FrontEnd::get_instance();
+        $post          = $settings;
+        $post['nx_id'] = $real_id;
+        $defaults      = $frontend->entry_defaults();
+        $entries       = array();
+        foreach ( $frontend->get_entries( array( $real_id ), array( $real_id => $post ), array() ) as $row ) {
+            // Only this notification's entries, whatever a filter added.
+            if ( ! is_array( $row ) || (int) ( $row['nx_id'] ?? 0 ) !== $real_id ) {
+                continue;
+            }
+            $entry = $frontend->prepare_entry( $row, $post, array(), $defaults );
+            if ( ! empty( $entry ) ) {
+                $entries[] = $entry;
+            }
+        }
+        if ( empty( $entries ) ) {
+            return array();
+        }
+
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $entries = apply_filters( "nx_filtered_data_{$post['type']}", $entries, $post, array() );
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $entries = apply_filters( "nx_filtered_data_{$post['source']}", $entries, $post, array() );
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $entries = apply_filters( 'nx_filtered_data', $entries, $post, array() );
+        if ( ! is_array( $entries ) ) {
+            return array();
+        }
+
+        $entries = array_slice( array_values( array_filter( $entries, 'is_array' ) ), 0, self::REAL_ENTRIES );
+        foreach ( $entries as &$entry ) {
+            $entry['nx_id'] = $settings['nx_id'];
+        }
+        unset( $entry );
+        return $entries;
+    }
 
     public function preview_entry($settings) {
         $source = !empty($settings['source']) ? $settings['source'] : '';
@@ -494,6 +647,9 @@ class Preview {
             'type'   => 'preview-modal',
             'name'   => 'preview',
             'urls'   => $urls,
+            // Types whose Preview offers "My data" (preview_entries()).
+            'real_data_types' => self::REAL_DATA_TYPES,
+            'real_data_sample_sources' => self::SAMPLE_ONLY_SOURCES,
             // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
             'errors' => apply_filters('nx_content_heading_preview_errors', []),
             'rules'       => Rules::logicalRule([
