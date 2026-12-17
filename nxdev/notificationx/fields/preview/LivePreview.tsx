@@ -141,16 +141,27 @@ export const LiveFrames = ({ values, device, url, replay }: FramesProps) => {
     const update = (replayIt = false): boolean => {
         const s = state.current;
         const { values: current, device: currentDevice } = latest.current;
+        // A change that waits for the request in flight is out of date now,
+        // unless it is a Replay.
+        const dropQueued = () => {
+            if (s.queued && !s.queued.payload["nx-preview-replay"]) {
+                s.queued = null;
+            }
+        };
         if (hiddenOnDevice(current, currentDevice)) {
+            dropQueued();
             return false;
         }
         if (typeof document !== "undefined" && document.hidden && !replayIt) {
+            dropQueued();
             s.hiddenChange = true;
             return false;
         }
         const payload = livePayload(current, currentDevice, replayIt);
         const key = `${currentDevice}:${payload["nx-preview"]}`;
         if (!replayIt && key === s.sent) {
+            // Back to what is shown or loading.
+            dropQueued();
             return false;
         }
         send(payload, key);

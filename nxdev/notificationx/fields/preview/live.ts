@@ -75,9 +75,13 @@ export const livePanelSupported = (values: any, preview: any): boolean => {
 /** Whether the current builder step shows the panel. */
 export const isLiveStep = (step: unknown): boolean => typeof step === "string" && LIVE_STEPS.includes(step);
 
-/** The front end shows nothing in a phone preview of a "hide on mobile" notification. */
+/**
+ * Whether the site hides this notification on phones: Notification
+ * Visibility → Mobile is unticked. `hide_on_mobile` set means "show on
+ * mobile" (FrontEnd::filtered_notifications() skips the card when it is empty).
+ */
 export const hiddenOnDevice = (values: any, device: LiveDevice): boolean =>
-    "phone" === device && !!values?.hide_on_mobile;
+    "phone" === device && !values?.hide_on_mobile;
 
 /**
  * The panel's request: the Preview request plus the panel mode, and the

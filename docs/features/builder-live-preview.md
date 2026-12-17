@@ -34,7 +34,7 @@ The type and source list comes from the server, through the Preview button's con
 
 The panel is not shown when the builder config doesn't contain the list yet, for example a builder cache from before this feature. It appears once the cache is cleared (`delete_transient( 'nx_builder_fields' )`, or a plugin update).
 
-With **Mobile** selected and **Hide on mobile** on, the panel shows "This notification is hidden on mobile." instead of an empty frame, and sends nothing.
+With **Mobile** selected and **Notification Visibility → Mobile** unticked (the site hides the card on phones), the panel shows "This notification is hidden on mobile." instead of an empty frame, and sends nothing.
 
 ## How it works
 
@@ -117,7 +117,7 @@ If the card doesn't appear within 4 s on a readable frame, the panel shows "The 
 2. Change the theme, a colour (Advanced Design), the text and a font size. About 1 s after you stop, the panel shows the change with no blank moment.
 3. Type quickly in a text field. The panel updates once, after you stop (Network tab: one request to the home page per pause).
 4. **Mobile** shows the phone layout; **Desktop** goes back. **Replay** plays the entrance animation.
-5. Turn on **Hide on mobile** and choose **Mobile**: you see the note and no request is sent.
+5. Untick **Notification Visibility → Mobile** (Customize step) and choose **Mobile**: you see the note and no request is sent.
 6. Collapse the panel and edit: no requests. Open it again: one request with the current values.
 7. The Source and Display steps have no panel. Customize does: change the Card size.
 8. Bar, popup, exit intent, cookie notice, inline and Flashing Tab notifications have no panel. With Pro, Free Shipping and Order Soon have none either.

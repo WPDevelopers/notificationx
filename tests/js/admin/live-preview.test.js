@@ -39,6 +39,7 @@ const comments = ( extra = {} ) => ( {
 	source: 'wp_comments',
 	themes: 'comments_theme-one',
 	position: 'bottom_left',
+	hide_on_mobile: true,
 	...extra,
 } );
 const builder = ( values = comments(), step = 'design_tab', previewConfig = preview() ) => ( {
@@ -176,10 +177,12 @@ describe( 'the request', () => {
 		expect( actual.livePayload( comments(), 'desktop', true )[ 'nx-preview-replay' ] ).toBe( '1' );
 	} );
 
-	test( 'hidden on mobile only for a phone preview of a "hide on mobile" notification', () => {
-		expect( actual.hiddenOnDevice( comments( { hide_on_mobile: true } ), 'phone' ) ).toBe( true );
-		expect( actual.hiddenOnDevice( comments( { hide_on_mobile: true } ), 'desktop' ) ).toBe( false );
-		expect( actual.hiddenOnDevice( comments(), 'phone' ) ).toBe( false );
+	test( 'hidden on mobile only for a phone preview with Mobile visibility unticked', () => {
+		// `hide_on_mobile` set means "show on mobile" (the builder default).
+		expect( actual.hiddenOnDevice( comments( { hide_on_mobile: true } ), 'phone' ) ).toBe( false );
+		expect( actual.hiddenOnDevice( comments( { hide_on_mobile: false } ), 'phone' ) ).toBe( true );
+		expect( actual.hiddenOnDevice( comments( { hide_on_mobile: '' } ), 'phone' ) ).toBe( true );
+		expect( actual.hiddenOnDevice( comments( { hide_on_mobile: false } ), 'desktop' ) ).toBe( false );
 	} );
 } );
 
@@ -291,6 +294,60 @@ describe( 'the panel', () => {
 		expect( sent().target ).toBe( FRAME_NAMES[ 1 ] );
 	} );
 
+	test( 'going back to the values in flight drops the waiting change', () => {
+		render();
+		load( 0 );
+		setValues( comments( { bg_color: '#111111' } ) );
+		advance( 600 );
+		expect( submitted ).toHaveLength( 2 );
+		// Typed, then deleted again, while #111111 loads.
+		setValues( comments( { bg_color: '#1111112' } ) );
+		advance( 600 );
+		setValues( comments( { bg_color: '#111111' } ) );
+		advance( 600 );
+		load( 1 );
+		expect( submitted ).toHaveLength( 2 );
+		expect( sent().values.bg_color ).toBe( '#111111' );
+	} );
+
+	test( 'Mobile, Desktop, Mobile during a load: the phone render stays', () => {
+		render();
+		load( 0 );
+		click( button( 'Mobile' ) );
+		expect( submitted ).toHaveLength( 2 );
+		click( button( 'Desktop' ) );
+		click( button( 'Mobile' ) );
+		load( 1 );
+		expect( submitted ).toHaveLength( 2 );
+		expect( sent().values.previewType ).toBe( 'phone' );
+	} );
+
+	test( 'a waiting change is dropped when the card is hidden on mobile', () => {
+		render();
+		load( 0 );
+		click( button( 'Mobile' ) );
+		setValues( comments( { bg_color: '#222222' } ) );
+		advance( 600 );
+		setValues( comments( { bg_color: '#222222', hide_on_mobile: false } ) );
+		advance( 600 );
+		load( 1 );
+		expect( submitted ).toHaveLength( 2 );
+	} );
+
+	test( 'a waiting Replay is kept', () => {
+		render();
+		load( 0 );
+		setValues( comments( { bg_color: '#333333' } ) );
+		advance( 600 );
+		click( button( 'Replay' ) );
+		// The same values again (a new object): the waiting Replay stays.
+		setValues( comments( { bg_color: '#333333' } ) );
+		advance( 600 );
+		load( 1 );
+		expect( submitted ).toHaveLength( 3 );
+		expect( sent().fields[ 'nx-preview-replay' ] ).toBe( '1' );
+	} );
+
 	test( 'the frame waits for its card before it shows', () => {
 		live.findCard.mockReturnValue( null );
 		render();
@@ -361,7 +418,7 @@ describe( 'the panel', () => {
 	} );
 
 	test( 'hidden on mobile: the note, no request, Replay off', () => {
-		mockBuilder = builder( comments( { hide_on_mobile: true } ) );
+		mockBuilder = builder( comments( { hide_on_mobile: false } ) );
 		render();
 		load( 0 );
 		click( button( 'Mobile' ) );
