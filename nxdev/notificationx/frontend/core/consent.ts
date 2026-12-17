@@ -101,7 +101,6 @@ export const isOwnName = (name: string): boolean =>
     typeof name === 'string' &&
     (OWN_PREFIXES.some((prefix) => name.indexOf(prefix) === 0) || RANDOM_NUMBER.test(name));
 
-
 /** The session copy of a value, or null. */
 export const sessionGet = (name: string): string | null => {
     const storage = getStorage('sessionStorage');
