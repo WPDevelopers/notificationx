@@ -209,20 +209,30 @@ describe( "today's behaviour", () => {
 		} );
 	} );
 
-	it.each( [ [ 'a refused', { success: false } ], [ 'an empty', {} ] ] )( '%s reply still closes with the close keys (no submit remembered)', async ( label, body ) => {
+	it( 'theme one: an accepted submit shows the thank-you, then closes after 2.5 s', async () => {
+		reply( { success: true } );
+		render( { themes: 'exit_intent_custom_theme-one' } );
+		await submitForm( '.nx-exit-intent-form' );
+		expect( container.querySelector( '.nx-exit-intent-success' ) ).not.toBeNull();
+		expect( dispatch ).not.toHaveBeenCalled();
+		wait( 2500 );
+		expect( dispatch ).toHaveBeenCalledWith( REMOVE );
+	} );
+
+	it.each( [ [ 'a refused', { success: false } ], [ 'an empty', {} ] ] )( '%s reply shows no thank-you and closes at once with the close keys (no submit remembered)', async ( label, body ) => {
 		reply( body );
 		render( { submit_reappearance: 'never', themes: 'exit_intent_custom_theme-one' } );
 		await submitForm( '.nx-exit-intent-form' );
-		wait( 2500 );
+		expect( container.querySelector( '.nx-exit-intent-success' ) ).toBeNull();
 		expect( traces() ).toEqual( closedAsToday( 'theme-one' ) );
 	} );
 
-	it( 'a failed request still closes with the close keys', async () => {
+	it( 'a failed request shows no thank-you and closes at once with the close keys', async () => {
 		global.fetch = jest.fn( () => Promise.reject( new Error( 'offline' ) ) );
 		jest.spyOn( console, 'error' ).mockImplementation( () => {} );
 		render( { submit_reappearance: 'never', themes: 'exit_intent_custom_theme-one' } );
 		await submitForm( '.nx-exit-intent-form' );
-		wait( 2500 );
+		expect( container.querySelector( '.nx-exit-intent-success' ) ).toBeNull();
 		expect( traces() ).toEqual( closedAsToday( 'theme-one' ) );
 	} );
 
@@ -240,7 +250,7 @@ describe( "today's behaviour", () => {
 		expect( traces() ).toEqual( closedAsToday( 'theme-one' ) );
 	} );
 
-	it( 'submitEntry resolves true for a refused submit, as Pro theme seven expects', async () => {
+	it( 'submitEntry resolves false for a refused submit, so Pro theme seven shows no thank-you', async () => {
 		let submitEntry;
 		installHooks().addFilter( 'nx_exit_intent_theme', 'test', ( node, props ) => {
 			submitEntry = props.submitEntry;
@@ -252,8 +262,31 @@ describe( "today's behaviour", () => {
 		await act( async () => {
 			result = await submitEntry( { nx_id: '12' } );
 		} );
-		expect( result ).toBe( true );
+		expect( result ).toBe( false );
 		expect( localStorage.length ).toBe( 0 );
+	} );
+
+	it( 'submitEntry resolves true for an accepted submit', async () => {
+		let submitEntry;
+		installHooks().addFilter( 'nx_exit_intent_theme', 'test', ( node, props ) => {
+			submitEntry = props.submitEntry;
+			return <div />;
+		} );
+		reply( { success: true } );
+		render( { themes: 'exit_intent_custom_theme-seven' } );
+		let result;
+		await act( async () => {
+			result = await submitEntry( { nx_id: '12' } );
+		} );
+		expect( result ).toBe( true );
+	} );
+
+	it( 'a filter theme (Pro theme seven): a refused submit closes at once with the close keys', async () => {
+		installProSeven();
+		reply( { success: false } );
+		render( { submit_reappearance: 'never', themes: 'exit_intent_custom_theme-seven' } );
+		await submitForm( '.pro-t7-form' );
+		expect( traces() ).toEqual( closedAsToday( 'theme-seven' ) );
 	} );
 } );
 
