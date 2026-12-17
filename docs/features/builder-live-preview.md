@@ -53,6 +53,8 @@ Files:
 ### Updates
 
 - A change is sent **600 ms after the last change** (`LIVE_DELAY`). Values that were already sent are not sent again.
+- **When the panel opens,** the first request also waits until the values have not changed for 600 ms (the builder fills in values while it opens), so opening makes one request. That first render plays the entrance animation.
+- A change waiting for the request in flight is dropped when the values go back to the ones loading, when the card becomes hidden on mobile, or when the tab is hidden. A waiting Replay is kept.
 - **Desktop / Mobile** and **Replay** send at once. Replay always sends.
 - **One request at a time.** A change during loading waits, and only the latest one is sent.
 - **Two frames take turns.** The new render loads in the hidden frame and replaces the visible one when its card is there, so the panel never goes blank. A thin bar at the top shows that a render is loading.
