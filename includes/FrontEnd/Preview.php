@@ -45,6 +45,13 @@ class Preview {
         // are not loaded while plugins are included. Priority 0 runs before
         // Query Monitor's own plugins_loaded callback, so it can still be removed.
         add_action('plugins_loaded', [$this, 'setup_preview_request'], 0);
+
+        // The builder's live preview panel: the same preview request with
+        // `nx-preview-mode=panel`. After the add-ons' own changes (priority 20).
+        add_filter('get_notifications_ids', [$this, 'panel_notifications'], 50);
+        add_filter('template_include', [$this, 'panel_template'], 999);
+        add_action('wp_head', [$this, 'panel_styles'], 100);
+        add_filter('nx_content_heading_preview', [$this, 'live_preview_config']);
     }
 
     /**
@@ -605,5 +612,188 @@ class Preview {
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
         $is_preview = apply_filters('nx_is_preview',$is_preview);
         return $is_preview;
+    }
+
+    /**
+     * The builder's live preview panel (the small frame in the builder's
+     * sidebar) sends the same preview request with one more field:
+     * PANEL_FIELD = PANEL_MODE. The card then shows at once and stays, with no
+     * sound, on a bare page. REPLAY_FIELD = 1 keeps the entrance animation
+     * (the panel's first load and its Replay button); other updates show the
+     * card in place. Both are read only together with an authorised preview
+     * POST. See docs/features/builder-live-preview.md.
+     */
+    const PANEL_FIELD  = 'nx-preview-mode';
+    const PANEL_MODE   = 'panel';
+    const REPLAY_FIELD = 'nx-preview-replay';
+
+    /**
+     * Seconds before the card shows in the panel. The front end reads 0 as
+     * "not set" and waits 5 seconds, so this is just above 0.
+     */
+    const PANEL_DELAY = 0.1;
+
+    /**
+     * Seconds the card stays in the panel (a day).
+     */
+    const PANEL_DISPLAY_FOR = 86400;
+
+    /**
+     * Whether this is an authorised preview request from the live preview
+     * panel. Pro share links (`nx_is_preview`) and trusted settings are never
+     * a panel request.
+     *
+     * @return bool
+     */
+    public function is_panel_request() {
+        if ( ! $this->is_authorized_preview_request() ) {
+            return false;
+        }
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- is_authorized_preview_request() verified the nonce.
+        if ( empty( $_POST[ self::PANEL_FIELD ] ) || ! is_string( $_POST[ self::PANEL_FIELD ] ) ) {
+            return false;
+        }
+        $mode = sanitize_key( wp_unslash( $_POST[ self::PANEL_FIELD ] ) );
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
+        return self::PANEL_MODE === $mode;
+    }
+
+    /**
+     * Whether the panel asked to play the entrance animation.
+     *
+     * @return bool
+     */
+    public function is_panel_replay() {
+        if ( ! $this->is_panel_request() ) {
+            return false;
+        }
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- is_authorized_preview_request() verified the nonce.
+        $replay = ! empty( $_POST[ self::REPLAY_FIELD ] ) && is_string( $_POST[ self::REPLAY_FIELD ] )
+            && '1' === sanitize_key( wp_unslash( $_POST[ self::REPLAY_FIELD ] ) );
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
+        return $replay;
+    }
+
+    /**
+     * Panel requests: the preview card shows at once, stays and makes no
+     * sound (NotificationX Pro plays a sound only when `sound` isn't `none`).
+     * Global-queue notifications take their timing from `settings`, so that
+     * is changed too. Other requests are returned unchanged.
+     *
+     * @param array $args The preview's notificationXArr.
+     * @return array
+     */
+    public function panel_notifications( $args ) {
+        if ( ! is_array( $args ) || empty( $args['nxPreview'] ) || ! $this->is_panel_request() ) {
+            return $args;
+        }
+        foreach ( array( 'active', 'pressbar', 'gdpr', 'popup', 'exit_intent' ) as $group ) {
+            if ( empty( $args[ $group ] ) || ! is_array( $args[ $group ] ) ) {
+                continue;
+            }
+            foreach ( $args[ $group ] as $source => $item ) {
+                if ( isset( $item['post'] ) && is_array( $item['post'] ) ) {
+                    $args[ $group ][ $source ]['post']          = $this->panel_timing( $item['post'] );
+                    $args[ $group ][ $source ]['post']['sound'] = 'none';
+                }
+            }
+        }
+        if ( isset( $args['settings'] ) && is_array( $args['settings'] ) ) {
+            $args['settings'] = $this->panel_timing( $args['settings'] );
+        }
+        return $args;
+    }
+
+    /**
+     * @param array $settings Notification or global settings.
+     * @return array
+     */
+    protected function panel_timing( $settings ) {
+        $settings['delay_before'] = self::PANEL_DELAY;
+        $settings['display_for']  = self::PANEL_DISPLAY_FOR;
+        $settings['loop']         = false;
+        return $settings;
+    }
+
+    /**
+     * Panel requests get a bare page: the site's head and footer (its styles,
+     * NotificationX and add-on scripts) without the page content, so each
+     * update loads quickly.
+     *
+     * @param string $template The template WordPress chose.
+     * @return string
+     */
+    public function panel_template( $template ) {
+        if ( ! $this->is_panel_request() ) {
+            return $template;
+        }
+        $panel = __DIR__ . '/views/preview-panel.php';
+        return file_exists( $panel ) ? $panel : $template;
+    }
+
+    /**
+     * Panel requests: no scrollbars, and no entrance animation unless the
+     * panel asked for it.
+     *
+     * @return void
+     */
+    public function panel_styles() {
+        if ( ! $this->is_panel_request() ) {
+            return;
+        }
+        $css = 'html,body{overflow:hidden!important;}';
+        if ( ! $this->is_panel_replay() ) {
+            // The card, and NotificationX Pro's mobile card.
+            $css .= '.notificationx-frontend .nx-notification,.notificationx-frontend .nx-res-notification{animation:none!important;}';
+        }
+        // The CSS is a fixed string.
+        echo '<style id="nx-preview-panel-css">' . $css . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    }
+
+    /**
+     * Adds the live preview panel's settings to the Preview button's config
+     * (`live_preview`), which the builder's sidebar panel reads.
+     *
+     * @param array $preview The Preview button's config.
+     * @return array
+     */
+    public function live_preview_config( $preview ) {
+        if ( is_array( $preview ) ) {
+            $preview['live_preview'] = $this->live_preview_excluded();
+        }
+        return $preview;
+    }
+
+    /**
+     * Notification types and sources the live preview panel is hidden for:
+     * bars (they keep their own preview in the builder), popups, exit intent
+     * and the cookie notice (too large for the panel), inline types and
+     * Flashing Tab (no card to show). Inline sources (`*_inline`) and sources
+     * with their own Preview page (`nx_preview_url`) are always hidden too.
+     *
+     * @return array{types: string[], sources: string[]}
+     */
+    public function live_preview_excluded() {
+        $defaults = array(
+            'types'   => array( 'notification_bar', 'popup', 'exit_intent', 'gdpr', 'inline', 'flashing_tab' ),
+            'sources' => array( 'press_bar', 'popup_notification', 'gdpr_notification', 'flashing_tab' ),
+        );
+        /**
+         * Filters the types and sources the builder's live preview panel is
+         * hidden for.
+         *
+         * @param array $excluded `types` and `sources`: lists of ids.
+         */
+        $excluded = apply_filters( 'nx_live_preview_excluded', $defaults );
+
+        $clean = array();
+        foreach ( $defaults as $key => $list ) {
+            if ( is_array( $excluded ) && isset( $excluded[ $key ] ) && is_array( $excluded[ $key ] ) ) {
+                $list = $excluded[ $key ];
+            }
+            $list          = array_map( 'sanitize_key', array_filter( $list, 'is_string' ) );
+            $clean[ $key ] = array_values( array_unique( array_filter( $list ) ) );
+        }
+        return $clean;
     }
 }

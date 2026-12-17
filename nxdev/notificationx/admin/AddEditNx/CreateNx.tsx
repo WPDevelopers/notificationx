@@ -4,6 +4,7 @@ import { FormBuilder, useBuilderContext } from 'quickbuilder';
 import { Content, PublishWidget, Sidebar, Instructions, RatingWidget, ProWidget } from '../../components';
 import { permissionAlert, proAlert, updateGeneratedCSS } from '../../core/functions';
 import { ToastAlert } from '../../core/ToasterMsg';
+import LivePreview from '../../fields/preview/LivePreview';
 import { SourceIcon, DesignIcon, ContentIcon, DisplayIcon, CustomizeIcon, FunctionalIcon, NecessaryIcon, AnalyticsIcon, PerformanceIcon, UncategorizedIcon, ManagerIcon, EditIcon, ScanHistory, DiscoveredCookies } from '../../icons'
 
 const CreateNx = ({ setIsLoading, title, setTitle }) => {
@@ -102,6 +103,7 @@ const CreateNx = ({ setIsLoading, title, setTitle }) => {
                     setIsLoading={setIsLoading}
                     context={builderContext}
                 />
+                <LivePreview />
                 <Instructions  {...builderContext} />
                 <RatingWidget/>
                 <ProWidget/>

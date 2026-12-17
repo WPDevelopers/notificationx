@@ -1,0 +1,194 @@
+// Builder live preview panel (fields/preview/LivePreview.tsx): a sidebar
+// widget under Publish. The frames render at their own size (1280px or
+// 390px wide) and are scaled down to the sidebar with a transform.
+.nx-live-preview {
+    .nx-widget-title h4 {
+        width: 100%;
+    }
+
+    .nx-live-preview__toggle {
+        all: unset;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+        min-height: 32px;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: 2px solid #5453fd;
+            outline-offset: 4px;
+            border-radius: 4px;
+        }
+    }
+
+    .nx-live-preview__caret {
+        flex: 0 0 auto;
+        width: 8px;
+        height: 8px;
+        margin-right: 4px;
+        border-right: 2px solid currentColor;
+        border-bottom: 2px solid currentColor;
+        transform: rotate(-45deg);
+        transition: transform 0.15s ease;
+
+        &.is-open {
+            transform: rotate(45deg);
+        }
+    }
+
+    .nx-widget-content {
+        padding: 16px;
+    }
+
+    .nx-live-preview__tools {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .nx-live-preview__devices {
+        display: inline-flex;
+        border: 1px solid #d5d8f0;
+        border-radius: 6px;
+        overflow: hidden;
+
+        button + button {
+            border-left: 1px solid #d5d8f0;
+        }
+
+        button[aria-pressed="true"] {
+            background: #5453fd;
+            color: #fff;
+        }
+    }
+
+    .nx-live-preview__devices button,
+    .nx-live-preview__replay {
+        all: unset;
+        box-sizing: border-box;
+        padding: 6px 10px;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.2;
+        color: #25396f;
+        background: #fff;
+        cursor: pointer;
+
+        &:hover {
+            background: #f1f0ff;
+        }
+
+        &:focus-visible {
+            outline: 2px solid #5453fd;
+            outline-offset: -2px;
+        }
+    }
+
+    .nx-live-preview__devices button[aria-pressed="true"]:hover {
+        background: #4b3ff2;
+    }
+
+    .nx-live-preview__replay {
+        border: 1px solid #d5d8f0;
+        border-radius: 6px;
+
+        &:disabled {
+            color: #8a93b2;
+            background: #fff;
+            cursor: default;
+        }
+
+        &:focus-visible {
+            outline-offset: 2px;
+        }
+    }
+
+    .nx-live-preview__note {
+        margin: 0 0 8px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #5c6a8f;
+    }
+
+    .nx-live-preview__view {
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+        border-radius: 6px;
+        background: #f5f6fa;
+
+        &.is-hidden {
+            display: none;
+        }
+
+        iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            border: 0;
+            max-width: none;
+            transform-origin: 0 0;
+            pointer-events: none;
+            visibility: hidden;
+
+            &.is-visible {
+                visibility: visible;
+            }
+        }
+    }
+
+    // Before the first render: a shimmer. After it: a thin bar at the top
+    // while the next render loads behind the current one.
+    .nx-live-preview__loading {
+        position: absolute;
+        z-index: 1;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, #5453fd, transparent);
+        background-size: 200% 100%;
+        animation: nx-live-preview-loading 1.2s linear infinite;
+    }
+
+    .nx-live-preview__view.is-empty .nx-live-preview__loading {
+        height: 100%;
+        background: linear-gradient(90deg, #eef0f6 25%, #f8f9fc 50%, #eef0f6 75%);
+        background-size: 200% 100%;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .nx-live-preview__caret {
+            transition: none;
+        }
+
+        .nx-live-preview__loading {
+            animation: none;
+            background: #5453fd;
+            opacity: 0.4;
+        }
+
+        .nx-live-preview__view.is-empty .nx-live-preview__loading {
+            background: #eef0f6;
+            opacity: 1;
+        }
+    }
+}
+
+@keyframes nx-live-preview-loading {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: -200% 0;
+    }
+}
