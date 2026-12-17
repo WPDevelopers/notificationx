@@ -3,14 +3,24 @@ import { toBase64 } from "js-base64";
 /**
  * The builder Preview request: the current, unsaved builder values plus the
  * per-user preview nonce. Every preview (the frame, another page, a new tab)
- * sends exactly these two fields, so Preview::is_authorized_preview_request()
- * checks all of them the same way.
+ * sends these fields, so Preview::is_authorized_preview_request() checks all
+ * of them the same way.
+ *
+ * "My data" adds `nx-preview-data: real`, a field of its own and not part of
+ * the builder values: anything that stores the values (Pro's share links)
+ * never carries it.
  */
-export const previewPayload = (values: any, previewType: string) => ({
-    "nx-preview": toBase64(JSON.stringify({ ...values, previewType })),
-    // Without it the front end ignores the payload (Preview::is_authorized_preview_request()).
-    "nx-preview-nonce": (window as any).notificationxTabs?.preview_nonce || "",
-});
+export const previewPayload = (values: any, previewType: string, dataMode: "sample" | "real" = "sample") => {
+    const payload: { [key: string]: string } = {
+        "nx-preview": toBase64(JSON.stringify({ ...values, previewType })),
+        // Without it the front end ignores the payload (Preview::is_authorized_preview_request()).
+        "nx-preview-nonce": (window as any).notificationxTabs?.preview_nonce || "",
+    };
+    if ("real" === dataMode) {
+        payload["nx-preview-data"] = "real";
+    }
+    return payload;
+};
 
 // A function that creates and returns a form element
 export const createForm = (action: string, method: string, target: string, data: { [key: string]: string }) => {

@@ -32,6 +32,8 @@ import { createForm, previewPayload, resetFrameName } from '../../../nxdev/notif
 import { popupWidth, toolbarSize } from '../../../nxdev/notificationx/fields/preview/size';
 // eslint-disable-next-line import/first
 import { groupPages, pagesPath, SEARCH_DELAY, statusBadges } from '../../../nxdev/notificationx/fields/preview/PagePicker';
+// eslint-disable-next-line import/first
+import { readFrameInfo, requestedMode } from '../../../nxdev/notificationx/fields/preview/DataSwitch';
 
 let mockBuilder;
 let container;
@@ -555,5 +557,161 @@ describe( 'add-on slot (nx_preview_toolbar_items)', () => {
 		expect( head.querySelector( '.nx-preview-tool-page' ) ).not.toBeNull();
 		expect( document.querySelector( 'iframe[name="preview-modal-iframe"]' ) ).not.toBeNull();
 		expect( submitted ).toHaveLength( 1 );
+	} );
+} );
+
+describe( 'Sample or My data', () => {
+	const TYPES = [ 'conversions', 'comments' ];
+	const openWith = ( extra = {} ) => open( { real_data_types: TYPES, ...extra } );
+	const data = () => document.querySelector( '.nx-preview-data' );
+	const option = ( label ) => Array.from( data().querySelectorAll( 'button' ) ).find( ( b ) => b.textContent === label );
+	const frameLoads = ( info ) => {
+		const frame = document.querySelector( 'iframe' );
+		frame.contentWindow.notificationXArr = undefined === info ? undefined : [ { nxPreviewData: info } ];
+		act( () => {
+			frame.dispatchEvent( new Event( 'load' ) );
+		} );
+	};
+	const note = () => document.querySelector( '.nx-preview-data-note' );
+
+	beforeEach( () => {
+		mockBuilder.values.nx_id = 42;
+	} );
+
+	it( 'is not shown without the type list, or for a type without stored entries', async () => {
+		await open();
+		expect( data() ).toBeNull();
+		act( () => {
+			ReactDOM.unmountComponentAtNode( container );
+		} );
+		mockBuilder.values.type = 'popup';
+		await openWith();
+		expect( data() ).toBeNull();
+	} );
+
+	it( 'is not shown for inline sources or sources that keep the sample', async () => {
+		mockBuilder.values.source = 'woocommerce_sales_inline';
+		await openWith();
+		expect( data() ).toBeNull();
+		act( () => {
+			ReactDOM.unmountComponentAtNode( container );
+		} );
+		mockBuilder.values.source = 'custom_notification_conversions';
+		await openWith( { real_data_sample_sources: [ 'custom_notification_conversions' ] } );
+		expect( data() ).toBeNull();
+	} );
+
+	it( 'starts on Sample again each time the Preview opens', async () => {
+		await openWith();
+		act( () => {
+			option( 'My data' ).click();
+		} );
+		await flush();
+		act( () => {
+			document.querySelector( '.nx-admin-modal-close-button' ).click();
+		} );
+		await flush();
+		act( () => {
+			container.querySelector( '.wprf-step-btn-preview' ).click();
+		} );
+		await flush();
+		expect( option( 'Sample' ).getAttribute( 'aria-pressed' ) ).toBe( 'true' );
+		expect( submitted[ submitted.length - 1 ].fields ).not.toHaveProperty( 'nx-preview-data' );
+	} );
+
+	it( 'starts on Sample and posts today\'s request', async () => {
+		await openWith();
+		expect( data().getAttribute( 'aria-label' ) ).toBe( 'Preview data' );
+		expect( data().textContent ).toBe( 'Data:SampleMy data' );
+		expect( option( 'Sample' ).getAttribute( 'aria-pressed' ) ).toBe( 'true' );
+		expect( option( 'My data' ).getAttribute( 'aria-pressed' ) ).toBe( 'false' );
+		expect( Object.keys( submitted[ 0 ].fields ) ).toEqual( [ 'nx-preview', 'nx-preview-nonce' ] );
+	} );
+
+	it( 'My data re-posts the frame with the flag, and Sample goes back', async () => {
+		await openWith();
+		act( () => {
+			option( 'My data' ).click();
+		} );
+		await flush();
+		expect( submitted ).toHaveLength( 2 );
+		expect( submitted[ 1 ] ).toMatchObject( { target: 'preview-modal-iframe' } );
+		expect( submitted[ 1 ].fields[ 'nx-preview-data' ] ).toBe( 'real' );
+		// The flag is its own field, never part of the builder values.
+		expect( decoded( submitted[ 1 ] ) ).toEqual( { ...mockBuilder.values, previewType: 'desktop' } );
+		expect( option( 'My data' ).getAttribute( 'aria-pressed' ) ).toBe( 'true' );
+
+		act( () => {
+			option( 'Sample' ).click();
+		} );
+		await flush();
+		expect( submitted ).toHaveLength( 3 );
+		expect( submitted[ 2 ].fields ).not.toHaveProperty( 'nx-preview-data' );
+	} );
+
+	it( 'the new tab gets the same flag', async () => {
+		const head = await openWith();
+		act( () => {
+			option( 'My data' ).click();
+		} );
+		await flush();
+		act( () => {
+			head.querySelector( '.nx-preview-tool[aria-label="Open in new tab"]' ).click();
+		} );
+		expect( submitted[ 2 ] ).toMatchObject( { target: '_blank' } );
+		expect( submitted[ 2 ].fields[ 'nx-preview-data' ] ).toBe( 'real' );
+	} );
+
+	it( 'an unsaved notification cannot ask for its data', async () => {
+		delete mockBuilder.values.nx_id;
+		await openWith();
+		expect( option( 'My data' ).disabled ).toBe( true );
+		expect( option( 'My data' ).parentElement.getAttribute( 'title' ) ).toBe( 'Save the notification to preview its own data.' );
+		expect( requestedMode( 'real', mockBuilder.values, TYPES ) ).toBe( 'sample' );
+	} );
+
+	it( 'shows the note when the page fell back to the sample', async () => {
+		await openWith();
+		act( () => {
+			option( 'My data' ).click();
+		} );
+		await flush();
+		frameLoads( { mode: 'real', fallback: true } );
+		expect( note().textContent ).toBe( 'No data yet, showing sample' );
+		expect( note().getAttribute( 'role' ) ).toBe( 'status' );
+
+		frameLoads( { mode: 'real', fallback: false } );
+		expect( note() ).toBeNull();
+		// An older page says nothing: no note.
+		frameLoads( undefined );
+		expect( note() ).toBeNull();
+	} );
+
+	it( 'never shows the note for Sample', async () => {
+		await openWith();
+		frameLoads( { mode: 'real', fallback: true } );
+		expect( note() ).toBeNull();
+	} );
+
+	it( 'leaves out the label in the phone frame', async () => {
+		window.innerWidth = 500;
+		await openWith();
+		expect( data().className ).toContain( 'nx-preview-data-compact' );
+		expect( data().textContent ).toBe( 'SampleMy data' );
+	} );
+
+	it( 'helpers', () => {
+		expect( previewPayload( {}, 'desktop', 'real' )[ 'nx-preview-data' ] ).toBe( 'real' );
+		expect( previewPayload( {}, 'desktop', 'sample' ) ).not.toHaveProperty( 'nx-preview-data' );
+		expect( requestedMode( 'real', { type: 'comments', source: 'wp_comments', nx_id: '7' }, TYPES ) ).toBe( 'real' );
+		expect( requestedMode( 'real', { type: 'popup', source: 'popup_notification', nx_id: 7 }, TYPES ) ).toBe( 'sample' );
+		expect( requestedMode( 'real', { type: 'comments', nx_id: 7 }, undefined ) ).toBe( 'sample' );
+		expect( requestedMode( 'real', { type: 'comments', source: 'woo_inline', nx_id: 7 }, TYPES ) ).toBe( 'sample' );
+		expect( requestedMode( 'real', { type: 'comments', source: 'x', nx_id: 7 }, TYPES, [ 'x' ] ) ).toBe( 'sample' );
+		const blocked = { get contentWindow() {
+			throw new Error( 'cross-origin' );
+		} };
+		expect( readFrameInfo( blocked ) ).toBeNull();
+		expect( readFrameInfo( { contentWindow: { notificationXArr: [ { nxPreviewData: { mode: 'other' } } ] } } ) ).toBeNull();
 	} );
 } );

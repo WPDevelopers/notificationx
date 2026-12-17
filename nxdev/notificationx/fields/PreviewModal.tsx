@@ -3,6 +3,7 @@ import ReactModal from "react-modal";
 import { useBuilderContext } from "quickbuilder";
 import { useNotificationXContext } from "../hooks";
 import { Button } from "@wordpress/components";
+import { __ } from "@wordpress/i18n";
 import { ReactComponent as DesktopIcon } from "../icons/responsive/desktop.svg";
 import { ReactComponent as TabletIcon } from "../icons/responsive/tablet.svg";
 import { ReactComponent as MobileIcon } from "../icons/responsive/mobile.svg";
@@ -10,6 +11,7 @@ import { FRAME_NAME, postToTarget, previewPayload, resetFrameName } from "./prev
 import PreviewToolbar from "./preview/PreviewToolbar";
 import { PreviewPage } from "./preview/PagePicker";
 import { popupWidth, toolbarSize } from "./preview/size";
+import DataSwitch, { PreviewDataInfo, PreviewDataMode, isSaved, readFrameInfo, requestedMode, supportsRealData } from "./preview/DataSwitch";
 
 const PreviewModal = (props) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -23,8 +25,16 @@ const PreviewModal = (props) => {
     // its name) and the request posted into it, never into a new tab.
     const [frameKey, setFrameKey] = useState(0);
     const [windowWidth, setWindowWidth] = useState(() => window.innerWidth);
+    // "Sample" (as before) or "My data"; Sample each time the Preview opens.
+    const [dataMode, setDataMode] = useState<PreviewDataMode>("sample");
+    // What the preview page reports about its entries, after each load.
+    const [frameInfo, setFrameInfo] = useState<PreviewDataInfo | null>(null);
 
     const openModal = () => {
+        if (!isOpen) {
+            // The choice is not remembered: each Preview starts on Sample.
+            setDataMode("sample");
+        }
         setIsOpen(!isOpen);
     };
 
@@ -42,8 +52,11 @@ const PreviewModal = (props) => {
         : props.urls["default"];
     const previewUrl = chosenPage?.url || defaultUrl;
 
+    const showDataSwitch = supportsRealData(context.values, props.real_data_types, props.real_data_sample_sources);
+    const mode = requestedMode(dataMode, context.values, props.real_data_types, props.real_data_sample_sources);
+
     const postPreview = (target: string) => {
-        postToTarget(previewUrl, "post", target, previewPayload(context.values, previewType));
+        postToTarget(previewUrl, "post", target, previewPayload(context.values, previewType, mode));
     };
 
     // Into the frame only: give its window back its name first (a draft's
@@ -58,6 +71,7 @@ const PreviewModal = (props) => {
     };
 
     const onAfterOpen = () => {
+        setFrameInfo(null);
         postToFrame();
     }
 
@@ -80,6 +94,16 @@ const PreviewModal = (props) => {
 
     const choosePage = (page: PreviewPage | null) => {
         setChosenPage(page);
+        setFrameKey((n) => n + 1);
+    };
+
+    // Sample or My data: the same request again, in a new frame.
+    const chooseData = (next: PreviewDataMode) => {
+        if (next === dataMode) {
+            return;
+        }
+        setDataMode(next);
+        setFrameInfo(null);
         setFrameKey((n) => n + 1);
     };
 
@@ -136,6 +160,14 @@ const PreviewModal = (props) => {
             >
                 <>
                     <div className="nx-admin-modal-head">
+                        {showDataSwitch && (
+                            <DataSwitch
+                                mode={dataMode}
+                                saved={isSaved(context.values)}
+                                size={toolbarSize(popupWidth(previewType, windowWidth))}
+                                onChange={chooseData}
+                            />
+                        )}
                         <button
                             className={`nx-admin-modal-preview-button ${
                                 previewType == "desktop" ? "active" : ""
@@ -196,6 +228,11 @@ const PreviewModal = (props) => {
                         </button>
                     </div>
                     <div className="nx-admin-modal-body">
+                        {"real" === mode && frameInfo?.fallback && (
+                            <div className="nx-preview-data-note" role="status">
+                                {__("No data yet, showing sample", "notificationx")}
+                            </div>
+                        )}
                         { !chosenPage && ( ('inline' === context.values.type && !props.urls?.[context.values.source]) || ('woocommerce_sales_inline' === context.values.source && !props.urls?.[context.values.source]) ) ? (
                             <div
                                 style={{
@@ -214,6 +251,7 @@ const PreviewModal = (props) => {
                                 key={frameKey}
                                 ref={iframeRef}
                                 name={FRAME_NAME}
+                                onLoad={() => setFrameInfo(readFrameInfo(iframeRef.current))}
                                 // src={url + "#" + previewType}
                                 width="100%"
                                 height="600px"
