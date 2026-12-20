@@ -1,0 +1,29 @@
+// Design tab: an Elementor bar's design, as the site renders it
+// (fields/helpers/BarDesignFrame.jsx). The frame is laid out at a device
+// width and scaled down to the space; the space takes the scaled height.
+.nx-bar-design-frame {
+    width: 100%;
+
+    &__space {
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+    }
+
+    &__iframe {
+        position: absolute;
+        top: 0;
+        display: block;
+        max-width: none;
+        border: 0;
+        background: transparent;
+        transform-origin: 0 0;
+    }
+
+    // THEMES > Custom: the same space as the design's picture.
+    &--card {
+        width: 360px;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+}

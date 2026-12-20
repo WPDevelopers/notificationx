@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { useNotificationXContext } from '../hooks';
 import { __ } from '@wordpress/i18n';
 import { useBuilderContext } from 'quickbuilder';
+import BarDesignFrame from './helpers/BarDesignFrame';
 
 const NxBarPresets = () => {
     const { assets } = useNotificationXContext();
@@ -34,6 +35,9 @@ const NxBarPresets = () => {
         return values.preview_url || '';
     }, [values, basePath]);
 
+    // An Elementor design shows as the site renders it; the picture stays as its fallback.
+    const isElementorDesign = !!(values?.is_elementor && values?.elementor_id);
+
     const showEmptyState =
         values?.is_gutenberg &&
         !values?.elementor_id &&
@@ -49,7 +53,16 @@ const NxBarPresets = () => {
             ) : (
                 <div className="nxbar-selected-presets">
                     <div className="nxbar-selected-presets-gutenberg">
-                        <img src={previewUrl} alt="" />
+                        {isElementorDesign ? (
+                            <BarDesignFrame
+                                elementorId={values.elementor_id}
+                                home={assets?.home}
+                                className="nx-bar-design-frame--card"
+                                fallback={<img src={previewUrl} alt="" />}
+                            />
+                        ) : (
+                            <img src={previewUrl} alt="" />
+                        )}
                     </div>
                 </div>
             )}

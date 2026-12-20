@@ -46,12 +46,34 @@ class PressBar extends Extension {
     public $popup           = array();
 
     /**
+     * POST field of the builder's design preview request: the bar's Elementor
+     * design id (see design_preview_setup()).
+     */
+    const DESIGN_PREVIEW_FIELD = 'nx-bar-design-preview';
+
+    /**
+     * The design shown by an authorised design preview request.
+     *
+     * @var int
+     */
+    protected $design_preview_id = 0;
+
+    /**
+     * The design's HTML, rendered while the preview page lists its assets.
+     *
+     * @var string|null
+     */
+    protected $design_preview_html = null;
+
+    /**
      * Initially Invoked when initialized.
      */
     public function __construct() {
         parent::__construct();
         add_action('init', [$this, 'register_post_type']);
         add_action('init', [$this, 'load_plugin_dependencies'], -1);
+        // The builder's Design tab shows an Elementor bar's real design through this page.
+        add_action('wp', [$this, 'design_preview_setup'], 0);
 		add_filter( 'get_edit_post_link', function($link, $id){
             $post = get_post( $id );
             if ( $post && 'nx_bar' === $post->post_type && class_exists('\Elementor\Plugin') ) {
@@ -2031,11 +2053,10 @@ class PressBar extends Extension {
         $settings = new GetData($settings, \ArrayObject::ARRAY_AS_PROPS);
         $elementor_post_id = isset($settings->elementor_id) ? $settings->elementor_id : '';
         $gb_post_id = isset($settings->gutenberg_id) ? $settings->gutenberg_id : '';
+        $design_id  = $this->elementor_design_id($elementor_post_id);
 
-        if ($elementor_post_id != '' && get_post_status($elementor_post_id) === 'publish' && 'nx_bar' === get_post_type($elementor_post_id) && class_exists('\Elementor\Plugin')) {
-            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
-            $elementor_post_id = apply_filters( 'wpml_object_id', $elementor_post_id, 'nx_bar', true);
-            return \Elementor\Plugin::$instance->frontend->get_builder_content_for_display($elementor_post_id, false);
+        if ($design_id) {
+            return $this->render_elementor_design($design_id);
         } else if (!empty($gb_post_id)) {
             // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
             $gb_post_id = apply_filters( 'wpml_object_id', $gb_post_id, 'wp_block', true);
@@ -2050,6 +2071,196 @@ class PressBar extends Extension {
         } else {
             return !empty($settings->press_content) ? do_shortcode($settings->press_content) : '';
         }
+    }
+
+    /**
+     * The Elementor design a bar shows, or 0 when it shows none.
+     *
+     * The design is an `nx_bar` post. It is shown only while Elementor is
+     * active and the post is published, and WPML may swap in its translation.
+     * Used by the live bar (print_bar_notice()) and by the builder's design
+     * preview, so both show the same design.
+     *
+     * @param mixed $elementor_id The bar's `elementor_id` setting.
+     * @return int Post id of the design to render, or 0.
+     */
+    public function elementor_design_id( $elementor_id ) {
+        // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- Same test the live bar has always used.
+        if ( ! is_scalar( $elementor_id ) || $elementor_id == '' ) {
+            return 0;
+        }
+        if ( 'publish' !== get_post_status( $elementor_id ) || 'nx_bar' !== get_post_type( $elementor_id ) || ! $this->elementor_active() ) {
+            return 0;
+        }
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        return absint( apply_filters( 'wpml_object_id', $elementor_id, 'nx_bar', true ) );
+    }
+
+    /**
+     * Whether Elementor is active.
+     *
+     * @return bool
+     */
+    protected function elementor_active() {
+        return class_exists( '\Elementor\Plugin' );
+    }
+
+    /**
+     * An Elementor design's HTML, as the live bar prints it.
+     *
+     * @param int $design_id Post id from elementor_design_id().
+     * @return string
+     */
+    protected function render_elementor_design( $design_id ) {
+        return \Elementor\Plugin::$instance->frontend->get_builder_content_for_display( $design_id, false );
+    }
+
+    /**
+     * Whether this request asks for the builder's design preview: a POST
+     * with the DESIGN_PREVIEW_FIELD field. Only detects it; the nonce and
+     * the user are checked by design_preview_status().
+     *
+     * @return bool
+     */
+    public function is_design_preview_request() {
+        $method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Detection only; design_preview_status() verifies the nonce.
+        return 'POST' === $method && isset( $_POST[ self::DESIGN_PREVIEW_FIELD ] );
+    }
+
+    /**
+     * Checks a design preview request and keeps the design to show.
+     *
+     * The request carries the builder's preview nonce (the one the builder
+     * Preview sends, Preview::NONCE_ACTION) and comes from a user who can
+     * edit notifications. It shows only what the live bar would show: a
+     * published `nx_bar` design while Elementor is active.
+     *
+     * @return int HTTP status: 200, 403 (nonce or user) or 404 (no design to show).
+     */
+    public function design_preview_status() {
+        $this->design_preview_id = 0;
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- The nonce is verified here.
+        $nonce = isset( $_POST[ Preview::NONCE_FIELD ] ) && is_string( $_POST[ Preview::NONCE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_POST[ Preview::NONCE_FIELD ] ) ) : '';
+        if ( '' === $nonce || ! wp_verify_nonce( $nonce, Preview::NONCE_ACTION ) || ! current_user_can( 'edit_notificationx' ) ) {
+            return 403;
+        }
+        $posted = isset( $_POST[ self::DESIGN_PREVIEW_FIELD ] ) && is_string( $_POST[ self::DESIGN_PREVIEW_FIELD ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::DESIGN_PREVIEW_FIELD ] ) ) : '';
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
+        if ( ! preg_match( '/^[1-9][0-9]{0,18}$/', $posted ) ) {
+            return 404;
+        }
+        $this->design_preview_id = $this->elementor_design_id( absint( $posted ) );
+        return $this->design_preview_id ? 200 : 404;
+    }
+
+    /**
+     * Turns an authorised design preview request into a bare page with only
+     * the bar's Elementor design: the site's head and footer (so Elementor's
+     * styles, scripts and fonts load as on the live site), no admin bar and
+     * no notifications. Anything else gets an empty 403 or 404.
+     *
+     * Not cached: it is a POST, and the page says so to caching plugins too.
+     *
+     * @hooked wp
+     * @return void
+     */
+    public function design_preview_setup() {
+        if ( is_admin() || ! $this->is_design_preview_request() ) {
+            return;
+        }
+        nocache_headers();
+        if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+            define( 'DONOTCACHEPAGE', true );
+        }
+        $status = $this->design_preview_status();
+        if ( 200 !== $status ) {
+            status_header( $status );
+            $this->design_preview_exit();
+            return;
+        }
+        show_admin_bar( false );
+        add_filter( 'wp_robots', 'wp_robots_no_robots' );
+        // No notifications on this page.
+        add_filter( 'nx_before_enqueue_scripts', [ $this, 'design_preview_no_notifications' ], 99 );
+        // Render before wp_head(), so the design's styles go into <head>.
+        add_action( 'wp_enqueue_scripts', [ $this, 'design_preview_render' ], 20 );
+        add_filter( 'template_include', [ $this, 'design_preview_template' ], 999 );
+    }
+
+    /**
+     * Ends a rejected design preview request.
+     *
+     * @return void
+     */
+    protected function design_preview_exit() {
+        exit;
+    }
+
+    /**
+     * @hooked nx_before_enqueue_scripts (design preview only)
+     * @return array
+     */
+    public function design_preview_no_notifications() {
+        return [ 'total' => 0 ];
+    }
+
+    /**
+     * Renders the design and queues Elementor's styles.
+     *
+     * @hooked wp_enqueue_scripts (design preview only)
+     * @return void
+     */
+    public function design_preview_render() {
+        if ( null !== $this->design_preview_html || ! $this->design_preview_id ) {
+            return;
+        }
+        $this->design_preview_html = (string) $this->render_elementor_design( $this->design_preview_id );
+        $this->enqueue_elementor_styles();
+    }
+
+    /**
+     * Queues Elementor's front-end styles (the design's own CSS file is
+     * queued by the render).
+     *
+     * @return void
+     */
+    protected function enqueue_elementor_styles() {
+        if ( isset( \Elementor\Plugin::$instance->frontend ) && method_exists( \Elementor\Plugin::$instance->frontend, 'enqueue_styles' ) ) {
+            \Elementor\Plugin::$instance->frontend->enqueue_styles();
+        }
+    }
+
+    /**
+     * @hooked template_include (design preview only)
+     * @return string
+     */
+    public function design_preview_template( $template ) {
+        $view = __DIR__ . '/views/design-preview.php';
+        return file_exists( $view ) ? $view : $template;
+    }
+
+    /**
+     * The rendered design for the preview page.
+     *
+     * @return string
+     */
+    public function design_preview_html() {
+        return (string) $this->design_preview_html;
+    }
+
+    /**
+     * Origin of the admin (scheme, host and port): the only window the
+     * preview page reports its height to.
+     *
+     * @return string
+     */
+    public function design_preview_admin_origin() {
+        $parts = wp_parse_url( admin_url() );
+        if ( empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
+            return '';
+        }
+        return $parts['scheme'] . '://' . $parts['host'] . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' );
     }
 
     /**

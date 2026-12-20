@@ -149,6 +149,8 @@ class PostType {
             'admin'  => NOTIFICATIONX_ADMIN_URL,
             'public' => NOTIFICATIONX_PUBLIC_URL,
             'common' => NOTIFICATIONX_COMMON_URL,
+            // The site's front page: the Design tab posts an Elementor bar's preview there.
+            'home'   => home_url( '/' ),
         ];
 
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.

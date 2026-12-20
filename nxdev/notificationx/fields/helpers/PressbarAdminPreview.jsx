@@ -5,6 +5,7 @@ import React, { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import cookie from "react-cookies";
 import BarCoupon from "../../frontend/core/helper/BarCoupon";
 import PreviewButton from './PreviewButton';
+import BarDesignFrame, { VIEWPORT_WIDTHS } from './BarDesignFrame';
 import { ReactComponent as DesktopIcon } from "../../icons/responsive/desktop.svg";
 import { ReactComponent as TabletIcon } from "../../icons/responsive/tablet.svg";
 import { ReactComponent as MobileIcon } from "../../icons/responsive/mobile.svg";
@@ -250,6 +251,8 @@ const PressbarAdminPreview = ({ position, nxBar, dispatch }) => {
         return settings.preview_url || '';
     }, [settings, basePath]);
     const isBuildWithBuilder = (settings?.is_elementor || settings?.is_gutenberg) && (settings?.elementor_id || settings?.gutenberg_id );
+    // An Elementor design shows as the site renders it; the picture stays as its fallback.
+    const isElementorDesign = !!(settings?.is_elementor && settings?.elementor_id);
 
     return (
         <Fragment>
@@ -276,7 +279,16 @@ const PressbarAdminPreview = ({ position, nxBar, dispatch }) => {
                 </div>
             </div>
             { isBuildWithBuilder ? 
-                <img src={previewUrl} alt="" /> : 
+                ( isElementorDesign ?
+                    <BarDesignFrame
+                        elementorId={settings.elementor_id}
+                        home={assets?.home}
+                        viewportWidth={VIEWPORT_WIDTHS[previewType] || VIEWPORT_WIDTHS.desktop}
+                        className="nx-bar-design-frame--pane"
+                        fallback={<img src={previewUrl} alt="" />}
+                    /> :
+                    <img src={previewUrl} alt="" />
+                ) : 
                 <div
                 id={`nx-bar-${settings.nx_id}`}
                 className={classNames(
