@@ -59,8 +59,11 @@ the design looked like after editing.
   It posts only once the frame is on screen (IntersectionObserver; a hidden tab
   sends nothing) and has stayed mounted for 300 ms, so a field the builder mounts
   again at once sends one request. The frame is sandboxed
-  (`allow-scripts allow-same-origin`): the page's scripts run, but they can't
-  navigate the builder away, open popups or submit forms.
+  (`allow-scripts allow-same-origin`): the page's scripts run, but a script that
+  navigates the top window (a frame-buster), opens popups or submits forms is
+  stopped. This guards against accidents, not against a hostile script: on the
+  same origin, a script in the frame can still reach the builder's window. Only
+  messages from the page the current request loaded are read.
 - **Server:** `PressBar::design_preview_setup()` on `wp`. The request must be a POST
   with a valid `nx-preview` nonce from a user with `edit_notificationx`, or it ends
   with an empty 403. The design must be one the live bar would show

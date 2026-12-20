@@ -30,10 +30,12 @@ export const LOAD_GRACE = 2500;
 /** How long a frame must stay on screen before it sends the request. */
 export const POST_DELAY = 300;
 /**
- * The page runs the site's scripts with the admin's session: they may not
- * navigate the builder away (no allow-top-navigation), open popups or
- * submit forms. Scripts and same-origin stay, so Elementor runs, the
- * builder's POST keeps its cookies and the height message arrives.
+ * The page runs the site's scripts with the admin's session. The sandbox
+ * stops them from navigating the builder away by accident (a frame-buster),
+ * opening popups or submitting forms. Scripts and same-origin stay, so
+ * Elementor runs, the builder's POST keeps its cookies and the height
+ * message arrives. It is not a wall against a hostile script: on the same
+ * origin, a script in the frame can still reach the builder's window.
  */
 export const SANDBOX = "allow-scripts allow-same-origin";
 export const MIN_HEIGHT = 20;
@@ -137,6 +139,10 @@ const BarDesignFrame = ({ elementorId, home, viewportWidth = VIEWPORT_WIDTHS.des
         const t = timers.current;
         const origin = new URL(action).origin;
         const onMessage = (event) => {
+            // Only the page this request loads: not one still loading from before.
+            if (!posted.current) {
+                return;
+            }
             const frame = frameRef.current;
             if (!frame || event.source !== frame.contentWindow || event.origin !== origin) {
                 return;
@@ -166,6 +172,14 @@ const BarDesignFrame = ({ elementorId, home, viewportWidth = VIEWPORT_WIDTHS.des
                 return;
             }
             frame.name = nameRef.current;
+            try {
+                // A page may rename its own window; the form posts to this name.
+                if (frame.contentWindow && frame.contentWindow.name !== nameRef.current) {
+                    frame.contentWindow.name = nameRef.current;
+                }
+            } catch (e) {
+                // Another origin: it can't be renamed from here.
+            }
             posted.current = true;
             t.ready = setTimeout(fail, READY_TIMEOUT);
             postToTarget(action, "post", nameRef.current, {

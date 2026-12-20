@@ -255,6 +255,30 @@ describe( 'THEMES > Custom card', () => {
 		expect( picture() ).toBeNull();
 	} );
 
+	test( 'ignores a ready message that comes before its request is sent', () => {
+		renderOnly( <NxBarPresets /> );
+		ready( 60 );
+		expect( picture() ).not.toBeNull();
+		act( () => {
+			jest.advanceTimersByTime( POST_DELAY );
+		} );
+		expect( submitted ).toHaveLength( 1 );
+		expect( frame().style.visibility ).toBe( 'hidden' );
+		ready( 60 );
+		expect( picture() ).toBeNull();
+	} );
+
+	test( 'posts to the frame even if its page renamed the window', () => {
+		render( <NxBarPresets /> );
+		const name = frame().name;
+		frame().contentWindow.name = 'renamed-by-the-page';
+		mockBuilder = { values: elementorBar( { elementor_id: 43 } ) };
+		render( <NxBarPresets /> );
+		expect( submitted ).toHaveLength( 2 );
+		expect( frame().contentWindow.name ).toBe( name );
+		expect( submitted[ 1 ].target ).toBe( name );
+	} );
+
 	test( 'ignores messages from other windows, origins or types', () => {
 		render( <NxBarPresets /> );
 		message( { type: 'nx-bar-design-preview', height: 60, ready: true }, { origin: 'http://evil.test' } );
