@@ -5,8 +5,16 @@
 // adds no markup, so none of these rules can match a card without it.
 
 // "· on WordPress.org" never breaks inside; the row may wrap before it.
+// The row's direction, not the first letter's (a <bdi> is dir="auto"): on
+// an RTL site the dot stays next to the text before it.
 .notification-item .nx-review-platform {
     white-space: nowrap;
+    direction: inherit;
+}
+
+// The gap the row's spans keep before the "by NotificationX" credit.
+.notification-item .notificationx-content > p > .nx-review-platform {
+    margin-inline-end: 5px;
 }
 
 // At 576px and below these layouts hide the plugin or place name in row 2
