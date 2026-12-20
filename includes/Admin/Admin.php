@@ -534,19 +534,19 @@ class Admin {
             ]
         );
 
-        // nx_holiday_2027 notice (Holiday / New Year 2027).
-        $_nx_holiday_2027_text = "<p>Start 2027 selling more. 15+ real-time social proof &amp; AI-powered alerts that turn visitors into buyers – <strong>up to 30% OFF!</strong></p>
+        // nx_holiday_2026 notice (Holiday Campaign 2026).
+        $_nx_holiday_2026_text = "<p>Start 2027 selling more. 15+ real-time social proof &amp; AI-powered alerts that turn visitors into buyers – <strong>up to 30% OFF!</strong></p>
                         <div class='nx-notice-action-button'>
                             <a class='button button-primary' href='" . esc_url( 'https://notificationx.com/holiday2026/admin-notice' ) . "' target='_blank'>Upgrade To Pro Now</a>
                             <a class='nx-notice-action-dismiss dismiss-btn' data-dismiss='true' href='#'>I’ll Grab It Later</a>
                         </div>";
-        $_nx_holiday_2027 = [
+        $_nx_holiday_2026 = [
             'thumbnail' => self::ASSET_URL . 'images/full-logo.svg',
-            'html'      => $_nx_holiday_2027_text,
+            'html'      => $_nx_holiday_2026_text,
         ];
         $notices->add(
-            'nx_holiday_2027',
-            $_nx_holiday_2027,
+            'nx_holiday_2026',
+            $_nx_holiday_2026,
             [
                 'start'       => strtotime( '12:00:00am 20th December, 2026' ),
                 'recurrence'  => false,
