@@ -960,20 +960,79 @@ span.coupon-code {
     content: "\f335";
     content: "\f335" / '';
 }
-/* Tablet: a smaller logo and a narrower gap, so the text keeps a readable width. */
+/*
+ * Tablet (600px to 1180px): the desktop layout, scaled down. Button, link and close button keep a 44px tap area;
+ * for the button and the link it comes from an invisible ::after, so the banner doesn't get heavier.
+ */
 @media screen and (max-width: 1180px) {
     #wpnotice-notificationx-nx_holiday_2027 {
-        padding-left: 24px;
+        padding: 12px 44px 12px 20px;
     }
     #wpnotice-notificationx-nx_holiday_2027 .wpnotice-thumbnail-wrapper {
-        padding: 0 13px 0 0;
+        /* With the wrapper's 15px gap: 24px between the logo and the text. */
+        padding: 0 9px 0 0;
     }
     #wpnotice-notificationx-nx_holiday_2027 .wpnotice-thumbnail-wrapper img {
-        width: 150px;
+        width: 120px;
+    }
+    #wpnotice-notificationx-nx_holiday_2027 .wpnotice-content-wrapper p {
+        font-size: 13px;
+        line-height: 1.45;
+    }
+    #wpnotice-notificationx-nx_holiday_2027 .nx-notice-action-button {
+        gap: 16px;
+    }
+    #wpnotice-notificationx-nx_holiday_2027 .nx-notice-action-button > a.button-primary,
+    #wpnotice-notificationx-nx_holiday_2027 .nx-notice-action-button > a.button-primary:hover {
+        position: relative;
+        height: 34px;
+        min-height: 34px;
+        padding: 0 14px;
+        font-size: 13px;
+    }
+    #wpnotice-notificationx-nx_holiday_2027 .nx-notice-action-button > a.button-primary::after {
+        content: "";
+        position: absolute;
+        top: -5px;
+        right: 0;
+        bottom: -5px;
+        left: 0;
+    }
+    #wpnotice-notificationx-nx_holiday_2027 .nx-notice-action-button .nx-notice-action-dismiss.dismiss-btn {
+        position: relative;
+        font-size: 13px;
+    }
+    #wpnotice-notificationx-nx_holiday_2027 .nx-notice-action-button .nx-notice-action-dismiss.dismiss-btn::after {
+        content: "";
+        position: absolute;
+        top: -14px;
+        right: -6px;
+        bottom: -14px;
+        left: -6px;
+    }
+    #wpnotice-notificationx-nx_holiday_2027.is-dismissible .notice-dismiss {
+        top: 0;
+        right: 0;
+        width: 44px;
+        height: 44px;
+        padding: 12px;
+        box-sizing: border-box;
     }
 }
-/* Small tablet and phone: logo on top, then the text, then touch-size actions. */
-@media screen and (max-width: 782px) {
+/* Small tablet (600px to 680px): a little less logo and padding, so the text still fits on two lines. */
+@media screen and (max-width: 680px) {
+    #wpnotice-notificationx-nx_holiday_2027 {
+        padding-left: 16px;
+    }
+    #wpnotice-notificationx-nx_holiday_2027 .wpnotice-thumbnail-wrapper {
+        padding: 0 5px 0 0;
+    }
+    #wpnotice-notificationx-nx_holiday_2027 .wpnotice-thumbnail-wrapper img {
+        width: 104px;
+    }
+}
+/* Phone (599px and below): logo on top, then the text, then the actions. */
+@media screen and (max-width: 599px) {
     #wpnotice-notificationx-nx_holiday_2027 {
         /* The library sets the row layout inline, hence !important. */
         flex-direction: column;
@@ -991,6 +1050,7 @@ span.coupon-code {
         gap: 14px;
     }
     #wpnotice-notificationx-nx_holiday_2027 .wpnotice-content-wrapper p {
+        font-size: 14px;
         line-height: 1.5;
     }
     #wpnotice-notificationx-nx_holiday_2027 .nx-notice-action-button {
@@ -1002,17 +1062,27 @@ span.coupon-code {
         height: 40px;
         min-height: 40px;
         padding: 0 20px;
+        font-size: 14px;
+    }
+    #wpnotice-notificationx-nx_holiday_2027 .nx-notice-action-button > a.button-primary::after {
+        top: -2px;
+        bottom: -2px;
     }
     #wpnotice-notificationx-nx_holiday_2027 .nx-notice-action-button .nx-notice-action-dismiss.dismiss-btn {
         padding: 10px 0;
+        font-size: 14px;
     }
-    /* Beside the logo row, clear of the text also with the larger button of WordPress before 7. */
+    #wpnotice-notificationx-nx_holiday_2027 .nx-notice-action-button .nx-notice-action-dismiss.dismiss-btn::after {
+        top: -4px;
+        bottom: -4px;
+    }
+    /* Centred on the logo row, clear of the text. */
     #wpnotice-notificationx-nx_holiday_2027.is-dismissible .notice-dismiss {
-        top: 14px;
-        right: 10px;
+        top: 12px;
+        right: 4px;
     }
 }
-/* Phone: a full-width button with the link centred under it. */
+/* Phone (480px and below): a full-width button with the link centred under it, without overlapping tap areas. */
 @media screen and (max-width: 480px) {
     #wpnotice-notificationx-nx_holiday_2027 .wpnotice-content-wrapper,
     #wpnotice-notificationx-nx_holiday_2027 .nx-notice-action-button {
@@ -1020,14 +1090,23 @@ span.coupon-code {
     }
     #wpnotice-notificationx-nx_holiday_2027 .nx-notice-action-button {
         flex-direction: column;
-        gap: 2px;
+        /* A clear gap, so a tap just under the button never lands on the dismiss link. */
+        gap: 8px;
     }
     #wpnotice-notificationx-nx_holiday_2027 .nx-notice-action-button > a.button-primary,
     #wpnotice-notificationx-nx_holiday_2027 .nx-notice-action-button > a.button-primary:hover {
         width: 100%;
+        height: 44px;
+        min-height: 44px;
         box-sizing: border-box;
+    }
+    #wpnotice-notificationx-nx_holiday_2027 .nx-notice-action-button > a.button-primary::after,
+    #wpnotice-notificationx-nx_holiday_2027 .nx-notice-action-button .nx-notice-action-dismiss.dismiss-btn::after {
+        top: 0;
+        bottom: 0;
     }
     #wpnotice-notificationx-nx_holiday_2027 .nx-notice-action-button .nx-notice-action-dismiss.dismiss-btn {
         align-self: center;
+        padding: 13px 0;
     }
 }
