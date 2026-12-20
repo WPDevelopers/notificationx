@@ -173,6 +173,19 @@ class Test_Review_Platform extends WP_UnitTestCase {
 		}
 	}
 
+	/**
+	 * The card leaves "on Google" out next to the stars (frontend); the server
+	 * keeps the saved value on every Google layout, so a theme change brings
+	 * the line back without saving again.
+	 */
+	public function test_google_is_kept_on_every_google_layout() {
+		$themes = array( 'total-rated', 'reviewed', 'review-comment', 'review-comment-2', 'review-comment-3', 'maps_theme', 'vc-scorecard', 'vc-ratings' );
+		foreach ( $themes as $theme ) {
+			$post = array( 'source' => 'google_reviews', 'type' => 'reviews', 'themes' => "google_reviews_{$theme}", 'review_platform' => 'google' );
+			$this->assertSame( 'google', apply_filters( 'nx_filtered_post', $post, array() )['review_platform'], $theme );
+		}
+	}
+
 	public function test_filtered_post_applies_the_guard() {
 		$this->assertSame( 10, has_filter( 'nx_filtered_post', array( ReviewPlatform::get_instance(), 'filtered_post' ) ) );
 

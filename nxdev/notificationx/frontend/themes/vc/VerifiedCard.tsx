@@ -38,9 +38,11 @@ import { ReviewPlatformLine } from "../helpers/ReviewPlatform";
  *  - vc-installs: [0] active installs, [1] lead, [2] plugin or theme name
  * An empty slot (no text once tags are stripped) hides its part.
  *
- * `reviewPlatform` (Theme: getReviewPlatform) adds "on Google" to Scorecard,
- * under the time, and to Ratings, under the label. Not on the slim card: its
- * single line starts with the stars.
+ * `reviewPlatform` (Theme: getReviewPlatform) adds "on WordPress.org" to
+ * Scorecard, under the time, and to Ratings, under the label. Not on the slim
+ * card: its single line starts with the stars. A platform with
+ * `apartFromStars` (Google) gets no line on a card that shows stars: Ratings
+ * always, Scorecard when it has a rating.
  *
  * Desktop and tablet get the 344px card; at 480px and below (matchMedia,
  * guarded) the slim two-line card with credit A and option C. Only one
@@ -232,7 +234,8 @@ const ScorecardCard = ({ props, s }) => {
     // (Reviews::conversion_data); don't show it twice.
     const hasTitle = hasText(s[2]) && slotText(s[2]) !== slotText(s[5]);
     const hasSubject = hasText(s[5]);
-    const platform = props?.reviewPlatform;
+    // The corner is right above the stars: not for a platform kept apart from them.
+    const platform = props?.reviewPlatform?.apartFromStars && rating !== null ? null : props?.reviewPlatform;
     return (
         <div
             className={classNames("nx-vc-card", "nx-vc-scorecard", {
@@ -387,7 +390,8 @@ const RatingsCard = ({ props, s }) => {
     const average = parseVcRating(s[3]);
     const hasCount = hasText(s[0]);
     const hasLabel = hasText(s[1]);
-    const platform = props?.reviewPlatform;
+    // The left column is beside the stars: not for a platform kept apart from them.
+    const platform = props?.reviewPlatform?.apartFromStars ? null : props?.reviewPlatform;
     // "on Google" under the label, in the left column, away from the stars.
     const platformLine = platform ? (
         <div className="nx-vc-label nx-vc-rt-platform">

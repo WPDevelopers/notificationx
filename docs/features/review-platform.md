@@ -36,14 +36,17 @@ A review notification can add a short line such as **"on Google"** or **"on Word
 
    At 576px and below, total-rated, reviewed, review_saying and the Google map theme hide the name in row 2; the line is hidden with it.
 
-| Layout | Where the line goes |
-| --- | --- |
-| total-rated, reviewed, Google map theme | row 2, after the plugin or place name |
-| review_saying | row 2 |
-| review-comment, review-comment-2 (WordPress.org) | row 1, after "just reviewed" |
-| review-comment-3; Google review-comment, -2, -3 | row 3, after the time |
-| Verified Card Scorecard | top right, under the time, on its own line |
-| Verified Card Ratings | left column, under "people rated" / "N reviews" |
+| Layout | WordPress.org | Google |
+| --- | --- | --- |
+| total-rated, reviewed | row 2, after the plugin name | not shown (row 2 is right above the stars) |
+| Google map theme | — | not shown (row 2 is right above the stars) |
+| review_saying | row 2 | — |
+| review-comment, review-comment-2 | row 1, after "just reviewed" | row 3, after the time (no stars) |
+| review-comment-3 | row 3, after the time | row 3, after the time (no stars) |
+| Verified Card Scorecard | top right, under the time, on its own line | not shown when the card has a rating (the corner is right above the stars) |
+| Verified Card Ratings | left column, under "people rated" | not shown (the column is beside the stars) |
+
+**Google: never next to the stars.** Google's brand rule says not to put stars by the Google name. Google is marked `apartFromStars` in `REVIEW_PLATFORMS`, so its line is also left out when the chosen row is right above or below the star row (edited templates and Advanced Templates too), and on Verified Cards that show stars. The saved value is kept; only the card leaves the line out.
 
 **Never shown:** on Pro's one-line mobile card (`is_mobile`) and on the slim Verified Card (480px and below). Both have one line that already holds the stars.
 
@@ -55,7 +58,7 @@ A review notification can add a short line such as **"on Google"** or **"on Word
 
 ## Adding a platform
 
-Add it to both lists, which must match: `ReviewPlatform::PLATFORMS` (PHP) and `REVIEW_PLATFORMS` (TS). Each entry has the name and the sources that offer it.
+Add it to both lists, which must match: `ReviewPlatform::PLATFORMS` (PHP) and `REVIEW_PLATFORMS` (TS). Each entry has the name and the sources that offer it. Set `apartFromStars: true` (TS) when the platform's brand rules don't allow its name next to the stars.
 
 ## Tests
 
@@ -65,8 +68,8 @@ Add it to both lists, which must match: `ReviewPlatform::PLATFORMS` (PHP) and `R
 
 ## QA checklist
 
-1. WordPress.org source, each classic layout: choose **WordPress.org**; the line shows in the row above; set **None** again; the card is as before.
-2. Google Reviews (Pro), each layout incl. the map theme, Scorecard and Ratings.
+1. WordPress.org source, each classic layout: choose **WordPress.org**; the line shows in the row in the table; set **None** again; the card is as before.
+2. Google Reviews (Pro): the comment layouts show "on Google" after the time; total-rated, reviewed, the map theme, Scorecard (with a rating) and Ratings show no line and look exactly as with None.
 3. Card Size Compact and Large: the line scales with the card.
 4. Phone width with Pro's mobile layout on: no line. Slim Verified Card (≤480px): no line.
 5. RTL site language: the line sits at the row's end on the left.

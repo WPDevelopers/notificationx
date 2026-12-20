@@ -150,7 +150,7 @@ const Theme = (props) => {
             />
         );
     }
-    const reviewPlatformRow = reviewPlatform ? pickReviewPlatformRow(rowTags) : -1;
+    const reviewPlatformRow = reviewPlatform ? pickReviewPlatformRow(rowTags, reviewPlatform.apartFromStars) : -1;
 
     // console.log(template);
     const componentClasses = classNames(

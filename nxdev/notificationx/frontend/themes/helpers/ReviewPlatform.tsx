@@ -11,13 +11,18 @@ import { _x, sprintf } from "@wordpress/i18n";
  * saved value. Keep it in step with ReviewPlatform::PLATFORMS.
  *
  * Platform names are brand names and are not translated.
+ *
+ * `apartFromStars`: the name must not sit next to the stars (Google's brand
+ * rule: no stars by the Google name). Such a line is left out where it would
+ * share a row with the stars or sit in the row right above or below them, and
+ * on Verified Cards that show stars (pickReviewPlatformRow, VerifiedCard).
  */
-export const REVIEW_PLATFORMS: Record<string, { name: string; sources: string[] }> = {
+export const REVIEW_PLATFORMS: Record<string, { name: string; sources: string[]; apartFromStars?: boolean }> = {
     wordpress_org: { name: "WordPress.org", sources: ["wp_reviews"] },
-    google: { name: "Google", sources: ["google_reviews"] },
+    google: { name: "Google", sources: ["google_reviews"], apartFromStars: true },
 };
 
-export type ReviewPlatformInfo = { id: string; name: string };
+export type ReviewPlatformInfo = { id: string; name: string; apartFromStars: boolean };
 
 /** The card's platform, or null when there is none for this notification. */
 export const getReviewPlatform = (config: any): ReviewPlatformInfo | null => {
@@ -29,7 +34,7 @@ export const getReviewPlatform = (config: any): ReviewPlatformInfo | null => {
     if (platform.sources.indexOf(config?.source) === -1) {
         return null;
     }
-    return { id, name: platform.name };
+    return { id, name: platform.name, apartFromStars: !!platform.apartFromStars };
 };
 
 // Template tags, as written in a row before they are filled in. Built-in
@@ -42,9 +47,10 @@ const NAME_TAG = /{{\s*(?:tag_)?(?:plugin_name|place_name|product_title)\s*}}/;
  * The index of the row that gets the line, from the rows' template text
  * (before the tags are filled in): the row with the time, else the row with
  * the plugin, place or product name, else the first row. Never a row with the
- * stars: if the chosen row holds them, -1 (no line).
+ * stars: if the chosen row holds them, -1 (no line). With `apartFromStars`,
+ * also -1 when the row right above or below it holds them.
  */
-export const pickReviewPlatformRow = (rows: any[]): number => {
+export const pickReviewPlatformRow = (rows: any[], apartFromStars = false): number => {
     if (!Array.isArray(rows) || !rows.length) {
         return -1;
     }
@@ -56,7 +62,13 @@ export const pickReviewPlatformRow = (rows: any[]): number => {
     if (index === -1) {
         index = 0;
     }
-    return STAR_TAG.test(text[index]) ? -1 : index;
+    if (STAR_TAG.test(text[index])) {
+        return -1;
+    }
+    if (apartFromStars && (STAR_TAG.test(text[index - 1] || "") || STAR_TAG.test(text[index + 1] || ""))) {
+        return -1;
+    }
+    return index;
 };
 
 /** "on Google": the line's words, translated around the platform name. */

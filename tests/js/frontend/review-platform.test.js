@@ -154,8 +154,8 @@ const lineRow = () => ROWS.findIndex( ( selector ) => container.querySelector( `
 
 describe( 'getReviewPlatform', () => {
 	it( 'returns each platform for its own source', () => {
-		expect( getReviewPlatform( { review_platform: 'wordpress_org', source: 'wp_reviews' } ) ).toEqual( { id: 'wordpress_org', name: 'WordPress.org' } );
-		expect( getReviewPlatform( { review_platform: 'google', source: 'google_reviews' } ) ).toEqual( { id: 'google', name: 'Google' } );
+		expect( getReviewPlatform( { review_platform: 'wordpress_org', source: 'wp_reviews' } ) ).toEqual( { id: 'wordpress_org', name: 'WordPress.org', apartFromStars: false } );
+		expect( getReviewPlatform( { review_platform: 'google', source: 'google_reviews' } ) ).toEqual( { id: 'google', name: 'Google', apartFromStars: true } );
 	} );
 
 	it.each( [
@@ -215,6 +215,19 @@ describe( 'pickReviewPlatformRow', () => {
 		expect( pickReviewPlatformRow( [ '{{rating}} {{username}}' ] ) ).toBe( -1 );
 	} );
 
+	it( 'apart from the stars: also not right above or below the star row', () => {
+		const above = [ '{{rated}} people rated', '<span>{{place_name}}</span>', '{{rating}}' ];
+		expect( pickReviewPlatformRow( above ) ).toBe( 1 );
+		expect( pickReviewPlatformRow( above, true ) ).toBe( -1 );
+		const below = [ '{{rating}}', '<span>{{place_name}}</span>', 'x' ];
+		expect( pickReviewPlatformRow( below ) ).toBe( 1 );
+		expect( pickReviewPlatformRow( below, true ) ).toBe( -1 );
+		expect( pickReviewPlatformRow( [ '{{username}}', '{{tag_rating}}', '{{time}}' ], true ) ).toBe( -1 );
+		// Two rows away is fine.
+		expect( pickReviewPlatformRow( [ '{{rating}}', 'x', '{{time}}' ], true ) ).toBe( 2 );
+		expect( pickReviewPlatformRow( [ '{{username}}', '{{place_review}}', '{{time}}' ], true ) ).toBe( 2 );
+	} );
+
 	it( 'gives -1 for no rows', () => {
 		expect( pickReviewPlatformRow( [] ) ).toBe( -1 );
 		expect( pickReviewPlatformRow( undefined ) ).toBe( -1 );
@@ -237,17 +250,44 @@ describe( 'classic review cards', () => {
 	} );
 
 	it.each( [
-		[ 'total-rated', 1, 'WPDeveloper · on Google' ],
-		[ 'reviewed', 1, 'WPDeveloper · on Google' ],
 		[ 'review-comment', 2, '2 days ago · on Google' ],
 		[ 'review-comment-2', 2, '2 days ago · on Google' ],
 		[ 'review-comment-3', 2, '2 days ago · on Google' ],
-		[ 'maps_theme', 1, 'WPDeveloper · on Google' ],
 	] )( 'Google %s: row %i', ( layout, row, text ) => {
 		renderTheme( googleConfig( layout, { review_platform: 'google', disable_powered_by: true } ) );
 		expect( lines() ).toHaveLength( 1 );
 		expect( lineRow() ).toBe( row );
 		expect( container.querySelector( ROWS[ row ] ).textContent.replace( /\s+/g, ' ' ).trim() ).toBe( text );
+	} );
+
+	// Google's brand rule: no stars by the Google name. These layouts would put
+	// the line in the row right above the stars.
+	it.each( [ 'total-rated', 'reviewed', 'maps_theme' ] )( 'Google %s: no line, the same markup as None', ( layout ) => {
+		const without = renderTheme( googleConfig( layout ) );
+		expect( renderTheme( googleConfig( layout, { review_platform: 'google' } ) ) ).toBe( without );
+		expect( lines() ).toHaveLength( 0 );
+	} );
+
+	it( 'Google with an edited template: shown when the stars are not next to the line', () => {
+		// reviewed with the time instead of the rating: no stars at all.
+		renderTheme( googleConfig( 'reviewed', { review_platform: 'google', disable_powered_by: true, 'notification-template': { ...GOOGLE.reviewed, fourth_param: 'tag_time' } } ) );
+		expect( lineRow() ).toBe( 2 );
+		// Stars in row 1, the time in row 3: two rows apart.
+		const settings = googleConfig( 'review-comment-3', { review_platform: 'google' } );
+		settings.template = [ '{{rating}}', '{{username}} just reviewed', '{{time}}' ];
+		renderTheme( settings );
+		expect( lineRow() ).toBe( 2 );
+		// Stars in row 2, the time in row 3: right below the stars.
+		settings.template = [ '{{username}}', '{{rating}}', '{{time}}' ];
+		renderTheme( settings );
+		expect( lines() ).toHaveLength( 0 );
+	} );
+
+	it( 'WordPress.org keeps the row right above the stars', () => {
+		for ( const layout of [ 'total-rated', 'reviewed' ] ) {
+			renderTheme( wpConfig( layout, { review_platform: 'wordpress_org' } ) );
+			expect( lineRow() ).toBe( 1 );
+		}
 	} );
 
 	it( 'comes before the "powered by" mark in the last row', () => {
@@ -355,18 +395,31 @@ describe( '"None" and invalid values change nothing', () => {
 
 describe( 'Verified Cards', () => {
 	it( 'Scorecard: under the time, top right, no dot', () => {
-		renderTheme( googleConfig( 'vc-scorecard', { review_platform: 'google' } ) );
+		renderTheme( wpConfig( 'vc-scorecard', { review_platform: 'wordpress_org' } ) );
 		const card = container.querySelector( '.nx-vc-card.nx-vc-scorecard' );
 		expect( card.classList.contains( 'has-time' ) ).toBe( true );
 		expect( card.classList.contains( 'has-review-platform' ) ).toBe( true );
 		const corner = card.querySelector( '.nx-vc-time.nx-vc-time-platform' );
 		expect( corner.querySelector( '.nx-vc-time-text' ).textContent ).toBe( '2 days ago' );
-		expect( corner.querySelector( '.nx-review-platform' ).textContent ).toBe( 'on Google' );
+		expect( corner.querySelector( '.nx-review-platform' ).textContent ).toBe( 'on WordPress.org' );
 		expect( corner.querySelector( '.nx-review-platform-sep' ) ).toBeNull();
 		expect( lines() ).toHaveLength( 1 );
 		// Not in the "on <place>" line and not in the stars' row.
 		expect( card.querySelector( '.nx-vc-on .nx-review-platform' ) ).toBeNull();
 		expect( card.querySelector( '.nx-vc-rate .nx-review-platform' ) ).toBeNull();
+	} );
+
+	it( 'Google Scorecard: no line (the corner is right above the stars), the same markup as None', () => {
+		const without = renderTheme( googleConfig( 'vc-scorecard' ) );
+		expect( renderTheme( googleConfig( 'vc-scorecard', { review_platform: 'google' } ) ) ).toBe( without );
+		expect( container.querySelector( '.nx-vc-scorecard .nx-vc-rate' ) ).not.toBeNull();
+		expect( lines() ).toHaveLength( 0 );
+	} );
+
+	it( 'Google Scorecard without a rating (no stars): the line shows in the corner', () => {
+		renderTheme( googleConfig( 'vc-scorecard', { review_platform: 'google' } ), entry( { rating: '' } ) );
+		expect( container.querySelector( '.nx-vc-rate' ) ).toBeNull();
+		expect( container.querySelector( '.nx-vc-time-platform .nx-review-platform' ).textContent ).toBe( 'on Google' );
 	} );
 
 	it( 'Scorecard without a time still shows the line in the corner', () => {
@@ -385,10 +438,11 @@ describe( 'Verified Cards', () => {
 		expect( container.querySelector( '.nx-vc-rt-right .nx-review-platform' ) ).toBeNull();
 	} );
 
-	it( 'Google Ratings (average): under "N reviews"', () => {
-		renderTheme( googleConfig( 'vc-ratings', { review_platform: 'google' } ), entry( { rating: '4.7' } ) );
-		const left = container.querySelector( '.nx-vc-ratings.is-average .nx-vc-rt-left' );
-		expect( left.querySelector( '.nx-vc-rt-platform' ).textContent ).toBe( 'on Google' );
+	it( 'Google Ratings: no line (the left column is beside the stars), the same markup as None', () => {
+		const without = renderTheme( googleConfig( 'vc-ratings' ), entry( { rating: '4.7' } ) );
+		expect( renderTheme( googleConfig( 'vc-ratings', { review_platform: 'google' } ), entry( { rating: '4.7' } ) ) ).toBe( without );
+		expect( container.querySelector( '.nx-vc-ratings.is-average' ) ).not.toBeNull();
+		expect( lines() ).toHaveLength( 0 );
 	} );
 
 	it( 'Ratings with no count or label: the left column holds only the line', () => {
@@ -437,7 +491,7 @@ describe( 'Card Size', () => {
 describe( 'translation', () => {
 	it( 'translates "on %s" around the name; the name stays as it is', () => {
 		setLocaleData( { 'review platform: on Google\u0004on %s': [ 'auf %s' ] }, 'notificationx' );
-		renderTheme( googleConfig( 'reviewed', { review_platform: 'google' } ) );
+		renderTheme( googleConfig( 'review-comment', { review_platform: 'google' } ) );
 		expect( lines()[ 0 ].textContent ).toBe( '· auf Google' );
 	} );
 
@@ -449,7 +503,7 @@ describe( 'translation', () => {
 
 	it( 'a translation is text, never markup', () => {
 		setLocaleData( { 'review platform: on Google\u0004on %s': [ '<img src=x onerror=alert(1)>%s' ] }, 'notificationx' );
-		renderTheme( googleConfig( 'reviewed', { review_platform: 'google' } ) );
+		renderTheme( googleConfig( 'review-comment', { review_platform: 'google' } ) );
 		expect( lines()[ 0 ].querySelector( 'img' ) ).toBeNull();
 		expect( lines()[ 0 ].textContent ).toBe( '· <img src=x onerror=alert(1)>Google' );
 	} );
@@ -457,9 +511,9 @@ describe( 'translation', () => {
 
 describe( 'RTL', () => {
 	it( 'the markup is the same; the row direction mirrors it', () => {
-		const ltr = renderTheme( googleConfig( 'reviewed', { review_platform: 'google' } ) );
+		const ltr = renderTheme( wpConfig( 'reviewed', { review_platform: 'wordpress_org' } ) );
 		container.setAttribute( 'dir', 'rtl' );
-		const rtl = renderTheme( googleConfig( 'reviewed', { review_platform: 'google' } ) );
+		const rtl = renderTheme( wpConfig( 'reviewed', { review_platform: 'wordpress_org' } ) );
 		expect( rtl ).toBe( ltr );
 		// The line is the last part of its row, after the name.
 		const row = container.querySelector( '.nx-second-row' );
