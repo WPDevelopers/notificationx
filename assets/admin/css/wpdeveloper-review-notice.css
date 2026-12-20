@@ -866,3 +866,109 @@ span.coupon-code {
         display: none !important;
     }
 }
+
+/*
+ * Nx Holiday 2027 Notice (Holiday / New Year 2027)
+ * Unlike the older campaigns, no box-shadow is set on the button or the link, so WordPress's own focus ring stays.
+ */
+#wpnotice-notificationx-nx_holiday_2027 {
+    position: relative;
+    border-left: 4px solid #5252dc;
+    background-color: #ffffff;
+    padding: 10px 40px 10px 38px;
+}
+#wpnotice-notificationx-nx_holiday_2027 .wpnotice-thumbnail-wrapper {
+    flex-shrink: 0;
+    /* With the wrapper's 15px gap: 40px between the logo and the text. */
+    padding: 0 25px 0 0;
+}
+#wpnotice-notificationx-nx_holiday_2027 .wpnotice-thumbnail-wrapper img {
+    width: 186px;
+}
+#wpnotice-notificationx-nx_holiday_2027 .wpnotice-content-wrapper {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    flex-direction: column;
+    gap: 8px;
+}
+#wpnotice-notificationx-nx_holiday_2027 .wpnotice-content-wrapper p {
+    font-size: 14px;
+    line-height: 1.4;
+    margin: 0;
+    padding: 0;
+    color: #171717;
+}
+#wpnotice-notificationx-nx_holiday_2027 .wpnotice-content-wrapper p strong {
+    font-weight: 600;
+    color: #171717;
+}
+#wpnotice-notificationx-nx_holiday_2027 .nx-notice-action-button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+#wpnotice-notificationx-nx_holiday_2027 .nx-notice-action-button > a.button-primary,
+#wpnotice-notificationx-nx_holiday_2027 .nx-notice-action-button > a.button-primary:hover {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    min-height: 32px;
+    margin: 0;
+    padding: 0 18px;
+    background-color: #5252dc;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    text-shadow: none;
+    vertical-align: middle;
+}
+#wpnotice-notificationx-nx_holiday_2027 .nx-notice-action-button > a.button-primary:hover {
+    background-color: #4343c9;
+}
+#wpnotice-notificationx-nx_holiday_2027 .nx-notice-action-button .nx-notice-action-dismiss.dismiss-btn {
+    background: none;
+    border: none;
+    color: #424242;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: normal;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+    display: inline-block;
+}
+#wpnotice-notificationx-nx_holiday_2027.is-dismissible .notice-dismiss {
+    top: 4px;
+    right: 4px;
+    bottom: auto;
+    transform: none;
+}
+/*
+ * Only the icon changes: a plain thin x (dashicons "no-alt"), as WordPress 7.x draws it, instead of the circled x of
+ * older WordPress versions. Size, colours and the button come from core; the empty alt text is core's own.
+ */
+#wpnotice-notificationx-nx_holiday_2027.is-dismissible .notice-dismiss:before {
+    content: "\f335";
+    content: "\f335" / '';
+}
+@media screen and (max-width: 782px) {
+    #wpnotice-notificationx-nx_holiday_2027 .wpnotice-thumbnail-wrapper {
+        padding: 0;
+    }
+    #wpnotice-notificationx-nx_holiday_2027 .wpnotice-thumbnail-wrapper img {
+        width: 140px;
+    }
+}
+@media screen and (max-width: 574px) {
+    #wpnotice-notificationx-nx_holiday_2027 {
+        display: none !important;
+    }
+}
