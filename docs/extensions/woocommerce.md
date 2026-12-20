@@ -66,7 +66,7 @@ Real events that drive data:
 
 | Class | Pairs with Type | `$id` | Data source (`get_data()`) |
 |---|---|---|---|
-| [`WooCommerce.php`](../../includes/Extensions/WooCommerce/WooCommerce.php) (class `WooCommerce`) | `conversions` | `woocommerce` | No `get_data()` method exists; data flows through `get_orders($data)` (`wc_get_orders()` filtered by `order_status` — default `['wc-completed','wc-processing']` — and a date-query lower bound from `Helper::generate_time_string()`) → `ordered_product($item_id, $item, $order)` per `WC_Order_Item_Product`. `ordered_product()` builds one row per line item: `status`, billing `country`/`state`/`city`, customer `ip`, `order_id`, `product_id` (`var_product_id` for variations), `title`/`link` (via `ready_product_data()` → `wc_get_product()` + `get_permalink()`), `timestamp`, and buyer `first_name`/`last_name`/`name`/`email` (via `buyer()`). Line items belonging to a Tutor LMS course product (`tutor_utils()->product_belongs_with_course()`, only if Tutor is active) are skipped. |
+| [`WooCommerce.php`](../../includes/Extensions/WooCommerce/WooCommerce.php) (class `WooCommerce`) | `conversions` | `woocommerce` | No `get_data()` method exists; data flows through `get_orders($data)` (`wc_get_orders()` filtered by `order_status` — default `['wc-completed','wc-processing']` — and a date-query lower bound from `Helper::generate_time_string()`) → `ordered_product($item_id, $item, $order)` per `WC_Order_Item_Product`. `ordered_product()` builds one row per line item: `status`, billing `country`/`state`/`city`, customer `ip`, `order_id`, `product_id` (`var_product_id` for variations), `title`/`link` (via `ready_product_data()` → `wc_get_product()` + `get_permalink()`), `timestamp`, and buyer `first_name`/`last_name`/`name`/`email` (via `buyer()`). `get_orders()` hands the items to `order_entries()`, which leaves out items with no entry (a deleted product). Line items for a Tutor LMS course product are held back per notification by `check_order_status()`; see [Tutor LMS course orders](#tutor-lms-course-orders). |
 | [`WooInline.php`](../../includes/Extensions/WooCommerce/WooInline.php) (class `WooInline`, extends `WooCommerce`) | `inline` | `woo_inline` | Reuses `WooCommerce`'s order pipeline (no override of `get_orders`/`ordered_product`); `init_extension()` instead defines `$this->themes` (`conv-theme-seven` — sales-count, Pro, `inline_location: ['woocommerce_before_add_to_cart_form']`; `stock-theme-one`/`stock-theme-two` — stock-count, Pro, on `woocommerce_before_add_to_cart_form`/`woocommerce_after_cart_item_name`) and `$this->templates` (`woo_template_sales_count`, `inline_stock_template`). `show_on_exclude()` restricts rendering to the theme's configured `inline_location` hook. |
 | [`WOOReviews.php`](../../includes/Extensions/WooCommerce/WOOReviews.php) (class `WooReviews`) | `reviews` | `woo_reviews` | No `get_data()` method exists; data flows through `get_comments($data)` (`get_comments()` with `status = 'approve'`, `post_type = 'product'`, date-query lower bound) → `add($comment)` per `WP_Comment`, filtered to `comment_type === 'review'`. `add()` builds one row per review comment: `product_id`, `content`, `link`/`post_link`, `title` (product title), `timestamp`, `rating` (comment meta), and reviewer `username`/`first_name`/`last_name`/`name`/`email` (from `WP_User` if logged in, else parsed from the comment author name). |
 | [`WooCommerceSales.php`](../../includes/Extensions/WooCommerce/WooCommerceSales.php) (class `WooCommerceSales`, extends `WooCommerce`) | `woocommerce_sales` | `woocommerce_sales` | Reuses `WooCommerce`'s full order pipeline unmodified (`get_orders`/`ordered_product`/`get_notification_ready` all inherited); `init_extension()` only sets `$title`/`$module_title` to "Sales Notification". `$img` is empty and `$default_theme = 'woocommerce_sales_theme-one'`. |
@@ -257,6 +257,78 @@ Both also append the free Ratings Verified Card (`woo_reviews_vc-ratings`, `wooc
 | Shared fields | [`includes/Extensions/GlobalFields.php`](../../includes/Extensions/GlobalFields.php) |
 | Related Type (Growth Alert bundle) | `includes/Types/WooCommerceSales.php` |
 
+## Tutor LMS course orders
+
+A WooCommerce product can sell a Tutor LMS course. The Tutor LMS source
+([`Tutor.php`](../../includes/Extensions/Tutor/Tutor.php), eLearning type)
+already shows those purchases as enrolments ("just enrolled"). So that one
+purchase is not shown twice, the WooCommerce order sources hide them by default,
+as they have since Tutor LMS support was added.
+
+**What counts as a course product** (`WooCommerce::is_course_product()`).
+Either of Tutor LMS's two signals is enough:
+
+1. The product's `_tutor_product` meta (the "For Tutor" box on the product,
+   also set when a course is linked to it). Checked even when Tutor LMS is
+   inactive.
+2. A course linked to the product: `tutor_utils()->product_belongs_with_course()`
+   (the course's `_tutor_course_product_id` meta). Checked while Tutor LMS is
+   active.
+
+Both count because they can disagree: Tutor LMS deletes `_tutor_product`
+whenever the product form is saved without the "For Tutor" box, while the
+course link stays.
+
+**Where it is decided.** In one place for every way an order reaches a
+notification: `check_order_status()` on `nx_can_entry_{source}`. That covers
+Regenerate and saving a notification (`get_orders()` → `update_notifications()`),
+new order items (`save_new_orders()`), admin order edits (`manual_order()`) and
+status changes (`status_transition()`). Only order entries (those with an
+`order_id`) are held back. Cart Peek's cart entries are not.
+
+When an order leaves the statuses a notification shows (a refund, for
+example), `status_transition()` removes a course item's entry from that
+notification only. The Tutor LMS source stores the same order under the same
+entry key (`{order id}-{item id}`), and `delete_notification()` by key alone
+removes across sources, which would take the enrolment away too. Other items
+are removed by key as before.
+
+Every source built on `WooCommerce` follows this rule: `woocommerce`,
+`woocommerce_sales`, `woo_inline` and `woocommerce_sales_inline`, plus their
+NotificationX Pro subclasses. So Pro's "N people purchased" counts leave course
+orders out too.
+
+**Showing course orders.** Use the `nx_woocommerce_show_course_orders` filter:
+
+| Arg | Value |
+| --- | --- |
+| `$show` | `bool`, default `false`. Return `true` to show course orders. |
+| `$settings` | The notification's settings (`nx_id`, `source`, ...). |
+| `$product_id` | `int`, the WooCommerce product ID of the course. |
+| `$source` | `string`, e.g. `woocommerce` or `woocommerce_sales`. |
+
+Snippet for a site that wants course orders in all its WooCommerce
+notifications (in a code-snippets plugin or the child theme's `functions.php`):
+
+```php
+// Show Tutor LMS course orders in WooCommerce sales notifications.
+add_filter( 'nx_woocommerce_show_course_orders', '__return_true' );
+```
+
+For one notification only (replace `123` with its ID):
+
+```php
+add_filter( 'nx_woocommerce_show_course_orders', function ( $show, $settings ) {
+	return ( isset( $settings['nx_id'] ) && 123 === (int) $settings['nx_id'] ) ? true : $show;
+}, 10, 2 );
+```
+
+New course orders show up right away. For past orders, regenerate the
+notification (or save it). After the snippet is removed, new course orders are
+hidden again; the ones already stored stay until the notification is
+regenerated or saved. A site that also runs a Tutor LMS notification shows each
+course purchase twice: once as a purchase, once as an enrolment.
+
 ## Testing notes & gotchas
 
 - `WooCommerce`/`WooCommerceSales` are one directory feeding **two different
@@ -265,9 +337,11 @@ Both also append the free Ratings Verified Card (`woo_reviews_vc-ratings`, `wooc
   `WooCommerce` class silently affects `WooCommerceSales`,
   `WooCommerceSalesInline`, and `WooCommerceSalesReviews` too since none of them
   override the data pipeline.
-- Tutor LMS interop: if `tutor_utils()` exists, order line items / comments for
-  products that are also Tutor courses are silently excluded (to avoid
-  double-counting with the Tutor extension) — easy to mistake for a data bug.
+- Tutor LMS interop: orders for products sold as Tutor LMS courses are hidden
+  from every WooCommerce order source by default (the Tutor LMS source shows
+  them as enrolments), which is easy to mistake for a data bug. Reviews are not
+  affected. See [Tutor LMS course orders](#tutor-lms-course-orders) for the two
+  course checks and the `nx_woocommerce_show_course_orders` filter.
 - `WooInline` and `WooCommerceSalesInline` (and `WooReviews`/`WooCommerceSalesReviews`)
   duplicate their `$themes`/`$templates` arrays rather than sharing them — keep the
   two in sync when adding a new inline/review theme.
