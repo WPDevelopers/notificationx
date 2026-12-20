@@ -529,9 +529,10 @@ class WooCommerce extends Extension {
     /**
      * Whether a product is sold as a Tutor LMS course.
      *
-     * Either Tutor LMS signal counts: the product's "For Tutor" flag
-     * (`_tutor_product` meta, checked even when Tutor LMS is inactive) or a
-     * course linked to the product (checked while Tutor LMS is active).
+     * Only while Tutor LMS is active, since only then does its source show
+     * these orders as enrolments. Either Tutor LMS signal counts: the
+     * product's "For Tutor" flag (`_tutor_product` meta) or a course linked
+     * to the product. With Tutor LMS inactive, no product is a course.
      *
      * @param int|string $product_id WooCommerce product ID.
      * @return bool
@@ -540,13 +541,15 @@ class WooCommerce extends Extension {
         if (!is_numeric($product_id) || (int) $product_id <= 0) {
             return false;
         }
+        $tutor = $this->tutor_helper();
+        if (!is_object($tutor)) {
+            return false;
+        }
         $product_id = (int) $product_id;
         if (metadata_exists('post', $product_id, '_tutor_product')) {
             return true;
         }
-        $tutor = $this->tutor_helper();
-        return is_object($tutor)
-            && method_exists($tutor, 'product_belongs_with_course')
+        return method_exists($tutor, 'product_belongs_with_course')
             && (bool) $tutor->product_belongs_with_course($product_id);
     }
 
@@ -570,9 +573,10 @@ class WooCommerce extends Extension {
     protected function show_course_order($product_id, $settings) {
         /**
          * Whether a WooCommerce notification shows orders for products sold
-         * as Tutor LMS courses. They are hidden by default, because the
-         * Tutor LMS source shows them as enrolments. Regenerate the
-         * notification after changing this to update its past orders.
+         * as Tutor LMS courses. While Tutor LMS is active they are hidden by
+         * default, because its source shows them as enrolments; with Tutor
+         * LMS inactive nothing is hidden and this is not asked. Regenerate
+         * the notification after changing this to update its past orders.
          *
          * @param bool   $show       Default false.
          * @param array  $settings   The notification's settings (`nx_id`, `source`, ...).

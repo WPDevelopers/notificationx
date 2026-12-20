@@ -1,9 +1,10 @@
 <?php
 /**
  * Orders for products sold as Tutor LMS courses are hidden from WooCommerce
- * notifications by default (the Tutor LMS source shows them as enrolments),
- * and shown when a notification opts in through
- * `nx_woocommerce_show_course_orders`.
+ * notifications by default while Tutor LMS is active (its source shows them
+ * as enrolments), and shown when a notification opts in through
+ * `nx_woocommerce_show_course_orders`. With Tutor LMS inactive nothing is
+ * held back.
  *
  * WooCommerce and Tutor LMS are not loaded in this suite. A test double of
  * the WooCommerce source, built without its constructor, stands in for the
@@ -219,18 +220,34 @@ class Test_WooCommerce_Course_Orders extends WP_UnitTestCase {
 		$this->assertTrue( $this->kept( $woo, $this->entry( $this->plain ) ) );
 	}
 
-	public function test_every_woocommerce_order_source_hides_course_items() {
-		$checked = 0;
-		foreach ( array( 'woocommerce', 'woocommerce_sales', 'woo_inline', 'woocommerce_sales_inline' ) as $source ) {
-			$woo = ExtensionFactory::get_instance()->get( $source );
-			if ( ! $woo instanceof WooCommerce ) {
-				continue;
-			}
-			$checked++;
-			$this->assertFalse( $woo->check_order_status( true, $this->entry( $this->flagged ), array() ), $source );
-			$this->assertTrue( $woo->check_order_status( true, $this->entry( $this->plain ), array() ), $source );
+	/**
+	 * Every WooCommerce order source runs the same check: none of them
+	 * replaces it. (Tutor LMS is not loaded in this suite, so the real
+	 * sources are checked by class here and by behaviour with the double.)
+	 *
+	 * @dataProvider order_sources
+	 */
+	public function test_every_woocommerce_order_source_shares_the_check( $source ) {
+		$real = ExtensionFactory::get_instance()->get( $source );
+		if ( ! $real instanceof WooCommerce ) {
+			$this->markTestSkipped( "$source is not registered in this build." );
 		}
-		$this->assertGreaterThanOrEqual( 2, $checked, 'At least woocommerce and woocommerce_sales are registered.' );
+		foreach ( array( 'check_order_status', 'is_course_product', 'tutor_helper', 'show_course_order' ) as $method ) {
+			$this->assertSame( WooCommerce::class, ( new ReflectionMethod( $real, $method ) )->getDeclaringClass()->getName(), "$source $method" );
+		}
+
+		$woo = $this->woo( $this->tutor, $source );
+		$this->assertFalse( $this->kept( $woo, $this->entry( $this->flagged ) ), $source );
+		$this->assertTrue( $this->kept( $woo, $this->entry( $this->plain ) ), $source );
+	}
+
+	public function order_sources() {
+		return array(
+			'woocommerce'              => array( 'woocommerce' ),
+			'woocommerce_sales'        => array( 'woocommerce_sales' ),
+			'woo_inline'               => array( 'woo_inline' ),
+			'woocommerce_sales_inline' => array( 'woocommerce_sales_inline' ),
+		);
 	}
 
 	/** Cart Peek's cart entries are not orders (no order_id) and are never held back. */
@@ -299,27 +316,78 @@ class Test_WooCommerce_Course_Orders extends WP_UnitTestCase {
 		$this->assertFalse( $this->kept( $woo, $this->entry( $this->both ), array( 'nx_id' => 8 ) ) );
 	}
 
-	// ----- Tutor LMS inactive -------------------------------------------------
+	// ----- Tutor LMS active vs inactive ---------------------------------------
 
-	/** Without Tutor LMS the "For Tutor" flag still counts; a course link cannot be seen. */
-	public function test_tutor_inactive_counts_the_flag_only() {
-		$woo = $this->woo( null );
-		$this->assertTrue( $woo->is_course_product( $this->flagged ) );
-		$this->assertTrue( $woo->is_course_product( $this->both ) );
-		$this->assertFalse( $woo->is_course_product( $this->linked ) );
-		$this->assertFalse( $this->kept( $woo, $this->entry( $this->flagged ) ) );
-		$this->assertTrue( $this->kept( $woo, $this->entry( $this->linked ) ) );
+	/**
+	 * Either signal counts only while Tutor LMS is active. With Tutor LMS
+	 * inactive nothing is a course, so nothing is held back.
+	 *
+	 * @dataProvider tutor_states
+	 */
+	public function test_course_check_with_tutor_active_or_inactive( $active, $product, $is_course ) {
+		$woo = $this->woo( $active ? $this->tutor : null );
+		$this->assertSame( $is_course, $woo->is_course_product( $this->$product ) );
+		$this->assertSame( ! $is_course, $this->kept( $woo, $this->entry( $this->$product ) ) );
 	}
 
-	/** The real source in this suite, where Tutor LMS is not loaded. */
+	public function tutor_states() {
+		return array(
+			'active, flag only'    => array( true, 'flagged', true ),
+			'active, link only'    => array( true, 'linked', true ),
+			'active, both'         => array( true, 'both', true ),
+			'active, plain'        => array( true, 'plain', false ),
+			'inactive, flag only'  => array( false, 'flagged', false ),
+			'inactive, link only'  => array( false, 'linked', false ),
+			'inactive, both'       => array( false, 'both', false ),
+			'inactive, plain'      => array( false, 'plain', false ),
+		);
+	}
+
+	/** With Tutor LMS inactive, the filter is not even asked. */
+	public function test_tutor_inactive_never_asks_the_filter() {
+		$woo   = $this->woo( null );
+		$asked = 0;
+		add_filter(
+			self::FILTER,
+			function ( $show ) use ( &$asked ) {
+				$asked++;
+				return $show;
+			}
+		);
+		foreach ( array( $this->flagged, $this->linked, $this->both ) as $product ) {
+			$this->assertTrue( $this->kept( $woo, $this->entry( $product ) ) );
+		}
+		$this->assertSame( 0, $asked );
+	}
+
+	/** The real source in this suite, where Tutor LMS is not loaded: nothing is a course. */
 	public function test_tutor_inactive_on_the_real_source() {
 		if ( function_exists( 'tutor_utils' ) ) {
 			$this->markTestSkipped( 'Tutor LMS is loaded.' );
 		}
 		$woo = ExtensionFactory::get_instance()->get( 'woocommerce' );
-		$this->assertTrue( $woo->is_course_product( $this->flagged ) );
-		$this->assertFalse( $woo->is_course_product( $this->linked ) );
-		$this->assertFalse( $woo->is_course_product( $this->plain ) );
+		foreach ( array( $this->flagged, $this->linked, $this->both, $this->plain ) as $product ) {
+			$this->assertFalse( $woo->is_course_product( $product ) );
+			$this->assertTrue( $woo->check_order_status( true, $this->entry( $product ), array() ) );
+		}
+	}
+
+	/** A regenerate on a site without Tutor LMS stores flagged products' orders. */
+	public function test_tutor_inactive_regenerate_stores_flagged_orders() {
+		$nx_id = $this->notification( 'course orders: no tutor' );
+		$woo   = $this->woo( null );
+		$this->wire( $woo );
+		$entries = array();
+		foreach ( $woo->entries_of( array( $this->order( 55, array( $this->flagged, $this->plain ) ) ) ) as $key => $data ) {
+			$entries[] = array(
+				'nx_id'     => $nx_id,
+				'source'    => 'woocommerce',
+				'entry_key' => $key,
+				'data'      => $data,
+			);
+		}
+		$woo->update_notifications( $entries );
+		$this->assertSame( array( '55-1', '55-2' ), $this->stored( $nx_id ) );
 	}
 
 	/**

@@ -266,26 +266,33 @@ purchase is not shown twice, the WooCommerce order sources hide them by default,
 as they have since Tutor LMS support was added.
 
 **What counts as a course product** (`WooCommerce::is_course_product()`).
-Either of Tutor LMS's two signals is enough:
+Only while Tutor LMS is active (`tutor_utils()` exists), since only then does
+its source show these orders as enrolments. Either of Tutor LMS's two signals
+is then enough:
 
 1. The product's `_tutor_product` meta (the "For Tutor" box on the product,
-   also set when a course is linked to it). Checked even when Tutor LMS is
-   inactive.
+   also set when a course is linked to it).
 2. A course linked to the product: `tutor_utils()->product_belongs_with_course()`
-   (the course's `_tutor_course_product_id` meta). Checked while Tutor LMS is
-   active.
+   (the course's `_tutor_course_product_id` meta).
 
 Both count because they can disagree: Tutor LMS deletes `_tutor_product`
 whenever the product form is saved without the "For Tutor" box, while the
 course link stays.
 
-Change from earlier versions: the "For Tutor" flag used to count only on
-Regenerate (or saving the notification) and on admin order edits; new orders
-and status changes looked at the course link only. Now both signals count
-everywhere, the same as Regenerate. So a product that is flagged but has no
-course linked, or that keeps the flag after Tutor LMS was removed, is also left
-out of new orders. Neither source shows such an order unless the filter below
-shows it.
+With Tutor LMS inactive, no product is a course, so nothing is held back and
+the filter below is not asked.
+
+Change from earlier versions. Before, the "For Tutor" flag counted only on
+Regenerate (or saving the notification) and on admin order edits, even with
+Tutor LMS inactive; new orders and status changes looked at the course link
+only. Now:
+
+- Tutor LMS active: both signals count everywhere, the same as Regenerate. A
+  product that is flagged but has no course linked is also left out of new
+  orders (neither source shows such an order unless the filter shows it).
+- Tutor LMS inactive: flagged products are no longer left out on Regenerate
+  and admin order edits, so a site that removed Tutor LMS shows those orders
+  everywhere, as new orders already did.
 
 **Where it is decided.** In one place for every way an order reaches a
 notification: `check_order_status()` on `nx_can_entry_{source}`. That covers
@@ -345,9 +352,10 @@ course purchase twice: once as a purchase, once as an enrolment.
   `WooCommerce` class silently affects `WooCommerceSales`,
   `WooCommerceSalesInline`, and `WooCommerceSalesReviews` too since none of them
   override the data pipeline.
-- Tutor LMS interop: orders for products sold as Tutor LMS courses are hidden
-  from every WooCommerce order source by default (the Tutor LMS source shows
-  them as enrolments), which is easy to mistake for a data bug. Reviews are not
+- Tutor LMS interop: while Tutor LMS is active, orders for products sold as
+  Tutor LMS courses are hidden from every WooCommerce order source by default
+  (the Tutor LMS source shows them as enrolments), which is easy to mistake
+  for a data bug. Reviews are not
   affected. See [Tutor LMS course orders](#tutor-lms-course-orders) for the two
   course checks and the `nx_woocommerce_show_course_orders` filter.
 - `WooInline` and `WooCommerceSalesInline` (and `WooReviews`/`WooCommerceSalesReviews`)
