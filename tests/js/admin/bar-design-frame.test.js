@@ -25,7 +25,9 @@ import BarDesignFrame, {
 	LOAD_GRACE,
 	MAX_HEIGHT,
 	MIN_HEIGHT,
+	POST_DELAY,
 	READY_TIMEOUT,
+	SANDBOX,
 	VIEWPORT_WIDTHS,
 } from '../../../nxdev/notificationx/fields/helpers/BarDesignFrame';
 
@@ -76,9 +78,16 @@ afterEach( () => {
 	delete window.notificationxTabs;
 } );
 
-const render = ( element ) => act( () => {
+const renderOnly = ( element ) => act( () => {
 	ReactDOM.render( element, container );
 } );
+/** Render, then let the frame stay long enough to send its request. */
+const render = ( element ) => {
+	renderOnly( element );
+	act( () => {
+		jest.advanceTimersByTime( POST_DELAY );
+	} );
+};
 const frame = () => container.querySelector( 'iframe' );
 const picture = () => container.querySelector( 'img' );
 const space = () => container.querySelector( '.nx-bar-design-frame__space' );
@@ -164,6 +173,86 @@ describe( 'THEMES > Custom card', () => {
 		expect( frame().style.transform ).toBe( '' );
 		expect( frame().style.left ).toBe( '133px' );
 		expect( space().style.height ).toBe( '60px' );
+	} );
+
+	test( 'the frame is sandboxed: no top navigation, popups or forms', () => {
+		render( <NxBarPresets /> );
+		expect( SANDBOX ).toBe( 'allow-scripts allow-same-origin' );
+		expect( frame().getAttribute( 'sandbox' ) ).toBe( SANDBOX );
+	} );
+
+	test( 'sends nothing until the frame is on screen', () => {
+		const observers = [];
+		window.IntersectionObserver = class {
+			constructor( callback ) {
+				this.callback = callback;
+				this.disconnected = false;
+				observers.push( this );
+			}
+			observe( el ) {
+				this.el = el;
+			}
+			disconnect() {
+				this.disconnected = true;
+			}
+		};
+		try {
+			render( <NxBarPresets /> );
+			act( () => {
+				jest.advanceTimersByTime( READY_TIMEOUT );
+			} );
+			expect( submitted ).toEqual( [] );
+			expect( picture().getAttribute( 'src' ) ).toBe( PICTURE );
+			expect( observers ).toHaveLength( 1 );
+			expect( observers[ 0 ].el.classList.contains( 'nx-bar-design-frame' ) ).toBe( true );
+
+			act( () => {
+				observers[ 0 ].callback( [ { isIntersecting: false } ] );
+				jest.advanceTimersByTime( POST_DELAY );
+			} );
+			expect( submitted ).toEqual( [] );
+
+			act( () => {
+				observers[ 0 ].callback( [ { isIntersecting: true } ] );
+			} );
+			act( () => {
+				jest.advanceTimersByTime( POST_DELAY );
+			} );
+			expect( submitted ).toHaveLength( 1 );
+			expect( observers[ 0 ].disconnected ).toBe( true );
+		} finally {
+			delete window.IntersectionObserver;
+		}
+	} );
+
+	test( 'a frame that is mounted again right away sends one request', () => {
+		renderOnly( <NxBarPresets /> );
+		act( () => {
+			jest.advanceTimersByTime( POST_DELAY - 1 );
+		} );
+		act( () => {
+			ReactDOM.unmountComponentAtNode( container );
+		} );
+		render( <NxBarPresets /> );
+		act( () => {
+			jest.advanceTimersByTime( POST_DELAY );
+		} );
+		expect( submitted ).toHaveLength( 1 );
+	} );
+
+	test( 'after a failure, a new design posts into its own frame again', () => {
+		render( <NxBarPresets /> );
+		act( () => {
+			jest.advanceTimersByTime( READY_TIMEOUT );
+		} );
+		expect( frame() ).toBeNull();
+		mockBuilder = { values: elementorBar( { elementor_id: 43 } ) };
+		render( <NxBarPresets /> );
+		expect( submitted ).toHaveLength( 2 );
+		expect( submitted[ 1 ].fields[ 'nx-bar-design-preview' ] ).toBe( '43' );
+		expect( submitted[ 1 ].frameNamed ).toBe( true );
+		ready( 60 );
+		expect( picture() ).toBeNull();
 	} );
 
 	test( 'ignores messages from other windows, origins or types', () => {

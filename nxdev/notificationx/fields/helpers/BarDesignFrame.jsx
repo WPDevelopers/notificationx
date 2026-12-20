@@ -27,6 +27,15 @@ export const NONCE_FIELD = "nx-preview-nonce";
 export const READY_TIMEOUT = 8000;
 /** After the frame loads, how long to wait for its "ready" message. */
 export const LOAD_GRACE = 2500;
+/** How long a frame must stay on screen before it sends the request. */
+export const POST_DELAY = 300;
+/**
+ * The page runs the site's scripts with the admin's session: they may not
+ * navigate the builder away (no allow-top-navigation), open popups or
+ * submit forms. Scripts and same-origin stay, so Elementor runs, the
+ * builder's POST keeps its cookies and the height message arrives.
+ */
+export const SANDBOX = "allow-scripts allow-same-origin";
 export const MIN_HEIGHT = 20;
 export const MAX_HEIGHT = 600;
 /** Layout widths: above Elementor's tablet breakpoint (1024), its tablet and a phone. */
@@ -65,24 +74,68 @@ const BarDesignFrame = ({ elementorId, home, viewportWidth = VIEWPORT_WIDTHS.des
         frameCount += 1;
         nameRef.current = `nx-bar-design-preview-${frameCount}`;
     }
+    const boxRef = useRef(null);
+    const timers = useRef({});
+    const posted = useRef(false);
     const [status, setStatus] = useState("loading");
     const [height, setHeight] = useState(0);
     const [available, setAvailable] = useState(0);
+    // Without IntersectionObserver every frame counts as shown.
+    const [shown, setShown] = useState(() => typeof window.IntersectionObserver !== "function");
 
     const nonce = window.notificationxTabs?.preview_nonce || "";
     const url = homeUrl(home);
     const canPreview = !!(elementorId && nonce && url);
     const action = url ? url.href : "";
 
+    // The request is a full front-end page load: send it only once the
+    // frame is on screen (a hidden tab sends nothing).
+    useEffect(() => {
+        const box = boxRef.current;
+        if (!canPreview || shown || !box) {
+            return undefined;
+        }
+        const observer = new window.IntersectionObserver((entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+                observer.disconnect();
+                setShown(true);
+            }
+        });
+        observer.observe(box);
+        return () => observer.disconnect();
+    }, [canPreview, shown]);
+
+    const fail = () => setStatus((current) => (current === "ready" ? current : "failed"));
+
+    // After the frame loads, its "ready" message must follow soon: an error
+    // page (403, 404) or a refused frame never sends one.
+    const onFrameLoad = () => {
+        if (!posted.current) {
+            return;
+        }
+        const frame = frameRef.current;
+        try {
+            // The frame's first, empty document; not the answer.
+            if (frame && frame.contentWindow && frame.contentWindow.location.href === "about:blank") {
+                return;
+            }
+        } catch (e) {
+            // Another origin: the answer has loaded.
+        }
+        clearTimeout(timers.current.grace);
+        timers.current.grace = setTimeout(fail, LOAD_GRACE);
+    };
+
     // Post the request; listen for the page's height and "ready".
     useEffect(() => {
-        if (!canPreview) {
+        if (!canPreview || !shown) {
             return undefined;
         }
         setStatus("loading");
         setHeight(0);
+        posted.current = false;
+        const t = timers.current;
         const origin = new URL(action).origin;
-        let graceTimer = null;
         const onMessage = (event) => {
             const frame = frameRef.current;
             if (!frame || event.source !== frame.contentWindow || event.origin !== origin) {
@@ -98,47 +151,36 @@ const BarDesignFrame = ({ elementorId, home, viewportWidth = VIEWPORT_WIDTHS.des
             }
             setHeight(clampHeight(value));
             if (data.ready === true) {
-                clearTimeout(graceTimer);
+                clearTimeout(t.grace);
                 setStatus((current) => (current === "failed" ? current : "ready"));
             }
         };
-        const onLoad = () => {
-            const frame = frameRef.current;
-            try {
-                // The frame's first, empty document; not the answer.
-                if (frame && frame.contentWindow && frame.contentWindow.location.href === "about:blank") {
-                    return;
-                }
-            } catch (e) {
-                // Another origin: the answer has loaded.
-            }
-            clearTimeout(graceTimer);
-            graceTimer = setTimeout(() => {
-                setStatus((current) => (current === "ready" ? current : "failed"));
-            }, LOAD_GRACE);
-        };
         window.addEventListener("message", onMessage);
-        const frame = frameRef.current;
-        if (frame) {
-            frame.addEventListener("load", onLoad);
+        // A short wait: the builder may mount the field again right away,
+        // and only the frame that stays sends the request.
+        t.post = setTimeout(() => {
+            const frame = frameRef.current;
+            // Never post to a name no frame has: that opens a new tab.
+            if (!frame || !frame.isConnected) {
+                fail();
+                return;
+            }
             frame.name = nameRef.current;
-        }
-        const readyTimer = setTimeout(() => {
-            setStatus((current) => (current === "ready" ? current : "failed"));
-        }, READY_TIMEOUT);
-        postToTarget(action, "post", nameRef.current, {
-            [DESIGN_FIELD]: String(elementorId),
-            [NONCE_FIELD]: nonce,
-        });
+            posted.current = true;
+            t.ready = setTimeout(fail, READY_TIMEOUT);
+            postToTarget(action, "post", nameRef.current, {
+                [DESIGN_FIELD]: String(elementorId),
+                [NONCE_FIELD]: nonce,
+            });
+        }, POST_DELAY);
         return () => {
             window.removeEventListener("message", onMessage);
-            if (frame) {
-                frame.removeEventListener("load", onLoad);
-            }
-            clearTimeout(readyTimer);
-            clearTimeout(graceTimer);
+            clearTimeout(t.post);
+            clearTimeout(t.ready);
+            clearTimeout(t.grace);
+            posted.current = false;
         };
-    }, [canPreview, action, elementorId, nonce]);
+    }, [canPreview, shown, action, elementorId, nonce]);
 
     // Width available for the frame.
     useLayoutEffect(() => {
@@ -168,7 +210,7 @@ const BarDesignFrame = ({ elementorId, home, viewportWidth = VIEWPORT_WIDTHS.des
     const offset = available > shownWidth ? Math.round((available - shownWidth) / 2) : 0;
 
     return (
-        <div className={classNames("nx-bar-design-frame", className, { "nx-bar-design-frame--ready": ready })}>
+        <div ref={boxRef} className={classNames("nx-bar-design-frame", className, { "nx-bar-design-frame--ready": ready })}>
             {!ready && fallback}
             <div
                 ref={wrapRef}
@@ -181,7 +223,9 @@ const BarDesignFrame = ({ elementorId, home, viewportWidth = VIEWPORT_WIDTHS.des
                     title={__("Preview", "notificationx")}
                     className="nx-bar-design-frame__iframe"
                     scrolling="no"
+                    sandbox={SANDBOX}
                     tabIndex={-1}
+                    onLoad={onFrameLoad}
                     style={{
                         width: viewportWidth,
                         height: height || MIN_HEIGHT,

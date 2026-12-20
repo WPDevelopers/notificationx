@@ -56,6 +56,11 @@ the design looked like after editing.
   `is_elementor` and `elementor_id` are set. It posts `nx-bar-design-preview` (the
   design id) and `nx-preview-nonce` (the builder's `preview_nonce`) into a hidden
   frame on `assets.home` (the front page, `home_url('/')`).
+  It posts only once the frame is on screen (IntersectionObserver; a hidden tab
+  sends nothing) and has stayed mounted for 300 ms, so a field the builder mounts
+  again at once sends one request. The frame is sandboxed
+  (`allow-scripts allow-same-origin`): the page's scripts run, but they can't
+  navigate the builder away, open popups or submit forms.
 - **Server:** `PressBar::design_preview_setup()` on `wp`. The request must be a POST
   with a valid `nx-preview` nonce from a user with `edit_notificationx`, or it ends
   with an empty 403. The design must be one the live bar would show
@@ -74,6 +79,9 @@ the design looked like after editing.
 - **Fallback:** the starter-theme picture shows until the page is ready, and stays
   when the page can't be shown: no nonce or front-page URL, a 403/404 or other error
   page, a site that refuses frames, or no `ready` within 8 seconds.
+- Each shown frame is a front-end page load by the logged-in admin: the site's
+  own head and footer scripts run there (as in the builder's Preview popup), so
+  analytics or plugins that count admin visits see it.
 - Gutenberg bars, bars without a design and bars whose design Elementor can't show
   render as before. Pro adds nothing; older Pro versions get it through
   `parent::__construct()`.

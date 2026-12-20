@@ -20,10 +20,8 @@
         transform-origin: 0 0;
     }
 
-    // THEMES > Custom: the same space as the design's picture.
+    // THEMES > Custom: the card's full width, like the design's picture.
     &--card {
-        width: 360px;
-        max-width: 100%;
-        margin: 0 auto;
+        width: 100%;
     }
 }
