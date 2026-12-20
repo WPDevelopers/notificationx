@@ -1,0 +1,72 @@
+# Review platform line
+
+A review notification can add a short line such as **"on Google"** or **"on WordPress.org"** to its card, so visitors see where the review was posted. It is plain text in one of the card's rows, away from the stars. No logo and no colour change. This is all Free code; Pro needs no change.
+
+## The setting
+
+- **Where:** builder → **Content** → **Review Platform**, right after the Notification Template ([GlobalFields.php:1013](../../includes/Extensions/GlobalFields.php#L1013)). Not in Quick Builder.
+- **Stored as:** `review_platform` in the notification's settings: `none` (the field default), `wordpress_org` or `google`.
+- **Who sees it:** only these sources, each with its own platform (`ReviewPlatform::PLATFORMS`, [ReviewPlatform.php](../../includes/Core/ReviewPlatform.php)):
+
+| Source | Options |
+| --- | --- |
+| WordPress.org (`wp_reviews`) | None, WordPress.org |
+| Google Reviews (`google_reviews`, needs Pro) | None, Google |
+
+  Every other source (WooCommerce, ReviewX, Freemius, Zapier, Bit Integrations, Custom Notification) never shows the field and never sends a value.
+- **Existing notifications:** they have no key; `normalize_post()` fills `none` on read and nothing is written, so their cards look exactly as before.
+
+## How it works
+
+1. **Server guard.** `ReviewPlatform::normalize()` keeps `review_platform` only when the platform is offered to the notification's source; otherwise it removes the key. It runs on `nx_filtered_post` (the frontend, Cross Domain Notice and shortcodes) and on `nx_preview_settings_wp_reviews` / `nx_preview_settings_google_reviews` (the builder Preview).
+2. **Frontend check.** `getReviewPlatform()` ([ReviewPlatform.tsx](../../nxdev/notificationx/frontend/themes/helpers/ReviewPlatform.tsx)) checks the same pair again and returns the platform's name from its own list. The saved value is never printed.
+3. **Which row.** `pickReviewPlatformRow()` reads the rows' template text before the tags are filled in, so edited templates and Advanced Templates work too:
+   1. the row with `{{time}}`;
+   2. else the row with the plugin, place or product name;
+   3. else the first row.
+
+   If that row holds the stars (`{{rating}}`), no line is shown.
+4. **Markup.** At the end of the row, before the "by NotificationX" credit:
+
+   ```html
+   <span class="nx-review-platform nx-review-platform-google"><span class="nx-review-platform-sep" aria-hidden="true">·</span> on Google</span>
+   ```
+
+   It takes the row's font size and colour (Advanced Design text colour and Card Size included). `white-space: nowrap` keeps "on WordPress.org" in one piece; the row may wrap before it.
+
+| Layout | Where the line goes |
+| --- | --- |
+| total-rated, reviewed, Google map theme | row 2, after the plugin or place name |
+| review_saying | row 2 |
+| review-comment, review-comment-2 (WordPress.org) | row 1, after "just reviewed" |
+| review-comment-3; Google review-comment, -2, -3 | row 3, after the time |
+| Verified Card Scorecard | top right, under the time, on its own line |
+| Verified Card Ratings | left column, under "people rated" / "N reviews" |
+
+**Never shown:** on Pro's one-line mobile card (`is_mobile`) and on the slim Verified Card (480px and below). Both have one line that already holds the stars.
+
+## Translation
+
+- "on %s" is one string with the context "review platform: on Google", so translators can move or change the words around the name ("auf %s", "%s'da").
+- Platform names ("Google", "WordPress.org") are brand names and are not translated.
+- The dot is decoration: `aria-hidden`, so screen readers read "NotificationX on WordPress.org".
+
+## Adding a platform
+
+Add it to both lists, which must match: `ReviewPlatform::PLATFORMS` (PHP) and `REVIEW_PLATFORMS` (TS). Each entry has the name and the sources that offer it.
+
+## Tests
+
+- PHP: `tests/test-review-platform.php` (field, options per source, guard, preview, existing notifications, POT).
+- Jest: `tests/js/frontend/review-platform.test.js` (row choice per layout, Verified Cards, mobile and slim cards, None and invalid values give the same markup, Card Size, translation, RTL).
+- The golden suites (`golden-render`, `card-size-golden`) pass unchanged: None adds no markup.
+
+## QA checklist
+
+1. WordPress.org source, each classic layout: choose **WordPress.org**; the line shows in the row above; set **None** again; the card is as before.
+2. Google Reviews (Pro), each layout incl. the map theme, Scorecard and Ratings.
+3. Card Size Compact and Large: the line scales with the card.
+4. Phone width with Pro's mobile layout on: no line. Slim Verified Card (≤480px): no line.
+5. RTL site language: the line sits at the row's end on the left.
+6. Advanced Design with a dark background and text colour: the line uses the text colour.
+7. Switch the source after choosing a platform: the other source never shows the line.
