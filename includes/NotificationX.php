@@ -18,6 +18,7 @@ use NotificationX\Core\Database;
 use NotificationX\Core\PostType;
 use NotificationX\Core\QuickBuild;
 use NotificationX\Core\REST;
+use NotificationX\Core\ReviewPlatform;
 use NotificationX\Core\Targeting;
 use NotificationX\Core\Upgrader;
 use NotificationX\Extensions\GlobalFields;
@@ -86,6 +87,7 @@ class NotificationX {
         }
         FrontEnd::get_instance();
         CardSize::get_instance();
+        ReviewPlatform::get_instance();
         add_action('admin_init', [$this, 'maybe_redirect'], 10);
         add_action('init', [$this, 'init'], 10);
         add_action('plugins_loaded', array($this, 'init_extension'));

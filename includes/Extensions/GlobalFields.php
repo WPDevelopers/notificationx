@@ -13,6 +13,7 @@ use NotificationX\Admin\InfoTooltipManager;
 use NotificationX\Admin\Settings;
 use NotificationX\Core\CardSize;
 use NotificationX\Core\Rules;
+use NotificationX\Core\ReviewPlatform;
 use NotificationX\Core\Database;
 use NotificationX\Core\Helper;
 use NotificationX\Core\Locations;
@@ -1007,6 +1008,17 @@ class GlobalFields {
                                     ]),
                                     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
                                     'rules' => Rules::includes( 'source', apply_filters('nx_notification_template_dependency', []) ),
+                                ],
+                                // Review sources only; each platform is offered to its own source.
+                                ReviewPlatform::FIELD => [
+                                    'label'    => __("Review Platform", 'notificationx'),
+                                    'name'     => ReviewPlatform::FIELD,
+                                    'type'     => "select",
+                                    'default'  => ReviewPlatform::NONE,
+                                    'priority' => 90.5,
+                                    'options'  => ReviewPlatform::field_options(),
+                                    'rules'    => Rules::includes('source', ReviewPlatform::sources()),
+                                    'help'     => __('Adds a short line such as “on Google” to the card, away from the stars. None keeps the current look.', 'notificationx'),
                                 ],
                                 'template_adv' => [
                                     'label'    => __("Advanced Template", 'notificationx'),
