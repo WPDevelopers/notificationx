@@ -279,6 +279,14 @@ Both count because they can disagree: Tutor LMS deletes `_tutor_product`
 whenever the product form is saved without the "For Tutor" box, while the
 course link stays.
 
+Change from earlier versions: the "For Tutor" flag used to count only on
+Regenerate (or saving the notification) and on admin order edits; new orders
+and status changes looked at the course link only. Now both signals count
+everywhere, the same as Regenerate. So a product that is flagged but has no
+course linked, or that keeps the flag after Tutor LMS was removed, is also left
+out of new orders. Neither source shows such an order unless the filter below
+shows it.
+
 **Where it is decided.** In one place for every way an order reaches a
 notification: `check_order_status()` on `nx_can_entry_{source}`. That covers
 Regenerate and saving a notification (`get_orders()` → `update_notifications()`),
