@@ -97,7 +97,8 @@ class Test_Offer_Campaign extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The campaign's notice block of Admin.php, from its comment to the notice registry hand-off.
+	 * The campaign's notice block of Admin.php, from its comment to the next notice's comment, or to the notice
+	 * registry hand-off when no notice follows it.
 	 *
 	 * @return string
 	 */
@@ -109,6 +110,11 @@ class Test_Offer_Campaign extends WP_UnitTestCase {
 		$this->assertNotFalse( $start, 'Admin.php has no ' . self::NOTICE_ID . ' notice block.' );
 		$this->assertNotFalse( $end );
 		$this->assertGreaterThan( $start, $end );
+
+		// A later campaign's block starts with its own "// nx_... notice" comment.
+		if ( preg_match( '/^[ \t]*\/\/ nx_[a-z0-9_]+ notice\b/m', $source, $next, PREG_OFFSET_CAPTURE, $start + 1 ) && $next[0][1] < $end ) {
+			$end = $next[0][1];
+		}
 
 		return substr( $source, $start, $end - $start );
 	}
