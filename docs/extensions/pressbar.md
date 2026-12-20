@@ -43,6 +43,41 @@ Two optional page-builder integrations exist on top of the base bar:
   plugin is not active, sets `$this->popup` to a forced upsell dialog prompting the
   user to install Essential Blocks.
 
+## Design tab preview of an Elementor design
+
+The Design tab's PREVIEW pane and the THEMES → Custom card show a bar's Elementor
+design as the site renders it. Before, both showed a picture of the starter theme
+the design was imported from (`bar-elementor/{elementor_bar_theme}.jpg`), whatever
+the design looked like after editing.
+
+- **Admin:** [`BarDesignFrame.jsx`](../../nxdev/notificationx/fields/helpers/BarDesignFrame.jsx),
+  used by [`PressbarAdminPreview.jsx`](../../nxdev/notificationx/fields/helpers/PressbarAdminPreview.jsx)
+  and [`NxBarPresets.jsx`](../../nxdev/notificationx/fields/NxBarPresets.jsx) only when
+  `is_elementor` and `elementor_id` are set. It posts `nx-bar-design-preview` (the
+  design id) and `nx-preview-nonce` (the builder's `preview_nonce`) into a hidden
+  frame on `assets.home` (the front page, `home_url('/')`).
+- **Server:** `PressBar::design_preview_setup()` on `wp`. The request must be a POST
+  with a valid `nx-preview` nonce from a user with `edit_notificationx`, or it ends
+  with an empty 403. The design must be one the live bar would show
+  (`PressBar::elementor_design_id()`: Elementor active, a published `nx_bar` post,
+  WPML translation), or it ends with an empty 404. The answer is
+  [`views/design-preview.php`](../../includes/Extensions/PressBar/views/design-preview.php):
+  the site's `wp_head()` and `wp_footer()`, so Elementor's styles, scripts and fonts
+  load as on the site, and the design. It hides everything else in `<body>`, blocks
+  links and forms, has no admin bar, loads no notifications
+  (`nx_before_enqueue_scripts` → `['total' => 0]`), is not cached (`nocache_headers()`,
+  `DONOTCACHEPAGE`) and is `noindex`.
+- **Size:** the page posts `{ type: 'nx-bar-design-preview', height, ready }` to the
+  admin's origin only. The frame is laid out at 1280 px (desktop), 768 px (tablet)
+  or 375 px (phone), so Elementor applies that layout, and is scaled down to the
+  space; the Custom card uses the desktop layout.
+- **Fallback:** the starter-theme picture shows until the page is ready, and stays
+  when the page can't be shown: no nonce or front-page URL, a 403/404 or other error
+  page, a site that refuses frames, or no `ready` within 8 seconds.
+- Gutenberg bars, bars without a design and bars whose design Elementor can't show
+  render as before. Pro adds nothing; older Pro versions get it through
+  `parent::__construct()`.
+
 ## Extension classes & pairings
 
 | Class | Pairs with Type | `$id` | Data source (`get_data()`) |
@@ -139,10 +174,12 @@ There is no source-event → `get_data()` step for PressBar. Instead:
 - `bottom_left` position is silently remapped to `top` in
   `get_notifications_data()` — don't be surprised if a bar saved as `bottom_left`
   renders at the top.
-- No dedicated PressBar tests exist under `tests/`; `press_bar` registration and
-  type-resolution are exercised generically by
+- `press_bar` registration and type-resolution are exercised generically by
   [`tests/test-extension-factory.php`](../../tests/test-extension-factory.php),
-  which iterates every registered extension.
+  which iterates every registered extension. The Design tab preview of an
+  Elementor design is covered by
+  [`tests/test-bar-design-preview.php`](../../tests/test-bar-design-preview.php)
+  and [`tests/js/admin/bar-design-frame.test.js`](../../tests/js/admin/bar-design-frame.test.js).
 
 ## Related docs
 

@@ -9,6 +9,8 @@ The builder's **Preview** button opens the same popup as before: the notificatio
 
 Add-ons can put more controls there (NotificationX Pro adds **Share**).
 
+Notification bars have no Preview button. An Elementor bar's design shows in the Design tab instead, through the same preview nonce: see [Design tab preview of an Elementor design](../extensions/pressbar.md#design-tab-preview-of-an-elementor-design).
+
 ## Layout
 
 The controls are absolutely positioned on the right of the top bar ([_preview-toolbar.scss](../../nxdev/notificationx/scss/_preview-toolbar.scss)). The device buttons stay centred and the close button keeps its size and place; the controls end at least 16px before it. Three sizes, from the popup's width ([fields/preview/size.ts](../../nxdev/notificationx/fields/preview/size.ts)):
