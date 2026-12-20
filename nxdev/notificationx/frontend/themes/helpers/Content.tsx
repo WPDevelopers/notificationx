@@ -2,6 +2,7 @@ import React from "react";
 import { Branding as NXSvg, ThemeFiveShape } from ".";
 import Star from "../../../icons/Star";
 import { nxApplyFilters, nxApplyListFilter } from "../../core/hooks";
+import { ReviewPlatformLine } from "./ReviewPlatform";
 
 const Content = (props) => {
     const { config } = props;
@@ -63,6 +64,13 @@ const Content = (props) => {
                 {!advTmplRatingRow && (
                     <span dangerouslySetInnerHTML={{ __html: row }}></span>
                 )}
+                {/* Theme picks a row without stars (pickReviewPlatformRow). */}
+                {props.reviewPlatform && i === props.reviewPlatformRow && !advTmplRatingRow ? (
+                    <>
+                        {" "}
+                        <ReviewPlatformLine platform={props.reviewPlatform} />
+                    </>
+                ) : null}
                 {!config?.disable_powered_by &&
                     i == props.template.length - 1 ? (
                     <NXSvg {...props} />

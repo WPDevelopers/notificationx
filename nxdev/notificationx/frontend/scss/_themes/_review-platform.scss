@@ -1,0 +1,51 @@
+// Review platform line ("· on Google") on review cards (Review Platform field).
+//
+// The line is text in one of the card's rows, so it takes that row's font,
+// colour and Card Size. It is only rendered when a platform is chosen: None
+// adds no markup, so none of these rules can match a card without it.
+
+// "· on WordPress.org" never breaks inside; the row may wrap before it.
+.notification-item .nx-review-platform {
+    white-space: nowrap;
+}
+
+// Verified Cards.
+.notification-item.nx-vc[class*='themes-vc-'] {
+    // Scorecard: "on Google" on its own line under the time, top right.
+    .nx-vc-time.nx-vc-time-platform {
+        text-align: right;
+
+        .nx-vc-time-text,
+        .nx-review-platform {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .nx-review-platform {
+            margin-top: 2px;
+        }
+    }
+
+    // More room beside the reviewer's name for the wider corner.
+    .nx-vc-card.has-time.has-review-platform .nx-vc-rsv {
+        padding-right: 104px;
+    }
+
+    // Ratings: under the label in the left column; it may wrap there
+    // ("on" / "WordPress.org") instead of running into the divider.
+    .nx-vc-rt-platform .nx-review-platform {
+        white-space: normal;
+    }
+
+    [dir="rtl"] & {
+        .nx-vc-time.nx-vc-time-platform {
+            text-align: left;
+        }
+
+        .nx-vc-card.has-time.has-review-platform .nx-vc-rsv {
+            padding-right: 0;
+            padding-left: 104px;
+        }
+    }
+}

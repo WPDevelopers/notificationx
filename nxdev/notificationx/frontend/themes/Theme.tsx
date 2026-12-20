@@ -9,6 +9,7 @@ import { __, _x } from "@wordpress/i18n";
 import { nxApplyFilters } from "../core/hooks";
 import Cookies from 'js-cookie';
 import { isVcTheme, vcCompactRows, VerifiedCard } from "./vc";
+import { getReviewPlatform, pickReviewPlatformRow } from "./helpers/ReviewPlatform";
 
 const Theme = (props) => {
     let splitThemes = [
@@ -42,12 +43,15 @@ const Theme = (props) => {
     // replace space with underscore inside {{}}
 
     let template = [];
+    // Each row's text before its tags are filled in, index for index.
+    const rowTags = [];
     tmpl?.forEach((row) => {
         if (!row) return;
         // Add-ons can rewrite a template row for this entry before its
         // placeholders are filled (filter `nx_frontend_template_row`).
         const filteredRow = nxApplyFilters<any>("nx_frontend_template_row", row, entry, props?.config);
         if (typeof filteredRow === "string") row = filteredRow;
+        rowTags.push(row);
         let match;
         let _row = row;
         let regex = /{{(.*?)}}/g;
@@ -132,9 +136,21 @@ const Theme = (props) => {
         template.push(row);
     });
 
+    // The review platform line ("· on Google"). Not on Pro's mobile card: its
+    // single line has no room for it.
+    const reviewPlatform = props?.is_mobile ? null : getReviewPlatform(post);
+
     if (isVc && !props?.is_mobile) {
-        return <VerifiedCard {...props} slots={template} themeName={themeName} />;
+        return (
+            <VerifiedCard
+                {...props}
+                slots={template}
+                themeName={themeName}
+                {...(reviewPlatform ? { reviewPlatform } : {})}
+            />
+        );
     }
+    const reviewPlatformRow = reviewPlatform ? pickReviewPlatformRow(rowTags) : -1;
 
     // console.log(template);
     const componentClasses = classNames(
@@ -205,6 +221,7 @@ const Theme = (props) => {
                 isSplitCss={isSplitCss}
                 isSplit={isSplit}
                 announcementCSS={announcementCSS}
+                {...(reviewPlatformRow !== -1 ? { reviewPlatform, reviewPlatformRow } : {})}
             />
             {nxApplyFilters<React.ReactNode>(
                 "nx_theme_after_content",

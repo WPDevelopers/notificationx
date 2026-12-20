@@ -1,0 +1,89 @@
+import React from "react";
+import { _x, sprintf } from "@wordpress/i18n";
+
+/**
+ * The review platform line ("· on Google") on review cards.
+ *
+ * `review_platform` is a platform id saved with the notification ("none" by
+ * default). The server keeps it only when the platform is offered to the
+ * notification's source (NotificationX\Core\ReviewPlatform); this list is
+ * checked again here, and only the names below are ever printed, never the
+ * saved value. Keep it in step with ReviewPlatform::PLATFORMS.
+ *
+ * Platform names are brand names and are not translated.
+ */
+export const REVIEW_PLATFORMS: Record<string, { name: string; sources: string[] }> = {
+    wordpress_org: { name: "WordPress.org", sources: ["wp_reviews"] },
+    google: { name: "Google", sources: ["google_reviews"] },
+};
+
+export type ReviewPlatformInfo = { id: string; name: string };
+
+/** The card's platform, or null when there is none for this notification. */
+export const getReviewPlatform = (config: any): ReviewPlatformInfo | null => {
+    const id = config?.review_platform;
+    if (typeof id !== "string" || !Object.prototype.hasOwnProperty.call(REVIEW_PLATFORMS, id)) {
+        return null;
+    }
+    const platform = REVIEW_PLATFORMS[id];
+    if (platform.sources.indexOf(config?.source) === -1) {
+        return null;
+    }
+    return { id, name: platform.name };
+};
+
+// Template tags, as written in a row before they are filled in. Built-in
+// layouts write `{{time}}`; Advanced Templates may write `{{tag_time}}`.
+const STAR_TAG = /{{\s*(?:tag_)?rating\s*}}/;
+const TIME_TAG = /{{\s*(?:tag_)?time\s*}}/;
+const NAME_TAG = /{{\s*(?:tag_)?(?:plugin_name|place_name|product_title)\s*}}/;
+
+/**
+ * The index of the row that gets the line, from the rows' template text
+ * (before the tags are filled in): the row with the time, else the row with
+ * the plugin, place or product name, else the first row. Never a row with the
+ * stars: if the chosen row holds them, -1 (no line).
+ */
+export const pickReviewPlatformRow = (rows: any[]): number => {
+    if (!Array.isArray(rows) || !rows.length) {
+        return -1;
+    }
+    const text = rows.map((row) => (typeof row === "string" ? row : ""));
+    let index = text.findIndex((row) => TIME_TAG.test(row));
+    if (index === -1) {
+        index = text.findIndex((row) => NAME_TAG.test(row));
+    }
+    if (index === -1) {
+        index = 0;
+    }
+    return STAR_TAG.test(text[index]) ? -1 : index;
+};
+
+/** "on Google": the line's words, translated around the platform name. */
+export const reviewPlatformText = (platform: ReviewPlatformInfo) =>
+    sprintf(
+        /* translators: %s: review platform name, e.g. Google */
+        _x("on %s", "review platform: on Google", "notificationx"),
+        platform.name
+    );
+
+/**
+ * The line. `separator`: a dot before it, for a line that follows other text
+ * in the same row; the dot is decoration and hidden from screen readers.
+ */
+export const ReviewPlatformLine = ({
+    platform,
+    separator = true,
+}: {
+    platform: ReviewPlatformInfo;
+    separator?: boolean;
+}) => (
+    <span className={`nx-review-platform nx-review-platform-${platform.id}`}>
+        {separator && (
+            <span className="nx-review-platform-sep" aria-hidden="true">
+                ·
+            </span>
+        )}
+        {(separator ? " " : "") + reviewPlatformText(platform)}
+    </span>
+);
