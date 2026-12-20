@@ -9,6 +9,19 @@
     white-space: nowrap;
 }
 
+// At 576px and below these layouts hide the plugin or place name in row 2
+// (_color-theme-one.scss); the line goes with it, so the row stays empty.
+@media only screen and (max-width: 576px) {
+    .themes-total-rated,
+    .themes-reviewed,
+    .themes-review_saying,
+    .themes-google_reviews_maps_theme {
+        .notificationx-content > p.nx-second-row > .nx-review-platform {
+            display: none;
+        }
+    }
+}
+
 // Verified Cards.
 .notification-item.nx-vc[class*='themes-vc-'] {
     // Scorecard: "on Google" on its own line under the time, top right.

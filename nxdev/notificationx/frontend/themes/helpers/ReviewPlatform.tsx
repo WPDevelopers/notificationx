@@ -70,6 +70,11 @@ export const reviewPlatformText = (platform: ReviewPlatformInfo) =>
 /**
  * The line. `separator`: a dot before it, for a line that follows other text
  * in the same row; the dot is decoration and hidden from screen readers.
+ *
+ * A <bdi>, not a <span>: the themes style the template's own spans by
+ * position (`p > span`, `> span span`, `> span > span`), which must not reach
+ * the line or its dot. <bdi> also keeps the platform name's direction on RTL
+ * sites.
  */
 export const ReviewPlatformLine = ({
     platform,
@@ -78,12 +83,12 @@ export const ReviewPlatformLine = ({
     platform: ReviewPlatformInfo;
     separator?: boolean;
 }) => (
-    <span className={`nx-review-platform nx-review-platform-${platform.id}`}>
+    <bdi className={`nx-review-platform nx-review-platform-${platform.id}`}>
         {separator && (
             <span className="nx-review-platform-sep" aria-hidden="true">
                 ·
             </span>
         )}
         {(separator ? " " : "") + reviewPlatformText(platform)}
-    </span>
+    </bdi>
 );

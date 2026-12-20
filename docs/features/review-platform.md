@@ -29,10 +29,12 @@ A review notification can add a short line such as **"on Google"** or **"on Word
 4. **Markup.** At the end of the row, before the "by NotificationX" credit:
 
    ```html
-   <span class="nx-review-platform nx-review-platform-google"><span class="nx-review-platform-sep" aria-hidden="true">·</span> on Google</span>
+   <bdi class="nx-review-platform nx-review-platform-google"><span class="nx-review-platform-sep" aria-hidden="true">·</span> on Google</bdi>
    ```
 
-   It takes the row's font size and colour (Advanced Design text colour and Card Size included). `white-space: nowrap` keeps "on WordPress.org" in one piece; the row may wrap before it.
+   It takes the row's font size and colour (Advanced Design text colour and Card Size included). It is a `<bdi>`, not a `<span>`, so the theme rules that style the template's own spans by position (`p > span`, `> span span`) don't reach it. `white-space: nowrap` keeps "on WordPress.org" in one piece; the row may wrap before it.
+
+   At 576px and below, total-rated, reviewed, review_saying and the Google map theme hide the name in row 2; the line is hidden with it.
 
 | Layout | Where the line goes |
 | --- | --- |

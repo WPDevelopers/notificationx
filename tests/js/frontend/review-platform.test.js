@@ -272,6 +272,9 @@ describe( 'classic review cards', () => {
 		renderTheme( wpConfig( 'reviewed', { review_platform: 'wordpress_org' } ) );
 		const line = lines()[ 0 ];
 		expect( line.className ).toBe( 'nx-review-platform nx-review-platform-wordpress_org' );
+		// Not a span: theme rules that style the template's spans by position must not reach it.
+		expect( line.tagName ).toBe( 'BDI' );
+		expect( line.parentElement.tagName ).toBe( 'P' );
 		const dot = line.querySelector( '.nx-review-platform-sep' );
 		expect( dot.getAttribute( 'aria-hidden' ) ).toBe( 'true' );
 		expect( dot.textContent ).toBe( '·' );
@@ -425,7 +428,7 @@ describe( 'Card Size', () => {
 		expect( item ).not.toBeNull();
 		expect( item.querySelector( '.nx-second-row .nx-review-platform' ) ).not.toBeNull();
 		// The only difference is the line itself.
-		const line = html.match( / <span class="nx-review-platform[^]*?<\/span> on WordPress\.org<\/span>/ );
+		const line = html.match( / <bdi class="nx-review-platform[^]*?<\/span> on WordPress\.org<\/bdi>/ );
 		expect( line ).not.toBeNull();
 		expect( html.replace( line[ 0 ], '' ) ).toBe( without );
 	} );
