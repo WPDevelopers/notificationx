@@ -2,50 +2,50 @@
 # This file is distributed under the GPL-3.0+.
 msgid ""
 msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-20T10:58:39+00:00\n"
 "Project-Id-Version: NotificationX 3.4.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/notificationx\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17T08:00:36+00:00\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: notificationx\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: notificationx.php
+#: notificationx.php:3
 #: includes/Abilities/Registrar.php:175
 #: includes/Admin/Settings.php:131
 #: includes/Core/QuickBuild.php:116
 #: includes/Extensions/Elementor/ElementorManager.php:48
-#: includes/Extensions/GlobalFields.php:230
+#: includes/Extensions/GlobalFields.php:231
 #: assets/admin/js/admin.js:13
 #: assets/admin/js/admin.js:16
-#: assets/public/js/crossSite.js:1
-#: assets/public/js/frontend.js:1
+#: assets/public/js/crossSite.js:2
+#: assets/public/js/frontend.js:2
 #: nxdev/notificationx/frontend/themes/helpers/NotificationText.js:13
 msgid "NotificationX"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: notificationx.php
+#: notificationx.php:4
 msgid "https://notificationx.com"
 msgstr ""
 
 #. Description of the plugin
-#: notificationx.php
+#: notificationx.php:5
 msgid "Social Proof & Recent Sales Popup, Comment Notification, Subscription Notification, Notification Bar and many more."
 msgstr ""
 
 #. Author of the plugin
-#: notificationx.php
+#: notificationx.php:7
 msgid "WPDeveloper"
 msgstr ""
 
 #. Author URI of the plugin
-#: notificationx.php
+#: notificationx.php:8
 msgid "https://wpdeveloper.com"
 msgstr ""
 
@@ -59,32 +59,38 @@ msgstr ""
 
 #. translators: %s: parameter name.
 #: includes/Abilities/AbilityBase.php:221
+#, php-format
 msgid "Missing required parameter: %s"
 msgstr ""
 
 #. translators: %s: parameter name.
 #: includes/Abilities/AbilityBase.php:260
+#, php-format
 msgid "Invalid value for parameter: %s"
 msgstr ""
 
 #. translators: %s: config field name.
 #: includes/Abilities/Manage/CreateNotification.php:92
+#, php-format
 msgid "The config is missing a valid \"%s\". A notification needs at least type, source and themes."
 msgstr ""
 
 #. translators: %s: source id.
 #: includes/Abilities/Manage/CreateNotification.php:103
 #: includes/Abilities/Manage/UpdateNotification.php:117
+#, php-format
 msgid "Unknown data source \"%s\". Call list-sources for valid ids."
 msgstr ""
 
 #. translators: %s: source id.
 #: includes/Abilities/Manage/CreateNotification.php:111
+#, php-format
 msgid "The module for data source \"%s\" is disabled; enable it before creating this notification."
 msgstr ""
 
 #. translators: 1: theme id, 2: source id, 3: comma-separated valid ids.
 #: includes/Abilities/Manage/CreateNotification.php:133
+#, php-format
 msgid "Theme \"%1$s\" is not valid for source \"%2$s\". Call describe-type for this type; valid themes: %3$s"
 msgstr ""
 
@@ -107,11 +113,13 @@ msgstr ""
 #: includes/Abilities/Manage/UpdateNotification.php:95
 #: includes/Abilities/Read/GetAnalytics.php:63
 #: includes/Abilities/Read/GetNotification.php:60
+#, php-format
 msgid "No notification found with id %d."
 msgstr ""
 
 #. translators: %s: original notification title.
 #: includes/Abilities/Manage/DuplicateNotification.php:76
+#, php-format
 msgid "%s (copy)"
 msgstr ""
 
@@ -129,16 +137,19 @@ msgstr ""
 
 #. translators: %s: source id.
 #: includes/Abilities/Manage/UpdateNotification.php:125
+#, php-format
 msgid "The module for data source \"%s\" is disabled; enable it before using it."
 msgstr ""
 
 #. translators: 1: theme id, 2: source id, 3: comma-separated valid ids.
 #: includes/Abilities/Manage/UpdateNotification.php:156
+#, php-format
 msgid "Theme \"%1$s\" is not valid for source \"%2$s\". Valid themes: %3$s"
 msgstr ""
 
 #. translators: 1: theme id, 2: source id.
 #: includes/Abilities/Manage/UpdateNotification.php:174
+#, php-format
 msgid "Theme reset to \"%1$s\" (the default for the new source \"%2$s\"). Pass a valid \"themes\" to choose another; see describe-type."
 msgstr ""
 
@@ -148,13 +159,14 @@ msgstr ""
 
 #. translators: %s: type id.
 #: includes/Abilities/Read/DescribeType.php:77
+#, php-format
 msgid "Unknown notification type: %s. Call list-types (or describe-type with no argument) for valid ids."
 msgstr ""
 
-#. translators: %d: notification id.
 #. translators: %d: notification ID
 #: includes/Abilities/Read/EntriesReader.php:128
 #: includes/Core/Rest/Popup.php:497
+#, php-format
 msgid "Notification #%d"
 msgstr ""
 
@@ -217,11 +229,12 @@ msgstr ""
 #. translators: %s: required NotificationX Pro version.
 #: includes/Admin/Admin.php:265
 #: includes/Core/PostType.php:229
+#, php-format
 msgid "NotificationX Pro needs a compatibility update. Please update to the v%s or later version."
 msgstr ""
 
 #: includes/Admin/Admin.php:272
-#: includes/Extensions/GlobalFields.php:2824
+#: includes/Extensions/GlobalFields.php:2836
 #: assets/admin/js/admin.js:1
 #: assets/admin/js/admin.js:21
 msgid "Update"
@@ -271,6 +284,7 @@ msgstr ""
 #. translators: %s: no of minutes
 #: includes/Admin/Cron.php:112
 #: includes/Admin/Cron.php:118
+#, php-format
 msgid "Every %s minutes"
 msgstr ""
 
@@ -294,6 +308,7 @@ msgstr ""
 #. translators: %s: site name
 #: includes/Admin/EntriesMailReceiver.php:153
 #: includes/Admin/Settings.php:399
+#, php-format
 msgid "New Entry Received on \"%s\""
 msgstr ""
 
@@ -317,7 +332,7 @@ msgstr ""
 #: includes/Admin/Settings.php:328
 #: includes/Admin/Settings.php:545
 #: includes/Core/Analytics.php:46
-#: includes/Extensions/GlobalFields.php:1524
+#: includes/Extensions/GlobalFields.php:1536
 #: includes/FrontEnd/FrontEnd.php:317
 #: assets/admin/js/admin.js:1
 msgid "Analytics"
@@ -679,6 +694,7 @@ msgstr ""
 #. translators: %s: site name
 #: includes/Admin/Reports/ReportEmail.php:268
 #: includes/Admin/Settings.php:500
+#, php-format
 msgid "Weekly Engagement Summary of “%s”"
 msgstr ""
 
@@ -830,7 +846,7 @@ msgid "Analytics From"
 msgstr ""
 
 #: includes/Admin/Settings.php:351
-#: includes/Extensions/GlobalFields.php:1986
+#: includes/Extensions/GlobalFields.php:1998
 #: includes/Types/GDPR.php:264
 msgid "Everyone"
 msgstr ""
@@ -1032,19 +1048,20 @@ msgid "Cross Domain Notice"
 msgstr ""
 
 #: includes/Admin/XSS.php:44
-#: includes/Extensions/GlobalFields.php:855
+#: includes/Extensions/GlobalFields.php:856
 #: assets/admin/js/admin.js:1
 #: assets/admin/js/admin.js:21
 msgid "Click to Copy"
 msgstr ""
 
 #: includes/Admin/XSS.php:45
-#: includes/Extensions/GlobalFields.php:856
+#: includes/Extensions/GlobalFields.php:857
 msgid "Copied to clipboard."
 msgstr ""
 
 #. translators: %s: Cross Domain Notice link URL
 #: includes/Admin/XSS.php:50
+#, php-format
 msgid "Show your Notification Alerts in another website using <a target=\"_blank\" href=\"%s\">Cross Domain Notice</a>."
 msgstr ""
 
@@ -1054,8 +1071,8 @@ msgstr ""
 
 #: includes/Core/Helper.php:637
 #: includes/Types/GDPR.php:385
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Enabled"
 msgstr ""
 
@@ -1080,8 +1097,8 @@ msgstr ""
 #: includes/Core/Helper.php:800
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1557
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1719
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Description"
 msgstr ""
 
@@ -1957,16 +1974,19 @@ msgstr ""
 
 #. translators: %s: Post Type label
 #: includes/Core/Locations.php:53
+#, php-format
 msgid "All %s posts"
 msgstr ""
 
 #. translators: %s: Post Type label
 #: includes/Core/Locations.php:57
+#, php-format
 msgid "All %s archives"
 msgstr ""
 
 #. translators: %s: Taxonomy label
 #: includes/Core/Locations.php:63
+#, php-format
 msgid "All %s taxonomy archives"
 msgstr ""
 
@@ -1978,7 +1998,7 @@ msgstr ""
 #: includes/Extensions/Give/Give.php:82
 #: includes/Extensions/Give/Give.php:83
 #: includes/Extensions/Give/Give.php:84
-#: includes/Extensions/GlobalFields.php:927
+#: includes/Extensions/GlobalFields.php:928
 #: includes/Extensions/Google/GoogleReviews.php:55
 #: includes/Extensions/Google/GoogleReviews.php:69
 #: includes/Extensions/Google/GoogleReviews.php:83
@@ -2073,12 +2093,12 @@ msgid "Someone"
 msgstr ""
 
 #: includes/Core/PostType.php:80
-#: includes/Extensions/GlobalFields.php:1460
-#: includes/Extensions/GlobalFields.php:1515
-#: includes/Extensions/GlobalFields.php:1569
-#: includes/Extensions/GlobalFields.php:1623
-#: includes/Extensions/GlobalFields.php:1677
-#: includes/Extensions/GlobalFields.php:1731
+#: includes/Extensions/GlobalFields.php:1472
+#: includes/Extensions/GlobalFields.php:1527
+#: includes/Extensions/GlobalFields.php:1581
+#: includes/Extensions/GlobalFields.php:1635
+#: includes/Extensions/GlobalFields.php:1689
+#: includes/Extensions/GlobalFields.php:1743
 #: includes/Extensions/PopupNotification/PopupNotification.php:1027
 #: includes/Extensions/PressBar/PressBar.php:1689
 #: assets/admin/js/admin.js:1
@@ -2089,11 +2109,13 @@ msgstr ""
 
 #. translators: %1$s: number of scans already used, %2$s: total free scans available
 #: includes/Core/PostType.php:145
+#, php-format
 msgid "%1$s of %2$s free scans used"
 msgstr ""
 
 #. translators: %s: required NotificationX Pro version.
 #: includes/Core/PostType.php:202
+#, php-format
 msgid "This notification type is not available on this site, so the notification was not saved. Install or update NotificationX Pro to version %s or later, or turn on the module this notification uses, then try again."
 msgstr ""
 
@@ -2103,8 +2125,8 @@ msgid "Quick Builder"
 msgstr ""
 
 #: includes/Core/QuickBuild.php:92
-#: includes/Extensions/GlobalFields.php:870
-#: includes/Extensions/GlobalFields.php:899
+#: includes/Extensions/GlobalFields.php:871
+#: includes/Extensions/GlobalFields.php:900
 #: includes/Extensions/PopupNotification/PopupNotification.php:776
 #: includes/Extensions/PressBar/PressBar.php:1654
 msgid "Content"
@@ -2166,7 +2188,7 @@ msgid "Contact Form"
 msgstr ""
 
 #: includes/Core/QuickBuild.php:282
-#: includes/Extensions/GlobalFields.php:2755
+#: includes/Extensions/GlobalFields.php:2767
 #: includes/Extensions/WooCommerce/WooCommerceSalesInline.php:68
 #: includes/Extensions/WooCommerce/WooCommerceSalesInline.php:69
 #: includes/Types/Inline.php:45
@@ -2234,6 +2256,7 @@ msgstr ""
 
 #. translators: %s: rotation deadline date.
 #: includes/Core/Rest/Integration.php:284
+#, php-format
 msgid "A Zapier (or other webhook) integration is still calling NotificationX with the legacy API key. Rotate it to the new key before %s — after that, requests using the old key will be rejected."
 msgstr ""
 
@@ -2247,6 +2270,7 @@ msgstr ""
 
 #. translators: %s: notification ID
 #: includes/Core/Rest/Integration.php:312
+#, php-format
 msgid "There is no notification created with this id: %s"
 msgstr ""
 
@@ -2284,6 +2308,7 @@ msgstr ""
 
 #. translators: %d: Number of entries deleted
 #: includes/Core/Rest/Popup.php:376
+#, php-format
 msgid "%d entry deleted successfully"
 msgid_plural "%d entries deleted successfully"
 msgstr[0] ""
@@ -2295,6 +2320,7 @@ msgstr ""
 
 #. translators: %d: number of entries prepared for export
 #: includes/Core/Rest/Popup.php:453
+#, php-format
 msgid "Successfully prepared %d entries for export"
 msgstr ""
 
@@ -2342,6 +2368,22 @@ msgstr ""
 #: includes/Core/Rest/PreviewPages.php:206
 #: assets/admin/js/admin.js:21
 msgid "Home"
+msgstr ""
+
+#: includes/Core/ReviewPlatform.php:115
+#: includes/Extensions/Elementor/CountdownWidget.php:376
+#: includes/Extensions/GlobalFields.php:1120
+#: includes/Extensions/GlobalFields.php:1275
+#: includes/Extensions/GlobalFields.php:1886
+#: includes/Extensions/Google/YouTube.php:221
+#: includes/Extensions/Google/YouTube.php:225
+#: includes/Extensions/Google/YouTube.php:235
+#: includes/Extensions/Google/YouTube.php:239
+#: includes/Extensions/Google/YouTube.php:243
+#: includes/Types/Donations.php:192
+#: blocks/countdown/components/constants.js:39
+#: blocks/countdown/index.js:1
+msgid "None"
 msgstr ""
 
 #: includes/Core/SetupWizard.php:62
@@ -2395,6 +2437,7 @@ msgstr ""
 
 #. translators: %s: source name, e.g. Live Visitors.
 #: includes/Core/WhyNotShowing.php:224
+#, php-format
 msgid "Its source (%s) isn’t registered here: it comes from NotificationX Pro, a newer version of it, or a feature that’s off. Install or update NotificationX Pro."
 msgstr ""
 
@@ -2411,6 +2454,7 @@ msgstr ""
 
 #. translators: %s: source name, e.g. Zapier.
 #: includes/Core/WhyNotShowing.php:239
+#, php-format
 msgid "%s is a Pro source, and NotificationX Pro isn’t active."
 msgstr ""
 
@@ -2433,11 +2477,13 @@ msgstr ""
 #. translators: %s: module name, e.g. WooCommerce.
 #: includes/Core/WhyNotShowing.php:281
 #: includes/Core/WhyNotShowing.php:293
+#, php-format
 msgid "The %s module is off"
 msgstr ""
 
 #. translators: %d: number of entries.
 #: includes/Core/WhyNotShowing.php:283
+#, php-format
 msgid "It still shows the %d entry already saved, but gets no new ones until the module is on (NotificationX → Settings → General → Modules)."
 msgid_plural "It still shows the %d entries already saved, but gets no new ones until the module is on (NotificationX → Settings → General → Modules)."
 msgstr[0] ""
@@ -2449,6 +2495,7 @@ msgstr ""
 
 #. translators: %s: plugin name, e.g. WooCommerce.
 #: includes/Core/WhyNotShowing.php:310
+#, php-format
 msgid "%s isn’t active"
 msgstr ""
 
@@ -2462,6 +2509,7 @@ msgstr ""
 
 #. translators: %s: date and time.
 #: includes/Core/WhyNotShowing.php:331
+#, php-format
 msgid "It was saved with a time in the future and starts at %s. Save it again to start now."
 msgstr ""
 
@@ -2475,6 +2523,7 @@ msgstr ""
 
 #. translators: %s: date and time.
 #: includes/Core/WhyNotShowing.php:342
+#, php-format
 msgid "“Stop Showing After End Date” is on, and the end date (%s) has passed."
 msgstr ""
 
@@ -2501,6 +2550,7 @@ msgstr ""
 
 #. translators: %s: date and time.
 #: includes/Core/WhyNotShowing.php:366
+#, php-format
 msgid "The countdown ended on %s, and the bar closes when it ends."
 msgstr ""
 
@@ -2514,16 +2564,19 @@ msgstr ""
 
 #. translators: 1: start time, 2: end time.
 #: includes/Core/WhyNotShowing.php:400
+#, php-format
 msgid "Every day from %1$s to %2$s (site time)."
 msgstr ""
 
 #. translators: 1: weekdays, 2: start time, 3: end time.
 #: includes/Core/WhyNotShowing.php:405
+#, php-format
 msgid "On %1$s from %2$s to %3$s (site time)."
 msgstr ""
 
 #. translators: 1: first date, 2: last date, 3: start time, 4: end time.
 #: includes/Core/WhyNotShowing.php:410
+#, php-format
 msgid "From %1$s to %2$s, %3$s to %4$s (site time)."
 msgstr ""
 
@@ -2541,6 +2594,7 @@ msgstr ""
 
 #. translators: %d: number of entries.
 #: includes/Core/WhyNotShowing.php:476
+#, php-format
 msgid "%d entry saved"
 msgid_plural "%d entries saved"
 msgstr[0] ""
@@ -2548,6 +2602,7 @@ msgstr[1] ""
 
 #. translators: %d: number of entries.
 #: includes/Core/WhyNotShowing.php:484
+#, php-format
 msgid "%d entry to show"
 msgid_plural "%d entries to show"
 msgstr[0] ""
@@ -2559,6 +2614,7 @@ msgstr ""
 
 #. translators: 1: number of entries, 2: date of the newest entry, 3: start of the period.
 #: includes/Core/WhyNotShowing.php:497
+#, php-format
 msgid "It has %1$d entry, from %2$s, but it shows only entries since %3$s (“Display From The Last”)."
 msgid_plural "It has %1$d entries, the newest from %2$s, but it shows only entries since %3$s (“Display From The Last”)."
 msgstr[0] ""
@@ -2574,6 +2630,7 @@ msgstr ""
 
 #. translators: %d: number of entries.
 #: includes/Core/WhyNotShowing.php:513
+#, php-format
 msgid "It has %d entry, but its settings filter it out (for example, the products, forms or period it shows)."
 msgid_plural "It has %d entries, but its settings filter them all out (for example, the products, forms or period it shows)."
 msgstr[0] ""
@@ -2599,23 +2656,21 @@ msgstr ""
 msgid "Pick the locations, or set “Show On” to Show Everywhere."
 msgstr ""
 
-#. translators: %s: list of locations.
 #: includes/Core/WhyNotShowing.php:563
 msgid "It shows only on selected pages"
 msgstr ""
 
-#. translators: %s: list of locations.
 #: includes/Core/WhyNotShowing.php:563
+#, php-format
 msgid "Only on: %s."
 msgstr ""
 
-#. translators: %s: list of locations.
 #: includes/Core/WhyNotShowing.php:565
 msgid "It’s hidden on some pages"
 msgstr ""
 
-#. translators: %s: list of locations.
 #: includes/Core/WhyNotShowing.php:565
+#, php-format
 msgid "Not on: %s."
 msgstr ""
 
@@ -2625,6 +2680,7 @@ msgstr ""
 
 #. translators: %s: post IDs.
 #: includes/Core/WhyNotShowing.php:578
+#, php-format
 msgid "posts or pages %s"
 msgstr ""
 
@@ -2658,12 +2714,11 @@ msgstr ""
 msgid "Only some user roles see it"
 msgstr ""
 
-#. translators: %s: list of user roles.
 #: includes/Core/WhyNotShowing.php:602
+#, php-format
 msgid "Target audience: %s."
 msgstr ""
 
-#. translators: %s: list of user roles.
 #: includes/Core/WhyNotShowing.php:602
 msgid "Change the target audience"
 msgstr ""
@@ -2673,12 +2728,11 @@ msgstr ""
 msgid "Only visitors from some countries see it"
 msgstr ""
 
-#. translators: %s: list of countries.
 #: includes/Core/WhyNotShowing.php:613
+#, php-format
 msgid "Countries: %s. Visitors whose country can’t be found still see it."
 msgstr ""
 
-#. translators: %s: list of countries.
 #: includes/Core/WhyNotShowing.php:613
 msgid "Change the countries"
 msgstr ""
@@ -2716,8 +2770,8 @@ msgstr ""
 msgid "It’s hidden on some devices"
 msgstr ""
 
-#. translators: %s: list of devices.
 #: includes/Core/WhyNotShowing.php:642
+#, php-format
 msgid "Not on %s."
 msgstr ""
 
@@ -2747,8 +2801,8 @@ msgstr ""
 msgid "Once closed, it waits"
 msgstr ""
 
-#. translators: %d: number of days.
 #: includes/Core/WhyNotShowing.php:665
+#, php-format
 msgid "A visitor who closed it doesn’t see it again for %d day. It also needs the visitor to move to leave the page."
 msgid_plural "A visitor who closed it doesn’t see it again for %d days. It also needs the visitor to move to leave the page."
 msgstr[0] ""
@@ -2767,8 +2821,8 @@ msgstr ""
 msgid "Once closed, it stays hidden for that visitor"
 msgstr ""
 
-#. translators: %d: number of days.
 #: includes/Core/WhyNotShowing.php:675
+#, php-format
 msgid "A visitor who closes it doesn’t see it again in that browser for %d day."
 msgid_plural "A visitor who closes it doesn’t see it again in that browser for %d days."
 msgstr[0] ""
@@ -2791,12 +2845,11 @@ msgstr ""
 msgid "It waits a while before appearing"
 msgstr ""
 
-#. translators: %d: seconds.
 #: includes/Core/WhyNotShowing.php:710
+#, php-format
 msgid "The first notification appears %d seconds after the page loads."
 msgstr ""
 
-#. translators: %d: seconds.
 #: includes/Core/WhyNotShowing.php:710
 msgid "Change the timing"
 msgstr ""
@@ -2831,11 +2884,12 @@ msgstr ""
 
 #. translators: %s: list of notifications.
 #: includes/Core/WhyNotShowing.php:761
+#, php-format
 msgid "Notifications in the global queue take turns, so it may appear later: %s."
 msgstr ""
 
-#. translators: %s: list of notifications.
 #: includes/Core/WhyNotShowing.php:761
+#, php-format
 msgid "They take turns or stack at the same position, so it may appear later or under another one: %s."
 msgstr ""
 
@@ -2866,6 +2920,7 @@ msgstr ""
 
 #. translators: %1$s: URL, %2$s: documentation link URL, %3$s: Integration with ActiveCampaign link URL, %4$s: ActiveCampaign Email Subscription Alerts link URL
 #: includes/Extensions/ActiveCampaign/ActiveCampaign.php:59
+#, php-format
 msgid ""
 "<p>Make sure that you have <a target=\"_blank\" href=\"%1$s\">signed in & retrieved API URL & API key from ActiveCampaign account</a> to use its campaign & email subscriptions data. For further assistance, check out our step by step <a target=\"_blank\" href=\"%2$s\">documentation</a>.</p>\n"
 "\t\t<p>👉 NotificationX <a target=\"_blank\" href=\"%3$s\">Integration with ActiveCampaign</a></p>\n"
@@ -3070,9 +3125,9 @@ msgstr ""
 #: includes/Extensions/Freemius/FreemiusConversions.php:48
 #: includes/Extensions/Freemius/FreemiusReviews.php:48
 #: includes/Extensions/Freemius/FreemiusStats.php:49
-#: includes/Extensions/GlobalFields.php:2767
-#: includes/Extensions/GlobalFields.php:2787
-#: includes/Extensions/GlobalFields.php:2800
+#: includes/Extensions/GlobalFields.php:2779
+#: includes/Extensions/GlobalFields.php:2799
+#: includes/Extensions/GlobalFields.php:2812
 #: includes/Extensions/Google/GoogleReviews.php:228
 #: includes/Extensions/Google/YouTube.php:256
 #: includes/Extensions/GRVF/GravityForms.php:50
@@ -3134,6 +3189,7 @@ msgstr ""
 
 #. translators: %1$s: signed in & retrieved API key from Brevo account link URL, %2$s: documentation link URL, %3$s: Integration with Brevo link URL, %4$s: Email Marketing Strategy link URL, %5$s: Email Subscription List link URL
 #: includes/Extensions/Brevo/Brevo.php:124
+#, php-format
 msgid ""
 "<p>Make sure that you have <a target=\"_blank\" href=\"%1$s\">signed in & retrieved an API key from your Brevo account</a> to use its contact list & email subscriptions data. For further assistance, check out our step by step <a target=\"_blank\" href=\"%2$s\">documentation</a>.</p>\n"
 "\t\t<p>👉 NotificationX <a target=\"_blank\" href=\"%3$s\">Integration with Brevo</a></p>\n"
@@ -3154,6 +3210,7 @@ msgstr ""
 
 #. translators: links
 #: includes/Extensions/CF7/CF7.php:278
+#, php-format
 msgid ""
 "<p>Make sure that you have <a target=\"_blank\" href=\"%1$s\">Contact Form 7 installed & configured</a> to use its campaign & form subscriptions data. For further assistance, check out our step by step <a target=\"_blank\" href=\"%2$s\">documentation</a>.</p>\n"
 "\t\t<p>🎦 <a target=\"_blank\" href=\"%3$s\">Watch video tutorial</a> to learn quickly</p>\n"
@@ -3169,6 +3226,7 @@ msgstr ""
 
 #. translators: %1$s: signed in & retrieved your API key from ConvertKit account link URL, %2$s: documentation link URL, %3$s: Watch video tutorial link URL, %4$s: Integration with ConvertKit link URL, %5$s: NotificationX With ConvertKit link URL
 #: includes/Extensions/ConvertKit/ConvertKit.php:59
+#, php-format
 msgid ""
 "<p>Make sure that you have <a target=\"_blank\" href=\"%1$s\">signed in & retrieved your API key from ConvertKit account</a> to use its campaign & email subscriptions data. For further assistance, check out our step by step <a target=\"_blank\" href=\"%2$s\">documentation</a>.</p>\n"
 "\t\t<p>🎦 <a target=\"_blank\" href=\"%3$s\">Watch video tutorial</a> to learn quickly</p>\n"
@@ -3188,6 +3246,7 @@ msgstr ""
 #. translators: %1$s: documentation link URL, %2$s: video tutorial link URL, %3$s: Display Custom Notification Alerts link URL
 #: includes/Extensions/CustomNotification/CustomNotification.php:98
 #: includes/Extensions/CustomNotification/CustomNotificationConversions.php:93
+#, php-format
 msgid ""
 "<p>You can make custom notification for its all types of campaign. For further assistance, check out our step by step <a target=\"_blank\" href=\"%1$s\">documentation</a>.</p>\n"
 "\t\t<p>🎦 Watch <a target=\"_blank\" href=\"%2$s\">video tutorial</a> to learn quickly</p>\n"
@@ -3233,6 +3292,7 @@ msgstr ""
 #. translators: %1$s: product title, %2$s: combined "and N more products" text
 #: includes/Extensions/EDD/EDD.php:168
 #: includes/Extensions/WooCommerce/WooCommerce.php:578
+#, php-format
 msgid "%1$s & %2$s"
 msgstr ""
 
@@ -3259,6 +3319,7 @@ msgstr ""
 
 #. translators: %1$s: Easy Digital Downloads installed & activated link URL, %2$s: documentation link URL, %3$s: Integration with Easy Digital Downloads link URL, %4$s: NotificationX Increase Sales on WordPress link URL
 #: includes/Extensions/EDD/EDD.php:403
+#, php-format
 msgid ""
 "<p>Make sure that you have <a href=\"%1$s\" target=\"_blank\">Easy Digital Downloads installed & activated</a> to use its campaign & product sales data. For further assistance, check out our step by step <a target=\"_blank\" href=\"%2$s\">documentation</a>.</p>\n"
 "\t\t<p>👉 NotificationX <a target=\"_blank\" href=\"%3$s\">Integration with Easy Digital Downloads</a></p>\n"
@@ -3402,7 +3463,7 @@ msgstr ""
 #: includes/Extensions/Elementor/CountdownWidget.php:97
 #: includes/Extensions/Elementor/CountdownWidget.php:264
 #: includes/Extensions/Elementor/CountdownWidget.php:650
-#: includes/Extensions/GlobalFields.php:2590
+#: includes/Extensions/GlobalFields.php:2602
 #: blocks/countdown/components/inspector.js:42
 #: blocks/countdown/components/inspector.js:138
 #: blocks/countdown/index.js:1
@@ -3413,7 +3474,7 @@ msgstr ""
 #: includes/Extensions/Elementor/CountdownWidget.php:108
 #: includes/Extensions/Elementor/CountdownWidget.php:286
 #: includes/Extensions/Elementor/CountdownWidget.php:651
-#: includes/Extensions/GlobalFields.php:2599
+#: includes/Extensions/GlobalFields.php:2611
 #: blocks/countdown/components/inspector.js:43
 #: blocks/countdown/components/inspector.js:144
 #: blocks/countdown/index.js:1
@@ -3510,7 +3571,7 @@ msgstr ""
 #: includes/Extensions/Elementor/CountdownWidget.php:727
 #: includes/Extensions/Elementor/FormWidget.php:323
 #: includes/Extensions/Elementor/FormWidget.php:532
-#: includes/Extensions/GlobalFields.php:838
+#: includes/Extensions/GlobalFields.php:839
 #: includes/Extensions/PressBar/PressBar.php:490
 #: includes/Extensions/PressBar/PressBar.php:629
 #: includes/Extensions/PressBar/PressBar.php:646
@@ -3526,8 +3587,8 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:547
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2367
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2405
-#: includes/Extensions/GlobalFields.php:629
-#: includes/Extensions/PopupNotification/PopupNotification.php:1632
+#: includes/Extensions/GlobalFields.php:630
+#: includes/Extensions/PopupNotification/PopupNotification.php:1643
 #: blocks/countdown/components/constants.js:34
 #: blocks/countdown/index.js:1
 msgid "Center"
@@ -3537,7 +3598,7 @@ msgstr ""
 #: includes/Extensions/Elementor/CountdownWidget.php:729
 #: includes/Extensions/Elementor/FormWidget.php:325
 #: includes/Extensions/Elementor/FormWidget.php:534
-#: includes/Extensions/GlobalFields.php:839
+#: includes/Extensions/GlobalFields.php:840
 #: includes/Extensions/PressBar/PressBar.php:497
 #: includes/Extensions/PressBar/PressBar.php:630
 #: includes/Extensions/PressBar/PressBar.php:668
@@ -3562,12 +3623,12 @@ msgstr ""
 
 #: includes/Extensions/Elementor/CountdownWidget.php:242
 #: includes/Extensions/Elementor/CountdownWidget.php:649
-#: includes/Extensions/GlobalFields.php:1360
-#: includes/Extensions/GlobalFields.php:2260
-#: includes/Extensions/PopupNotification/PopupNotification.php:1660
+#: includes/Extensions/GlobalFields.php:1372
+#: includes/Extensions/GlobalFields.php:2272
+#: includes/Extensions/PopupNotification/PopupNotification.php:1671
 #: includes/Extensions/PressBar/PressBar.php:1153
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 #: blocks/countdown/components/inspector.js:41
 #: blocks/countdown/index.js:1
 msgid "Days"
@@ -3680,21 +3741,6 @@ msgstr ""
 
 #: includes/Extensions/Elementor/CountdownWidget.php:374
 msgid "Action to take when the countdown reaches zero."
-msgstr ""
-
-#: includes/Extensions/Elementor/CountdownWidget.php:376
-#: includes/Extensions/GlobalFields.php:1108
-#: includes/Extensions/GlobalFields.php:1263
-#: includes/Extensions/GlobalFields.php:1874
-#: includes/Extensions/Google/YouTube.php:221
-#: includes/Extensions/Google/YouTube.php:225
-#: includes/Extensions/Google/YouTube.php:235
-#: includes/Extensions/Google/YouTube.php:239
-#: includes/Extensions/Google/YouTube.php:243
-#: includes/Types/Donations.php:192
-#: blocks/countdown/components/constants.js:39
-#: blocks/countdown/index.js:1
-msgid "None"
 msgstr ""
 
 #: includes/Extensions/Elementor/CountdownWidget.php:377
@@ -3819,7 +3865,7 @@ msgstr ""
 #: includes/Extensions/GDPR/GDPR_Notification.php:193
 #: includes/Extensions/GDPR/GDPR_Notification.php:237
 #: includes/Extensions/GDPR/GDPR_Notification.php:275
-#: includes/Extensions/GlobalFields.php:715
+#: includes/Extensions/GlobalFields.php:716
 #: includes/Extensions/PopupNotification/PopupNotification.php:337
 #: includes/Extensions/PopupNotification/PopupNotification.php:472
 #: includes/Extensions/PressBar/PressBar.php:554
@@ -3862,7 +3908,7 @@ msgstr ""
 #: includes/Extensions/GDPR/GDPR_Notification.php:199
 #: includes/Extensions/GDPR/GDPR_Notification.php:243
 #: includes/Extensions/GDPR/GDPR_Notification.php:281
-#: includes/Extensions/GlobalFields.php:752
+#: includes/Extensions/GlobalFields.php:753
 #: includes/Extensions/PopupNotification/PopupNotification.php:494
 #: blocks/countdown/components/inspector.js:399
 #: blocks/countdown/index.js:1
@@ -3895,7 +3941,7 @@ msgstr ""
 #: includes/Extensions/GDPR/GDPR_Notification.php:205
 #: includes/Extensions/GDPR/GDPR_Notification.php:249
 #: includes/Extensions/GDPR/GDPR_Notification.php:287
-#: includes/Extensions/GlobalFields.php:721
+#: includes/Extensions/GlobalFields.php:722
 #: includes/Extensions/PopupNotification/PopupNotification.php:483
 #: includes/Extensions/PressBar/PressBar.php:566
 #: blocks/countdown/components/inspector.js:417
@@ -3915,6 +3961,7 @@ msgstr ""
 
 #. translators: %d: notification ID
 #: includes/Extensions/Elementor/FormWidget.php:100
+#, php-format
 msgid "#%d"
 msgstr ""
 
@@ -3925,8 +3972,8 @@ msgid "Exit Intent"
 msgstr ""
 
 #: includes/Extensions/Elementor/FormWidget.php:104
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Popup"
 msgstr ""
 
@@ -4100,7 +4147,7 @@ msgid "Column Gap (Horizontal)"
 msgstr ""
 
 #: includes/Extensions/Elementor/FormWidget.php:466
-#: includes/Extensions/GlobalFields.php:1267
+#: includes/Extensions/GlobalFields.php:1279
 msgid "Button"
 msgstr ""
 
@@ -4152,6 +4199,7 @@ msgstr ""
 
 #. translators: links
 #: includes/Extensions/Elementor/From.php:77
+#, php-format
 msgid ""
 "<p>Make sure that you have <a target=\"_blank\" href=\"%1$s\">Elementor Pro installed & configured</a> to use its form submission data. For further assistance, check out our step by step <a target=\"_blank\" href=\"%2$s\">documentation</a>.</p>\n"
 "\t\t<p><strong>Recommended Blog:</strong></p>\n"
@@ -4179,6 +4227,7 @@ msgstr ""
 
 #. translators: %1$s: created & signed in to Envato account link URL, %2$s: documentation link URL, %3$s: Watch video tutorial link URL, %4$s: Integration with Envato link URL
 #: includes/Extensions/Envato/Envato.php:70
+#, php-format
 msgid ""
 "<p>Make sure that you have <a target=\"_blank\" href=\"%1$s\">created & signed in to Envato account</a> to use its campaign & product sales data.  For further assistance, check out our step by step <a target=\"_blank\" href=\"%2$s\">documentation</a>.</p>\n"
 "\t\t<p>🎦 <a target=\"_blank\" href=\"%3$s\">Watch video tutorial</a> to learn quickly</p>\n"
@@ -4208,11 +4257,11 @@ msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:533
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2400
-#: includes/Extensions/GlobalFields.php:622
-#: includes/Extensions/GlobalFields.php:638
-#: includes/Extensions/GlobalFields.php:832
-#: includes/Extensions/GlobalFields.php:2030
-#: includes/Extensions/GlobalFields.php:2115
+#: includes/Extensions/GlobalFields.php:623
+#: includes/Extensions/GlobalFields.php:639
+#: includes/Extensions/GlobalFields.php:833
+#: includes/Extensions/GlobalFields.php:2042
+#: includes/Extensions/GlobalFields.php:2127
 msgid "Position"
 msgstr ""
 
@@ -4233,7 +4282,7 @@ msgid "Vertical"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:560
-#: includes/Extensions/GlobalFields.php:644
+#: includes/Extensions/GlobalFields.php:645
 #: includes/Extensions/PressBar/PressBar.php:504
 #: includes/Extensions/PressBar/PressBar.php:635
 #: includes/Extensions/PressBar/PressBar.php:657
@@ -4246,7 +4295,7 @@ msgid "Middle"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:562
-#: includes/Extensions/GlobalFields.php:643
+#: includes/Extensions/GlobalFields.php:644
 #: includes/Extensions/PressBar/PressBar.php:511
 #: includes/Extensions/PressBar/PressBar.php:1204
 msgid "Bottom"
@@ -4283,7 +4332,7 @@ msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:751
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:752
-#: includes/Extensions/PopupNotification/PopupNotification.php:1638
+#: includes/Extensions/PopupNotification/PopupNotification.php:1649
 #: includes/Types/ExitIntent.php:34
 #: includes/Types/ExitIntent.php:35
 #: assets/admin/js/admin.js:13
@@ -4490,18 +4539,18 @@ msgid "Install Elementor"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1057
-#: includes/Extensions/GlobalFields.php:2170
-#: includes/Extensions/GlobalFields.php:2283
-#: includes/Extensions/GlobalFields.php:2379
+#: includes/Extensions/GlobalFields.php:2182
+#: includes/Extensions/GlobalFields.php:2295
+#: includes/Extensions/GlobalFields.php:2391
 msgid "Default"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1067
-#: includes/Extensions/GlobalFields.php:919
-#: includes/Extensions/GlobalFields.php:944
-#: includes/Extensions/GlobalFields.php:962
-#: includes/Extensions/GlobalFields.php:979
-#: includes/Extensions/GlobalFields.php:996
+#: includes/Extensions/GlobalFields.php:920
+#: includes/Extensions/GlobalFields.php:945
+#: includes/Extensions/GlobalFields.php:963
+#: includes/Extensions/GlobalFields.php:980
+#: includes/Extensions/GlobalFields.php:997
 #: includes/Extensions/PressBar/PressBar.php:423
 #: includes/Extensions/PressBar/PressBar.php:431
 #: includes/Extensions/PressBar/PressBar.php:1360
@@ -4525,7 +4574,7 @@ msgid "Build With Elementor"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1171
-#: includes/Extensions/GlobalFields.php:252
+#: includes/Extensions/GlobalFields.php:253
 #: includes/Extensions/PressBar/PressBar.php:848
 #: includes/Extensions/PressBar/PressBar.php:1055
 #: assets/admin/js/admin.js:13
@@ -4565,9 +4614,9 @@ msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1265
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1273
-#: includes/Extensions/GlobalFields.php:82
-#: includes/Extensions/GlobalFields.php:90
-#: includes/Extensions/GlobalFields.php:100
+#: includes/Extensions/GlobalFields.php:83
+#: includes/Extensions/GlobalFields.php:91
+#: includes/Extensions/GlobalFields.php:101
 #: includes/Extensions/PressBar/PressBar.php:448
 #: includes/Extensions/PressBar/PressBar.php:456
 msgid "Build With AI"
@@ -5217,23 +5266,23 @@ msgid "Exit Intent Settings"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2394
-#: includes/Extensions/PopupNotification/PopupNotification.php:1733
+#: includes/Extensions/PopupNotification/PopupNotification.php:1744
 msgid "Show Close Button"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2406
-#: includes/Extensions/GlobalFields.php:627
-#: includes/Extensions/GlobalFields.php:2037
-#: includes/Extensions/GlobalFields.php:2122
-#: includes/Extensions/PopupNotification/PopupNotification.php:1753
+#: includes/Extensions/GlobalFields.php:628
+#: includes/Extensions/GlobalFields.php:2049
+#: includes/Extensions/GlobalFields.php:2134
+#: includes/Extensions/PopupNotification/PopupNotification.php:1764
 msgid "Bottom Left"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2407
-#: includes/Extensions/GlobalFields.php:628
-#: includes/Extensions/GlobalFields.php:2041
-#: includes/Extensions/GlobalFields.php:2126
-#: includes/Extensions/PopupNotification/PopupNotification.php:1752
+#: includes/Extensions/GlobalFields.php:629
+#: includes/Extensions/GlobalFields.php:2053
+#: includes/Extensions/GlobalFields.php:2138
+#: includes/Extensions/PopupNotification/PopupNotification.php:1763
 msgid "Bottom Right"
 msgstr ""
 
@@ -5291,6 +5340,7 @@ msgstr ""
 
 #. translators: %1$s: documentation link URL
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2464
+#, php-format
 msgid ""
 "\n"
 "        <p>Show a targeted message at the exact moment someone is about to close your tab & bring them back into the funnel. Need help? Check out our <a target=\"_blank\" href=\"%1$s\">documentation</a>.</p>"
@@ -5324,6 +5374,7 @@ msgstr ""
 
 #. translators: links
 #: includes/Extensions/FlashingTab/FlashingTab.php:138
+#, php-format
 msgid ""
 "\n"
 "        <p>Make sure that you have NotificationX PRO installed and activated on your website to use Flashing Tab. For further assistance, follow the step-by-step <a target=\"_blank\" href=\"%1$s\">documentation</a>.</p>\n"
@@ -5428,6 +5479,7 @@ msgstr ""
 #. translators: %1$s: FluentCart WordPress plugin installed & configured link URL, %2$s: documentation link URL, %3$s: 👉 NotificationX Integration with FluentCart link URL
 #: includes/Extensions/FluentCart/FluentCart.php:766
 #: includes/Extensions/FluentCart/FluentCartInline.php:160
+#, php-format
 msgid ""
 "<p>Make sure that you have the <a target=\"_blank\" href=\"%1$s\">FluentCart WordPress plugin installed & configured</a> to use its campaign and selling data. For detailed guidelines, check out the step-by-step <a target=\"_blank\" href=\"%2$s\">documentation</a>.</p>\n"
 "        <a target=\"_blank\" href=\"%3$s\">👉 NotificationX Integration with FluentCart</a>"
@@ -5504,6 +5556,7 @@ msgstr ""
 
 #. translators: %1$s: Fluent Forms installed and configured link URL, %2$s: documentation link URL, %3$s: video tutorial link URL, %4$s: Display Fluent Forms Submission Alert link URL
 #: includes/Extensions/FluentForm/FluentForm.php:409
+#, php-format
 msgid ""
 "\n"
 "        <p>To use the campaign & form subscription data, make sure that you have <a target=\"_blank\" href=\"%1$s\">Fluent Forms installed and configured</a> on your website. For detailed guidelines, follow this <a target=\"_blank\" href=\"%2$s\">documentation</a>.</p>\n"
@@ -5519,6 +5572,7 @@ msgstr ""
 
 #. translators: %1$s: created & signed in to Freemius account link URL, %2$s: documentation link URL, %3$s: Watch video tutorial link URL, %4$s: Integration with Freemius link URL
 #: includes/Extensions/Freemius/Freemius.php:20
+#, php-format
 msgid ""
 "<p>Make sure that you have <a target=\"_blank\" href=\"%1$s\">created & signed in to Freemius account</a> to use its campaign & product sales data. For further assistance, check out our step by step <a target=\"_blank\" href=\"%2$s\">documentation</a>.</p>\n"
 "\t\t<p>🎦 <a target=\"_blank\" href=\"%3$s\">Watch video tutorial</a> to learn quickly</p>\n"
@@ -5574,8 +5628,8 @@ msgid "GDPR"
 msgstr ""
 
 #: includes/Extensions/GDPR/GDPR_Notification.php:101
-#: includes/Extensions/GlobalFields.php:413
-#: includes/Extensions/GlobalFields.php:707
+#: includes/Extensions/GlobalFields.php:414
+#: includes/Extensions/GlobalFields.php:708
 msgid "Design"
 msgstr ""
 
@@ -5598,9 +5652,9 @@ msgstr ""
 #: includes/Extensions/GDPR/GDPR_Notification.php:211
 #: includes/Extensions/GDPR/GDPR_Notification.php:255
 #: includes/Extensions/GDPR/GDPR_Notification.php:293
-#: includes/Extensions/GlobalFields.php:787
-#: includes/Extensions/GlobalFields.php:795
-#: includes/Extensions/GlobalFields.php:803
+#: includes/Extensions/GlobalFields.php:788
+#: includes/Extensions/GlobalFields.php:796
+#: includes/Extensions/GlobalFields.php:804
 #: includes/Extensions/PopupNotification/PopupNotification.php:511
 #: includes/Extensions/PressBar/PressBar.php:693
 msgid "Font Size"
@@ -5617,6 +5671,7 @@ msgstr ""
 
 #. translators: %1$s: step-by-step guides link URL, %2$s: tutorial link URL, %3$s: How to Display WordPress Cookie Notice Using NotificationX? link URL, %4$s: WP Consent API link URL
 #: includes/Extensions/GDPR/GDPR_Notification.php:339
+#, php-format
 msgid ""
 "<p>You can showcase Cookie Notice effortlessly on your WordPress site to ensure compliance with visitors. Need help? Follow our <a href=\"%1$s\" target=\"_blank\">step-by-step guides</a> for creating a Cookie Notice on the WordPress website.</p>\n"
 "        <p>🎦 Watch the video <a target=\"_blank\" href=\"%2$s\">tutorial</a> for a quick guide.</p>\n"
@@ -5635,9 +5690,9 @@ msgid "GiveWP"
 msgstr ""
 
 #: includes/Extensions/Give/Give.php:86
-#: includes/Extensions/GlobalFields.php:952
-#: includes/Extensions/GlobalFields.php:970
-#: includes/Extensions/GlobalFields.php:2868
+#: includes/Extensions/GlobalFields.php:953
+#: includes/Extensions/GlobalFields.php:971
+#: includes/Extensions/GlobalFields.php:2880
 #: includes/Extensions/Google/GoogleReviews.php:60
 #: includes/Extensions/Google/GoogleReviews.php:74
 #: includes/Extensions/Google/GoogleReviews.php:88
@@ -5722,6 +5777,7 @@ msgstr ""
 
 #. translators: %1$s: GiveWP installed & configured link URL, %2$s: documentation link URL, %3$s: Watch video tutorial link URL, %4$s: Integration with GiveWP link URL, %5$s: NotificationX Increase Sales on WordPress link URL
 #: includes/Extensions/Give/Give.php:298
+#, php-format
 msgid ""
 "<p>Make sure that you have <a target=\"_blank\" href=\"%1$s\">GiveWP installed & configured</a> to use its campaign & donars data. For further assistance, check out our step by step <a href=\"%2$s\">documentation</a>.</p>\n"
 "\t\t<p>🎦 <a target=\"_blank\" href=\"%3$s\">Watch video tutorial</a> to learn quickly</p>\n"
@@ -5730,30 +5786,30 @@ msgid ""
 "\t\t<p>🔥 How Does <a target=\"_blank\" href=\"%5$s\">NotificationX Increase Sales on WordPress</a> Websites?\"</p>"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:251
+#: includes/Extensions/GlobalFields.php:252
 #: assets/admin/js/admin.js:13
 msgid "Previous"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:262
-#: includes/Extensions/GlobalFields.php:299
+#: includes/Extensions/GlobalFields.php:263
+#: includes/Extensions/GlobalFields.php:300
 msgid "Source"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:273
+#: includes/Extensions/GlobalFields.php:274
 msgid "Notification Type"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:431
-#: includes/Extensions/GlobalFields.php:439
-#: includes/Extensions/GlobalFields.php:881
-#: includes/Extensions/GlobalFields.php:889
-#: includes/Extensions/GlobalFields.php:1311
-#: includes/Extensions/GlobalFields.php:1319
-#: includes/Extensions/GlobalFields.php:1758
-#: includes/Extensions/GlobalFields.php:1766
-#: includes/Extensions/GlobalFields.php:2008
-#: includes/Extensions/GlobalFields.php:2016
+#: includes/Extensions/GlobalFields.php:432
+#: includes/Extensions/GlobalFields.php:440
+#: includes/Extensions/GlobalFields.php:882
+#: includes/Extensions/GlobalFields.php:890
+#: includes/Extensions/GlobalFields.php:1323
+#: includes/Extensions/GlobalFields.php:1331
+#: includes/Extensions/GlobalFields.php:1770
+#: includes/Extensions/GlobalFields.php:1778
+#: includes/Extensions/GlobalFields.php:2020
+#: includes/Extensions/GlobalFields.php:2028
 #: includes/FrontEnd/Preview.php:493
 #: assets/admin/js/admin.js:1
 #: assets/admin/js/admin.js:13
@@ -5761,103 +5817,103 @@ msgstr ""
 msgid "Preview"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:448
+#: includes/Extensions/GlobalFields.php:449
 msgid "Themes"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:466
+#: includes/Extensions/GlobalFields.php:467
 msgid "Select Theme"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:470
+#: includes/Extensions/GlobalFields.php:471
 msgid "Light"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:470
+#: includes/Extensions/GlobalFields.php:471
 msgid "Dark"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:491
+#: includes/Extensions/GlobalFields.php:492
 msgid "For Desktop"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:498
+#: includes/Extensions/GlobalFields.php:499
 msgid "For Mobile"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:549
+#: includes/Extensions/GlobalFields.php:550
 #: assets/admin/js/admin.js:1
 #: assets/admin/js/admin.js:13
 msgid "Get PRO to Unlock"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:568
+#: includes/Extensions/GlobalFields.php:569
 msgid "Mobile Responsive Themes"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:576
+#: includes/Extensions/GlobalFields.php:577
 msgid "Enable Mobile Responsive"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:589
+#: includes/Extensions/GlobalFields.php:590
 msgid "Live Effects"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:595
+#: includes/Extensions/GlobalFields.php:596
 msgid "Adds subtle motion to make the notification feel live."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:652
-#: includes/Extensions/GlobalFields.php:687
+#: includes/Extensions/GlobalFields.php:653
+#: includes/Extensions/GlobalFields.php:688
 msgid "Advanced Design"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:673
+#: includes/Extensions/GlobalFields.php:674
 #: assets/admin/js/admin.js:13
 msgid "Verified by NotificationX"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:678
+#: includes/Extensions/GlobalFields.php:679
 msgid "Show the \"Verified by NotificationX\" line on this card."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:698
+#: includes/Extensions/GlobalFields.php:699
 msgid "Advanced Toggle"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:727
+#: includes/Extensions/GlobalFields.php:728
 msgid "Want Border?"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:733
+#: includes/Extensions/GlobalFields.php:734
 msgid "Border Size"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:740
+#: includes/Extensions/GlobalFields.php:741
 msgid "Border Style"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:745
+#: includes/Extensions/GlobalFields.php:746
 msgid "Solid"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:746
+#: includes/Extensions/GlobalFields.php:747
 msgid "Dashed"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:747
+#: includes/Extensions/GlobalFields.php:748
 msgid "Dotted"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:759
+#: includes/Extensions/GlobalFields.php:760
 msgid "Discount Text Color"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:769
+#: includes/Extensions/GlobalFields.php:770
 msgid "Discount Background"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:780
+#: includes/Extensions/GlobalFields.php:781
 #: includes/Extensions/PopupNotification/PopupNotification.php:383
 #: includes/Extensions/PressBar/PressBar.php:686
 #: blocks/notificationx/components/inspector.js:254
@@ -5865,691 +5921,699 @@ msgstr ""
 msgid "Typography"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:792
+#: includes/Extensions/GlobalFields.php:793
 #: includes/Extensions/PressBar/PressBar.php:700
 msgid "This font size will be applied for <mark>first</mark> row"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:800
+#: includes/Extensions/GlobalFields.php:801
 msgid "This font size will be applied for <mark>second</mark> row"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:808
+#: includes/Extensions/GlobalFields.php:809
 msgid "This font size will be applied for <mark>third</mark> row"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:813
+#: includes/Extensions/GlobalFields.php:814
 msgid "Image Appearance"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:820
+#: includes/Extensions/GlobalFields.php:821
 msgid "Image Shape"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:826
+#: includes/Extensions/GlobalFields.php:827
 msgid "Circle"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:827
+#: includes/Extensions/GlobalFields.php:828
 msgid "Rounded"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:828
+#: includes/Extensions/GlobalFields.php:829
 msgid "Square"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:845
+#: includes/Extensions/GlobalFields.php:846
 msgid "Custom CSS"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:852
+#: includes/Extensions/GlobalFields.php:853
 msgid "Add Custom CSS"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:861
+#: includes/Extensions/GlobalFields.php:862
 msgid "Use custom CSS to style this Notification."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:905
+#: includes/Extensions/GlobalFields.php:906
 msgid "Notification Template"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:935
+#: includes/Extensions/GlobalFields.php:936
 msgid "recently purchased"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1012
-#: includes/Extensions/GlobalFields.php:1023
+#: includes/Extensions/GlobalFields.php:1014
+msgid "Review Platform"
+msgstr ""
+
+#: includes/Extensions/GlobalFields.php:1021
+msgid "Adds a short line such as “on Google” to the card, away from the stars. None keeps the current look."
+msgstr ""
+
+#: includes/Extensions/GlobalFields.php:1024
+#: includes/Extensions/GlobalFields.php:1035
 msgid "Advanced Template"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1029
+#: includes/Extensions/GlobalFields.php:1041
 msgid "Random Order"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1034
+#: includes/Extensions/GlobalFields.php:1046
 msgid "Enable to show notification in random order."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1039
+#: includes/Extensions/GlobalFields.php:1051
 msgid "Show Purchase Of"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1047
+#: includes/Extensions/GlobalFields.php:1059
 #: includes/Types/ELearning.php:261
 msgid "All"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1048
-#: includes/Extensions/GlobalFields.php:1109
+#: includes/Extensions/GlobalFields.php:1060
+#: includes/Extensions/GlobalFields.php:1121
 msgid "Product Category"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1049
-#: includes/Extensions/GlobalFields.php:1110
+#: includes/Extensions/GlobalFields.php:1061
+#: includes/Extensions/GlobalFields.php:1122
 msgid "Selected Product"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1055
-#: includes/Extensions/GlobalFields.php:1116
+#: includes/Extensions/GlobalFields.php:1067
+#: includes/Extensions/GlobalFields.php:1128
 msgid "Select Product Category"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1068
-#: includes/Extensions/GlobalFields.php:1129
+#: includes/Extensions/GlobalFields.php:1080
+#: includes/Extensions/GlobalFields.php:1141
 msgid "Select Product"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1100
+#: includes/Extensions/GlobalFields.php:1112
 msgid "Exclude By"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1160
-#: includes/Extensions/GlobalFields.php:1178
-#: includes/Extensions/GlobalFields.php:1194
+#: includes/Extensions/GlobalFields.php:1172
+#: includes/Extensions/GlobalFields.php:1190
+#: includes/Extensions/GlobalFields.php:1206
 msgid "Order Status"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1167
+#: includes/Extensions/GlobalFields.php:1179
 msgid "By default it will show Processing & Completed status."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1185
-#: includes/Extensions/GlobalFields.php:1201
+#: includes/Extensions/GlobalFields.php:1197
+#: includes/Extensions/GlobalFields.php:1213
 msgid "By default it will show Processing & Fulfilled status."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1210
+#: includes/Extensions/GlobalFields.php:1222
 msgid "Combine Multi Order"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1215
+#: includes/Extensions/GlobalFields.php:1227
 msgid "Combine order like, 2 more products."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1222
+#: includes/Extensions/GlobalFields.php:1234
 msgid "Combine Display"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1227
+#: includes/Extensions/GlobalFields.php:1239
 msgid "Show the number of other products, or list their names."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1229
+#: includes/Extensions/GlobalFields.php:1241
 msgid "Show count (e.g. & 2 more products)"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1230
+#: includes/Extensions/GlobalFields.php:1242
 msgid "List product names (e.g. & Product B & Product C)"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1242
+#: includes/Extensions/GlobalFields.php:1254
 msgid "Cookies Content"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1251
+#: includes/Extensions/GlobalFields.php:1263
 msgid "Link Options"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1257
+#: includes/Extensions/GlobalFields.php:1269
 msgid "Link Type"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1280
+#: includes/Extensions/GlobalFields.php:1292
 msgid "Enable button with link"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1299
+#: includes/Extensions/GlobalFields.php:1311
 msgid "Manager"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1328
+#: includes/Extensions/GlobalFields.php:1340
 msgid "General Settings"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1334
+#: includes/Extensions/GlobalFields.php:1346
 msgid "Force Reload"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1338
+#: includes/Extensions/GlobalFields.php:1350
 msgid "Enable Force Reload"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1342
+#: includes/Extensions/GlobalFields.php:1354
 msgid "Choose whether the page should reload after the user accepts cookies. If not, your analytics software won’t register the current page visit, as cookies will only be loaded during the next page load"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1345
+#: includes/Extensions/GlobalFields.php:1357
 msgid "Cookie Removal"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1349
+#: includes/Extensions/GlobalFields.php:1361
 msgid "Enable Cookie Removal"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1353
+#: includes/Extensions/GlobalFields.php:1365
 msgid "When cookies are not accepted, non-essential cookies are removed, ensuring compliance with GDPR requirements."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1356
+#: includes/Extensions/GlobalFields.php:1368
 msgid "Consent Expiry"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1383
+#: includes/Extensions/GlobalFields.php:1395
 msgid "By default, consent expires after 30 days. If needed, you can adjust this number to your preference"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1415
+#: includes/Extensions/GlobalFields.php:1427
 #: includes/FrontEnd/FrontEnd.php:309
 msgid "Necessary"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1446
-#: includes/Extensions/GlobalFields.php:1501
-#: includes/Extensions/GlobalFields.php:1555
-#: includes/Extensions/GlobalFields.php:1609
-#: includes/Extensions/GlobalFields.php:1663
-#: includes/Extensions/GlobalFields.php:1717
+#: includes/Extensions/GlobalFields.php:1458
+#: includes/Extensions/GlobalFields.php:1513
+#: includes/Extensions/GlobalFields.php:1567
+#: includes/Extensions/GlobalFields.php:1621
+#: includes/Extensions/GlobalFields.php:1675
+#: includes/Extensions/GlobalFields.php:1729
 msgid "Edit Category "
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1470
+#: includes/Extensions/GlobalFields.php:1482
 #: includes/FrontEnd/FrontEnd.php:313
 msgid "Functional"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1578
+#: includes/Extensions/GlobalFields.php:1590
 #: includes/FrontEnd/FrontEnd.php:321
 msgid "Performance"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1632
+#: includes/Extensions/GlobalFields.php:1644
 #: includes/FrontEnd/FrontEnd.php:325
 msgid "Advertisement"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1686
+#: includes/Extensions/GlobalFields.php:1698
 #: includes/FrontEnd/FrontEnd.php:329
 msgid "Uncategorized"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1746
+#: includes/Extensions/GlobalFields.php:1758
 msgid "Display"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1775
+#: includes/Extensions/GlobalFields.php:1787
 msgid "IMAGE"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1783
+#: includes/Extensions/GlobalFields.php:1795
 msgid "Show Default Image"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1789
+#: includes/Extensions/GlobalFields.php:1801
 msgid "Choose an Image"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1793
+#: includes/Extensions/GlobalFields.php:1805
 msgid "If checked, this will show in notifications."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1801
+#: includes/Extensions/GlobalFields.php:1813
 msgid "Verified"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1806
+#: includes/Extensions/GlobalFields.php:1818
 msgid "Flames"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1811
+#: includes/Extensions/GlobalFields.php:1823
 msgid "Flames GIF"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1816
+#: includes/Extensions/GlobalFields.php:1828
 msgid "Pink Face"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1821
+#: includes/Extensions/GlobalFields.php:1833
 msgid "Blue Face"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1828
+#: includes/Extensions/GlobalFields.php:1840
 msgid "Upload an Image"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1830
+#: includes/Extensions/GlobalFields.php:1842
 #: includes/Extensions/PressBar/PressBar.php:561
 #: assets/admin/js/admin.js:21
 msgid "Upload"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1836
+#: includes/Extensions/GlobalFields.php:1848
 #: includes/Extensions/OfferAnnouncement/Announcements.php:243
 msgid "Image"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1878
+#: includes/Extensions/GlobalFields.php:1890
 msgid "Featured Image"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1911
+#: includes/Extensions/GlobalFields.php:1923
 msgid "Gravatar"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1949
+#: includes/Extensions/GlobalFields.php:1961
 #: includes/Types/GDPR.php:238
 msgid "Visibility"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1954
+#: includes/Extensions/GlobalFields.php:1966
 #: includes/Types/GDPR.php:245
 msgid "Show On"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1961
+#: includes/Extensions/GlobalFields.php:1973
 #: includes/Types/GDPR.php:251
 msgid "Show Everywhere"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1962
+#: includes/Extensions/GlobalFields.php:1974
 msgid "Show On Selected"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1963
+#: includes/Extensions/GlobalFields.php:1975
 msgid "Hide On Selected"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1967
+#: includes/Extensions/GlobalFields.php:1979
 msgid "Locations"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1980
-#: includes/Extensions/GlobalFields.php:2540
+#: includes/Extensions/GlobalFields.php:1992
+#: includes/Extensions/GlobalFields.php:2552
 #: includes/Types/GDPR.php:258
 msgid "Display For"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1987
+#: includes/Extensions/GlobalFields.php:1999
 msgid "Logged Out User"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1988
+#: includes/Extensions/GlobalFields.php:2000
 msgid "Logged In User"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1990
+#: includes/Extensions/GlobalFields.php:2002
 msgid "More Control in Pro"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:1997
+#: includes/Extensions/GlobalFields.php:2009
 #: includes/Types/GDPR.php:441
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 #: nxdev/notificationx/frontend/gdpr/utils/GdprActions.jsx:148
 msgid "Customize"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2025
-#: includes/Extensions/GlobalFields.php:2110
+#: includes/Extensions/GlobalFields.php:2037
+#: includes/Extensions/GlobalFields.php:2122
 msgid "Appearance"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2047
+#: includes/Extensions/GlobalFields.php:2059
 msgid "Close Icon Position"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2054
-#: includes/Extensions/PopupNotification/PopupNotification.php:1750
+#: includes/Extensions/GlobalFields.php:2066
+#: includes/Extensions/PopupNotification/PopupNotification.php:1761
 msgid "Top Right"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2058
-#: includes/Extensions/PopupNotification/PopupNotification.php:1751
+#: includes/Extensions/GlobalFields.php:2070
+#: includes/Extensions/PopupNotification/PopupNotification.php:1762
 msgid "Top Left"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2065
-#: includes/Extensions/GlobalFields.php:2132
+#: includes/Extensions/GlobalFields.php:2077
+#: includes/Extensions/GlobalFields.php:2144
 msgid "Notification Size"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2089
-#: includes/Extensions/GlobalFields.php:2156
+#: includes/Extensions/GlobalFields.php:2101
+#: includes/Extensions/GlobalFields.php:2168
 msgid "Set a max width for notification."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2092
+#: includes/Extensions/GlobalFields.php:2104
 msgid "Display Close Option"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2097
+#: includes/Extensions/GlobalFields.php:2109
 msgid "Display a close button."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2100
+#: includes/Extensions/GlobalFields.php:2112
 msgid "Mobile Visibility"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2105
+#: includes/Extensions/GlobalFields.php:2117
 msgid "Hide NotificationX on mobile."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2159
+#: includes/Extensions/GlobalFields.php:2171
 msgid "Card Size"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2166
+#: includes/Extensions/GlobalFields.php:2178
 msgid "Compact"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2174
+#: includes/Extensions/GlobalFields.php:2186
 msgid "Large"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2180
+#: includes/Extensions/GlobalFields.php:2192
 msgid "Makes the whole card smaller or larger: text, image and spacing together. On phones, Large shows at the default size."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2183
+#: includes/Extensions/GlobalFields.php:2195
 msgid "Display Close Button"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2192
-#: includes/Extensions/GlobalFields.php:2220
+#: includes/Extensions/GlobalFields.php:2204
+#: includes/Extensions/GlobalFields.php:2232
 msgid "Desktop"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2199
-#: includes/Extensions/GlobalFields.php:2227
+#: includes/Extensions/GlobalFields.php:2211
+#: includes/Extensions/GlobalFields.php:2239
 msgid "Tablet"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2206
-#: includes/Extensions/GlobalFields.php:2234
+#: includes/Extensions/GlobalFields.php:2218
+#: includes/Extensions/GlobalFields.php:2246
 msgid "Mobile"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2211
+#: includes/Extensions/GlobalFields.php:2223
 msgid "Notification Visibility"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2239
+#: includes/Extensions/GlobalFields.php:2251
 msgid "Notification Reappearance"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2247
+#: includes/Extensions/GlobalFields.php:2259
 msgid "Don't show the Notification again for the user"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2248
+#: includes/Extensions/GlobalFields.php:2260
 msgid "Show the Notification again when the user visits the website next time"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2249
+#: includes/Extensions/GlobalFields.php:2261
 msgid "Show the Notification when the user refreshes/goes to another page"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2253
+#: includes/Extensions/GlobalFields.php:2265
 #: includes/Extensions/PressBar/PressBar.php:1146
 msgid "Cache Duration for \"Don't show again\""
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2268
+#: includes/Extensions/GlobalFields.php:2280
 msgid "Animation"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2274
+#: includes/Extensions/GlobalFields.php:2286
 msgid "Notification Show"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2288
+#: includes/Extensions/GlobalFields.php:2300
 msgid "Rise (soft)"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2293
+#: includes/Extensions/GlobalFields.php:2305
 msgid "Rise (spring)"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2298
+#: includes/Extensions/GlobalFields.php:2310
 msgid "Pop"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2303
+#: includes/Extensions/GlobalFields.php:2315
 msgid "Fade In"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2308
+#: includes/Extensions/GlobalFields.php:2320
 msgid "Fade In Up"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2313
+#: includes/Extensions/GlobalFields.php:2325
 msgid "Fade In Down"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2318
+#: includes/Extensions/GlobalFields.php:2330
 msgid "Fade In Down Big"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2323
+#: includes/Extensions/GlobalFields.php:2335
 msgid "Fade In Left"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2328
+#: includes/Extensions/GlobalFields.php:2340
 msgid "Fade In Right"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2333
+#: includes/Extensions/GlobalFields.php:2345
 msgid "Light Speed In Left"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2338
+#: includes/Extensions/GlobalFields.php:2350
 msgid "Light Speed In Right"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2343
+#: includes/Extensions/GlobalFields.php:2355
 msgid "Zoom In"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2348
+#: includes/Extensions/GlobalFields.php:2360
 msgid "Slide In Up"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2353
+#: includes/Extensions/GlobalFields.php:2365
 msgid "Slide In Left"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2358
+#: includes/Extensions/GlobalFields.php:2370
 msgid "Slide In Right"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2363
+#: includes/Extensions/GlobalFields.php:2375
 msgid "Slide In Down"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2370
+#: includes/Extensions/GlobalFields.php:2382
 msgid "Notification Hide"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2383
+#: includes/Extensions/GlobalFields.php:2395
 msgid "Sink (soft)"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2388
+#: includes/Extensions/GlobalFields.php:2400
 msgid "Sink (spring)"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2393
+#: includes/Extensions/GlobalFields.php:2405
 msgid "Pop out"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2398
+#: includes/Extensions/GlobalFields.php:2410
 msgid "Fade Out"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2403
+#: includes/Extensions/GlobalFields.php:2415
 msgid "Fade Out Down"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2408
+#: includes/Extensions/GlobalFields.php:2420
 msgid "Fade Out Right"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2413
+#: includes/Extensions/GlobalFields.php:2425
 msgid "Fade Out Up"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2418
+#: includes/Extensions/GlobalFields.php:2430
 msgid "Light Speed Out Left"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2423
+#: includes/Extensions/GlobalFields.php:2435
 msgid "Zoom Out"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2428
+#: includes/Extensions/GlobalFields.php:2440
 msgid "Slide Out Down"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2433
+#: includes/Extensions/GlobalFields.php:2445
 msgid "Slide Out Left"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2438
+#: includes/Extensions/GlobalFields.php:2450
 msgid "Slide Out Right"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2443
+#: includes/Extensions/GlobalFields.php:2455
 msgid "Slide Out Up"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2452
+#: includes/Extensions/GlobalFields.php:2464
 msgid "Animation Duration"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2461
-#: includes/Extensions/GlobalFields.php:2534
-#: includes/Extensions/GlobalFields.php:2541
-#: includes/Extensions/GlobalFields.php:2550
+#: includes/Extensions/GlobalFields.php:2473
+#: includes/Extensions/GlobalFields.php:2546
+#: includes/Extensions/GlobalFields.php:2553
+#: includes/Extensions/GlobalFields.php:2562
 #: includes/Extensions/PressBar/PressBar.php:1250
 #: includes/Extensions/PressBar/PressBar.php:1309
 msgid "seconds"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2465
+#: includes/Extensions/GlobalFields.php:2477
 msgid "Progressive reveal"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2471
+#: includes/Extensions/GlobalFields.php:2483
 msgid "Show the first line with the notification, then fade in the rest."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2500
+#: includes/Extensions/GlobalFields.php:2512
 msgid "Queue Management"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2508
+#: includes/Extensions/GlobalFields.php:2520
 msgid "Enable Global Queue"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2515
+#: includes/Extensions/GlobalFields.php:2527
 msgid "Activate global queue system for this notification."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2515
+#: includes/Extensions/GlobalFields.php:2527
 msgid "Check out this doc."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2520
+#: includes/Extensions/GlobalFields.php:2532
 msgid "Timing"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2528
+#: includes/Extensions/GlobalFields.php:2540
 msgid "Delay Before First Notification"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2533
+#: includes/Extensions/GlobalFields.php:2545
 #: includes/Extensions/PressBar/PressBar.php:1303
 #: includes/Extensions/PressBar/PressBar.php:1308
 #: includes/Types/GDPR.php:276
 msgid "Initial Delay"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2542
+#: includes/Extensions/GlobalFields.php:2554
 msgid "Display each notification for * seconds"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2549
+#: includes/Extensions/GlobalFields.php:2561
 msgid "Delay Between"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2551
+#: includes/Extensions/GlobalFields.php:2563
 msgid "Delay between each notification"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2558
+#: includes/Extensions/GlobalFields.php:2570
 msgid "Behavior"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2567
+#: includes/Extensions/GlobalFields.php:2579
 msgid "Display The Last"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2576
+#: includes/Extensions/GlobalFields.php:2588
 msgid "Display From The Last"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2612
+#: includes/Extensions/GlobalFields.php:2624
 msgid "Loop Notification"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2620
+#: includes/Extensions/GlobalFields.php:2632
 msgid "Open Link In New Tab"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2754
+#: includes/Extensions/GlobalFields.php:2766
 #: includes/Types/Inline.php:44
 msgid "Growth Alert 🚀"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2761
+#: includes/Extensions/GlobalFields.php:2773
 msgid "Cart Peek 🛒"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2762
+#: includes/Extensions/GlobalFields.php:2774
 #: includes/Extensions/WooCommerce/WooCommerceCartPeek.php:72
 msgid "Cart Peek"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2766
+#: includes/Extensions/GlobalFields.php:2778
 msgid "<a href='https://notificationx.com/docs/how-to-create-a-cart-peek-notification/' target='_blank'>More Info</a>"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2769
+#: includes/Extensions/GlobalFields.php:2781
 msgid "Show the live count of shoppers who currently have a product in their cart to spark urgency and boost conversions."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2774
-#: includes/Extensions/GlobalFields.php:2775
+#: includes/Extensions/GlobalFields.php:2786
+#: includes/Extensions/GlobalFields.php:2787
 #: includes/Extensions/OfferAnnouncement/Announcements.php:47
 #: includes/Extensions/OfferAnnouncement/Announcements.php:48
 #: includes/Types/OfferAnnouncement.php:47
@@ -6557,45 +6621,46 @@ msgstr ""
 msgid "Discount Alert"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2781
+#: includes/Extensions/GlobalFields.php:2793
 msgid "Free Shipping Progress 🚚"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2782
+#: includes/Extensions/GlobalFields.php:2794
 msgid "Free Shipping Progress"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2786
-#: includes/Extensions/GlobalFields.php:2799
+#: includes/Extensions/GlobalFields.php:2798
+#: includes/Extensions/GlobalFields.php:2811
 msgid "<a href='https://notificationx.com/docs/' target='_blank'>More Info</a>"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2789
+#: includes/Extensions/GlobalFields.php:2801
 msgid "Show shoppers how much more they need to spend for free shipping, with a progress bar on product and cart pages."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2794
+#: includes/Extensions/GlobalFields.php:2806
 msgid "Order Soon ⏰"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2795
+#: includes/Extensions/GlobalFields.php:2807
 msgid "Order Soon"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2802
+#: includes/Extensions/GlobalFields.php:2814
 msgid "Count down to your daily cut-off on product pages: “Order within 2h 15m for delivery tomorrow”."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2818
+#: includes/Extensions/GlobalFields.php:2830
 msgid "NotificationX Pro needs a compatibility update."
 msgstr ""
 
 #. translators: %s: required NotificationX Pro version.
-#: includes/Extensions/GlobalFields.php:2821
+#: includes/Extensions/GlobalFields.php:2833
+#, php-format
 msgid "Please update to the v%s or later version."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2828
+#: includes/Extensions/GlobalFields.php:2840
 #: assets/admin/js/admin.js:1
 #: assets/admin/js/admin.js:13
 #: assets/admin/js/admin.js:18
@@ -6606,23 +6671,23 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2856
+#: includes/Extensions/GlobalFields.php:2868
 msgid "Full Name"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2857
+#: includes/Extensions/GlobalFields.php:2869
 msgid "First Name"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2858
+#: includes/Extensions/GlobalFields.php:2870
 msgid "Last Name"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2861
+#: includes/Extensions/GlobalFields.php:2873
 msgid "Display Name"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2867
+#: includes/Extensions/GlobalFields.php:2879
 #: includes/Extensions/Google/GoogleReviews.php:180
 #: includes/Extensions/OfferAnnouncement/Announcements.php:238
 #: includes/Extensions/ReviewX/ReviewX.php:193
@@ -6790,6 +6855,7 @@ msgstr ""
 
 #. translators: %1$s: Google Reviews API link URL, %2$s: documentation link URL, %3$s: Integration with Google Reviews link URL
 #: includes/Extensions/Google/GoogleReviews.php:252
+#, php-format
 msgid ""
 "<p>Make sure that you have configured your <a target=\"_blank\" href=\"%1$s\">Google Reviews API</a> key, to showcase your reviews. For further assistance, check out our step by step <a target=\"_blank\" href=\"%2$s\">documentation</a>.</p>\n"
 "\n"
@@ -6803,6 +6869,7 @@ msgstr ""
 
 #. translators: %1$s: signed in to Google Analytics site link URL, %2$s: documentation link URL, %3$s: Watch video tutorial link URL, %4$s: Integration with Google Analytics link URL
 #: includes/Extensions/Google/Google_Analytics.php:66
+#, php-format
 msgid ""
 "<p>Make sure that you have <a target=\"_blank\" href=\"%1$s\">signed in to Google Analytics site</a>, to use its campaign & page analytics data. For further assistance, check out our step by step <a target=\"_blank\" href=\"%2$s\">documentation</a>.</p>\n"
 "\t\t<p>🎦 <a target=\"_blank\" href=\"%3$s\">Watch video tutorial</a> to learn quickly</p>\n"
@@ -6903,6 +6970,7 @@ msgstr ""
 
 #. translators: %1$s: YouTube API link URL, %2$s: documentation link URL, %3$s: Integration with Youtube link URL
 #: includes/Extensions/Google/YouTube.php:286
+#, php-format
 msgid ""
 "<p>To create YouTube notification popups, make sure that you have configured your <a target=\"_blank\" href=\"%1$s\">YouTube API</a> key, Check out our step-by-step documentation for further assistance. <a target=\"_blank\" href=\"%2$s\">documentation</a>.</p>\n"
 "\n"
@@ -6931,6 +6999,7 @@ msgstr ""
 
 #. translators: %1$s: Gravity Forms installed & configured link URL, %2$s: documentation link URL, %3$s: Watch video tutorial link URL, %4$s: Integration with Ninja Forms link URL, %5$s: WordPress Contact Forms Submission Rate link URL
 #: includes/Extensions/GRVF/GravityForms.php:80
+#, php-format
 msgid ""
 "<p>Make sure that you have <a target=\"_blank\" href=\"%1$s\">Gravity Forms installed & configured</a>, to use its campaign & form subscriptions data. For further assistance, check out our step by step <a target=\"_blank\" href=\"%2$s\">documentation</a>.</p>\n"
 "\t\t<p>🎦 <a target=\"_blank\" href=\"%3$s\">Watch video tutorial</a> to learn quickly</p>\n"
@@ -6966,6 +7035,7 @@ msgstr ""
 
 #. translators: %1$s: LearnDash installed & configured link URL, %2$s: documentation link URL, %3$s: Watch video tutorial link URL, %4$s: Integration with LearnDash link URL, %5$s: LearnDash Course Enrollment Rates link URL
 #: includes/Extensions/LearnDash/LearnDash.php:72
+#, php-format
 msgid ""
 "<p>Make sure that you have <a target=\"_blank\" href=\"%1$s\">LearnDash installed & configured</a> to use its campaign & course selling data.  For further assistance, check out our step by step <a target=\"_blank\" href=\"%2$s\">documentation</a>.</p>\n"
 "\t\t<p>🎦 <a target=\"_blank\" href=\"%3$s\">Watch video tutorial</a> to learn quickly</p>\n"
@@ -6998,6 +7068,7 @@ msgstr ""
 
 #. translators: %1$s: LearnPress LMS installed & configured link URL, %2$s: documentation link URL, %3$s: video tutorial link URL, %4$s: Integration with LearnPress LMS link URL
 #: includes/Extensions/LearnPress/LearnPress.php:546
+#, php-format
 msgid ""
 "<p>Make sure that you have <a href=\"%1$s\" target=\"_blank\">LearnPress LMS installed & configured</a> to use its campaign & course selling data. For further assistance, check out our step by step <a target=\"_blank\" href=\"%2$s\">documentation</a>.</p>\n"
 "\t\t<p>🎦 Watch <a target=\"_blank\" href=\"%3$s\">video tutorial</a> to learn quickly</p>\n"
@@ -7011,6 +7082,7 @@ msgstr ""
 
 #. translators: %1$s: signed in & retrieved API key from MailChimp account link URL, %2$s: documentation link URL, %3$s: Watch video tutorial link URL, %4$s: Integration with MailChimp link URL, %5$s: Email Marketing Strategy link URL, %6$s: Email Subscription List link URL
 #: includes/Extensions/MailChimp/MailChimp.php:59
+#, php-format
 msgid ""
 "<p>Make sure that you have <a target=\"_blank\" href=\"%1$s\">signed in & retrieved API key from MailChimp account</a> to use its campaign & email subscriptions data. For further assistance, check out our step by step <a target=\"_blank\" href=\"%2$s\">documentation</a>.</p>\n"
 "\t\t<p>🎦 <a target=\"_blank\" href=\"%3$s\">Watch video tutorial</a> to learn quickly</p>\n"
@@ -7028,6 +7100,7 @@ msgstr ""
 
 #. translators: %1$s: Ninja Forms installed & configured link URL, %2$s: documentation link URL, %3$s: Watch video tutorial link URL, %4$s: Integration with Ninja Forms link URL, %5$s: WordPress Contact Forms Submission Rate link URL
 #: includes/Extensions/NJF/NinjaForms.php:413
+#, php-format
 msgid ""
 "<p>Make sure that you have <a target=\"_blank\" href=\"%1$s\">Ninja Forms installed & configured</a> to use its campaign & form subscriptions data. For further assistance, check out our step by step <a target=\"_blank\" href=\"%2$s\">documentation</a>.</p>\n"
 "\t\t<p>🎦 <a target=\"_blank\" href=\"%3$s\">Watch video tutorial</a> to learn quickly</p>\n"
@@ -7107,6 +7180,7 @@ msgstr ""
 
 #. translators: %1$s: documentation link URL, %2$s: Guide To Notify Customers About On-Sale Products link URL
 #: includes/Extensions/OfferAnnouncement/Announcements.php:270
+#, php-format
 msgid ""
 "<p>You can showcase the discount alert popup on your WordPress website to make visitors take purchasing action immediately. For further assistance, check out our step-by-step <a target=\"_blank\" href=\"%1$s\">documentation</a>.</p>\n"
 "\t\t<p><strong>Recommended Blog:</strong></p>\n"
@@ -7161,8 +7235,8 @@ msgid "Subscribe to receive exclusive offers and updates directly in your inbox.
 msgstr ""
 
 #: includes/Extensions/PopupNotification/PopupNotification.php:186
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Enter your email address"
 msgstr ""
 
@@ -7563,8 +7637,8 @@ msgid "Name Field Text"
 msgstr ""
 
 #: includes/Extensions/PopupNotification/PopupNotification.php:873
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Enter your name"
 msgstr ""
 
@@ -7577,8 +7651,8 @@ msgid "Message Field Text"
 msgstr ""
 
 #: includes/Extensions/PopupNotification/PopupNotification.php:933
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Enter your message..."
 msgstr ""
 
@@ -7627,8 +7701,8 @@ msgstr ""
 
 #: includes/Extensions/PopupNotification/PopupNotification.php:1034
 #: includes/Extensions/PopupNotification/PopupNotification.php:1052
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "30% OFF"
 msgstr ""
 
@@ -7689,70 +7763,71 @@ msgstr ""
 msgid "Submission saved successfully"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1645
+#: includes/Extensions/PopupNotification/PopupNotification.php:1656
 msgid "Convert to Exit Intent Popup"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1650
+#: includes/Extensions/PopupNotification/PopupNotification.php:1661
 msgid "Show this Announcement as a centered popup when the visitor is about to leave the page."
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1653
+#: includes/Extensions/PopupNotification/PopupNotification.php:1664
 msgid "Cookie Duration"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1661
+#: includes/Extensions/PopupNotification/PopupNotification.php:1672
 msgid "Suppress the popup for this many days after it has been shown to a visitor."
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1693
+#: includes/Extensions/PopupNotification/PopupNotification.php:1704
 msgid "When to Open"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1700
+#: includes/Extensions/PopupNotification/PopupNotification.php:1711
 msgid "Open"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1706
+#: includes/Extensions/PopupNotification/PopupNotification.php:1717
 msgid "Automatically (after the delay, or on exit intent)"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1707
+#: includes/Extensions/PopupNotification/PopupNotification.php:1718
 msgid "Only when a visitor clicks"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1708
+#: includes/Extensions/PopupNotification/PopupNotification.php:1719
 msgid "Automatically and when a visitor clicks"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1712
+#: includes/Extensions/PopupNotification/PopupNotification.php:1723
 msgid "Click Target"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1717
+#: includes/Extensions/PopupNotification/PopupNotification.php:1728
 msgid ".open-offer, #promo-button"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1718
+#: includes/Extensions/PopupNotification/PopupNotification.php:1729
 msgid "A CSS class or ID of the buttons or links that open it (separate several with commas). A link to #nx-popup-ID (this notification’s ID) always opens it too. A click opens it even if the visitor closed it before; Show On and the audience still apply."
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1726
+#: includes/Extensions/PopupNotification/PopupNotification.php:1737
 msgid "Popup Settings"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1739
+#: includes/Extensions/PopupNotification/PopupNotification.php:1750
 msgid "Close on Button Click"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1745
+#: includes/Extensions/PopupNotification/PopupNotification.php:1756
 #: includes/Extensions/PressBar/PressBar.php:615
 #: includes/Extensions/PressBar/PressBar.php:624
 msgid "Close Button Position"
 msgstr ""
 
 #. translators: %1$s: step-by-step guides link URL, %2$s: tutorial link URL, %3$s: URL
-#: includes/Extensions/PopupNotification/PopupNotification.php:1773
+#: includes/Extensions/PopupNotification/PopupNotification.php:1784
+#, php-format
 msgid ""
 "<p>Create compelling Announcements that capture visitor interest and help you generate more leads on your WordPress site. Need help? Check out our <a href=\"%1$s\" target=\"_blank\">step-by-step guides</a> to build impactful Announcements.</p>\n"
 "        <p>🎦 Watch the quick video <a target=\"_blank\" href=\"%2$s\">tutorial</a> for an easy walk-through.</p>\n"
@@ -8199,11 +8274,13 @@ msgstr ""
 
 #. translators: %s: Plugins screen URL.
 #: includes/Extensions/PressBar/PressBar.php:2270
+#, php-format
 msgid "Essential Blocks could not be activated. Activate it from <a href=\"%s\" target=\"_blank\">Plugins</a>, then pick this design again."
 msgstr ""
 
 #. translators: %s: Add Plugins screen URL.
 #: includes/Extensions/PressBar/PressBar.php:2275
+#, php-format
 msgid "Essential Blocks could not be installed. Install it from <a href=\"%s\" target=\"_blank\">Plugins → Add Plugin</a>, then pick this design again."
 msgstr ""
 
@@ -8217,6 +8294,7 @@ msgstr ""
 
 #. translators: %1$s: Elementor documentation URL, %2$s: Gutenberg documentation URL, %3$s: documentation URL, %4$s: blog post URL, %5$s: blog post URL
 #: includes/Extensions/PressBar/PressBar.php:2288
+#, php-format
 msgid ""
 "<p>Supercharge your WordPress site with an <strong>AI-powered Notification Bar</strong> that help you create and launches instant popup campaigns — smarter and faster than ever. Let AI generate compelling bar content for you in seconds. Need help getting started? Explore our step-by-step guides to set up your AI-enhanced notification bars using both <a target=\"_blank\" href=\"%1$s\">Elementor</a> and <a target=\"_blank\" href=\"%2$s\">Gutenberg</a>.</p>\n"
 "\t\t<p>🎦 Check the <a target = \"_blank\" href = \"%3$s\">documentation</a> for a quick guide.</p>\n"
@@ -8291,6 +8369,7 @@ msgstr ""
 
 #. translators: %1$s: WooCommerce link URL, %2$s: ReviewX link URL, %3$s: documentation link URL, %4$s: boost WooCommerce Sales link URL
 #: includes/Extensions/ReviewX/ReviewX.php:346
+#, php-format
 msgid ""
 "<p>Make sure that you have <a target=\"_blank\" href=\"%1$s\">WooCommerce</a> & <a target=\"_blank\" href=\"%2$s\">ReviewX</a> installed & activated to use this campaign. For further assistance, check out our step by step <a target=\"_blank\" href=\"%3$s\">documentation</a>.</p>\n"
 "\t\t<p><strong>Recommended Blog:</strong></p>\n"
@@ -8321,6 +8400,7 @@ msgstr ""
 
 #. translators: %1$s: SureCart WordPress plugin installed & configured link URL, %2$s: documentation link URL, %3$s: 👉 NotificationX Integration with SureCart link URL
 #: includes/Extensions/SureCart/SureCart.php:468
+#, php-format
 msgid ""
 "<p>Make sure that you have the <a target=\"_blank\" href=\"%1$s\">SureCart WordPress plugin installed & configured</a> to use its campaign and selling data. For detailed guidelines, check out the step-by-step <a target=\"_blank\" href=\"%2$s\">documentation</a>.</p>\n"
 "        <a target=\"_blank\" href=\"%3$s\">👉 NotificationX Integration with SureCart</a>"
@@ -8337,6 +8417,7 @@ msgstr ""
 
 #. translators: %1$s: Tutor LMS installed & configured link URL, %2$s: documentation link URL, %3$s: video tutorial link URL, %4$s: Integration with Tutor LMS link URL
 #: includes/Extensions/Tutor/Tutor.php:541
+#, php-format
 msgid ""
 "<p>Make sure that you have <a href=\"%1$s\" target=\"_blank\">Tutor LMS installed & configured</a> to use its campaign & course selling data. For further assistance, check out our step by step <a target=\"_blank\" href=\"%2$s\">documentation</a>.</p>\n"
 "\t\t<p>🎦 Watch <a target=\"_blank\" href=\"%3$s\">video tutorial</a> to learn quickly</p>\n"
@@ -8371,6 +8452,7 @@ msgstr ""
 #: includes/Extensions/WooCommerce/WooCommerce.php:639
 #: includes/Extensions/WooCommerce/WooCommerceSales.php:204
 #: includes/Extensions/WooCommerce/WooCommerceSalesInline.php:215
+#, php-format
 msgid ""
 "<p>Make sure that you have <a target=\"_blank\" href=\"%1$s\">WooCommerce installed & activated</a> to use this campaign. For further assistance, check out our step by step <a target=\"_blank\" href=\"%2$s\">documentation</a>.</p>\n"
 "\t\t<p>🎦 <a href=\"%3$s\" target=\"_blank\">Watch video tutorial</a> to learn quickly</p>\n"
@@ -8382,6 +8464,7 @@ msgstr ""
 
 #. translators: %1$s: WooCommerce install link, %2$s: Cart Peek documentation link
 #: includes/Extensions/WooCommerce/WooCommerceCartPeek.php:78
+#, php-format
 msgid ""
 "<p>Show shoppers how many others have this product in their cart right now — a live social-proof signal that fires at the highest-value hesitation moment on the PDP.</p>\n"
 "            <p>Requires an active NotificationX Pro licence and <a target=\"_blank\" href=\"%1$s\">WooCommerce installed &amp; activated</a>.</p>\n"
@@ -8424,6 +8507,7 @@ msgstr ""
 #. translators: %1$s: WooCommerce installed & activated link URL, %2$s: documentation link URL, %3$s: video tutorial link URL, %4$s: boost WooCommerce Sales link URL
 #: includes/Extensions/WooCommerce/WooCommerceSalesReviews.php:310
 #: includes/Extensions/WooCommerce/WOOReviews.php:552
+#, php-format
 msgid ""
 "<p>Make sure that you have <a target=\"_blank\" href=\"%1$s\">WooCommerce installed & activated</a> to use this campaign. For further assistance, check out our step by step <a target=\"_blank\" href=\"%2$s\">documentation</a>.</p>\n"
 "\t\t<p>🎦 Watch <a target=\"_blank\" href=\"%3$s\">video tutorial</a> to learn quickly</p>\n"
@@ -8471,6 +8555,7 @@ msgstr ""
 
 #. translators: %1$s: wordpress.org link URL, %2$s: comments popup link URL, %3$s: plugin reviews link URL, %4$s: downloads stats link URL, %5$s: blog comments link URL, %6$s: reviews link URL, %7$s: Get More Comments on Your WordPress Blog link URL, %8$s: WordPress Plugin Download Rates & Increase Sales link URL
 #: includes/Extensions/WordPress/Wordpress.php:13
+#, php-format
 msgid ""
 "<p>Make sure that you have a <a target=\"_blank\" href=\"%1$s\">wordpress.org</a> account to use its campaign on blog comments, reviews and download stats data. For further assistance, check out our step by step documentation on <a target=\"_blank\" href=\"%2$s\">comments popup</a>, <a target=\"_blank\" href=\"%3$s\">plugin reviews</a> & <a target=\"_blank\" href=\"%4$s\">downloads stats</a>.</p>\n"
 "\t\t<p>🎦 Watch video tutorial on <a target=\"_blank\" href=\"%5$s\">blog comments</a>, <a target=\"_blank\" href=\"%6$s\">reviews</a> & <a target=\"_blank\" href=\"%6$s\">downloads stats</a> to learn quickly</p>\n"
@@ -8572,6 +8657,7 @@ msgstr ""
 
 #. translators: %s: number of downloads today.
 #: includes/Extensions/WordPress/WPOrgStats.php:197
+#, php-format
 msgid "%s times today"
 msgstr ""
 
@@ -8579,11 +8665,13 @@ msgstr ""
 #. translators: %s: number of downloads of all time.
 #: includes/Extensions/WordPress/WPOrgStats.php:199
 #: includes/Extensions/WordPress/WPOrgStats.php:203
+#, php-format
 msgid "%s times"
 msgstr ""
 
 #. translators: %s: number of downloads in last 7 days.
 #: includes/Extensions/WordPress/WPOrgStats.php:201
+#, php-format
 msgid "%s times in last 7 days"
 msgstr ""
 
@@ -8598,6 +8686,7 @@ msgstr ""
 
 #. translators: %1$s: WPForms installed & configured link URL, %2$s: documentation link URL, %3$s: Watch video tutorial link URL, %4$s: Integration with WPForms link URL, %5$s: WordPress Contact Forms Submission Rate link URL
 #: includes/Extensions/WPF/WPForms.php:343
+#, php-format
 msgid ""
 "<p>Make sure that you have <a target=\"_blank\" href=\"%1$s\">WPForms installed & configured</a>  to use its campaign & form subscriptions data. For further assistance, check out our step by step <a target=\"_blank\" href=\"%2$s\">documentation</a>.</p>\n"
 "\t\t<p>🎦 <a target=\"_blank\" href=\"%3$s\">Watch video tutorial</a> to learn quickly</p>\n"
@@ -8695,16 +8784,19 @@ msgstr ""
 
 #. translators: %1$s: client app name, %2$s: site name.
 #: includes/MCP/Manager.php:758
+#, php-format
 msgid "%1$s wants to work with your notifications on %2$s."
 msgstr ""
 
 #. translators: %1$s: user display name, %2$s: user role.
 #: includes/MCP/Manager.php:776
+#, php-format
 msgid "Signed in as %1$s%2$s"
 msgstr ""
 
 #. translators: %1$s: client app name, %2$d: number of tools.
 #: includes/MCP/Manager.php:791
+#, php-format
 msgid "What %1$s will be able to do (%2$d)"
 msgstr ""
 
@@ -8808,8 +8900,8 @@ msgstr ""
 msgid "Server status"
 msgstr ""
 
-#. translators: %s: the date the connection was established.
 #: includes/MCP/Manager.php:1176
+#, php-format
 msgid "since %s"
 msgstr ""
 
@@ -8817,8 +8909,8 @@ msgstr ""
 msgid "Tools exposed"
 msgstr ""
 
-#. translators: %s: number of Pro-only tools.
 #: includes/MCP/Manager.php:1186
+#, php-format
 msgid "%s from Pro"
 msgid_plural "%s from Pro"
 msgstr[0] ""
@@ -8836,8 +8928,8 @@ msgstr ""
 msgid "Last activity"
 msgstr ""
 
-#. translators: %s: human-readable time difference, e.g. "5 mins".
 #: includes/MCP/Manager.php:1201
+#, php-format
 msgid "%s ago"
 msgstr ""
 
@@ -8989,10 +9081,10 @@ msgstr ""
 
 #. translators: %s: protocol version
 #: includes/MCP/Manager.php:1425
+#, php-format
 msgid "MCP protocol version %s."
 msgstr ""
 
-#. translators: %s: protocol version
 #: includes/MCP/Manager.php:1426
 msgid "Endpoint:"
 msgstr ""
@@ -9078,6 +9170,7 @@ msgstr ""
 
 #. translators: %d: number of newly connected apps.
 #: includes/MCP/Manager.php:1492
+#, php-format
 msgid "%d new apps connected."
 msgstr ""
 
@@ -9087,6 +9180,7 @@ msgstr ""
 
 #. translators: %d: number of disconnected apps.
 #: includes/MCP/Manager.php:1495
+#, php-format
 msgid "%d apps disconnected."
 msgstr ""
 
@@ -9164,6 +9258,7 @@ msgstr ""
 
 #. translators: %s: error detail.
 #: includes/MCP/SelfTest.php:105
+#, php-format
 msgid "The MCP endpoint could not be reached from the server itself: %s"
 msgstr ""
 
@@ -9181,6 +9276,7 @@ msgstr ""
 
 #. translators: %d: number of tools.
 #: includes/MCP/SelfTest.php:143
+#, php-format
 msgid "MCP is working. %d tool is available."
 msgid_plural "MCP is working. %d tools are available."
 msgstr[0] ""
@@ -9216,6 +9312,7 @@ msgstr ""
 
 #. translators: %s: tool name.
 #: includes/MCP/Tools.php:73
+#, php-format
 msgid "Unknown tool: %s"
 msgstr ""
 
@@ -9223,16 +9320,16 @@ msgstr ""
 msgid "This connection is read-only and cannot run write tools."
 msgstr ""
 
-#: includes/NotificationX.php:215
+#: includes/NotificationX.php:217
 msgid "Opps! This is PRO Feature."
 msgstr ""
 
-#: includes/NotificationX.php:241
+#: includes/NotificationX.php:243
 #: assets/admin/js/admin.js:11
 msgid "Settings"
 msgstr ""
 
-#: includes/NotificationX.php:246
+#: includes/NotificationX.php:248
 msgid "Go Pro"
 msgstr ""
 
@@ -9545,8 +9642,8 @@ msgid "Save My Preferences Button"
 msgstr ""
 
 #: includes/Types/GDPR.php:348
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Save My Preferences"
 msgstr ""
 
@@ -9610,8 +9707,8 @@ msgid "Accept All Button"
 msgstr ""
 
 #: includes/Types/GDPR.php:425
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 #: nxdev/notificationx/frontend/gdpr/utils/GdprActions.jsx:140
 msgid "Accept All"
 msgstr ""
@@ -9621,8 +9718,8 @@ msgid "Reject All Button"
 msgstr ""
 
 #: includes/Types/GDPR.php:433
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 #: nxdev/notificationx/frontend/gdpr/utils/GdprActions.jsx:159
 msgid "Reject All"
 msgstr ""
@@ -9810,6 +9907,7 @@ msgstr ""
 
 #. translators: %s: URL of the wp-admin plugins page
 #: notificationx.php:92
+#, php-format
 msgid "<strong>Recommended: </strong> Seems like you haven't updated the NotificationX Pro version. Please make sure to update NotificationX Pro plugin from <a href='%s'><strong>wp-admin -> Plugins</strong></a>."
 msgstr ""
 
@@ -9826,6 +9924,7 @@ msgid "\"not\" can have only one comparison rule, multiple rules given"
 msgstr ""
 
 #: assets/admin/js/admin.js:1
+#, js-format
 msgid "Invalid comparison rule %s."
 msgstr ""
 
@@ -9901,6 +10000,7 @@ msgid "Text Goes Here: text"
 msgstr ""
 
 #: assets/admin/js/admin.js:1
+#, js-format
 msgid "You need to upgrade to the <strong><a href='%s' target='_blank'>Premium Version</a></strong> to use this feature."
 msgstr ""
 
@@ -9988,6 +10088,7 @@ msgid "Notification Alert has been Disabled."
 msgstr ""
 
 #: assets/admin/js/admin.js:1
+#, js-format
 msgid "You need to upgrade to the <strong><a target='_blank' href='%s' style='color:red'>Premium Version</a></strong> to use this feature."
 msgstr ""
 
@@ -9996,6 +10097,7 @@ msgid "Disabled"
 msgstr ""
 
 #: assets/admin/js/admin.js:1
+#, js-format
 msgid "You need to upgrade to the <strong><a target='_blank' href='%s' style='color:red'>Premium Version</a></strong> to use multiple notification."
 msgstr ""
 
@@ -10129,6 +10231,7 @@ msgid "It stays hidden for you here; visitors who didn’t close it still see it
 msgstr ""
 
 #: assets/admin/js/admin.js:1
+#, js-format
 msgid "%d thing stops it from showing"
 msgid_plural "%d things stop it from showing"
 msgstr[0] ""
@@ -10208,6 +10311,7 @@ msgid "Cross Domain Notice code has been copied to Clipboard."
 msgstr ""
 
 #: assets/admin/js/admin.js:1
+#, js-format
 msgid "You need to upgrade to the <strong><a target='_blank' href='%s' style='color:red'>Premium Version</a></strong> to use <a target='_blank' href='%s' style='color:red'>Cross Domain Notice</a> feature."
 msgstr ""
 
@@ -10245,14 +10349,17 @@ msgid "Delete"
 msgstr ""
 
 #: assets/admin/js/admin.js:1
+#, js-format
 msgid "%s clicks"
 msgstr ""
 
 #: assets/admin/js/admin.js:1
+#, js-format
 msgid "%s views"
 msgstr ""
 
 #: assets/admin/js/admin.js:1
+#, js-format
 msgid "%s entries"
 msgstr ""
 
@@ -10289,34 +10396,41 @@ msgid "NotificationX Fetch Error: "
 msgstr ""
 
 #: assets/admin/js/admin.js:1
+#, js-format
 msgid "All (%d)"
 msgstr ""
 
 #: assets/admin/js/admin.js:1
+#, js-format
 msgid "Enabled (%d)"
 msgstr ""
 
 #: assets/admin/js/admin.js:1
+#, js-format
 msgid "Disabled (%d)"
 msgstr ""
 
 #. translators: %d: Number of Notification Alerts Regenerated.
 #: assets/admin/js/admin.js:3
+#, js-format
 msgid "%d Notification Alerts have been Regenerated."
 msgstr ""
 
 #. translators: %d: Number of Notification Alerts Reset.
 #: assets/admin/js/admin.js:5
+#, js-format
 msgid "%d Notification Alerts have been Reset."
 msgstr ""
 
 #. translators: %d: Number of Notification Alerts Enabled.
 #: assets/admin/js/admin.js:7
+#, js-format
 msgid "%d Notification Alerts have been Enabled."
 msgstr ""
 
 #. translators: %d: Number of Notification Alerts Disabled.
 #: assets/admin/js/admin.js:9
+#, js-format
 msgid "%d Notification Alerts have been Disabled."
 msgstr ""
 
@@ -10325,6 +10439,7 @@ msgid "Unable to complete bulk action."
 msgstr ""
 
 #: assets/admin/js/admin.js:9
+#, js-format
 msgid "You're about to delete %s notification alert,<br />"
 msgid_plural "You're about to delete %s notification alerts,<br />"
 msgstr[0] ""
@@ -10336,6 +10451,7 @@ msgstr ""
 
 #. translators: %d: Number of Notification Alerts deleted.
 #: assets/admin/js/admin.js:11
+#, js-format
 msgid ""
 "%d notification Alerts have been\n"
 "                Deleted."
@@ -10362,6 +10478,7 @@ msgid "Seems like you haven’t created any notification alerts."
 msgstr ""
 
 #: assets/admin/js/admin.js:11
+#, js-format
 msgid "Hit on %1$s\"Add New\"%2$s button to get started"
 msgstr ""
 
@@ -10374,6 +10491,7 @@ msgid "There’s no enabled Notification Alerts."
 msgstr ""
 
 #: assets/admin/js/admin.js:11
+#, js-format
 msgid "Simply use the toggle switch to turn your notifications from %1$s\"All NotificationX\"%2$s page."
 msgstr ""
 
@@ -10538,6 +10656,7 @@ msgid "Please select entries to delete"
 msgstr ""
 
 #: assets/admin/js/admin.js:11
+#, js-format
 msgid "You're about to delete %s feedback entry,<br />"
 msgid_plural "You're about to delete %s feedback entries,<br />"
 msgstr[0] ""
@@ -10545,6 +10664,7 @@ msgstr[1] ""
 
 #. translators: %d: Number of feedback entries deleted.
 #: assets/admin/js/admin.js:13
+#, js-format
 msgid "%d feedback entry has been deleted."
 msgid_plural "%d feedback entries have been deleted."
 msgstr[0] ""
@@ -10835,8 +10955,8 @@ msgid "50% Off"
 msgstr ""
 
 #: assets/admin/js/admin.js:13
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "OFF"
 msgstr ""
 
@@ -11202,6 +11322,7 @@ msgstr ""
 
 #. translators: %1$s: title, %2$s: link to the All NotificationX page.
 #: assets/admin/js/admin.js:16
+#, js-format
 msgid "You are about to publish %1$s. You can rename this and edit everything whenever you want from %2$s Page."
 msgstr ""
 
@@ -11215,19 +11336,21 @@ msgstr ""
 
 #. translators: Title of the new Notification Alert. %1$s: title, %2$s: current date.
 #: assets/admin/js/admin.js:18
+#, js-format
 msgid "NotificationX - %1$s - %2$s"
 msgstr ""
 
 #: assets/admin/js/admin.js:18
-#: assets/public/js/crossSite.js:1
-#: assets/public/js/frontend.js:1
+#: assets/public/js/crossSite.js:2
+#: assets/public/js/frontend.js:2
 msgid "Verified by"
 msgstr ""
 
 #. translators: %s: the review rating, e.g. 4.5.
 #: assets/admin/js/admin.js:19
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
+#, js-format
 msgid "%s out of 5"
 msgstr ""
 
@@ -11317,6 +11440,7 @@ msgid "Default page"
 msgstr ""
 
 #: assets/admin/js/admin.js:21
+#, js-format
 msgid "Page: %s"
 msgstr ""
 
@@ -11405,6 +11529,7 @@ msgid "Are you sure you want to delete this Cookie?"
 msgstr ""
 
 #: assets/admin/js/admin.js:21
+#, js-format
 msgid "The cookie <strong>%s</strong> will be permanently deleted. This cookie will no longer be displayed on your cookie list nor be blocked prior to receiving user consent."
 msgstr ""
 
@@ -11509,8 +11634,8 @@ msgid "Your existing cookie list (cookies discovered in the previous scan) will 
 msgstr ""
 
 #: assets/admin/js/admin.js:21
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 #: nxdev/notificationx/fields/helpers/PressbarAdminPreview.jsx:361
 msgid "You should setup NX Bar properly"
 msgstr ""
@@ -11545,124 +11670,132 @@ msgstr ""
 msgid "Go Premium"
 msgstr ""
 
-#: assets/public/js/crossSite.js:1
-#: assets/public/js/frontend.js:1
+#. translators: %s: review platform name, e.g. Google
+#: assets/public/js/crossSite.js:2
+#: assets/public/js/frontend.js:2
+#, js-format
+msgctxt "review platform: on Google"
+msgid "on %s"
+msgstr ""
+
+#: assets/public/js/crossSite.js:2
+#: assets/public/js/frontend.js:2
 #: nxdev/notificationx/frontend/themes/helpers/NXBranding.js:22
 msgid "by"
 msgstr ""
 
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgctxt "Announcements: 5 days remaining"
 msgid " remaining"
 msgstr ""
 
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Cookie"
 msgstr ""
 
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Show more"
 msgstr ""
 
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Show less"
 msgstr ""
 
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Powered by"
 msgstr ""
 
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Please enter your name."
 msgstr ""
 
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Please enter your email address."
 msgstr ""
 
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Please enter a valid email address."
 msgstr ""
 
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Please enter your message."
 msgstr ""
 
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Copy coupon code"
 msgstr ""
 
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Click to copy"
 msgstr ""
 
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "YOUR EXCLUSIVE COUPON CODE"
 msgstr ""
 
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Limited time offer - don't miss out!"
 msgstr ""
 
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Submitting..."
 msgstr ""
 
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Submitted!"
 msgstr ""
 
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "No thanks, I'll skip the savings"
 msgstr ""
 
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "No, I don't want to save money!"
 msgstr ""
 
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Powered by "
 msgstr ""
 
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Success!"
 msgstr ""
 
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Hrs"
 msgstr ""
 
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Mins"
 msgstr ""
 
-#: assets/public/js/crossSite.js:2
-#: assets/public/js/frontend.js:2
+#: assets/public/js/crossSite.js:3
+#: assets/public/js/frontend.js:3
 msgid "Secs"
 msgstr ""
 
-#: assets/public/js/crossSite.js:2
+#: assets/public/js/crossSite.js:3
 msgid "You are using old version of cross-domain scripts for NotificationX Pro. Please update this from your NotificationX Settings page."
 msgstr ""
 

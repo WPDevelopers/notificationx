@@ -248,4 +248,12 @@ class Test_Review_Platform extends WP_UnitTestCase {
 		$this->assertSame( 'google', Preview::get_instance()->preview_settings( $preview )['review_platform'] );
 	}
 
+	// --- Strings ----------------------------------------------------------------
+
+	public function test_new_strings_are_in_the_pot() {
+		$pot = file_get_contents( dirname( __DIR__ ) . '/languages/notificationx.pot' );
+		$this->assertStringContainsString( "\nmsgid \"Review Platform\"\n", $pot );
+		$this->assertStringContainsString( "\nmsgid \"Adds a short line such as “on Google” to the card, away from the stars. None keeps the current look.\"\n", $pot );
+		$this->assertMatchesRegularExpression( '/#\. translators: %s: review platform name, e\.g\. Google\n(#: [^\n]+\n)+(#, js-format\n)?msgctxt "review platform: on Google"\nmsgid "on %s"\n/', $pot );
+	}
 }
