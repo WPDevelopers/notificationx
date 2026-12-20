@@ -245,7 +245,6 @@ class WooCommerce extends Extension {
     }
 
     public function status_transition($id, $from, $to, $order) {
-        $has_course = false;
         $from       = "wc-$from";
         $to         = "wc-$to";
         $items      = $order->get_items();
@@ -254,26 +253,34 @@ class WooCommerce extends Extension {
             'enabled' => true,
         ]);
         if (!empty($posts)) {
+            // Whether each item is a course order, checked at most once.
+            $course_items = [];
             foreach ($posts as $post) {
                 $done     = !empty($post['order_status']) ? $post['order_status'] : ['wc-completed', 'wc-processing'];
-                $status   = array_keys(wc_get_order_statuses());
+                $status   = $this->order_statuses();
                 $status   = array_diff($status, $done);
                 $status[] = 'wcf-main-order';
 
                 foreach ($items as $item) {
-                    $key      = $id . '-' . $item->get_id();
-                    if (function_exists('tutor_utils')) {
-                        $has_course = tutor_utils()->product_belongs_with_course($item->get_product_id());
-                    }
-                    if ($has_course) {
-                        continue;
-                    }
+                    $key = $id . '-' . $item->get_id();
 
                     if (in_array($from, $done) && in_array($to, $status)) {
-                        $this->delete_notification($key);
+                        if (!isset($course_items[$key])) {
+                            $course_items[$key] = $this->is_course_product($item->get_product_id());
+                        }
+                        if ($course_items[$key]) {
+                            // The Tutor LMS source stores a course order under
+                            // the same entry key, so remove this
+                            // notification's entry only.
+                            $this->delete_notification($key, $post['nx_id']);
+                        } else {
+                            $this->delete_notification($key);
+                        }
                     }
 
                     if (in_array($from, $status) && in_array($to, $done)) {
+                        // Course orders are held back per notification by
+                        // check_order_status().
                         $single_notification = $this->ordered_product($item->get_id(), $item, $order);
                         if (!empty($single_notification)) {
                             $this->update_notification([
@@ -292,16 +299,22 @@ class WooCommerce extends Extension {
         return true;
     }
 
+    /**
+     * Every WooCommerce order status key, e.g. `wc-completed`.
+     *
+     * @return string[]
+     */
+    protected function order_statuses() {
+        return array_keys(wc_get_order_statuses());
+    }
+
     // define the manual_order callback
     public function manual_order( $order_id, $post ){
         $orders = [];
         $order = wc_get_order($order_id);
         $items = $order->get_items();
         foreach( $items as $item ) {
-            $tutor_product = metadata_exists('post', $item->get_product_id(), "_tutor_product");
-            if($tutor_product ) {
-                continue;
-            }
+            // Course orders are held back per notification by check_order_status().
             $order_item = $this->ordered_product($item->get_id(), $item, $order);
             if($order_item){
                 $this->save([
@@ -329,13 +342,7 @@ class WooCommerce extends Extension {
         if( empty( $product ) ) {
             return false;
         }
-        $if_has_course = false;
-        if (function_exists('tutor_utils')) {
-            $if_has_course = tutor_utils()->product_belongs_with_course($item->get_product_id());
-        }
-        if ($if_has_course) {
-            return false;
-        }
+        // Course orders are held back per notification by check_order_status().
         $new_order = [];
         if (is_int($order_id)) {
             $order = new \WC_Order($order_id);
@@ -454,7 +461,6 @@ class WooCommerce extends Extension {
      */
     public function get_orders($data = array()) {
         if (empty($data) || !function_exists('wc_get_orders')) return null;
-        $orders = [];
         $time   = Helper::generate_time_string($data);
         $from   = strtotime(gmdate('Y-m-d h:i', $time));
         $status = !empty($data['order_status']) ? $data['order_status'] : ['wc-completed', 'wc-processing'];
@@ -463,20 +469,41 @@ class WooCommerce extends Extension {
             'date_created' => '>' . $from,
             'numberposts'  => isset($data['display_last']) ? intval($data['display_last']) : 10,
         ]);
+        return $this->order_entries($wc_orders);
+    }
+
+    /**
+     * The entry data of each item of the given orders, keyed by
+     * `{order id}-{item id}`. Items that give no entry (a deleted product)
+     * are left out. Course orders are kept here and held back per
+     * notification by check_order_status().
+     *
+     * @param \WC_Order[] $wc_orders
+     * @return array
+     */
+    protected function order_entries($wc_orders) {
+        $orders = [];
         foreach ($wc_orders as $order) {
             $items = $order->get_items();
             foreach ($items as $item) {
-                $tutor_product = metadata_exists('post', $item->get_product_id(), "_tutor_product");
-                if ($tutor_product) {
-                    continue;
+                $entry = $this->ordered_product($item->get_id(), $item, $order);
+                if (is_array($entry)) {
+                    $orders[$order->get_id() . '-' . $item->get_id()] = $entry;
                 }
-                $orders[$order->get_id() . '-' . $item->get_id()] = $this->ordered_product($item->get_id(), $item, $order);
             }
         }
         return $orders;
     }
     /**
-     * Limit entry by selected status;
+     * Limit entry by selected status, and hold back course orders.
+     *
+     * An order for a product sold as a Tutor LMS course is left to the
+     * Tutor LMS source, which shows it as an enrolment, unless the
+     * notification opts in through `nx_woocommerce_show_course_orders`.
+     * Only order entries are held back: they carry an `order_id`, while
+     * entries such as Cart Peek's cart activity do not.
+     *
+     * Hooked to `nx_can_entry_{source}`.
      *
      * @param bool $return
      * @param array $entry
@@ -484,12 +511,75 @@ class WooCommerce extends Extension {
      * @return boolean
      */
     public function check_order_status($return, $entry, $settings){
-        $done     = !empty($settings['order_status']) ? $settings['order_status'] : ['wc-completed', 'wc-processing'];
-        if(!in_array($entry['data']['status'], $done)){
+        $data = isset($entry['data']) && is_array($entry['data']) ? $entry['data'] : [];
+        $done = !empty($settings['order_status']) ? $settings['order_status'] : ['wc-completed', 'wc-processing'];
+        if(!isset($data['status']) || !in_array($data['status'], $done)){
+            return false;
+        }
+
+        if ( $return && isset($data['order_id'], $data['product_id'])
+            && $this->is_course_product($data['product_id'])
+            && ! $this->show_course_order($data['product_id'], $settings) ) {
             return false;
         }
 
         return $return;
+    }
+
+    /**
+     * Whether a product is sold as a Tutor LMS course.
+     *
+     * Either Tutor LMS signal counts: the product's "For Tutor" flag
+     * (`_tutor_product` meta, checked even when Tutor LMS is inactive) or a
+     * course linked to the product (checked while Tutor LMS is active).
+     *
+     * @param int|string $product_id WooCommerce product ID.
+     * @return bool
+     */
+    public function is_course_product($product_id) {
+        if (!is_numeric($product_id) || (int) $product_id <= 0) {
+            return false;
+        }
+        $product_id = (int) $product_id;
+        if (metadata_exists('post', $product_id, '_tutor_product')) {
+            return true;
+        }
+        $tutor = $this->tutor_helper();
+        return is_object($tutor)
+            && method_exists($tutor, 'product_belongs_with_course')
+            && (bool) $tutor->product_belongs_with_course($product_id);
+    }
+
+    /**
+     * Tutor LMS's helper object, or null when Tutor LMS is not active.
+     *
+     * @return object|null
+     */
+    protected function tutor_helper() {
+        return function_exists('tutor_utils') ? tutor_utils() : null;
+    }
+
+    /**
+     * Whether a notification shows the orders of a course product.
+     * Off by default.
+     *
+     * @param int|string $product_id WooCommerce product ID of the course.
+     * @param array      $settings   The notification's settings.
+     * @return bool
+     */
+    protected function show_course_order($product_id, $settings) {
+        /**
+         * Whether a WooCommerce notification shows orders for products sold
+         * as Tutor LMS courses. They are hidden by default, because the
+         * Tutor LMS source shows them as enrolments. Regenerate the
+         * notification after changing this to update its past orders.
+         *
+         * @param bool   $show       Default false.
+         * @param array  $settings   The notification's settings (`nx_id`, `source`, ...).
+         * @param int    $product_id WooCommerce product ID of the course.
+         * @param string $source     The source, e.g. `woocommerce` or `woocommerce_sales`.
+         */
+        return (bool) apply_filters('nx_woocommerce_show_course_orders', false, is_array($settings) ? $settings : [], (int) $product_id, $this->id);
     }
 
 
