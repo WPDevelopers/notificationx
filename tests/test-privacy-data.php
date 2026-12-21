@@ -207,23 +207,56 @@ class Test_Privacy_Data extends WP_UnitTestCase {
         $c      = $this->entry( array( 'email' => self::EMAIL ) );
         $result = $this->export_all( self::EMAIL, $small );
         $this->assertSame( array( $a, $b, $c ), $this->ids( $result ), 'each entry once, in order, across windows' );
-        $this->assertGreaterThanOrEqual( (int) ceil( $c / 2 ), $result['pages'], 'one page per window of two IDs' );
-        $this->assertSame( array( $a ), $this->ids( $small->export( self::EMAIL, (int) ceil( $a / 2 ) ) ) );
-        $this->assertTrue( $small->export( self::EMAIL, (int) ceil( $c / 2 ) )['done'] );
+        // Windows start at the first entry of this person: (a-1, a+1], (a+1, a+3], (a+3, a+5].
+        $this->assertSame( 3, $result['pages'] );
     }
 
-    /** A window where every row is kept still moves on: erasing never loops on the same page. */
+    public function test_no_entries_is_done_on_the_first_page() {
+        $this->entry( array( 'email' => 'sam@example.test' ) );
+        $small = new Test_Privacy_Data_Small_Window();
+        $this->assertTrue( $small->export( self::EMAIL, 1 )['done'] );
+        $this->assertTrue( $small->erase( self::EMAIL, 1 )['done'] );
+    }
+
+    /** Later entries of other people don't add pages. */
+    public function test_done_after_the_last_entry_of_this_person() {
+        $small = new Test_Privacy_Data_Small_Window();
+        $a     = $this->entry( array( 'email' => self::EMAIL ) );
+        for ( $i = 0; $i < 6; $i++ ) {
+            $this->entry( array( 'email' => 'sam@example.test' ) );
+        }
+        $result = $this->export_all( self::EMAIL, $small );
+        $this->assertSame( array( $a ), $this->ids( $result ) );
+        $this->assertSame( 1, $result['pages'] );
+    }
+
+    /** Pages move on even when every row of a window is kept: erasing never loops on one page. */
     public function test_erase_pages_do_not_shift() {
         $small = new Test_Privacy_Data_Small_Window();
         $ids   = array();
         for ( $i = 0; $i < 5; $i++ ) {
-            $ids[] = $this->entry( array( 'email' => self::EMAIL, 'name' => 'Jane' ) );
+            $ids[] = $this->entry( array( 'email' => self::EMAIL, 'name' => 'Jane', 'hold' => $i % 2 ? 'yes' : '' ) );
         }
-        for ( $page = 1; $page <= (int) ceil( end( $ids ) / 2 ); $page++ ) {
-            $small->erase( self::EMAIL, $page );
+        add_filter(
+            'nx_privacy_erase_entry',
+            function ( $erase, $entry ) {
+                return empty( $entry['data']['hold'] );
+            },
+            10,
+            2
+        );
+        $retained = false;
+        for ( $page = 1; $page < 20; $page++ ) {
+            $result   = $small->erase( self::EMAIL, $page );
+            $retained = $retained || $result['items_retained'];
+            if ( $result['done'] ) {
+                break;
+            }
         }
-        foreach ( $ids as $id ) {
-            $this->assertSame( '', $this->data_of( $id )['name'], "entry $id erased" );
+        $this->assertTrue( $result['done'] );
+        $this->assertTrue( $retained );
+        foreach ( $ids as $i => $id ) {
+            $this->assertSame( $i % 2 ? 'Jane' : 'Someone', $this->data_of( $id )['name'], "entry $id" );
         }
     }
 
@@ -241,6 +274,7 @@ class Test_Privacy_Data extends WP_UnitTestCase {
                 'country'        => 'Testland',
                 'message'        => 'Hello',
                 'avatar'         => array( 'src' => 'https://example.test/a.png' ),
+                'map_url'        => 'https://example.test/uploads/nx-map/192.0.2.10.png',
                 'customer_email' => strtoupper( self::EMAIL ),
                 'buyer'          => array( 'contact' => self::EMAIL, 'note' => 'keep me' ),
                 'title'          => 'Blue Shirt',
@@ -253,9 +287,14 @@ class Test_Privacy_Data extends WP_UnitTestCase {
         $this->assertFalse( $result['items_retained'] );
         $this->assertSame( array(), $result['messages'] );
         $data = $this->data_of( $id );
-        foreach ( array( 'email', 'name', 'first_name', 'last_name', 'ip', 'city', 'country', 'message', 'avatar', 'customer_email' ) as $key ) {
+        foreach ( array( 'email', 'last_name', 'ip', 'city', 'country', 'message', 'customer_email', 'map_url' ) as $key ) {
             $this->assertSame( '', $data[ $key ], $key );
         }
+        // Name fields read "Someone", as sources write for anonymous entries.
+        $this->assertSame( 'Someone', $data['name'] );
+        $this->assertSame( 'Someone', $data['first_name'] );
+        // A list keeps its keys, with empty values.
+        $this->assertSame( array( 'src' => '' ), $data['avatar'] );
         $this->assertSame( '', $data['buyer']['contact'] );
         $this->assertSame( 'keep me', $data['buyer']['note'] );
         $this->assertSame( 'Blue Shirt', $data['title'] );
@@ -278,7 +317,7 @@ class Test_Privacy_Data extends WP_UnitTestCase {
         $this->assertTrue( $this->erase_all( self::EMAIL )['items_removed'] );
         $data = $this->data_of( $id );
         $this->assertSame( '', $data['user_id'] );
-        $this->assertSame( '', $data['name'] );
+        $this->assertSame( 'Someone', $data['name'] );
         $this->assertSame( 'Course', $data['title'] );
     }
 
@@ -300,8 +339,46 @@ class Test_Privacy_Data extends WP_UnitTestCase {
         $this->assertTrue( $result['items_retained'] );
         $this->assertCount( 1, $result['messages'] );
         $this->assertSame( 'Jane', $this->data_of( $kept )['name'] );
-        $this->assertSame( '', $this->data_of( $erased )['name'] );
+        $this->assertSame( 'Someone', $this->data_of( $erased )['name'] );
         $this->assertSame( array( array( $kept, self::EMAIL, true ), array( $erased, self::EMAIL, true ) ), $seen );
+    }
+
+    /** The dates are written back unchanged, so the entry keeps its place in the list. */
+    public function test_erase_keeps_the_dates() {
+        global $wpdb;
+        $id      = $this->entry( array( 'email' => self::EMAIL, 'name' => 'Jane' ) );
+        $updates = array();
+        $spy     = function ( $sql ) use ( &$updates ) {
+            if ( 0 === strpos( ltrim( $sql ), 'UPDATE' ) && false !== strpos( $sql, Database::$table_entries ) ) {
+                $updates[] = $sql;
+            }
+            return $sql;
+        };
+        add_filter( 'query', $spy );
+        $this->erase_all( self::EMAIL );
+        remove_filter( 'query', $spy );
+        $this->assertCount( 1, $updates );
+        $this->assertStringContainsString( "`created_at` = '2026-12-01 10:00:00'", $updates[0] );
+        $this->assertStringContainsString( "`updated_at` = '2026-12-01 10:00:00'", $updates[0] );
+        $row = $wpdb->get_row( $wpdb->prepare( 'SELECT created_at, updated_at FROM ' . Database::$table_entries . ' WHERE entry_id = %d', $id ), ARRAY_A );
+        $this->assertSame( array( 'created_at' => '2026-12-01 10:00:00', 'updated_at' => '2026-12-01 10:00:00' ), $row );
+    }
+
+    /** A write that fails is reported as not erased. */
+    public function test_a_failed_write_is_reported_as_retained() {
+        global $wpdb;
+        $id    = $this->entry( array( 'email' => self::EMAIL, 'name' => 'Jane' ) );
+        $break = function ( $sql ) {
+            return ( 0 === strpos( ltrim( $sql ), 'UPDATE' ) && false !== strpos( $sql, Database::$table_entries ) ) ? 'UPDATE nx_no_such_table SET x = 1' : $sql;
+        };
+        add_filter( 'query', $break );
+        $suppress = $wpdb->suppress_errors( true );
+        $result   = $this->erase_all( self::EMAIL );
+        $wpdb->suppress_errors( $suppress );
+        remove_filter( 'query', $break );
+        $this->assertFalse( $result['items_removed'] );
+        $this->assertTrue( $result['items_retained'] );
+        $this->assertSame( 'Jane', $this->data_of( $id )['name'] );
     }
 
     public function test_broken_data_is_skipped() {

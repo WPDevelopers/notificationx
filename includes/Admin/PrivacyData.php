@@ -26,12 +26,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  * saved with that user's `user_id` count as well.
  *
  * Erasing empties the personal fields and every field holding that email,
- * and keeps the entry, so counts stay right and a notification shows its
- * usual fallback instead of the name. A site can keep an entry through the
+ * and keeps the entry, so counts stay right. Name fields become "Someone",
+ * the word sources already use for anonymous entries, so a notification
+ * still reads naturally. A site can keep an entry through the
  * `nx_privacy_erase_entry` filter; WordPress then reports it as retained.
  *
- * Each call covers one window of entry IDs, so a page never shifts when
- * rows are erased or kept between calls.
+ * Each call covers one window of entry IDs, counted from the person's first
+ * entry, so a page never shifts when rows are erased or kept between calls,
+ * and the last call is the one after which no entry of theirs is left.
  */
 class PrivacyData {
     use GetInstance;
@@ -40,7 +42,15 @@ class PrivacyData {
     const ID = 'notificationx';
 
     /** Entry IDs covered by one export or erase call. */
-    const WINDOW = 2000;
+    const WINDOW = 20000;
+
+    /**
+     * Name fields that become "Someone" when erased, so notifications still
+     * read naturally. Other personal fields are emptied.
+     *
+     * @var string[]
+     */
+    const NAME_KEYS = array( 'name', 'first_name', 'display_name', 'username' );
 
     /**
      * Fields that hold personal data, whatever their value.
@@ -74,6 +84,7 @@ class PrivacyData {
         'lon',
         'latitude',
         'longitude',
+        'map_url',
     );
 
     /**
@@ -148,7 +159,8 @@ class PrivacyData {
     public function export( $email, $page = 1 ) {
         $items  = array();
         $labels = $this->labels();
-        $rows   = $this->rows_for( $email, $page );
+        $scan   = $this->scan( $email, $page );
+        $rows   = $scan['rows'];
         $titles = $this->titles( wp_list_pluck( $rows, 'nx_id' ) );
         foreach ( $rows as $row ) {
             $data = array(
@@ -184,7 +196,7 @@ class PrivacyData {
         }
         return array(
             'data' => $items,
-            'done' => $this->is_last_page( $page ),
+            'done' => $scan['done'],
         );
     }
 
@@ -200,14 +212,14 @@ class PrivacyData {
         $removed  = false;
         $retained = false;
         $messages = array();
-        $user_id  = $this->user_id( $email );
-        foreach ( $this->rows_for( $email, $page ) as $row ) {
+        $scan     = $this->scan( $email, $page );
+        foreach ( $scan['rows'] as $row ) {
             /**
              * Whether an entry is erased. Return false to keep it, for
              * example for a legal hold; it is reported as retained.
              *
              * @param bool   $erase Default true.
-             * @param array  $entry The entry: entry_id, nx_id, source, entry_key, data (array), created_at.
+             * @param array  $entry The entry: entry_id, nx_id, source, entry_key, data (array), created_at, updated_at.
              * @param string $email The email address of the request.
              */
             // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed -- Reviewed for the NotificationX codebase: the plugin's hooks use the nx_ prefix.
@@ -215,10 +227,25 @@ class PrivacyData {
                 $retained = true;
                 continue;
             }
-            $data = $this->anonymize( $row['data'], (string) $email, $user_id );
+            $data = $this->anonymize( $row['data'], (string) $email );
+            // The dates are written back as they were: on some MySQL and
+            // MariaDB setups the first TIMESTAMP column updates itself.
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- plugin table; nothing caches entries.
-            $updated = $wpdb->update( Database::$table_entries, array( 'data' => maybe_serialize( $data ) ), array( 'entry_id' => (int) $row['entry_id'] ), array( '%s' ), array( '%d' ) );
-            if ( $updated ) {
+            $updated = $wpdb->update(
+                Database::$table_entries,
+                array(
+                    'data'       => maybe_serialize( $data ),
+                    'created_at' => $row['created_at'],
+                    'updated_at' => $row['updated_at'],
+                ),
+                array( 'entry_id' => (int) $row['entry_id'] ),
+                array( '%s', '%s', '%s' ),
+                array( '%d' )
+            );
+            if ( false === $updated ) {
+                // Not written: WordPress reports the data as not erased.
+                $retained = true;
+            } elseif ( $updated ) {
                 $removed = true;
             }
         }
@@ -229,44 +256,77 @@ class PrivacyData {
             'items_removed'  => $removed,
             'items_retained' => $retained,
             'messages'       => $messages,
-            'done'           => $this->is_last_page( $page ),
+            'done'           => $scan['done'],
         );
     }
 
     /**
      * This person's entries in one window of entry IDs.
      *
-     * The database narrows the window to rows whose data contains the email
-     * (or, for a WordPress user, that user's ID); each row is then checked
-     * exactly in PHP.
-     *
      * @param string $email Email address.
      * @param int    $page  Page, from 1.
      * @return array[] Rows with `data` unserialized.
      */
     public function rows_for( $email, $page ) {
+        return $this->scan( $email, $page )['rows'];
+    }
+
+    /**
+     * One page: this person's entries in its window of entry IDs, and
+     * whether any entry of theirs lies above it.
+     *
+     * Windows are counted from the person's first entry (found on page 1
+     * and kept for a day), so a person whose entries are recent doesn't
+     * need a call for every older window. The database narrows the rows to
+     * those whose data contains the email (or, for a WordPress user, that
+     * user's ID); each row is then checked exactly in PHP.
+     *
+     * @param string $email Email address.
+     * @param int    $page  Page, from 1.
+     * @return array{rows: array[], done: bool}
+     */
+    private function scan( $email, $page ) {
         global $wpdb;
         $email = strtolower( trim( (string) $email ) );
         if ( '' === $email || ! is_email( $email ) ) {
-            return array();
+            return array(
+                'rows' => array(),
+                'done' => true,
+            );
         }
         $page    = max( 1, (int) $page );
-        $from    = ( $page - 1 ) * $this->window();
-        $to      = $page * $this->window();
         $user_id = $this->user_id( $email );
         $table   = Database::$table_entries;
 
         $where = 'LOWER(data) LIKE %s';
-        $args  = array( '%' . $wpdb->esc_like( $email ) . '%' );
+        $match = array( '%' . $wpdb->esc_like( $email ) . '%' );
         if ( $user_id ) {
             // Serialized as an integer or as a numeric string.
-            $where .= ' OR data LIKE %s OR data LIKE %s';
-            $args[] = '%' . $wpdb->esc_like( '"user_id";i:' . $user_id . ';' ) . '%';
-            $args[] = '%' . $wpdb->esc_like( '"user_id";s:' . strlen( (string) $user_id ) . ':"' . $user_id . '";' ) . '%';
+            $where  .= ' OR data LIKE %s OR data LIKE %s';
+            $match[] = '%' . $wpdb->esc_like( '"user_id";i:' . $user_id . ';' ) . '%';
+            $match[] = '%' . $wpdb->esc_like( '"user_id";s:' . strlen( (string) $user_id ) . ':"' . $user_id . '";' ) . '%';
         }
-        $args = array_merge( array( $from, $to ), $args );
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- plugin table; $where holds placeholders only, $args has one value for each.
-        $rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT entry_id, nx_id, source, entry_key, data, created_at FROM {$table} WHERE entry_id > %d AND entry_id <= %d AND ( {$where} ) ORDER BY entry_id ASC", $args ), ARRAY_A );
+
+        $key = 'nx_privacy_base_' . md5( $email );
+        if ( 1 === $page ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- plugin table; $where holds placeholders only, $match has one value for each.
+            $base = max( 0, (int) $wpdb->get_var( $wpdb->prepare( "SELECT MIN(entry_id) FROM {$table} WHERE {$where}", $match ) ) - 1 );
+            set_transient( $key, $base, DAY_IN_SECONDS );
+        } else {
+            // Without it (expired), counting from 0 is slower but still complete.
+            $base = (int) get_transient( $key );
+        }
+        $from = $base + ( $page - 1 ) * $this->window();
+        $to   = $base + $page * $this->window();
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- plugin table; $where holds placeholders only, the arguments have one value for each.
+        $rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT entry_id, nx_id, source, entry_key, data, created_at, updated_at FROM {$table} WHERE entry_id > %d AND entry_id <= %d AND ( {$where} ) ORDER BY entry_id ASC", array_merge( array( $from, $to ), $match ) ), ARRAY_A );
+        // Rows above this window are untouched so far, by export and erase alike.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- plugin table; $where holds placeholders only, the arguments have one value for each.
+        $more = $wpdb->get_var( $wpdb->prepare( "SELECT entry_id FROM {$table} WHERE entry_id > %d AND ( {$where} ) LIMIT 1", array_merge( array( $to ), $match ) ) );
+        if ( ! $more ) {
+            delete_transient( $key );
+        }
 
         $mine = array();
         foreach ( $rows as $row ) {
@@ -278,7 +338,10 @@ class PrivacyData {
                 $mine[] = $row;
             }
         }
-        return $mine;
+        return array(
+            'rows' => $mine,
+            'done' => ! $more,
+        );
     }
 
     /**
@@ -299,25 +362,41 @@ class PrivacyData {
 
     /**
      * The entry with its personal fields and every field holding this email
-     * emptied. Nested values are handled at every level.
+     * emptied, at every level. Name fields become "Someone"; a personal
+     * field holding a list keeps its keys with empty values.
      *
-     * @param array  $data    Entry data.
-     * @param string $email   Email address.
-     * @param int    $user_id WordPress user ID with that email, or 0.
+     * @param array  $data  Entry data.
+     * @param string $email Email address.
      * @return array
      */
-    public function anonymize( $data, $email, $user_id = 0 ) {
+    public function anonymize( $data, $email ) {
         $email = strtolower( trim( (string) $email ) );
         foreach ( $data as $key => $value ) {
-            if ( in_array( (string) $key, self::PERSONAL_KEYS, true ) ) {
-                $data[ $key ] = '';
+            if ( in_array( (string) $key, self::NAME_KEYS, true ) && is_scalar( $value ) && '' !== trim( (string) $value ) ) {
+                $data[ $key ] = __( 'Someone', 'notificationx' );
+            } elseif ( in_array( (string) $key, self::PERSONAL_KEYS, true ) ) {
+                $data[ $key ] = $this->blank( $value );
             } elseif ( is_array( $value ) ) {
-                $data[ $key ] = $this->anonymize( $value, $email, $user_id );
+                $data[ $key ] = $this->anonymize( $value, $email );
             } elseif ( is_scalar( $value ) && strtolower( trim( (string) $value ) ) === $email ) {
                 $data[ $key ] = '';
             }
         }
         return $data;
+    }
+
+    /**
+     * An emptied value: '' for a single value, the same keys with empty
+     * values for a list.
+     *
+     * @param mixed $value Value.
+     * @return mixed
+     */
+    private function blank( $value ) {
+        if ( is_array( $value ) ) {
+            return array_map( array( $this, 'blank' ), $value );
+        }
+        return '';
     }
 
     /**
@@ -352,20 +431,6 @@ class PrivacyData {
     private function leaf( $key ) {
         $pos = strrpos( $key, '.' );
         return false === $pos ? $key : substr( $key, $pos + 1 );
-    }
-
-    /**
-     * Whether this page's window reaches the last entry.
-     *
-     * @param int $page Page, from 1.
-     * @return bool
-     */
-    private function is_last_page( $page ) {
-        global $wpdb;
-        $table = Database::$table_entries;
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- plugin table.
-        $max = (int) $wpdb->get_var( "SELECT MAX(entry_id) FROM {$table}" );
-        return max( 1, (int) $page ) * $this->window() >= $max;
     }
 
     /**
