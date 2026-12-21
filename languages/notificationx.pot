@@ -11786,3 +11786,55 @@ msgstr ""
 #: blocks/notificationx/index.js:1
 msgid "Link Color"
 msgstr ""
+
+#: includes/Admin/PrivacyData.php:124
+msgid "First name"
+msgstr ""
+
+#: includes/Admin/PrivacyData.php:125
+msgid "Last name"
+msgstr ""
+
+#: includes/Admin/PrivacyData.php:128
+msgid "Display name"
+msgstr ""
+
+#: includes/Admin/PrivacyData.php:129
+msgid "IP address"
+msgstr ""
+
+#: includes/Admin/PrivacyData.php:130
+msgid "City"
+msgstr ""
+
+#: includes/Admin/PrivacyData.php:131
+msgid "State"
+msgstr ""
+
+#: includes/Admin/PrivacyData.php:132
+msgid "Country"
+msgstr ""
+
+#: includes/Admin/PrivacyData.php:133 includes/Admin/PrivacyData.php:134
+msgid "Postal code"
+msgstr ""
+
+#: includes/Admin/PrivacyData.php:135
+msgid "Phone"
+msgstr ""
+
+#: includes/Admin/PrivacyData.php:137
+msgid "User ID"
+msgstr ""
+
+#: includes/Admin/PrivacyData.php:156
+msgid "Notification"
+msgstr ""
+
+#: includes/Admin/PrivacyData.php:180
+msgid "NotificationX entries"
+msgstr ""
+
+#: includes/Admin/PrivacyData.php:226
+msgid "Some NotificationX entries were kept by a site setting."
+msgstr ""
