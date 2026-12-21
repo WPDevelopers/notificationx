@@ -644,14 +644,7 @@ class FrontEnd {
         $exit_intent  = $params['exit_intent'];
         $shortcode    = $params['shortcode'];
         $all       = array_merge($global, $active, $shortcode);
-        $_defaults = array(
-            'none'            => '',
-            'name'            => __('Someone', 'notificationx'),
-            'first_name'      => __('Someone', 'notificationx'),
-            'last_name'       => __('Someone', 'notificationx'),
-            'anonymous_title' => __('Anonymous Title', 'notificationx'),
-            'sometime'        => __('Some time ago', 'notificationx'),
-        );
+        $_defaults = $this->entry_defaults();
 
         // foreach (['global', 'active'] as $key => $type) {
         // foreach ($params[$type] as $id) {
@@ -673,48 +666,10 @@ class FrontEnd {
                     continue;
                 }
 
-                $type   = $settings['type'];
-                $source = $settings['source'];
-
-                // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
-                $should_continue = apply_filters("nx_entry_show_on_frontend_$source", false, $entry, $settings);
-                if ( $should_continue ) {
+                $entry = $this->prepare_entry($entry, $settings, $params, $_defaults);
+                if (null === $entry) {
                     continue;
                 }
-
-                if (!empty($entry['timestamp'])) {
-                    $timestamp    = $entry['timestamp'];
-                    $display_from = !empty($settings['display_from']) ? $settings['display_from'] : 2;
-                    $display_from = Helper::generate_time_string($settings);
-                    if (!is_numeric($timestamp)) {
-                        $entry['timestamp'] = $timestamp = is_string($timestamp) ? strtotime($timestamp) : false;
-                    }
-                    if ($timestamp && $display_from > $timestamp) {
-                        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
-                        if (apply_filters("nx_entry_display_$source", true, $entry, $settings)) {
-                            continue;
-                        }
-                    }
-                }
-
-                // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
-                $defaults = apply_filters("nx_fallback_data_$source", $_defaults, $entry, $settings);
-                // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
-                $defaults = apply_filters('nx_fallback_data', $defaults, $entry, $settings);
-
-                $entry               = $this->apply_defaults($entry, $defaults);
-                $entry['image_data'] = $this->get_image_url($entry, $settings);
-                if (!empty($entry['title'])) {
-                    $entry['title'] = wp_strip_all_tags(html_entity_decode($entry['title']));
-                }
-
-                // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
-                $entry = apply_filters("nx_filtered_entry_$type", $entry, $settings);
-                // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
-                $entry = apply_filters("nx_filtered_entry_$source", $entry, $settings);
-                // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
-                $entry = apply_filters('nx_filtered_entry', $entry, $settings);
-                $entry = $this->link_url($entry, $settings, $params);
 
                 // @todo shortcode
                 // @todo check if the current page have shortcode.
@@ -1227,6 +1182,82 @@ class FrontEnd {
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
         $entries = apply_filters('nx_frontend_get_entries', $entries, $ids, $notifications,$params);
         return $entries;
+    }
+
+    /**
+     * The values a live entry falls back to (`nx_fallback_data`).
+     *
+     * @return array
+     */
+    public function entry_defaults() {
+        return array(
+            'none'            => '',
+            'name'            => __('Someone', 'notificationx'),
+            'first_name'      => __('Someone', 'notificationx'),
+            'last_name'       => __('Someone', 'notificationx'),
+            'anonymous_title' => __('Anonymous Title', 'notificationx'),
+            'sometime'        => __('Some time ago', 'notificationx'),
+        );
+    }
+
+    /**
+     * Prepare one stored entry the way visitors get it: the per-source skip
+     * and display-window checks, fallback values, image, the entry filters and
+     * the link. Used by get_notifications_data() and by the builder Preview's
+     * "My data" (Preview::preview_entries()), so both show the same thing.
+     *
+     * @param array      $entry    A row from get_entries().
+     * @param array      $settings The notification.
+     * @param array      $params   The request parameters.
+     * @param array|null $defaults Fallback values; entry_defaults() when null.
+     * @return array|null The entry, or null when it is not shown.
+     */
+    public function prepare_entry($entry, $settings, $params = [], $defaults = null) {
+        $_defaults = null === $defaults ? $this->entry_defaults() : $defaults;
+
+        $type   = $settings['type'];
+        $source = $settings['source'];
+
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $should_continue = apply_filters("nx_entry_show_on_frontend_$source", false, $entry, $settings);
+        if ( $should_continue ) {
+            return null;
+        }
+
+        if (!empty($entry['timestamp'])) {
+            $timestamp    = $entry['timestamp'];
+            $display_from = !empty($settings['display_from']) ? $settings['display_from'] : 2;
+            $display_from = Helper::generate_time_string($settings);
+            if (!is_numeric($timestamp)) {
+                $entry['timestamp'] = $timestamp = is_string($timestamp) ? strtotime($timestamp) : false;
+            }
+            if ($timestamp && $display_from > $timestamp) {
+                // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+                if (apply_filters("nx_entry_display_$source", true, $entry, $settings)) {
+                    return null;
+                }
+            }
+        }
+
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $defaults = apply_filters("nx_fallback_data_$source", $_defaults, $entry, $settings);
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $defaults = apply_filters('nx_fallback_data', $defaults, $entry, $settings);
+
+        $entry               = $this->apply_defaults($entry, $defaults);
+        $entry['image_data'] = $this->get_image_url($entry, $settings);
+        if (!empty($entry['title'])) {
+            $entry['title'] = wp_strip_all_tags(html_entity_decode($entry['title']));
+        }
+
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $entry = apply_filters("nx_filtered_entry_$type", $entry, $settings);
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $entry = apply_filters("nx_filtered_entry_$source", $entry, $settings);
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $entry = apply_filters('nx_filtered_entry', $entry, $settings);
+        $entry = $this->link_url($entry, $settings, $params);
+        return $entry;
     }
 
     /**

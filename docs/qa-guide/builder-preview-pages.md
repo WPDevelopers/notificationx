@@ -61,3 +61,24 @@ Expected: the "no product" message as before. Choosing a product page in the pic
 Expected: the same, with only the page button and the new-tab icon.
 
 **T16 — No console errors.** During all cases, the browser console shows no new errors.
+
+## Sample or My data
+
+Set up a comments notification on a site with a few approved comments (save it once so its entries are stored), a new unsaved comments notification, and a popup.
+
+**T17 — The switch.** Open Preview on the saved comments notification.
+Expected: "Data: Sample | My data" on the left of the top bar, Sample selected; the preview shows the sample ("John Doe…") as before. With the phone frame the "Data:" label is left out; nothing overlaps the device buttons.
+
+**T18 — My data.** Click My data.
+Expected: the frame reloads and shows the site's own latest comments (up to 3, newest first), with the names and post titles the notification would show visitors. No email or IP address appears in the frame's page source (test with `NX_DEBUG` off: with it on, every stored field is kept, as on the live site).
+
+**T19 — No data yet.** Preview the unsaved notification: My data is greyed out, with the hint "Save the notification to preview its own data." Save it on a source with no entries (or delete its entries) and click My data.
+Expected: the sample, and the line "No data yet, showing sample" above the frame.
+
+**T20 — Other types.** Open Preview on the popup, a notification bar and a Growth Alert (inline).
+Expected: no Data switch; the preview is as before. Close and reopen the Preview on the comments notification: it starts on Sample again.
+
+**T21 — Nothing counted.** Note the comments notification's views in Analytics, preview it with My data a few times.
+Expected: the views don't change.
+
+**T22 — New tab and share link.** With My data, click "Open in new tab": the tab shows the same real entries. With Pro, create a share link and open it in a private window: it shows the sample.
