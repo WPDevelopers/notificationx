@@ -291,7 +291,8 @@ class Admin {
 			'version'        => '1.0.0',
 			'lifetime'       => 3,
 			'stylesheet_url' => '',
-			'styles'         => self::ASSET_URL . 'css/wpdeveloper-review-notice.css',
+			// The library enqueues this without a version, so browsers would keep the old file after an update. Not `ver`: WordPress overwrites it.
+			'styles'         => self::ASSET_URL . 'css/wpdeveloper-review-notice.css?nxv=' . NOTIFICATIONX_VERSION,
 			'priority'       => 5,
             // 'dev_mode'       => true
         ]);

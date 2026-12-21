@@ -1110,3 +1110,48 @@ span.coupon-code {
         padding: 13px 0;
     }
 }
+/* Right-to-left admin: the bar, the padding and the close button are mirrored. */
+.rtl #wpnotice-notificationx-nx_holiday_2026 {
+    border-left: 1px solid #c3c4c7;
+    border-right: 4px solid #5252dc;
+    padding: 10px 38px 10px 40px;
+}
+.rtl #wpnotice-notificationx-nx_holiday_2026 .wpnotice-thumbnail-wrapper {
+    padding: 0 0 0 25px;
+}
+.rtl #wpnotice-notificationx-nx_holiday_2026.is-dismissible .notice-dismiss {
+    right: auto;
+    left: 4px;
+}
+@media screen and (max-width: 1180px) {
+    .rtl #wpnotice-notificationx-nx_holiday_2026 {
+        padding: 12px 20px 12px 44px;
+    }
+    .rtl #wpnotice-notificationx-nx_holiday_2026 .wpnotice-thumbnail-wrapper {
+        padding: 0 0 0 9px;
+    }
+    .rtl #wpnotice-notificationx-nx_holiday_2026.is-dismissible .notice-dismiss {
+        right: auto;
+        left: 0;
+    }
+}
+@media screen and (max-width: 680px) {
+    .rtl #wpnotice-notificationx-nx_holiday_2026 {
+        padding-right: 16px;
+    }
+    .rtl #wpnotice-notificationx-nx_holiday_2026 .wpnotice-thumbnail-wrapper {
+        padding: 0 0 0 5px;
+    }
+}
+@media screen and (max-width: 599px) {
+    .rtl #wpnotice-notificationx-nx_holiday_2026 {
+        padding: 16px;
+    }
+    .rtl #wpnotice-notificationx-nx_holiday_2026 .wpnotice-thumbnail-wrapper {
+        padding: 0;
+    }
+    .rtl #wpnotice-notificationx-nx_holiday_2026.is-dismissible .notice-dismiss {
+        right: auto;
+        left: 4px;
+    }
+}

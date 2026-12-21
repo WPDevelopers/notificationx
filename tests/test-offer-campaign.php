@@ -208,6 +208,20 @@ class Test_Offer_Campaign extends WP_UnitTestCase {
 		$this->assertStringContainsString( self::SELECTOR . ' .wpnotice-content-wrapper .nx-notice-emoji', $css );
 	}
 
+	public function test_the_stylesheet_url_carries_the_plugin_version() {
+		// The library enqueues the URL without a version: after an update a cached copy would leave a new notice unstyled.
+		$this->assertStringContainsString( "'css/wpdeveloper-review-notice.css?nxv=' . NOTIFICATIONX_VERSION", $this->read( 'includes/Admin/Admin.php' ) );
+	}
+
+	public function test_the_close_button_is_handled_from_the_document() {
+		// WordPress adds .notice-dismiss after the page is ready, so a listener bound to the button itself misses it.
+		$script = $this->read( 'vendor/priyomukul/wp-notice/src/Dismiss.php' );
+
+		$this->assertStringContainsString( "document.addEventListener('click'", $script );
+		$this->assertStringContainsString( "noticeSelector + ' .notice-dismiss, '", $script );
+		$this->assertStringNotContainsString( "window.addEventListener('load'", $script );
+	}
+
 	public function test_the_notice_emoji_is_sized_and_aligned_to_the_text() {
 		$css   = $this->read( 'assets/admin/css/wpdeveloper-review-notice.css' );
 		$start = strpos( $css, self::SELECTOR . ' .wpnotice-content-wrapper .nx-notice-emoji' );
