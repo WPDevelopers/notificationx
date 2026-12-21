@@ -291,7 +291,8 @@ class Admin {
 			'version'        => '1.0.0',
 			'lifetime'       => 3,
 			'stylesheet_url' => '',
-			'styles'         => self::ASSET_URL . 'css/wpdeveloper-review-notice.css',
+			// The library enqueues this without a version, so browsers would keep the old file after an update. Not `ver`: WordPress overwrites it.
+			'styles'         => self::ASSET_URL . 'css/wpdeveloper-review-notice.css?nxv=' . NOTIFICATIONX_VERSION,
 			'priority'       => 5,
             // 'dev_mode'       => true
         ]);
@@ -530,6 +531,30 @@ class Admin {
                 'refresh'     => NOTIFICATIONX_VERSION,
                 'screens'     => [ 'dashboard' ],
                 "expire"      => strtotime( OfferPointer::EXPIRE ),
+                'display_if'  => ! is_plugin_active( 'notificationx-pro/notificationx-pro.php' )
+            ]
+        );
+
+        // nx_holiday_2026 notice (Holiday Campaign 2026).
+        $_nx_holiday_2026_text = "<p>Start 2027 selling more. 15+ real-time social proof &amp; AI-powered alerts that turn visitors into buyers – <strong>up to 30% OFF!</strong></p>
+                        <div class='nx-notice-action-button'>
+                            <a class='button button-primary' href='" . esc_url( 'https://notificationx.com/holiday2026/admin-notice' ) . "' target='_blank'>Upgrade To Pro Now</a>
+                            <a class='nx-notice-action-dismiss dismiss-btn' data-dismiss='true' href='#'>I’ll Grab It Later</a>
+                        </div>";
+        $_nx_holiday_2026 = [
+            'thumbnail' => self::ASSET_URL . 'images/full-logo.svg',
+            'html'      => $_nx_holiday_2026_text,
+        ];
+        $notices->add(
+            'nx_holiday_2026',
+            $_nx_holiday_2026,
+            [
+                'start'       => strtotime( '12:00:00am 20th December, 2026' ),
+                'recurrence'  => false,
+                'dismissible' => true,
+                'refresh'     => NOTIFICATIONX_VERSION,
+                'screens'     => [ 'dashboard' ],
+                "expire"      => strtotime( '11:59:59pm 14th January, 2027' ),
                 'display_if'  => ! is_plugin_active( 'notificationx-pro/notificationx-pro.php' )
             ]
         );
