@@ -315,10 +315,41 @@ describe( 'classic review cards', () => {
 		// Not a span: theme rules that style the template's spans by position must not reach it.
 		expect( line.tagName ).toBe( 'BDI' );
 		expect( line.parentElement.tagName ).toBe( 'P' );
-		const dot = line.querySelector( '.nx-review-platform-sep' );
-		expect( dot.getAttribute( 'aria-hidden' ) ).toBe( 'true' );
-		expect( dot.textContent ).toBe( '·' );
-		expect( line.textContent.replace( dot.textContent, '' ).trim() ).toBe( 'on WordPress.org' );
+		expect( line.textContent ).toBe( 'on WordPress.org' );
+		const dots = line.parentElement.querySelectorAll( '.nx-review-platform-sep' );
+		expect( dots ).toHaveLength( 1 );
+		expect( dots[ 0 ].tagName ).toBe( 'BDI' );
+		expect( dots[ 0 ].getAttribute( 'aria-hidden' ) ).toBe( 'true' );
+		expect( dots[ 0 ].textContent ).toBe( '·' );
+	} );
+
+	// The rows are flex boxes: a line that doesn't fit moves to a new row as a
+	// whole. The dot ends the text before it, so that new row starts with "on".
+	it.each( [
+		[ 'total-rated', 'NotificationX' ],
+		[ 'reviewed', 'NotificationX' ],
+		[ 'review_saying', 'NotificationX' ],
+		[ 'review-comment', 'Maria Lopez just reviewed' ],
+		[ 'review-comment-2', 'Maria Lopez just reviewed' ],
+		[ 'review-comment-3', '2 days ago' ],
+	] )( '%s: the dot ends the text before the line, joined by a no-break space', ( layout, before ) => {
+		renderTheme( wpConfig( layout, { review_platform: 'wordpress_org' } ) );
+		const line = lines()[ 0 ];
+		const text = line.previousElementSibling;
+		expect( text.tagName ).toBe( 'SPAN' );
+		const dot = text.lastChild;
+		expect( dot.className ).toBe( 'nx-review-platform-sep' );
+		expect( dot.previousSibling.nodeType ).toBe( Node.TEXT_NODE );
+		expect( dot.previousSibling.textContent.endsWith( '\u00A0' ) ).toBe( true );
+		// One space before the dot: the template's own trailing space is dropped.
+		expect( text.textContent ).toMatch( /\S\u00A0·$/ );
+		expect( text.textContent.replace( /\s+/g, ' ' ).trim() ).toBe( `${ before } ·` );
+		expect( line.querySelector( '.nx-review-platform-sep' ) ).toBeNull();
+	} );
+
+	it( 'adds no dot to the other rows', () => {
+		renderTheme( wpConfig( 'review-comment-3', { review_platform: 'wordpress_org' } ) );
+		expect( container.querySelectorAll( '.nx-review-platform-sep' ) ).toHaveLength( 1 );
 	} );
 
 	it( 'follows a custom template: the name row when the time is not shown', () => {
@@ -481,10 +512,12 @@ describe( 'Card Size', () => {
 		const item = holder.querySelector( `.notification-item.nx-card-size-${ size }` );
 		expect( item ).not.toBeNull();
 		expect( item.querySelector( '.nx-second-row .nx-review-platform' ) ).not.toBeNull();
-		// The only difference is the line itself.
-		const line = html.match( / <bdi class="nx-review-platform[^]*?<\/span> on WordPress\.org<\/bdi>/ );
-		expect( line ).not.toBeNull();
-		expect( html.replace( line[ 0 ], '' ) ).toBe( without );
+		// The only differences are the dot and the line.
+		const dot = html.match( /&nbsp;<bdi class="nx-review-platform-sep" aria-hidden="true">·<\/bdi>/g );
+		const line = html.match( / <bdi class="nx-review-platform nx-review-platform-wordpress_org">on WordPress\.org<\/bdi>/g );
+		expect( dot ).toHaveLength( 1 );
+		expect( line ).toHaveLength( 1 );
+		expect( html.replace( dot[ 0 ], '' ).replace( line[ 0 ], '' ) ).toBe( without );
 	} );
 } );
 
@@ -492,20 +525,20 @@ describe( 'translation', () => {
 	it( 'translates "on %s" around the name; the name stays as it is', () => {
 		setLocaleData( { 'review platform: on Google\u0004on %s': [ 'auf %s' ] }, 'notificationx' );
 		renderTheme( googleConfig( 'review-comment', { review_platform: 'google' } ) );
-		expect( lines()[ 0 ].textContent ).toBe( '· auf Google' );
+		expect( lines()[ 0 ].textContent ).toBe( 'auf Google' );
 	} );
 
 	it( 'word order can change ("%s\'da")', () => {
 		setLocaleData( { 'review platform: on Google\u0004on %s': [ "%s'da" ] }, 'notificationx' );
 		renderTheme( wpConfig( 'reviewed', { review_platform: 'wordpress_org' } ) );
-		expect( lines()[ 0 ].textContent ).toBe( "· WordPress.org'da" );
+		expect( lines()[ 0 ].textContent ).toBe( "WordPress.org'da" );
 	} );
 
 	it( 'a translation is text, never markup', () => {
 		setLocaleData( { 'review platform: on Google\u0004on %s': [ '<img src=x onerror=alert(1)>%s' ] }, 'notificationx' );
 		renderTheme( googleConfig( 'review-comment', { review_platform: 'google' } ) );
 		expect( lines()[ 0 ].querySelector( 'img' ) ).toBeNull();
-		expect( lines()[ 0 ].textContent ).toBe( '· <img src=x onerror=alert(1)>Google' );
+		expect( lines()[ 0 ].textContent ).toBe( '<img src=x onerror=alert(1)>Google' );
 	} );
 } );
 

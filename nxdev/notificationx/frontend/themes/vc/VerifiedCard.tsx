@@ -247,7 +247,7 @@ const ScorecardCard = ({ props, s }) => {
                 // The time's corner, "on Google" on its own line under the time.
                 <span className="nx-vc-time nx-vc-time-platform">
                     {hasTime && <Html className="nx-vc-time-text" html={s[6]} />}
-                    <ReviewPlatformLine platform={platform} separator={false} />
+                    <ReviewPlatformLine platform={platform} />
                 </span>
             ) : (
                 hasTime && <Html className="nx-vc-time" html={s[6]} />
@@ -395,7 +395,7 @@ const RatingsCard = ({ props, s }) => {
     // "on Google" under the label, in the left column, away from the stars.
     const platformLine = platform ? (
         <div className="nx-vc-label nx-vc-rt-platform">
-            <ReviewPlatformLine platform={platform} separator={false} />
+            <ReviewPlatformLine platform={platform} />
         </div>
     ) : null;
     return (

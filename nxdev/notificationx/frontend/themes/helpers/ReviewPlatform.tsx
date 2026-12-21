@@ -80,27 +80,24 @@ export const reviewPlatformText = (platform: ReviewPlatformInfo) =>
     );
 
 /**
- * The line. `separator`: a dot before it, for a line that follows other text
- * in the same row; the dot is decoration and hidden from screen readers.
+ * The dot before a line that follows other text in the same row, as HTML for
+ * the end of that text (Content.tsx). Inside the text, a row that wraps keeps
+ * the dot with the words before it (a no-break space joins them), and the
+ * line starts its new row with "on". A <bdi> like the line, so the themes'
+ * rules for the template's spans (`> span span`) don't reach it; decoration,
+ * hidden from screen readers.
+ */
+export const REVIEW_PLATFORM_DOT_HTML = '\u00A0<bdi class="nx-review-platform-sep" aria-hidden="true">·</bdi>';
+
+/**
+ * The line: "on WordPress.org". In a review row the dot before it ends the
+ * text before the line (REVIEW_PLATFORM_DOT_HTML); Verified Cards show the
+ * line on its own.
  *
  * A <bdi>, not a <span>: the themes style the template's own spans by
  * position (`p > span`, `> span span`, `> span > span`), which must not reach
- * the line or its dot. <bdi> also keeps the platform name's direction on RTL
- * sites.
+ * the line. <bdi> also keeps the platform name's direction on RTL sites.
  */
-export const ReviewPlatformLine = ({
-    platform,
-    separator = true,
-}: {
-    platform: ReviewPlatformInfo;
-    separator?: boolean;
-}) => (
-    <bdi className={`nx-review-platform nx-review-platform-${platform.id}`}>
-        {separator && (
-            <span className="nx-review-platform-sep" aria-hidden="true">
-                ·
-            </span>
-        )}
-        {(separator ? " " : "") + reviewPlatformText(platform)}
-    </bdi>
+export const ReviewPlatformLine = ({ platform }: { platform: ReviewPlatformInfo }) => (
+    <bdi className={`nx-review-platform nx-review-platform-${platform.id}`}>{reviewPlatformText(platform)}</bdi>
 );

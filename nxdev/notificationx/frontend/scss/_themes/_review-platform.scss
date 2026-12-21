@@ -4,11 +4,11 @@
 // colour and Card Size. It is only rendered when a platform is chosen: None
 // adds no markup, so none of these rules can match a card without it.
 
-// "· on WordPress.org" never breaks inside; the row may wrap before it.
-// The row's direction, not the first letter's (a <bdi> is dir="auto"): on
-// an RTL site the dot stays next to the text before it.
+// The line wraps like the rest of its row, so it never makes a narrow card
+// wider. Its dot ends the text before it (REVIEW_PLATFORM_DOT_HTML), so a
+// wrapped row starts with "on", never "·".
+// The row's direction, not the first letter's (a <bdi> is dir="auto").
 .notification-item .nx-review-platform {
-    white-space: nowrap;
     direction: inherit;
 }
 
@@ -17,14 +17,22 @@
     margin-inline-end: 5px;
 }
 
+// The row's spans keep their 5px on the right on RTL sites too, which is
+// their far side there: the same gap between the dot and the line.
+[dir="rtl"] .notification-item .notificationx-content > p > .nx-review-platform {
+    margin-inline-start: 5px;
+}
+
 // At 576px and below these layouts hide the plugin or place name in row 2
-// (_color-theme-one.scss); the line goes with it, so the row stays empty.
+// (_color-theme-one.scss); the line and its dot go with it, so the row
+// stays empty.
 @media only screen and (max-width: 576px) {
     .themes-total-rated,
     .themes-reviewed,
     .themes-review_saying,
     .themes-google_reviews_maps_theme {
-        .notificationx-content > p.nx-second-row > .nx-review-platform {
+        .notificationx-content > p.nx-second-row > .nx-review-platform,
+        .notificationx-content > p.nx-second-row > span > .nx-review-platform-sep {
             display: none;
         }
     }
@@ -43,8 +51,10 @@
             text-overflow: ellipsis;
         }
 
+        // One line, cut with an ellipsis if it is too long.
         .nx-review-platform {
             margin-top: 2px;
+            white-space: nowrap;
         }
     }
 
