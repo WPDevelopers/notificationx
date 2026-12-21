@@ -25,7 +25,7 @@ class Test_WooCommerce_Course_Orders extends WP_UnitTestCase {
 
 	const FILTER = 'nx_woocommerce_show_course_orders';
 
-	/** @var int Product with the "For Tutor" flag (`_tutor_product` meta) only. */
+	/** @var int Product with the "For Tutor" flag (`_tutor_product` meta) only, no course: not a course. */
 	private $flagged;
 
 	/** @var int Product linked to a course only (its flag was removed). */
@@ -208,10 +208,30 @@ class Test_WooCommerce_Course_Orders extends WP_UnitTestCase {
 
 	public function course_products() {
 		return array(
-			'"For Tutor" flag only' => array( 'flagged' ),
-			'linked course only'    => array( 'linked' ),
-			'both signals'          => array( 'both' ),
+			'linked course only' => array( 'linked' ),
+			'both signals'       => array( 'both' ),
 		);
+	}
+
+	/**
+	 * The "For Tutor" box with no course linked is not a course: Tutor LMS
+	 * enrols nobody, so the order is kept like any other, and the filter is
+	 * not asked.
+	 */
+	public function test_a_flag_without_a_course_is_kept() {
+		$woo   = $this->woo( $this->tutor );
+		$asked = 0;
+		add_filter(
+			self::FILTER,
+			function ( $show ) use ( &$asked ) {
+				$asked++;
+				return $show;
+			}
+		);
+		$this->assertFalse( $woo->is_course_product( $this->flagged ) );
+		$this->assertTrue( $this->kept( $woo, $this->entry( $this->flagged ) ) );
+		$this->assertSame( 0, $asked );
+		$this->assertSame( array( $this->flagged ), array_values( array_unique( $this->tutor->asked ) ), 'Only the course link is looked up.' );
 	}
 
 	public function test_plain_items_are_kept() {
@@ -237,7 +257,8 @@ class Test_WooCommerce_Course_Orders extends WP_UnitTestCase {
 		}
 
 		$woo = $this->woo( $this->tutor, $source );
-		$this->assertFalse( $this->kept( $woo, $this->entry( $this->flagged ) ), $source );
+		$this->assertFalse( $this->kept( $woo, $this->entry( $this->linked ) ), $source );
+		$this->assertTrue( $this->kept( $woo, $this->entry( $this->flagged ) ), $source );
 		$this->assertTrue( $this->kept( $woo, $this->entry( $this->plain ) ), $source );
 	}
 
@@ -279,7 +300,7 @@ class Test_WooCommerce_Course_Orders extends WP_UnitTestCase {
 	public function test_the_filter_shows_course_items() {
 		$woo = $this->woo( $this->tutor );
 		add_filter( self::FILTER, '__return_true' );
-		foreach ( array( $this->flagged, $this->linked, $this->both ) as $product ) {
+		foreach ( array( $this->linked, $this->both ) as $product ) {
 			$this->assertTrue( $this->kept( $woo, $this->entry( $product ) ) );
 		}
 	}
@@ -319,8 +340,9 @@ class Test_WooCommerce_Course_Orders extends WP_UnitTestCase {
 	// ----- Tutor LMS active vs inactive ---------------------------------------
 
 	/**
-	 * Either signal counts only while Tutor LMS is active. With Tutor LMS
-	 * inactive nothing is a course, so nothing is held back.
+	 * A linked course counts only while Tutor LMS is active; the "For Tutor"
+	 * box alone never does. With Tutor LMS inactive nothing is a course, so
+	 * nothing is held back.
 	 *
 	 * @dataProvider tutor_states
 	 */
@@ -332,7 +354,7 @@ class Test_WooCommerce_Course_Orders extends WP_UnitTestCase {
 
 	public function tutor_states() {
 		return array(
-			'active, flag only'    => array( true, 'flagged', true ),
+			'active, flag only'    => array( true, 'flagged', false ),
 			'active, link only'    => array( true, 'linked', true ),
 			'active, both'         => array( true, 'both', true ),
 			'active, plain'        => array( true, 'plain', false ),
@@ -478,7 +500,7 @@ class Test_WooCommerce_Course_Orders extends WP_UnitTestCase {
 			);
 		}
 		$woo->update_notifications( $entries );
-		$this->assertSame( array( '50-2' ), $this->stored( $nx_id ), 'Only the plain item is stored.' );
+		$this->assertSame( array( '50-2', '50-4' ), $this->stored( $nx_id ), 'Only the plain item and the flag-only item are stored.' );
 
 		add_filter( self::FILTER, '__return_true' );
 		$woo->delete_notification( null, $nx_id );
@@ -497,6 +519,19 @@ class Test_WooCommerce_Course_Orders extends WP_UnitTestCase {
 
 		$woo->status_transition( 51, 'pending', 'completed', $this->order( 51, array( $this->linked, $this->plain, $this->both, $this->plain ) ) );
 		$this->assertSame( array( '51-2', '51-4' ), $this->stored( $nx_id ) );
+	}
+
+	/**
+	 * A new order for a product with the "For Tutor" box but no course is
+	 * stored, as before: no Tutor LMS notification would show it.
+	 */
+	public function test_flag_only_item_on_status_change() {
+		$nx_id = $this->notification( 'course orders: flag only' );
+		$woo   = $this->woo( $this->tutor );
+		$this->wire( $woo );
+
+		$woo->status_transition( 52, 'pending', 'completed', $this->order( 52, array( $this->flagged, $this->linked ) ) );
+		$this->assertSame( array( '52-1' ), $this->stored( $nx_id ) );
 	}
 
 	public function test_status_change_with_the_filter_stores_course_items() {

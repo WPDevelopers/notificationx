@@ -267,32 +267,32 @@ as they have since Tutor LMS support was added.
 
 **What counts as a course product** (`WooCommerce::is_course_product()`).
 Only while Tutor LMS is active (`tutor_utils()` exists), since only then does
-its source show these orders as enrolments. Either of Tutor LMS's two signals
-is then enough:
+its source show these orders as enrolments, and only when a course is linked
+to the product: `tutor_utils()->product_belongs_with_course()` (the course's
+`_tutor_course_product_id` meta).
 
-1. The product's `_tutor_product` meta (the "For Tutor" box on the product,
-   also set when a course is linked to it).
-2. A course linked to the product: `tutor_utils()->product_belongs_with_course()`
-   (the course's `_tutor_course_product_id` meta).
-
-Both count because they can disagree: Tutor LMS deletes `_tutor_product`
-whenever the product form is saved without the "For Tutor" box, while the
-course link stays.
+The product's "For Tutor" box (`_tutor_product` meta) alone does not count.
+With no course linked, Tutor LMS enrols nobody, so no Tutor LMS notification
+shows the order; hiding it from the WooCommerce sources too would leave it
+shown nowhere. The link also stays when Tutor LMS deletes `_tutor_product`
+(it does whenever the product form is saved without the box).
 
 With Tutor LMS inactive, no product is a course, so nothing is held back and
 the filter below is not asked.
 
-Change from earlier versions. Before, the "For Tutor" flag counted only on
+Change from earlier versions. Before, the "For Tutor" box was what counted on
 Regenerate (or saving the notification) and on admin order edits, even with
 Tutor LMS inactive; new orders and status changes looked at the course link
-only. Now:
+only. Now the course link is what counts everywhere:
 
-- Tutor LMS active: both signals count everywhere, the same as Regenerate. A
-  product that is flagged but has no course linked is also left out of new
-  orders (neither source shows such an order unless the filter shows it).
-- Tutor LMS inactive: flagged products are no longer left out on Regenerate
-  and admin order edits, so a site that removed Tutor LMS shows those orders
-  everywhere, as new orders already did.
+- Tutor LMS active: a product with a course linked is left out of every path,
+  including Regenerate and admin order edits where only the box was checked
+  before (a linked product whose box was cleared is now left out there too).
+  A product with the box but no course is shown everywhere: new orders as
+  before, and now also on Regenerate and admin order edits.
+- Tutor LMS inactive: products with the box are no longer left out on
+  Regenerate and admin order edits, so a site that removed Tutor LMS shows
+  those orders everywhere, as new orders already did.
 
 **Where it is decided.** In one place for every way an order reaches a
 notification: `check_order_status()` on `nx_can_entry_{source}`. That covers

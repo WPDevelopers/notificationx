@@ -530,9 +530,11 @@ class WooCommerce extends Extension {
      * Whether a product is sold as a Tutor LMS course.
      *
      * Only while Tutor LMS is active, since only then does its source show
-     * these orders as enrolments. Either Tutor LMS signal counts: the
-     * product's "For Tutor" flag (`_tutor_product` meta) or a course linked
-     * to the product. With Tutor LMS inactive, no product is a course.
+     * these orders as enrolments, and only when a course is linked to the
+     * product. The "For Tutor" box (`_tutor_product` meta) alone does not
+     * count: with no course there is no enrolment, so no Tutor LMS
+     * notification would show the order. With Tutor LMS inactive, no
+     * product is a course.
      *
      * @param int|string $product_id WooCommerce product ID.
      * @return bool
@@ -545,12 +547,8 @@ class WooCommerce extends Extension {
         if (!is_object($tutor)) {
             return false;
         }
-        $product_id = (int) $product_id;
-        if (metadata_exists('post', $product_id, '_tutor_product')) {
-            return true;
-        }
         return method_exists($tutor, 'product_belongs_with_course')
-            && (bool) $tutor->product_belongs_with_course($product_id);
+            && (bool) $tutor->product_belongs_with_course((int) $product_id);
     }
 
     /**
