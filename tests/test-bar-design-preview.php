@@ -325,6 +325,7 @@ class Test_Bar_Design_Preview extends WP_UnitTestCase {
 		$this->assertStringContainsString( '<div id="nx-bar-design-preview">', $html );
 		$this->assertStringContainsString( 'design ' . $id . '</div>', $html );
 		$this->assertStringContainsString( 'body > *:not(#nx-bar-design-preview)', $html, 'everything else hidden' );
+		$this->assertMatchesRegularExpression( '/#nx-bar-design-preview \{[^}]*text-align: center;[^}]*font-size: 14px;[^}]*font-family: "Open Sans", sans-serif;[^}]*color: #000;[^}]*\}/', $html, 'what the live bar gives the design to inherit' );
 		$this->assertStringContainsString( "type: 'nx-bar-design-preview'", $html );
 		$this->assertStringContainsString( 'var origin = ' . wp_json_encode( $bar->design_preview_admin_origin() ) . ';', $html );
 		$this->assertMatchesRegularExpression( '/postMessage\(\s*\{[^}]*\},\s*origin\s*\)/', $html, 'only to the admin origin' );

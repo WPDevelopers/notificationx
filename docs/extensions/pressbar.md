@@ -71,8 +71,10 @@ the design looked like after editing.
   WPML translation), or it ends with an empty 404. The answer is
   [`views/design-preview.php`](../../includes/Extensions/PressBar/views/design-preview.php):
   the site's `wp_head()` and `wp_footer()`, so Elementor's styles, scripts and fonts
-  load as on the site, and the design. It hides everything else in `<body>`, blocks
-  links and forms, has no admin bar, loads no notifications
+  load as on the site, and the design. The design's wrapper sets what the live
+  `.nx-bar` gives it to inherit (`text-align: center`, 14 px, "Open Sans", black),
+  because the page doesn't load the bar's own CSS. It hides everything else in
+  `<body>`, blocks links and forms, has no admin bar, loads no notifications
   (`nx_before_enqueue_scripts` → `['total' => 0]`), is not cached (`nocache_headers()`,
   `DONOTCACHEPAGE`) and is `noindex`.
 - **Size:** the page posts `{ type: 'nx-bar-design-preview', height, ready }` to the

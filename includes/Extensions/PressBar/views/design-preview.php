@@ -4,10 +4,13 @@
  * live site renders it (PressBar::design_preview_setup()).
  *
  * The site's head and footer load Elementor's styles, scripts and fonts as
- * on the live site. Everything else they print into <body> is hidden, links
- * and forms do nothing, and the page tells the builder its height:
- * `{ type: 'nx-bar-design-preview', height, ready }`, posted only to the
- * admin's origin. `ready` is true from the window's load event on.
+ * on the live site. The wrapper sets what the live `.nx-bar` gives the
+ * design to inherit (centred text, 14px, Open Sans, black), so text and
+ * buttons sit where they do on the site. Everything else they print into
+ * <body> is hidden, links and forms do nothing, and the page tells the
+ * builder its height: `{ type: 'nx-bar-design-preview', height, ready }`,
+ * posted only to the admin's origin. `ready` is true from the window's
+ * load event on.
  *
  * @package NotificationX\Extensions
  */
@@ -26,7 +29,7 @@ $nx_bar_preview = isset( $nx_bar_preview ) ? $nx_bar_preview : \NotificationX\Ex
 <style id="nx-bar-design-preview-css">
 html, body { margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; background: transparent !important; overflow: hidden !important; }
 body > *:not(#nx-bar-design-preview):not(script):not(style):not(link) { display: none !important; }
-#nx-bar-design-preview { display: flow-root; width: 100%; }
+#nx-bar-design-preview { display: flow-root; width: 100%; text-align: center; font-size: 14px; font-family: "Open Sans", sans-serif; color: #000; }
 </style>
 </head>
 <body <?php body_class( 'nx-bar-design-preview' ); ?>>
