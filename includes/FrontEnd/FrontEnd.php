@@ -964,6 +964,14 @@ class FrontEnd {
             // }
 
             /**
+             * Skip a source no plugin registers now (NotificationX Pro off, or
+             * a Pro without that feature): nothing can render it.
+             */
+            if (!ExtensionFactory::get_instance()->has_source($settings['source'] ?? '')) {
+                continue;
+            }
+
+            /**
              * Check if it's a pro source and pro plugin is disabled.
              */
             if(!NotificationX::is_pro()){
@@ -1156,6 +1164,14 @@ class FrontEnd {
             }
 
             /**
+             * Skip a source no plugin registers now (NotificationX Pro off, or
+             * a Pro without that feature): nothing can render it.
+             */
+            if (!ExtensionFactory::get_instance()->has_source($value['source'] ?? '')) {
+                continue;
+            }
+
+            /**
              * Check if it's a pro source and pro plugin is disabled.
              */
             if(!NotificationX::is_pro()){
@@ -1184,6 +1200,12 @@ class FrontEnd {
             foreach ($ids as $id) {
                 if (!empty($notifications[$id])) {
                     $post         = $notifications[$id];
+                    // Popup and exit-intent form submissions are leads: they are
+                    // never shown on the site, and the Cache Limit doesn't cap
+                    // them, so they are not loaded here.
+                    if ( in_array( $post['source'], \NotificationX\Core\Rest\Popup::form_sources(), true ) ) {
+                        continue;
+                    }
                     $global_query =  " nx_id = " . absint($id) . " AND source = '" . esc_sql($post['source']) . "'";
                     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
                     $_q = apply_filters("nx_get_entries_query_part_{$notifications[$id]['source']}",$global_query, $notifications[$id], $params );
@@ -1251,7 +1273,7 @@ class FrontEnd {
             'alt' => $alt_title,
         ];
 
-        if ($settings['show_default_image']) {
+        if (!empty($settings['show_default_image'])) {
             if (!empty($settings['image_url']['url'])) {
                 $image_size = (string) Settings::get_instance()->get('settings.notification_image_size', '100_100');
                 $image_size = explode('_', $image_size);
