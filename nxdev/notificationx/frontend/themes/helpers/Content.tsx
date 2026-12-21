@@ -67,7 +67,7 @@ const Content = (props) => {
             <p key={i} className={rowClasses[i]} style={rowStyle}>
                 {advTmplRatingRow && advTmplRatingRow}
                 {!advTmplRatingRow && (
-                    <span dangerouslySetInnerHTML={{ __html: reviewPlatformHere ? row.replace(/\s+$/, "") + REVIEW_PLATFORM_DOT_HTML : row }}></span>
+                    <span dangerouslySetInnerHTML={{ __html: reviewPlatformHere ? String(row).replace(/\s+$/, "") + REVIEW_PLATFORM_DOT_HTML : row }}></span>
                 )}
                 {reviewPlatformHere ? (
                     <>

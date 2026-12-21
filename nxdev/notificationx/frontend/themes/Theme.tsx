@@ -136,7 +136,7 @@ const Theme = (props) => {
         template.push(row);
     });
 
-    // The review platform line ("· on Google"). Not on Pro's mobile card: its
+    // The review platform line ("· on Google"; the dot ends the row text). Not on Pro's mobile card: its
     // single line has no room for it.
     const reviewPlatform = props?.is_mobile ? null : getReviewPlatform(post);
 

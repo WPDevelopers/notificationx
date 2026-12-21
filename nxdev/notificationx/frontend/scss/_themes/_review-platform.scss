@@ -1,4 +1,4 @@
-// Review platform line ("· on Google") on review cards (Review Platform field).
+// Review platform line ("· on Google": the dot ends the text before it) on review cards (Review Platform field).
 //
 // The line is text in one of the card's rows, so it takes that row's font,
 // colour and Card Size. It is only rendered when a platform is chosen: None
@@ -8,7 +8,8 @@
 // wider. Its dot ends the text before it (REVIEW_PLATFORM_DOT_HTML), so a
 // wrapped row starts with "on", never "·".
 // The row's direction, not the first letter's (a <bdi> is dir="auto").
-.notification-item .nx-review-platform {
+.notification-item .nx-review-platform,
+.notification-item .nx-review-platform-sep {
     direction: inherit;
 }
 

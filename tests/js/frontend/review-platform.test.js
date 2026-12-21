@@ -320,7 +320,7 @@ describe( 'classic review cards', () => {
 		expect( dots ).toHaveLength( 1 );
 		expect( dots[ 0 ].tagName ).toBe( 'BDI' );
 		expect( dots[ 0 ].getAttribute( 'aria-hidden' ) ).toBe( 'true' );
-		expect( dots[ 0 ].textContent ).toBe( '·' );
+		expect( dots[ 0 ].textContent ).toBe( '\u00A0·' );
 	} );
 
 	// The rows are flex boxes: a line that doesn't fit moves to a new row as a
@@ -339,12 +339,20 @@ describe( 'classic review cards', () => {
 		expect( text.tagName ).toBe( 'SPAN' );
 		const dot = text.lastChild;
 		expect( dot.className ).toBe( 'nx-review-platform-sep' );
-		expect( dot.previousSibling.nodeType ).toBe( Node.TEXT_NODE );
-		expect( dot.previousSibling.textContent.endsWith( '\u00A0' ) ).toBe( true );
+		expect( dot.textContent ).toBe( '\u00A0·' );
 		// One space before the dot: the template's own trailing space is dropped.
 		expect( text.textContent ).toMatch( /\S\u00A0·$/ );
 		expect( text.textContent.replace( /\s+/g, ' ' ).trim() ).toBe( `${ before } ·` );
 		expect( line.querySelector( '.nx-review-platform-sep' ) ).toBeNull();
+	} );
+
+	// Hidden with the name at 576px and below: no text of its own is left beside them.
+	it( 'leaves no text outside the name and the dot in row 2', () => {
+		renderTheme( wpConfig( 'reviewed', { review_platform: 'wordpress_org' } ) );
+		const text = lines()[ 0 ].previousElementSibling;
+		const loose = Array.from( text.childNodes ).filter( ( n ) => n.nodeType === Node.TEXT_NODE ).map( ( n ) => n.textContent ).join( '' );
+		expect( loose.trim() ).toBe( '' );
+		expect( loose ).not.toContain( '\u00A0' );
 	} );
 
 	it( 'adds no dot to the other rows', () => {
@@ -513,7 +521,7 @@ describe( 'Card Size', () => {
 		expect( item ).not.toBeNull();
 		expect( item.querySelector( '.nx-second-row .nx-review-platform' ) ).not.toBeNull();
 		// The only differences are the dot and the line.
-		const dot = html.match( /&nbsp;<bdi class="nx-review-platform-sep" aria-hidden="true">·<\/bdi>/g );
+		const dot = html.match( /<bdi class="nx-review-platform-sep" aria-hidden="true">&nbsp;·<\/bdi>/g );
 		const line = html.match( / <bdi class="nx-review-platform nx-review-platform-wordpress_org">on WordPress\.org<\/bdi>/g );
 		expect( dot ).toHaveLength( 1 );
 		expect( line ).toHaveLength( 1 );

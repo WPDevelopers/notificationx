@@ -2,7 +2,7 @@ import React from "react";
 import { _x, sprintf } from "@wordpress/i18n";
 
 /**
- * The review platform line ("· on Google") on review cards.
+ * The review platform line ("on Google", after a "·" that ends the text before it) on review cards.
  *
  * `review_platform` is a platform id saved with the notification ("none" by
  * default). The server keeps it only when the platform is offered to the
@@ -82,12 +82,13 @@ export const reviewPlatformText = (platform: ReviewPlatformInfo) =>
 /**
  * The dot before a line that follows other text in the same row, as HTML for
  * the end of that text (Content.tsx). Inside the text, a row that wraps keeps
- * the dot with the words before it (a no-break space joins them), and the
+ * the dot with the words before it (the no-break space inside it joins
+ * them, and hides with it), and the
  * line starts its new row with "on". A <bdi> like the line, so the themes'
  * rules for the template's spans (`> span span`) don't reach it; decoration,
  * hidden from screen readers.
  */
-export const REVIEW_PLATFORM_DOT_HTML = '\u00A0<bdi class="nx-review-platform-sep" aria-hidden="true">·</bdi>';
+export const REVIEW_PLATFORM_DOT_HTML = '<bdi class="nx-review-platform-sep" aria-hidden="true">\u00A0·</bdi>';
 
 /**
  * The line: "on WordPress.org". In a review row the dot before it ends the
