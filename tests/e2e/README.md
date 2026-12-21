@@ -114,7 +114,7 @@ Besides the two users, it writes one login session per user and removes them whe
 
 This script and the next two (views with analytics off, WooCommerce entries) belong to the frontend `/notice` performance work for issue #214. What the issue was, what is fixed and what is left: [docs/features/notice-request-performance.md](../../docs/features/notice-request-performance.md).
 
-[builder-field-names-cache.js](builder-field-names-cache.js) checks that the frontend `/notice` request does not depend on the large cached builder fields (`nx_builder_fields`). It needs no browser. It sends real `/notice` requests in three states:
+[builder-field-names-cache.js](builder-field-names-cache.js) checks that the frontend `/notice` request does not depend on the large cached builder fields (`nx_builder_fields_<key>`; it asks the plugin for the two cache names). It needs no browser. It sends real `/notice` requests in three states:
 
 - no cache at all: the first request caches the builder fields and the field list,
 - the large value removed behind the plugin's back, as a store that rejected it would leave things: responses are byte-identical and the large value is not rebuilt,
@@ -127,6 +127,35 @@ node tests/e2e/builder-field-names-cache.js
 ```
 
 It creates three temporary Notification Bars ("NX E2E field list 1" to 3) and deletes them when the run ends. Each `/notice` request counts one view per notification shown, as a page view does. Background: [docs/architecture/data-storage.md](../../docs/architecture/data-storage.md#the-field-list-cache).
+
+## Two versions on one database
+
+[rolling-update.js](rolling-update.js) checks that two plugin versions can answer requests against one database, as they do while an update is rolled out across several web servers (NotificationX Pro issue #80, [docs/features/rolling-updates.md](../../docs/features/rolling-updates.md)). It needs no browser and no WP-CLI.
+
+It starts two PHP servers on this machine ([rolling-update-router.php](rolling-update-router.php)). Each serves the local WordPress with its own plugin directory, and both use one copy of the site's database. It sends frontend `/notice` requests to them in turn and reads, per request, which statements were sent:
+
+- control: two released versions without the fix (`v3.3.5` / Pro `v3.2.5` with `v3.4.0` / Pro `v3.3.0`) must alter `nx_posts` and rewrite the builder cache on every request, so a pass below means something,
+- a released version without the fix with the working tree, in turn and then with 8 concurrent clients,
+- the working tree with a copy of it whose version number is `99.0.0`: two versions that both have the fix,
+- the lower of those two alone afterwards, as after a rollback.
+
+In the last three, once each side has served its first requests, no request may send an `ALTER TABLE`, write a version marker or write the builder cache. It also checks which options hold which version, and prints requests per second with and without the fix.
+
+```bash
+node tests/e2e/rolling-update.js                     # about a minute
+```
+
+It needs `php`, `git`, `rsync`, `tar`, `mysql` and `mysqldump` on `PATH`, NotificationX Pro beside this plugin, and the four git tags in the two repositories (`git fetch --tags`); it prints `SKIP` when something is missing. It tests the files in the two working trees, so nothing has to be built.
+
+| Variable | Default |
+| --- | --- |
+| `NX_E2E_ROLLING_DB` | `nx_e2e_rolling` (the name must start with `nx_e2e_`) |
+| `NX_E2E_OLD_FREE`, `NX_E2E_OLD_PRO` | `v3.4.0`, `v3.3.0`: the released versions without the fix |
+| `NX_E2E_CONTROL_FREE`, `NX_E2E_CONTROL_PRO` | `v3.3.5`, `v3.2.5`: an older release, for the control |
+| `NX_E2E_PORT` | `8931` (and `8932`) |
+| `NX_E2E_KEEP` | unset; `1` keeps the database copy and the temporary directory |
+
+It writes only to the copy of the database, which it creates at the start and drops at the end, and to a temporary directory. The site's own database and plugin files are not changed. The two servers send no request to another host and do not run WP-Cron. The database password is read from `wp-config.php` into a private option file in the temporary directory, never onto a command line.
 
 ## Views with analytics off
 

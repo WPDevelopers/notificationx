@@ -1,4 +1,5 @@
 import apiFetch from "@wordpress/api-fetch";
+import { addQueryArgs } from "@wordpress/url";
 import { sprintf, __ } from "@wordpress/i18n";
 import Swal from "sweetalert2";
 import { useNotificationXContext } from "../hooks";
@@ -29,16 +30,69 @@ const getIn = (object: any, path: string, defaultValue?: any): any => {
 // apiFetch.use(apiFetch.createNonceMiddleware(api_nonce));
 // apiFetch.use(apiFetch.createRootURLMiddleware(rest_url));
 
+// A route is letters, digits, "-", "_" and "/" only, so it has no query string
+// ("?", "&") and no "..": query values go in params, never in the path.
+const ROUTE_PATTERN = /^[A-Za-z0-9_\-/]*$/;
+
+const isScalar = (value: any) =>
+    typeof value === "string" || typeof value === "number" || typeof value === "boolean";
+
+/**
+ * Builds "<base>/<route>?<query>" for a REST request.
+ *
+ * Every value in `params` is encoded by addQueryArgs(), so a value can never
+ * add or change another parameter. Values are strings, numbers or booleans;
+ * undefined and null are left out. Throws when the route has characters
+ * outside ROUTE_PATTERN or a value is not a string, number or boolean.
+ */
+export type RequestParams = { [key: string]: string | number | boolean | null | undefined };
+
+export const buildRequestPath = (base: string, endpoint: string, params: RequestParams = {}) => {
+    const raw = String(endpoint ?? "");
+    if (!ROUTE_PATTERN.test(raw)) {
+        throw new Error("Invalid request path.");
+    }
+
+    const clean: { [key: string]: any } = {};
+    for (const key of Object.keys(params || {})) {
+        const value = params[key];
+        if (value === undefined || value === null) {
+            continue;
+        }
+        if (!isScalar(value)) {
+            throw new Error("Invalid request parameter.");
+        }
+        clean[key] = value;
+    }
+
+    const path = `${base}/${raw}`;
+    return Object.keys(clean).length ? addQueryArgs(path, clean) : path;
+};
+
 class NotificationXHelpers {
     namespace = "/notificationx";
     version = "v1";
-    getPath = (path) => {
-        return `${this.namespace}/${this.version}/${path}`;
+    getPath = (path, params: RequestParams = {}) => {
+        return buildRequestPath(`${this.namespace}/${this.version}`, path, params);
+    };
+    /**
+     * Sends a request. A path that getPath() refuses becomes a rejected
+     * promise, so each method's own error handling applies.
+     */
+    send = (endpoint, params: RequestParams, args: any) => {
+        let path;
+        try {
+            path = this.getPath(endpoint, params);
+        } catch (err) {
+            return Promise.reject(err);
+        }
+        // `url` would take the place of `path` in apiFetch.
+        const { url, ...options } = args || {};
+        return apiFetch({ ...options, path });
     };
     post = (endpoint, data = {}, args:any = {}) => {
-        let path = this.getPath(endpoint);
-        args = { path, method: "POST", data, ...args };
-        return apiFetch(args)
+        args = { method: "POST", data, ...args };
+        return this.send(endpoint, {}, args)
             .then((res) => res)
             .catch((err) => {
                 console.error(err);
@@ -48,16 +102,18 @@ class NotificationXHelpers {
             });
     };
     delete = (endpoint, data = {}, args = {}) => {
-        let path = this.getPath(endpoint);
-        args = { path, method: "DELETE", data, ...args };
-        return apiFetch(args)
+        args = { method: "DELETE", data, ...args };
+        return this.send(endpoint, {}, args)
             .then((res) => res)
             .catch((err) => console.error(err));
     };
-    get = (endpoint, args = {}) => {
-        let path = this.getPath(endpoint);
-        args = { path, method: "GET", ...args };
-        return apiFetch(args)
+    /**
+     * GET request. Query values go in `params` (encoded here); `args` are
+     * apiFetch options such as `signal`.
+     */
+    get = (endpoint, params: RequestParams = {}, args = {}) => {
+        args = { method: "GET", ...args };
+        return this.send(endpoint, params, args)
             .then((res) => res)
             .catch((err) => {});
     };
