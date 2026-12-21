@@ -17,6 +17,7 @@ use NotificationX\NotificationX;
 use NotificationX\Core\Locations;
 use NotificationX\Core\PostType;
 use NotificationX\Core\REST;
+use NotificationX\Core\SettingsSanitizer;
 use NotificationX\GetInstance;
 use NotificationX\Extensions\PressBar\PressBar;
 use NotificationX\Extensions\Popup\PopupNotification;
@@ -1248,7 +1249,9 @@ class FrontEnd {
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
         $link          = apply_filters("nx_notification_link_{$post['source']}", $link, $post, $entry, $params);
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
-        $entry['link'] = apply_filters('nx_notification_link', $link, $post, $entry, $params);
+        $link          = apply_filters('nx_notification_link', $link, $post, $entry, $params);
+        // Last, so links from the filters (Custom URL) are checked too, whoever saved them.
+        $entry['link'] = SettingsSanitizer::guard_url($link);
         return $entry;
     }
 
@@ -1476,6 +1479,14 @@ class FrontEnd {
             foreach ($ignore_props as $prop) {
                 if (isset($post[$prop])) {
                     unset($post[$prop]);
+                }
+            }
+        }
+        // Links the browser receives must not use a blocked URL scheme, whoever saved them.
+        if ( is_array( $post ) ) {
+            foreach ( SettingsSanitizer::get_instance()->url_keys() as $url_key ) {
+                if ( isset( $post[ $url_key ] ) ) {
+                    $post[ $url_key ] = SettingsSanitizer::guard_url( $post[ $url_key ] );
                 }
             }
         }

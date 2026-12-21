@@ -10,6 +10,11 @@ import { nxApplyFilters } from "../core/hooks";
 import Cookies from 'js-cookie';
 import { isVcTheme, vcCompactRows, VerifiedCard } from "./vc";
 
+// escapeHTML() leaves quotes alone, and an Advanced Template can put a value in
+// an attribute (title="{{name}}"), where a quote would end that attribute.
+const escapeValue = (value) =>
+    escapeHTML(String(value)).replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+
 const Theme = (props) => {
     let splitThemes = [
         "theme-five",
@@ -61,7 +66,7 @@ const Theme = (props) => {
             // dangerouslySetInnerHTML — a stored XSS (Patchstack, NX Pro
             // <= 3.1.3). String(val) collapses arrays/objects/numbers to a
             // string first so nothing bypasses the escape.
-            val = escapeHTML(String(val));
+            val = escapeValue(val);
 
             if (key === "time") {
                 // true = the entry time is a deadline ("5 days remaining"),
@@ -85,11 +90,9 @@ const Theme = (props) => {
                 // value the source already composed (e.g. the builder preview).
                 // Escape it too: this replaces the escaped `val` above, and the
                 // row is injected via dangerouslySetInnerHTML.
-                val = escapeHTML(
-                    String(
-                        entry?.city_country ||
-                            [entry?.city, entry?.country].filter(Boolean).join(", ")
-                    )
+                val = escapeValue(
+                    entry?.city_country ||
+                        [entry?.city, entry?.country].filter(Boolean).join(", ")
                 );
             } else if (key.includes('random:')) {
                 /*
@@ -127,7 +130,8 @@ const Theme = (props) => {
                     // console.log('views', key, val);
                 }
             }
-            row = row.replace(match?.[0], val);
+            // A function, so `$&` or `$'` in a value is not read as a pattern.
+            row = row.replace(match?.[0], () => String(val));
         }
         template.push(row);
     });

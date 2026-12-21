@@ -259,6 +259,18 @@ class PostType {
         // filters below.
         $data = NotificationX::get_instance()->normalize_field_types( $data );
 
+        // Users without unfiltered_html: keep only safe HTML, links and CSS,
+        // before the nx_save_post filters below see the settings.
+        $sanitizer = SettingsSanitizer::get_instance();
+        $stored    = null;
+        // Only an nx_id that is exactly an integer id, so the row read here is the row written below.
+        if ( ! empty( $data['nx_id'] ) && is_scalar( $data['nx_id'] ) && (string) absint( $data['nx_id'] ) === (string) $data['nx_id'] && $sanitizer->should_sanitize() ) {
+            // The raw stored row (no read filters), to keep unchanged GDPR scripts.
+            $row    = Database::get_instance()->get_post( Database::$table_posts, $data['nx_id'], 'data' );
+            $stored = ( $row && is_array( $row['data'] ) ) ? $row['data'] : null;
+        }
+        $data = $sanitizer->sanitize_settings( $data, $stored );
+
         $title = isset( $data['title'] ) ? $data['title'] : '';
         unset( $data['title'] );
 
