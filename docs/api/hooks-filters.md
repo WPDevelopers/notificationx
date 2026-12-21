@@ -77,7 +77,7 @@ These are how a plugin (Pro or third-party) adds new Types, Extensions, sources,
 | `nx_get_entry` / `nx_get_entries` | Entries read back from the table ([Entries.php:104-114](../../includes/Admin/Entries.php#L104)). | `$entry` / `$entries` |
 | `nx_feedback_entries_csv_headers` | Feedback entries CSV columns between "NotificationX Title" and "Message" ([Rest/Popup.php](../../includes/Core/Rest/Popup.php), `generate_csv_data()`). NotificationX Pro adds Name and Email Address. Since 3.3.4. | `$columns` |
 | `nx_feedback_entries_csv_cells` | The matching cells for one feedback entry ([Rest/Popup.php](../../includes/Core/Rest/Popup.php)). Must match `nx_feedback_entries_csv_headers`. Since 3.3.4. | `$cells`, `$data` |
-| `nx_privacy_erase_entry` | Whether Tools → Erase Personal Data anonymizes an entry; return `false` to keep it, and WordPress reports it as retained ([PrivacyData.php:214](../../includes/Admin/PrivacyData.php#L214)). See [../features/privacy-data.md](../features/privacy-data.md). | `true`, `$entry` (`entry_id`, `nx_id`, `source`, `entry_key`, `data` as an array, `created_at`), `$email` |
+| `nx_privacy_erase_entry` | Whether Tools → Erase Personal Data anonymizes an entry; return `false` to keep it, and WordPress reports it as retained ([PrivacyData.php:226](../../includes/Admin/PrivacyData.php#L226)). See [../features/privacy-data.md](../features/privacy-data.md). | `true`, `$entry` (`entry_id`, `nx_id`, `source`, `entry_key`, `data` as an array, `created_at`, `updated_at`), `$email` |
 
 ### Frontend render pipeline
 
