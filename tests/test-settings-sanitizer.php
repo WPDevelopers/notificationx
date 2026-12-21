@@ -203,6 +203,85 @@ class Test_Settings_Sanitizer extends WP_UnitTestCase {
 		$this->assertSame( 'm', $clean['close_button_icon'] );
 	}
 
+	/**
+	 * The front end removes placeholders and runs shortcodes after the save.
+	 *
+	 * @dataProvider placeholder_markup
+	 */
+	public function test_placeholders_cannot_complete_a_tag( $value ) {
+		foreach ( array( 'advanced_template', 'press_content', 'custom_first_param' ) as $key ) {
+			$clean = $this->clean( array( $key => $value ) );
+			$shown = preg_replace( '/{{.*?}}|\[[^\]]*\]/', '', $clean[ $key ] );
+			$this->assertStringNotContainsString( '<nx-qa-mark', $shown, $key );
+			$this->assertStringNotContainsString( 'data-qa-on', $shown, $key );
+		}
+	}
+
+	public function placeholder_markup() {
+		return array(
+			array( '<{{x}}nx-qa-mark>m' ),
+			array( '<{{x}}{{y}}nx-qa-mark>m' ),
+			array( '<[x]nx-qa-mark>m' ),
+			array( '<[x]{{y}}nx-qa-mark>m' ),
+			array( '<b>ok</b> <{{x}}nx-qa-mark>m' ),
+			array( '<nx-{{x}}qa-mark>m' ),
+			array( '<b on{{x}}qa="data-qa-on">m</b>' ),
+		);
+	}
+
+	/**
+	 * @dataProvider placeholder_links
+	 */
+	public function test_placeholders_cannot_supply_a_link_scheme( $href, $kept ) {
+		$clean = $this->clean( array( 'advanced_template' => '<a href="' . $href . '" title="{{title}}">{{title}}</a>' ) );
+		$this->assertSame( '<a href="' . ( $kept ? $href : '' ) . '" title="{{title}}">{{title}}</a>', $clean['advanced_template'] );
+	}
+
+	public function placeholder_links() {
+		return array(
+			'entry link'                 => array( '{{link}}', true ),
+			'entry link, tag form'       => array( '{{tag_link}}', true ),
+			'entry link and query'       => array( '{{link}}?ref=nx', true ),
+			'written scheme'             => array( 'https://example.com/{{title}}', true ),
+			'mailto'                     => array( 'mailto:{{email}}', true ),
+			'relative'                   => array( '/p/{{title}}', true ),
+			'shortcode in the path'      => array( 'https://example.com/[x]', true ),
+			'no placeholder'             => array( 'https://example.com/', true ),
+			'text value'                 => array( '{{title}}', false ),
+			'text value then path'       => array( '{{title}}/x', false ),
+			'shortcode'                  => array( '[x]', false ),
+			'link then text'             => array( '{{link}}nxqa', false ),
+			'space entity then value'    => array( '&#32;{{title}}', false ),
+			'empty placeholder with a /' => array( '{{x/?}}nxqa:1', false ),
+		);
+	}
+
+	public function test_text_next_to_placeholders_is_kept() {
+		$data = array(
+			'advanced_template'  => '<strong>{{name}}</strong> bought {{title}} [x]' . "\n" . 'Under <$50 {{time}}',
+			'custom_first_param' => '{{name}} & co <3',
+		);
+		$this->assertSame( '{{name}} & co <3', $this->clean( $data )['custom_first_param'] );
+		$this->assertStringContainsString( '<strong>{{name}}</strong> bought {{title}} [x]', $this->clean( $data )['advanced_template'] );
+	}
+
+	public function test_card_links_are_checked_for_everyone() {
+		$this->block_marker_scheme();
+		$post = array( 'source' => 'custom_notification', 'link_type' => 'url' );
+		$this->assertSame( '', FrontEnd::link_url( array( 'link' => 'nxqa://x' ), $post )['link'] );
+		$this->assertSame( 'https://example.com/a?b=1&c=2', FrontEnd::link_url( array( 'link' => 'https://example.com/a?b=1&c=2' ), $post )['link'] );
+		$this->assertSame( 'whatsapp://send', FrontEnd::link_url( array( 'link' => 'whatsapp://send' ), $post )['link'], 'App links stay.' );
+
+		// Custom URL: a filter replaces the link.
+		$custom = function () {
+			return 'nxqa://custom';
+		};
+		add_filter( 'nx_notification_link', $custom );
+		$this->assertSame( '', FrontEnd::link_url( array( 'link' => 'https://example.com' ), $post )['link'] );
+		remove_filter( 'nx_notification_link', $custom );
+		remove_filter( 'nx_blocked_url_schemes', array( $this, 'add_marker_scheme' ) );
+	}
+
 	public function test_repeater_rows_are_sanitised() {
 		$clean = $this->clean(
 			array(

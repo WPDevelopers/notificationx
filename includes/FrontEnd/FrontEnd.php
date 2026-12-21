@@ -1249,7 +1249,9 @@ class FrontEnd {
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
         $link          = apply_filters("nx_notification_link_{$post['source']}", $link, $post, $entry, $params);
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
-        $entry['link'] = apply_filters('nx_notification_link', $link, $post, $entry, $params);
+        $link          = apply_filters('nx_notification_link', $link, $post, $entry, $params);
+        // Last, so links from the filters (Custom URL) are checked too, whoever saved them.
+        $entry['link'] = SettingsSanitizer::guard_url($link);
         return $entry;
     }
 

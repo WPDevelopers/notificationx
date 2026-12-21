@@ -129,6 +129,27 @@ describe( 'Theme / {{city_country}} escaping', () => {
 	} );
 } );
 
+describe( 'Theme / placeholder values in a template', () => {
+	const show = ( row, data ) => {
+		render( <Theme config={ { ...announcementConfig( 'theme-one' ), template_adv: true, template: [ row ] } } data={ entry( data ) } /> );
+		return container.querySelector( '.nx-first-row' );
+	};
+
+	it.each( [ '"', "'" ] )( 'a %s in a value cannot end the attribute it is in', ( quote ) => {
+		const row = show( `<b title=${ quote }{{title}}${ quote }>Hi</b>`, { title: `x${ quote } data-qa=${ quote }1` } );
+		expect( row.querySelector( 'b' ).getAttribute( 'title' ) ).toBe( `x${ quote } data-qa=${ quote }1` );
+		expect( row.querySelector( '[data-qa]' ) ).toBeNull();
+	} );
+
+	it( 'shows quotes in text as typed', () => {
+		expect( show( '{{title}}', { title: `Tom's 12" pan` } ).textContent ).toContain( `Tom's 12" pan` );
+	} );
+
+	it.each( [ '$&', '$`', "$'", '$$' ] )( 'shows %s in a value as typed', ( text ) => {
+		expect( show( 'A {{title}} B', { title: `Save ${ text } now` } ).textContent ).toContain( `A Save ${ text } now B` );
+	} );
+} );
+
 describe( 'Content / nx_content_append', () => {
 	const props = () => ( { config: announcementConfig( 'announcements_theme-14' ), data: entry(), template: [ 'Row' ] } );
 

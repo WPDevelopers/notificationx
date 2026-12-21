@@ -275,10 +275,13 @@ class SettingsSanitizer {
      * @return string
      */
     public function clean_html( $value, $kept_srcs = array() ) {
+        // The front end removes `{{…}}` and runs shortcodes later, which would
+        // join this `<` to the text after them. `< ` never starts a tag.
+        $value = str_replace( array( '<{{', '<[' ), array( '< {{', '< [' ), $value );
         if ( ! self::has_tag( $value ) ) {
             return $value;
         }
-        $value = wp_kses( $value, $this->allowed_html() );
+        $value = self::clean_placeholder_links( wp_kses( $value, $this->allowed_html() ) );
         if ( false === stripos( $value, '<iframe' ) ) {
             return $value;
         }
@@ -296,6 +299,64 @@ class SettingsSanitizer {
             $value
         );
         return null === $value ? '' : $value;
+    }
+
+    /**
+     * Empty the link attributes whose URL scheme a placeholder or a shortcode
+     * could supply after this check, such as `href="{{title}}"`.
+     *
+     * @param string $html wp_kses() output (quoted attributes, no `>` in a tag).
+     * @return string
+     */
+    protected static function clean_placeholder_links( $html ) {
+        if ( false === strpos( $html, '{{' ) && false === strpos( $html, '[' ) ) {
+            return $html;
+        }
+        $names   = array_merge( wp_kses_uri_attributes(), array( 'srcset' ) );
+        $pattern = '#(\s(?:' . implode( '|', array_map( 'preg_quote', $names ) ) . ')\s*=\s*)("[^"]*"|\'[^\']*\')#i';
+        $clean   = preg_replace_callback(
+            '#<[a-z][^>]*>#i',
+            function ( $tag ) use ( $pattern ) {
+                return preg_replace_callback(
+                    $pattern,
+                    function ( $attr ) {
+                        return SettingsSanitizer::placeholder_link_allowed( substr( $attr[2], 1, -1 ) ) ? $attr[0] : $attr[1] . '""';
+                    },
+                    $tag[0]
+                );
+            },
+            $html
+        );
+        return null === $clean ? '' : $clean;
+    }
+
+    /**
+     * Whether a link with placeholders or shortcodes has a scheme that is
+     * known now: an allowed one written out, or a relative link. `{{link}}`
+     * may come first, because FrontEnd::link_url() checks the entry's link.
+     *
+     * @param string $link Attribute value.
+     * @return bool
+     */
+    public static function placeholder_link_allowed( $link ) {
+        $link  = self::decode_src( $link );
+        $parts = preg_split( '/\{\{.*?\}\}|\[[^\]]*\]/s', $link );
+        if ( ! is_array( $parts ) ) {
+            return false;
+        }
+        if ( count( $parts ) < 2 ) {
+            return true;
+        }
+        // What is left when every placeholder turns out empty.
+        $scheme = self::url_scheme( implode( '', $parts ) );
+        if ( null === $scheme || ( '' !== $scheme && ! in_array( $scheme, self::save_url_schemes(), true ) ) ) {
+            return false;
+        }
+        // Text before the first placeholder settles the scheme, or it is relative.
+        if ( '' !== (string) self::url_scheme( $parts[0] ) || preg_match( '@[/?#]@', $parts[0] ) ) {
+            return true;
+        }
+        return (bool) preg_match( '@^\{\{(?:tag_|product_)?link\}\}(?:$|[/?#&])@', $link );
     }
 
     /**
