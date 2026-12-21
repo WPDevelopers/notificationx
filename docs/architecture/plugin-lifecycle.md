@@ -46,10 +46,15 @@ The trait also implements the free↔Pro swap: when resolving `NotificationX\Foo
 
 `NOTIFICATIONX_VERSION` in [../../notificationx.php](../../notificationx.php) must move together with `version` in [../../package.json](../../package.json) when shipping.
 
-`Upgrader` ([../../includes/Core/Upgrader.php](../../includes/Core/Upgrader.php)) runs in its constructor on every load and drives upgrades off two options stored in the WP options table:
+`Upgrader` ([../../includes/Core/Upgrader.php](../../includes/Core/Upgrader.php)) runs in its constructor on every load and drives upgrades off options stored in the WP options table:
 
-- `nx_db_version` — compared against `Database::$version` (currently `2.1`). On mismatch it re-runs `Create_DB()` (idempotent `dbDelta`) and updates the option.
-- `nx_free_version` — the last-seen plugin version. If it is unset or `< 2.0.0` and the tables were just created, `Migration::get_instance()` runs the legacy-CPT migration once (see [data-storage.md](data-storage.md)). A `<= 2.8.0` check runs `migrate_for_donation()`. Any version change bumps `nx_free_version` and clears the `nx_builder_fields` transient.
+- `nx_db_version` — compared against `Database::$version` (currently `2.1`). When it is missing or older, `Create_DB()` runs again and the option is updated.
+- `nx_free_installed_version` (`Upgrader::VERSION_OPTION`) — the newest plugin version that has run on the site. If no version is stored, or one `< 2.0.0`, and the tables were just created, `Migration::get_instance()` runs the legacy-CPT migration once (see [data-storage.md](data-storage.md)). A `<= 2.8.0` check runs `migrate_for_donation()`. A stored version older than the running one is raised to it.
+- `nx_free_version` (`Upgrader::LEGACY_VERSION_OPTION`) — the same marker under the name used before `nx_free_installed_version` existed. It is read when the new option is missing, so a site updated from such a version runs no upgrade step twice, and written only when it is missing itself.
+
+**A marker only moves forward.** Every comparison is "stored is older than mine". While an update is rolled out across several servers, old and new versions share the database; a marker that each version overwrites with its own number never settles, and the upgrade steps then run on almost every request. Releases from before this rule still overwrite `nx_free_version` whenever it differs from their own version, which is why the marker moved to a name they do not know. See [../features/rolling-updates.md](../features/rolling-updates.md) before changing anything here.
+
+Updating does not clear the builder cache: its key holds the plugin version ([data-storage.md](data-storage.md#the-field-list-cache)).
 
 Existing users updating the plugin are intentionally **not** sent back through the Setup Wizard — only the stored version is bumped. The wizard fires only on fresh activation via the activation transient.
 

@@ -53,6 +53,21 @@ class Database {
         return self::$query;
     }
 
+    /**
+     * Create the tables, or bring existing ones up to these definitions.
+     *
+     * Write every column the way MySQL reports it back (`SHOW COLUMNS`), so
+     * that dbDelta() finds no difference on an existing table and sends no
+     * ALTER TABLE. `BOOLEAN` is stored as `tinyint(1)`; declaring it as
+     * BOOLEAN altered `nx_posts` twice on every call, and an ALTER waits for,
+     * and blocks, every other query on the table (NotificationX Pro issue
+     * #80). tests/test-database-schema.php fails on any such difference.
+     *
+     * Do not raise self::$version for a change that dbDelta() applies by
+     * itself.
+     *
+     * @return void
+     */
     public function Create_DB() {
         $charset_collate = $this->wpdb->get_charset_collate();
         $table_posts     = self::$table_posts;
@@ -82,8 +97,8 @@ class Database {
                 source varchar(55) default NULL,
                 theme varchar(55) default NULL,
                 is_inline varchar(255) default NULL,
-                global_queue BOOLEAN default false,
-                enabled BOOLEAN default false,
+                global_queue tinyint(1) default 0,
+                enabled tinyint(1) default 0,
                 data longtext,
                 created_at TIMESTAMP NOT NULL,
                 updated_at TIMESTAMP NOT NULL,
@@ -236,20 +251,64 @@ class Database {
         return $this->delete_posts( $table_name, [ $id => $post_id ] );
     }
 
-    public function delete_posts( $table_name, $wheres, $limit = 0 ) {
+    /**
+     * Delete rows matching `$wheres`.
+     *
+     * @param string $table_name Table name.
+     * @param array  $wheres     Column => value conditions.
+     * @param int    $limit      Delete at most this many rows (0: no limit).
+     * @param string $order_by   With a limit: which rows go first, as "column [ASC|DESC]", or several separated by commas.
+     * @return int|false
+     */
+    public function delete_posts( $table_name, $wheres, $limit = 0, $order_by = '' ) {
         if ( $limit ) {
-            return $this->delete_posts_limit( $table_name, $wheres, $limit );
+            return $this->delete_posts_limit( $table_name, $wheres, $limit, $order_by );
         }
         return $this->wpdb->delete( $table_name, $wheres );
     }
 
-    public function delete_posts_limit( $table_name, $wheres, $limit ) {
+    /**
+     * Delete at most `$limit` rows matching `$wheres`.
+     *
+     * @param string $table_name Table name.
+     * @param array  $wheres     Column => value conditions.
+     * @param int    $limit      Maximum number of rows to delete.
+     * @param string $order_by   Optional "column [ASC|DESC]", or several separated by commas; anything else is ignored.
+     * @return int|false
+     */
+    public function delete_posts_limit( $table_name, $wheres, $limit, $order_by = '' ) {
         $limit  = absint( $limit );
         $query  = "DELETE FROM `$table_name` ";
         $query .= $this->get_where_query( $wheres );
+        // Without an ORDER BY, MySQL may delete any matching rows.
+        $order = $this->order_by_clause( $order_by );
+        if ( '' !== $order ) {
+            $query .= " ORDER BY $order";
+        }
         $query .= " LIMIT $limit";
         // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.NotPrepared -- False positive: the query is prepared via $this->wpdb->prepare(), which this sniff does not recognise, and only $wpdb->prefix table names are interpolated. Audited 2026-07-16.
         return $this->wpdb->query( $query );
+    }
+
+    /**
+     * Build a safe ORDER BY list from "column [ASC|DESC]" items separated by
+     * commas. Only plain column names are accepted; any other value gives ''.
+     *
+     * @param string $order_by Requested order.
+     * @return string Clause without the ORDER BY keywords, or ''.
+     */
+    protected function order_by_clause( $order_by ) {
+        if ( ! is_string( $order_by ) || '' === trim( $order_by ) ) {
+            return '';
+        }
+        $parts = array();
+        foreach ( explode( ',', $order_by ) as $item ) {
+            if ( ! preg_match( '/^`?([A-Za-z_][A-Za-z0-9_]*)`?(?:\s+(ASC|DESC))?$/i', trim( $item ), $m ) ) {
+                return '';
+            }
+            $parts[] = "`{$m[1]}` " . ( isset( $m[2] ) ? strtoupper( $m[2] ) : 'ASC' );
+        }
+        return implode( ', ', $parts );
     }
 
     public function serialize_data( $post ) {

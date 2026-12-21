@@ -64,7 +64,8 @@ const NotificationContainer = (props: any) => {
                     const crossValue = window?.notificationXArr[0]?.cross;
                     const reappearance = crossValue ? 'show_notification_next_visit' : notification_reappearance;
                     
-                    if (storageMap[reappearance]?.getItem(storageKey) || shouldShowBar) {
+                    // A visitor's click opens a popup whatever was closed before (clickOpen.ts).
+                    if (!notice?.config?.nx_click_open && (storageMap[reappearance]?.getItem(storageKey) || shouldShowBar)) {
                         return null;
                     }
 
@@ -96,7 +97,10 @@ const NotificationContainer = (props: any) => {
                         const popupItem = notice;
                         return (
                             <Popup
-                                key={`popup-${popupItem?.config?.nx_id}`}
+                                // Its own key per copy: with "both", the automatic copy and a
+                                // clicked one can be in the list together (clickOpen.ts), and a
+                                // shared key let React drop the visible one when the other left.
+                                key={`popup-${popupItem?.config?.nx_id}-${popupItem?.id}`}
                                 position={position}
                                 nxPopup={popupItem}
                                 dispatch={frontendContext.dispatch} />

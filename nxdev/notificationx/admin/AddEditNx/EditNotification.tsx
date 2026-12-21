@@ -4,9 +4,12 @@ import { EditNx } from '.';
 import { BuilderProvider, useBuilder } from 'quickbuilder';
 import { Header, WrapperWithLoader } from '../../components';
 import nxHelper from '../../core/functions';
+import { toPositiveInt } from '../listParams';
 import withDocumentTitle from '../../core/withDocumentTitle';
 import { useNotificationXContext } from '../../hooks';
 import Notice from './Notice';
+
+const LINKABLE_TABS = ['source_tab', 'design_tab', 'content_tab', 'display_tab', 'customize_tab'];
 
 const EditNotification = (props) => {
     const builderTabs = { ...notificationxTabs };
@@ -22,13 +25,16 @@ const EditNotification = (props) => {
     const [typeUnavailable, setTypeUnavailable] = useState(false);
 
     const isEdit = !!props?.match?.params?.edit;
-    const ID = isEdit ? parseInt(props?.match?.params?.edit) : null;
+    // A whole number from the page address, else null.
+    const ID = isEdit ? toPositiveInt(props?.match?.params?.edit, null) : null;
 
 
     useEffect(() => {
         if (ID === null) {
+            // An id that is not a whole number opens the list, like an id
+            // that does not exist; no id opens Add New.
             notificationxContext.setRedirect({
-                page  : `nx-edit`,
+                page  : isEdit ? `nx-admin` : `nx-edit`,
             });
             return;
         }
@@ -44,6 +50,11 @@ const EditNotification = (props) => {
                 let currentTab = res?.currentTab;
                 if (currentTab == 'finalize_tab') {
                     currentTab = 'source_tab';
+                }
+                // "Why isn't it showing?" links open the tab that has the fix.
+                const linkedTab = new URLSearchParams(props?.location?.search ?? window.location.search).get('tab');
+                if (linkedTab && LINKABLE_TABS.includes(linkedTab)) {
+                    currentTab = linkedTab;
                 }
                 builder.setActiveTab(currentTab || 'source_tab');
                 setTitle(res?.title);
