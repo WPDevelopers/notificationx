@@ -81,6 +81,7 @@ class Admin {
         ReportEmail::get_instance();
         RatingEmail::get_instance();
         ImportExport::get_instance();
+        PrivacyData::get_instance();
         XSS::get_instance();
         InfoTooltipManager::get_instance();
         UsageTracker::get_instance();
