@@ -77,7 +77,7 @@ All routes below are under `/notificationx/v1` unless noted. Permission column n
 | Method | Route | Permission | Purpose |
 | --- | --- | --- | --- |
 | POST/PUT/PATCH | `/bulk-action/delete` | `edit_notificationx` | Delete many by `ids`. |
-| POST/PUT/PATCH | `/bulk-action/regenerate` | `read_notificationx` | Regenerate many. |
+| POST/PUT/PATCH | `/bulk-action/regenerate` | `edit_notificationx` | Regenerate many. IDs are cast to integers. |
 | POST/PUT/PATCH | `/bulk-action/enable` | `edit_notificationx` | Enable many. |
 | POST/PUT/PATCH | `/bulk-action/disable` | `edit_notificationx` | Disable many. |
 | POST/PUT/PATCH | `/bulk-action/reset` | `edit_notificationx` | Reset analytics for many. |
