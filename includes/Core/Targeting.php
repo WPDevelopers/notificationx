@@ -132,23 +132,14 @@ class Targeting {
     }
 
     /**
-     * Enforce country- and user-role-based targeting for every notification.
+     * Whether the visitor's country is outside the notification's country
+     * list. Also used for public REST requests (Core\NoticeAccess), which
+     * know the visitor's address but not the page.
      *
-     * Runs on `nx_show_on_exclude` (applied in FrontEnd::get_notifications_ids()
-     * for all sources), so it works for any notification type that has these
-     * settings, not just the Notification Bar.
-     *
-     * @param bool  $exclude  Current exclusion status.
      * @param array $settings Notification settings.
      * @return bool True if the notification should be excluded.
      */
-    public function show_on_exclude($exclude, $settings) {
-        // Already excluded by an earlier handler — nothing to add.
-        if ($exclude) {
-            return true;
-        }
-
-        // 1. Country Targeting
+    public function country_excluded($settings) {
         if (!empty($settings['country_targeting']) && is_array($settings['country_targeting'])) {
             // The better-select stores each selection as a {value,label} object;
             // fall back to plain strings for legacy/imported settings.
@@ -172,6 +163,31 @@ class Targeting {
                     return true;
                 }
             }
+        }
+
+        return false;
+    }
+
+    /**
+     * Enforce country- and user-role-based targeting for every notification.
+     *
+     * Runs on `nx_show_on_exclude` (applied in FrontEnd::get_notifications_ids()
+     * for all sources), so it works for any notification type that has these
+     * settings, not just the Notification Bar.
+     *
+     * @param bool  $exclude  Current exclusion status.
+     * @param array $settings Notification settings.
+     * @return bool True if the notification should be excluded.
+     */
+    public function show_on_exclude($exclude, $settings) {
+        // Already excluded by an earlier handler — nothing to add.
+        if ($exclude) {
+            return true;
+        }
+
+        // 1. Country Targeting
+        if ($this->country_excluded($settings)) {
+            return true;
         }
 
         // 2. User Role Targeting

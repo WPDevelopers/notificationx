@@ -11,6 +11,7 @@ namespace NotificationX\FrontEnd;
 use NotificationX\Admin\Entries;
 use NotificationX\Admin\Settings;
 use NotificationX\Core\Analytics;
+use NotificationX\Core\AudienceToken;
 use NotificationX\Core\Database;
 use NotificationX\Core\GetData;
 use NotificationX\NotificationX;
@@ -63,6 +64,8 @@ class FrontEnd {
             add_action('init', [$this, 'init'], 10);
         }
         add_filter('nx_frontend_localize_data', [$this, 'get_localize_data']);
+        // Last, so the IDs other features add are signed too.
+        add_filter('nx_frontend_localize_data', [$this, 'sign_localize_data'], PHP_INT_MAX);
         // Admin too: block and page-builder previews render shortcodes there.
         add_action('init', [$this, 'register_inline_shortcode_fallback'], 999);
         Preview::get_instance();
@@ -601,6 +604,30 @@ class FrontEnd {
         }
         // Scopes the visitor's "submitted" key to this site (submitRule.ts).
         $data['storage_scope'] = Helper::storage_scope();
+        return $data;
+    }
+
+    /**
+     * Adds a signed list of the page's notification IDs (`rest.nx_token`) to
+     * the front-end data. The `notice` route serves a notification with page
+     * or login rules only when the request's token covers it (see
+     * Core\NoticeAccess). Runs last on `nx_frontend_localize_data`, because
+     * other features (Pro's shortcode IDs) add IDs on the same filter.
+     *
+     * Data without ID lists (the Cross Domain Notice data built in the admin,
+     * and the settings snippet, which gets the server's own list) gets no token.
+     *
+     * @param array $data Front-end data.
+     * @return array
+     */
+    public function sign_localize_data($data) {
+        if (!is_array($data) || empty($data['rest']) || !is_array($data['rest']) || !empty($data['all_active'])) {
+            return $data;
+        }
+        $token = AudienceToken::create($data);
+        if ('' !== $token) {
+            $data['rest']['nx_token'] = $token;
+        }
         return $data;
     }
 

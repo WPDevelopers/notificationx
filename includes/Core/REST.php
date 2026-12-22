@@ -255,6 +255,21 @@ class REST {
                 'args'                => [],
             ),
         ));
+        // Signed ID list for a Cross Domain Notice snippet copied in the admin.
+        register_rest_route($namespace, '/notice-token', array(
+            array(
+                'methods'             => WP_REST_Server::CREATABLE,
+                'callback'            => array($this, 'notice_token'),
+                'permission_callback' => array($this, 'edit_permission'),
+                'args'                => array(
+                    'ids' => array(
+                        'required' => true,
+                        'type'     => 'array',
+                        'items'    => array( 'type' => 'integer' ),
+                    ),
+                ),
+            ),
+        ));
         register_rest_route($namespace, '/delete-cookies', array(
             array(
                 'methods'             => WP_REST_Server::READABLE,
@@ -499,8 +514,34 @@ class REST {
      */
     public function notice($request) {
         $params = $request->get_params();
+        // The Cross Domain Notice settings snippet (`all_active`) gets the IDs
+        // the server picks. Requested IDs are checked one by one, and only
+        // ever removed (Core\NoticeAccess).
+        if ( empty( $params['all_active'] ) ) {
+            $token  = isset( $params['nx_token'] ) && is_string( $params['nx_token'] ) ? $params['nx_token'] : '';
+            $params = NoticeAccess::filter_request( $params, $token );
+        }
         return FrontEnd::get_instance()->get_notifications_data( $params );
 
+    }
+
+    /**
+     * Token for the IDs of a Cross Domain Notice snippet copied in the admin
+     * (row or bulk action), so notifications with page or login rules show on
+     * the other site. Only existing notifications are signed.
+     *
+     * @param \WP_REST_Request $request Request with `ids`.
+     * @return array `token` ('' when none of the IDs exist).
+     */
+    public function notice_token($request) {
+        $ids   = array_filter( array_map( 'absint', (array) $request->get_param( 'ids' ) ) );
+        $found = [];
+        if ( $ids ) {
+            foreach ( PostType::get_instance()->get_posts_by_ids( $ids ) as $post ) {
+                $found[] = absint( $post['nx_id'] );
+            }
+        }
+        return [ 'token' => AudienceToken::create( [ 'active' => $found ] ) ];
     }
 
     public function delete_cookies($request)
