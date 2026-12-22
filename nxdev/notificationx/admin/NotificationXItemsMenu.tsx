@@ -52,8 +52,9 @@ const NotificationXItemsMenu = ({
             { value: "delete",  label: __("Delete", 'notificationx') },
             { value: "export",  label: __("Export", 'notificationx') },
         ];
+        // Regenerate needs edit rights (bulk-action/regenerate), like the others.
+        bulkOptions.splice(3, 0, { value: "regenerate", label: __("Regenerate", 'notificationx') });
     }
-    bulkOptions.splice(3, 0, { value: "regenerate", label: __("Regenerate", 'notificationx') });
     if(builderContext?.is_pro_active && builderContext?.xss_data){
         bulkOptions.splice(4, 0, { value: "xss", label: __("Cross Domain Notice", 'notificationx') });
     }
