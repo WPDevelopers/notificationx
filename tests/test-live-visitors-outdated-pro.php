@@ -93,6 +93,9 @@ class Test_Live_Visitors_Outdated_Pro extends WP_UnitTestCase {
 		$this->assertIsArray( $prompt );
 		$this->assertSame( 'NotificationX Pro needs an update.', $prompt['title'] );
 		$this->assertTrue( $prompt['showConfirmButton'] );
+		// The Pro alert's styling classes, not only the actions class.
+		$this->assertSame( 'pro-video-popup', $prompt['customClass']['container'] );
+		$this->assertSame( 'pro-video-confirm-button', $prompt['customClass']['confirmButton'] );
 		$this->assertStringContainsString( 'plugins.php', $prompt['confirmButtonText'] );
 
 		// A forced Pro alert would show the prompt but still select the source.

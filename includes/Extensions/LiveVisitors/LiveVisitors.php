@@ -110,7 +110,9 @@ class LiveVisitors extends Extension {
      *
      * The builder only blocks a locked option while Pro is inactive. With Pro
      * active, the prompt goes in `nx_has_permission`: the builder shows it and
-     * keeps the current source, so this one cannot be picked.
+     * keeps the current source, so this one cannot be picked. The
+     * `nx_pro_alert_popup` defaults (NotificationX::pro_alert_popup()) show the
+     * Update button and give the popup the Pro alert's classes.
      *
      * @param array $sources
      * @return array
@@ -124,14 +126,10 @@ class LiveVisitors extends Extension {
             $popup = apply_filters( 'nx_pro_alert_popup', [
                 'title'             => __( 'NotificationX Pro needs an update.', 'notificationx' ),
                 'html'              => esc_html__( 'Update NotificationX Pro to count live visitors without Google Analytics.', 'notificationx' ),
-                // Unlike the Pro alert, the blocking alert hides this button by default.
-                'showConfirmButton' => true,
                 'confirmButtonText' => sprintf( '<a href="%s">%s</a>', esc_url( self_admin_url( 'plugins.php' ) ), esc_html__( 'Update', 'notificationx' ) ),
                 // The Pro alert buttons take their padding from an inner link.
                 // No href: the button itself closes the popup.
                 'denyButtonText'    => sprintf( '<a style="cursor: pointer;">%s</a>', esc_html__( 'Close', 'notificationx' ) ),
-                // Same button layout as the Pro alert.
-                'customClass'       => [ 'actions' => 'nx-pro-alert-actions' ],
             ] );
             $sources[ $last ]['popup']             = $popup;
             $sources[ $last ]['nx_has_permission'] = $popup;
