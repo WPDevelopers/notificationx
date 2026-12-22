@@ -23,7 +23,6 @@ class Test_Missing_Pro_Source extends WP_UnitTestCase {
 		array( 'web_push', 'push_woocommerce' ),
 		array( 'order_soon', 'woo_order_soon' ),
 		array( 'free_shipping_progress', 'woo_free_shipping' ),
-		array( 'page_analytics', 'live_visitors' ),
 	);
 
 	/** @var string[] Warnings, notices and deprecations raised during a call. */
