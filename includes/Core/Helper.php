@@ -193,6 +193,33 @@ class Helper {
         return $index;
     }
 
+    /**
+     * One cell of the feedback entries CSV exports (the admin export and the
+     * "Export form entries" ability), without the surrounding quotes.
+     *
+     * Doubles embedded quotes. A value that a spreadsheet app would read as a
+     * formula gets a leading apostrophe, so the app shows it as text: one whose
+     * first character after leading spaces, tabs and line breaks is =, +, - or @,
+     * or one that starts with a tab or a carriage return.
+     *
+     * @param mixed $field Cell value.
+     * @return string
+     */
+    public static function csv_cell( $field ) {
+        $field = (string) $field;
+
+        $trimmed   = ltrim( $field, " \t\r\n" );
+        $first     = '' !== $trimmed ? $trimmed[0] : '';
+        $first_raw = '' !== $field ? $field[0] : '';
+
+        if ( in_array( $first, array( '=', '+', '-', '@' ), true )
+            || in_array( $first_raw, array( "\t", "\r" ), true ) ) {
+            $field = "'" . $field;
+        }
+
+        return str_replace( '"', '""', $field );
+    }
+
 
 
 

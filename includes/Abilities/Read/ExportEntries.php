@@ -121,17 +121,13 @@ class ExportEntries extends AbilityBase {
             $table[] = $line;
         }
 
-        // Serialise to CSV — quote every field, escape embedded quotes.
+        // Serialise to CSV — quote every field; each cell goes through the same
+        // helper as the admin export.
         $csv = '';
         foreach ( $table as $line ) {
             $csv .= '"' . implode(
                 '","',
-                array_map(
-                    function ( $field ) {
-                        return str_replace( '"', '""', (string) $field );
-                    },
-                    $line
-                )
+                array_map( array( \NotificationX\Core\Helper::class, 'csv_cell' ), $line )
             ) . '"' . "\n";
         }
 

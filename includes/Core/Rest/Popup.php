@@ -516,9 +516,7 @@ class Popup {
         // Convert array to CSV string
         $csv_content = '';
         foreach ($csv_data as $row) {
-            $csv_content .= '"' . implode('","', array_map(function($field) {
-                return str_replace('"', '""', $field); // Escape quotes
-            }, $row)) . '"' . "\n";
+            $csv_content .= '"' . implode('","', array_map( array( \NotificationX\Core\Helper::class, 'csv_cell' ), $row )) . '"' . "\n";
         }
 
         return $csv_content;
