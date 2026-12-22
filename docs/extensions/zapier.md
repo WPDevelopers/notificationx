@@ -71,8 +71,8 @@ to the free plugin's `includes/Extensions/Zapier/`):
   (also duplicated, byte-for-byte, under the bare `notificationx` namespace —
   the code comments this second registration `// OLD Fallback for Zapier`).
   That endpoint validates `api_key` against the site's random integration key
-  (`Integration::get_api_key()`; the legacy `md5(home_url())` key only during the
-  post-upgrade grace window, see [REST endpoints](../api/rest-endpoints.md)) before firing `nx_api_response_success_{$post['source']}` and the generic
+  (`Integration::get_api_key()`; the old `md5(home_url())` key is no longer
+  accepted, see [REST endpoints](../api/rest-endpoints.md)) before firing `nx_api_response_success_{$post['source']}` and the generic
   `nx_api_response_success`.
 - Pro's `get_response($response)` reads `$response['id']` as the notification
   post id, builds `entry_key = "{$this->id}_{$nx_id}"`, defaults `timestamp` to

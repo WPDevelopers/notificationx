@@ -2232,11 +2232,6 @@ msgstr ""
 msgid "Unique identifier for the site."
 msgstr ""
 
-#. translators: %s: rotation deadline date.
-#: includes/Core/Rest/Integration.php:284
-msgid "A Zapier (or other webhook) integration is still calling NotificationX with the legacy API key. Rotate it to the new key before %s — after that, requests using the old key will be rejected."
-msgstr ""
-
 #: includes/Core/Rest/Integration.php:289
 msgid "A Zapier (or other webhook) integration is still calling NotificationX with the legacy API key. Those calls are now being rejected — update the integration with the new key to restore it."
 msgstr ""

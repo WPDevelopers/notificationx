@@ -66,7 +66,7 @@ context since this doc scopes to the free plugin's `includes/Extensions/IFTTT/`)
   `POST /wp-json/notificationx/v1/notification/(?P<id>[\d]+)` (also available
   under the legacy `notificationx` namespace). That endpoint validates the
   request's `api_key` against the random integration key (`Integration::get_api_key()`;
-  the legacy `md5(home_url())` key only during the post-upgrade grace window) before firing
+  the old `md5(home_url())` key is no longer accepted) before firing
   `nx_api_response_success_{$post['source']}` and the generic
   `nx_api_response_success`.
 - `get_response()` (pro) checks the incoming payload for `$response['data']['actionFields']`
