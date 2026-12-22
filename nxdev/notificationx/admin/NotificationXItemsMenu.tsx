@@ -19,6 +19,37 @@ const debounce = (func, delay) => {
 };
 import searchIcon from '../icons/searchIcon.svg';
 
+/** The IDs a bulk Cross Domain Notice snippet takes, by group. */
+const xssIds = (notices, selectedItem) => {
+    const xss_id = {
+        pressbar: [],
+        global: [],
+        active: [],
+    };
+    for (let notice of notices || []) {
+        const id = parseInt(notice.nx_id);
+        if (selectedItem.includes(id)) {
+            if (notice.source == 'press_bar') {
+                if (!notice?.elementor_id) {
+                    xss_id.pressbar.push(id);
+                }
+            }
+            else {
+                if (notice?.global_queue) {
+                    xss_id.global.push(id);
+                }
+                else {
+                    xss_id.active.push(id);
+                }
+            }
+        }
+    }
+    return xss_id;
+};
+
+/** All those IDs, sorted. */
+const xssIdList = (xss_id) => [...xss_id.pressbar, ...xss_id.global, ...xss_id.active].sort((a, b) => a - b);
+
 const NotificationXItemsMenu = ({
     notificationx,
     status,
@@ -43,6 +74,27 @@ const NotificationXItemsMenu = ({
         label: string;
         value: string;
     }>(defaultOption);
+    // Token for the IDs a bulk Cross Domain Notice copy would take, fetched
+    // while "Cross Domain Notice" is the chosen action, so the copy itself
+    // stays in the click.
+    const [bulkToken, setBulkToken] = useState({ key: "", token: "" });
+    const xssKey = action.value === "xss" && builderContext?.is_pro_active
+        ? xssIdList(xssIds(filteredNotice, (filteredNotice || []).filter((item) => item?.checked).map((item) => parseInt(item.nx_id)))).join(",")
+        : "";
+    useEffect(() => {
+        if (!xssKey) {
+            return;
+        }
+        let current = true;
+        fetchNoticeToken(xssKey.split(",").map(Number)).then((token) => {
+            if (current) {
+                setBulkToken({ key: xssKey, token });
+            }
+        });
+        return () => {
+            current = false;
+        };
+    }, [xssKey]);
     let bulkOptions: any = [{ ...defaultOption }];
     if (!builderContext.createRedirect) {
         bulkOptions = [
@@ -171,32 +223,10 @@ const NotificationXItemsMenu = ({
         nxToast.disabled(sprintf(__(`%d Notification Alerts have been Disabled.`, 'notificationx'), count));
     };
     const generateXSS = async (selectedItem) => {
-
-        let xss_id = {
-            pressbar: [],
-            global: [],
-            active: [],
-        };
-        for(let notice of filteredNotice){
-            const id = parseInt(notice.nx_id);
-            if(selectedItem.includes(id)){
-                if(notice.source == 'press_bar'){
-                    if(!notice?.elementor_id){
-                        xss_id.pressbar.push(id);
-                    }
-                }
-                else{
-                    if(notice?.global_queue){
-                        xss_id.global.push(id);
-                    }
-                    else{
-                        xss_id.active.push(id);
-                    }
-                }
-            }
-        }
-
-        const token = await fetchNoticeToken([...xss_id.pressbar, ...xss_id.global, ...xss_id.active]);
+        const xss_id = xssIds(filteredNotice, selectedItem);
+        const key = xssIdList(xss_id).join(",");
+        // Fetched ahead while the action was chosen; asked now only if the selection just changed.
+        const token = bulkToken.key === key ? bulkToken.token : await fetchNoticeToken(xssIdList(xss_id));
         const xss_data = withNoticeToken({...builderContext.xss_data, ...xss_id}, token);
         const xssText = sprintf(`<script>\nwindow.notificationXArr = window.notificationXArr || []; \nwindow.notificationXArr.push(%s);\n</script>%s`, JSON.stringify(xss_data), builderContext.xss_scripts);
 

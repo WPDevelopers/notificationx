@@ -36,16 +36,19 @@ const SingleNotificationAction = ({
     const [action, setAction] = useState(false);
     const [whyOpen, setWhyOpen] = useState(false);
     const buttonRef = useRef(null);    
-    const [noticeToken, setNoticeToken] = useState("");
-    // Fetched when the menu opens, so the copy itself stays in the click.
+    // Token for this row's ID, fetched when the menu opens so the copy itself
+    // stays in the click; kept with its ID and cleared when the menu closes.
+    const [noticeToken, setNoticeToken] = useState({ id: 0, token: "" });
     useEffect(() => {
         if (!action || !nxContext?.is_pro_active) {
+            setNoticeToken({ id: 0, token: "" });
             return;
         }
         let current = true;
-        fetchNoticeToken([parseInt(id)]).then((token) => {
+        const rowId = parseInt(id);
+        fetchNoticeToken([rowId]).then((token) => {
             if (current) {
-                setNoticeToken(token);
+                setNoticeToken({ id: rowId, token });
             }
         });
         return () => {
@@ -66,7 +69,7 @@ const SingleNotificationAction = ({
         } else {
             xss_id = { active: [id] };
         }
-        const xss_data = withNoticeToken({ ...nxContext.xss_data, ...xss_id, cross: true }, noticeToken);
+        const xss_data = withNoticeToken({ ...nxContext.xss_data, ...xss_id, cross: true }, noticeToken.id === parseInt(id) ? noticeToken.token : "");
         xssText = sprintf(
             `<script>\n window.notificationXArr = window.notificationXArr || []; \nwindow.notificationXArr.push(%s);\n</script>%s`,
             JSON.stringify(xss_data),
