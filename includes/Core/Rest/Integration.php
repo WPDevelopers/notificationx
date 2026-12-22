@@ -186,12 +186,13 @@ class Integration {
 
         self::get_api_key();
 
-        $notice = $first_seed && self::has_legacy_integrations();
+        // A recorded use of the old key (any earlier version) keeps the notice those versions showed.
+        $notice = ( $first_seed && self::has_legacy_integrations() )
+            || (int) get_option( self::OPT_LEGACY_KEY_LAST_USED ) > 0;
         if ( ! $notice && get_option( self::OPT_GRACE_FIRST_SEED ) ) {
             // Earlier versions kept the old key working for 14 days from the first seeding.
             $started = (int) get_option( self::OPT_GRACE_STARTED_AT );
-            $notice  = ( $started && time() < $started + 14 * DAY_IN_SECONDS )
-                || (int) get_option( self::OPT_LEGACY_KEY_LAST_USED ) > 0;
+            $notice  = $started && time() < $started + 14 * DAY_IN_SECONDS;
         }
         if ( $notice ) {
             update_option( self::OPT_KEY_NOTICE, 1, false );

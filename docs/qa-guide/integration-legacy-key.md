@@ -10,7 +10,7 @@
 |---|---|
 | Only the random key is accepted | A Zap or applet still using the old key gets an error; nothing is stored |
 | Checking a key never writes anything | Options stay the same after a refused call |
-| One admin notice for sites set up with the old key | Shown to settings editors on sites that had Zapier / IFTTT notifications when the random key was created, or whose 14-day window was still open or used; it goes away with **Dismiss** or after the first call with the random key |
+| One admin notice for sites set up with the old key | Shown to settings editors on sites that had Zapier / IFTTT notifications when the random key was created, whose 14-day window was still open, or where an earlier version recorded a use of the old key; it goes away with **Dismiss** or after the first call with the random key |
 | The window options are deleted on update | `nx_integration_api_key_grace_started_at`, `nx_integration_api_key_grace_first_seed` and `nx_integration_legacy_key_last_used_at` no longer exist |
 
 **Release note:** "Zapier and IFTTT: only the API key shown in NotificationX → Settings → API Integration is accepted. Integrations still using the old key must be updated with it."
@@ -42,7 +42,7 @@ POST() { curl -s -X POST "https://site.test/wp-json/notificationx/v1/notificatio
 ```
 wp option delete nx_integration_api_key nx_integration_key_seeded_version nx_integration_legacy_key_notice
 ```
-Load any admin page as an administrator. Expected: the red notice "A Zapier (or other webhook) integration is still calling NotificationX with the legacy API key. Those calls are now being rejected …" with **Get the new key** and **Dismiss**. `POST OLD t4` is refused.
+Load any admin page as an administrator, then copy the new random key from **Settings → API Integration** again as `NEW` (the old one was deleted). Expected: the red notice "A Zapier (or other webhook) integration is still calling NotificationX with the legacy API key. Those calls are now being rejected …" with **Get the new key** and **Dismiss**. `POST OLD t4` is refused.
 
 **T5. Notice goes away.** Click **Dismiss**: the notice is gone on reload. Repeat T4, then `POST NEW t5` instead: the notice is gone on the next admin page.
 

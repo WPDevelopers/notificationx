@@ -194,6 +194,20 @@ class Test_Security_Integration_Key extends WP_UnitTestCase {
 		$this->assertNotEmpty( get_option( Integration::OPT_KEY_NOTICE ) );
 	}
 
+	public function test_old_key_use_recorded_without_the_first_seed_mark_keeps_the_notice() {
+		// Versions before the first-seed mark recorded uses without it.
+		$this->create_zapier_notification();
+		update_option( Integration::OPT_SEEDED_VERSION, '3.3.0', false );
+		Integration::get_api_key();
+		update_option( Integration::OPT_GRACE_STARTED_AT, time() - 30 * DAY_IN_SECONDS, false );
+		update_option( Integration::OPT_LEGACY_KEY_LAST_USED, time() - 20 * DAY_IN_SECONDS, false );
+
+		Integration::maybe_seed_from_upgrade();
+
+		$this->assertNotEmpty( get_option( Integration::OPT_KEY_NOTICE ) );
+		$this->assertFalse( get_option( Integration::OPT_LEGACY_KEY_LAST_USED ) );
+	}
+
 	public function test_expired_unused_window_or_untrusted_window_gives_no_notice() {
 		$this->create_zapier_notification();
 		update_option( Integration::OPT_SEEDED_VERSION, '3.4.0', false );
