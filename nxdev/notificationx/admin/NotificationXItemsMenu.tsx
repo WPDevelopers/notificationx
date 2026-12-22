@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import NavLink from "../components/NavLink";
 import nxHelper from "../core/functions";
 import { MAX_SEARCH_LENGTH, toSearchText } from "./listParams";
+import { fetchNoticeToken, withNoticeToken } from "./noticeToken";
 import { useNotificationXContext } from "../hooks";
 import Select from "react-select";
 import nxToast from "../core/ToasterMsg";
@@ -169,7 +170,7 @@ const NotificationXItemsMenu = ({
         // translators: %d: Number of Notification Alerts Disabled.
         nxToast.disabled(sprintf(__(`%d Notification Alerts have been Disabled.`, 'notificationx'), count));
     };
-    const generateXSS = (selectedItem) => {
+    const generateXSS = async (selectedItem) => {
 
         let xss_id = {
             pressbar: [],
@@ -195,7 +196,8 @@ const NotificationXItemsMenu = ({
             }
         }
 
-        const xss_data = {...builderContext.xss_data, ...xss_id};
+        const token = await fetchNoticeToken([...xss_id.pressbar, ...xss_id.global, ...xss_id.active]);
+        const xss_data = withNoticeToken({...builderContext.xss_data, ...xss_id}, token);
         const xssText = sprintf(`<script>\nwindow.notificationXArr = window.notificationXArr || []; \nwindow.notificationXArr.push(%s);\n</script>%s`, JSON.stringify(xss_data), builderContext.xss_scripts);
 
         copy(xssText, {

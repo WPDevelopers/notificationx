@@ -18,6 +18,7 @@ import deleteIcon from '../icons/trash.png';
 import xssIcon from '../icons/xss.png';
 import threeDots from '../icons/three-dots.svg';
 import WhyNotShowingModal from './WhyNotShowing/WhyNotShowingModal';
+import { fetchNoticeToken, withNoticeToken } from './noticeToken';
 
 // import copyToClipboard from '../icons/cross.png';
 
@@ -35,6 +36,22 @@ const SingleNotificationAction = ({
     const [action, setAction] = useState(false);
     const [whyOpen, setWhyOpen] = useState(false);
     const buttonRef = useRef(null);    
+    const [noticeToken, setNoticeToken] = useState("");
+    // Fetched when the menu opens, so the copy itself stays in the click.
+    useEffect(() => {
+        if (!action || !nxContext?.is_pro_active) {
+            return;
+        }
+        let current = true;
+        fetchNoticeToken([parseInt(id)]).then((token) => {
+            if (current) {
+                setNoticeToken(token);
+            }
+        });
+        return () => {
+            current = false;
+        };
+    }, [action, id, nxContext?.is_pro_active]);
     let xssText = null;
     if (nxContext?.is_pro_active) {
         let xss_id = {};
@@ -49,7 +66,7 @@ const SingleNotificationAction = ({
         } else {
             xss_id = { active: [id] };
         }
-        const xss_data = { ...nxContext.xss_data, ...xss_id, cross: true };
+        const xss_data = withNoticeToken({ ...nxContext.xss_data, ...xss_id, cross: true }, noticeToken);
         xssText = sprintf(
             `<script>\n window.notificationXArr = window.notificationXArr || []; \nwindow.notificationXArr.push(%s);\n</script>%s`,
             JSON.stringify(xss_data),

@@ -238,6 +238,11 @@ export const getAnimationTiming = (settings, isPro): { className: string; style:
 class NotificationXHelpers {
     getPath = (rest, path, query = {}) => {
         query = {...query, frontend: 'true'}
+        // The page's signed notification IDs; the endpoints check them. Every
+        // front-end request is built here, so they are added in one place.
+        if (rest?.nx_token) {
+            query = {...query, nx_token: rest.nx_token};
+        }
         const url = new URL(`${rest.root}${rest.namespace}/${path}`);
         for (var key in query) {
             if (!query.hasOwnProperty(key)) continue;
