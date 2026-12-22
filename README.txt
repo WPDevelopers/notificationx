@@ -227,6 +227,11 @@ Yes. Your data is legally safe and we guarantee to not make use of your data und
 
 == Changelog ==
 
+= 3.4.4 - 22/12/2026 =
+Fixed: Close After Expire no longer crashes on an ended countdown.
+Improved: Plugin install requests from the dashboard are now limited to an approved list.
+Few minor bug fixes and improvements.
+
 = 3.4.3 - 17/12/2026 =
 Improved: Popup and Exit Intent submissions are no longer removed by the Cache Limit.
 Improved: Spam protection for popup form submissions.
