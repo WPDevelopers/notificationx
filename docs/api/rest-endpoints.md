@@ -31,7 +31,8 @@ All routes below are under `/notificationx/v1` unless noted. Permission column n
 | POST/PUT/PATCH | `/settings` | `settings_permission` | Save plugin settings. |
 | POST/PUT/PATCH | `/miscellaneous` | `settings_permission` | Misc settings hook (`nx_rest_miscellaneous`). |
 | POST/PUT/PATCH | `/get-data` | `read_permission` | AJAX-select / source data lookup (`get_data`). |
-| POST/PUT/PATCH | `/notice` | `__return_true` (public) | **Frontend**: returns resolved notifications for the current page (`FrontEnd::get_notifications_data()`). |
+| POST/PUT/PATCH | `/notice` | `__return_true` (public) | **Frontend**: returns resolved notifications for the current page (`FrontEnd::get_notifications_data()`). Each requested ID is checked first and only ever removed (`Core\NoticeAccess`); notifications with page or login rules need `nx_token`. `all_active` (Cross Domain Notice settings snippet) gets the server's own list. See [notice request checks](../features/notice-request-checks.md). |
+| POST | `/notice-token` | `edit_permission` (`edit_notificationx`) | **Admin**: `{ "token": "…" }` signing exactly the given `ids` that exist; used by the row and bulk Cross Domain Notice copy actions. |
 | GET | `/delete-cookies` | `__return_true` (public) | Clears server-side cookies. |
 | POST/PUT/PATCH | `/import` | `edit_permission` | Import notifications (`ImportExport::import`). |
 | POST/PUT/PATCH | `/export` | `edit_permission` | Export notifications (`ImportExport::export`). |
@@ -69,7 +70,7 @@ All routes below are under `/notificationx/v1` unless noted. Permission column n
 
 | Method | Route | Permission | Purpose |
 | --- | --- | --- | --- |
-| POST/PUT/PATCH | `/analytics` | `can_insert_analytics` (setting `enable_analytics`) | **Frontend**: record a view/click/CTR. |
+| POST/PUT/PATCH | `/analytics` | `can_insert_analytics` (setting `enable_analytics`) | **Frontend**: record a click or view. Counted only for an ID that passes the same check as `/notice` (no token needed) and at most 20 times a minute per visitor and notification (`nx_analytics_rate_limit`); the reply is the same either way. |
 | POST/PUT/PATCH | `/analytics/get` | `can_read_analytics` (`read_notificationx_analytics` + setting) | Fetch aggregated stats for a date range. |
 
 ### Bulk actions — `includes/Core/Rest/BulkAction.php` (base `bulk-action`)
