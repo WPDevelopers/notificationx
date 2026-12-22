@@ -437,7 +437,7 @@ class Test_Why_Not_Showing extends WP_UnitTestCase {
 	}
 
 	public function test_an_unknown_source_is_named_not_shown_as_an_id() {
-		$id     = $this->notification( [ 'type' => 'conversions', 'source' => 'live_visitors' ] );
+		$id     = $this->notification( [ 'type' => 'conversions', 'source' => 'push_message' ] );
 		$reason = null;
 		foreach ( $this->reasons( $id ) as $r ) {
 			if ( false !== strpos( $r['detail'], 'isn’t registered here' ) ) {
@@ -445,8 +445,8 @@ class Test_Why_Not_Showing extends WP_UnitTestCase {
 			}
 		}
 		$this->assertNotNull( $reason );
-		$this->assertStringContainsString( '(Live Visitors)', $reason['detail'] );
-		$this->assertStringNotContainsString( 'live_visitors', $reason['detail'] );
+		$this->assertStringContainsString( '(Push Message)', $reason['detail'] );
+		$this->assertStringNotContainsString( 'push_message', $reason['detail'] );
 	}
 
 	public function test_flashing_tab_has_no_close_text() {
