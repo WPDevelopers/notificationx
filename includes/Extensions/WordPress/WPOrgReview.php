@@ -272,8 +272,8 @@ class WPOrgReview extends Extension {
             return;
         }
 
-        $product_type = $data['wp_reviews_product_type'];
-        $plugin_slug  = $data['wp_reviews_slug'];
+        $product_type = isset( $data['wp_reviews_product_type'] ) ? $data['wp_reviews_product_type'] : 'plugin';
+        $plugin_slug  = isset( $data['wp_reviews_slug'] ) ? $data['wp_reviews_slug'] : '';
 
         $reviews = [];
 
@@ -300,7 +300,7 @@ class WPOrgReview extends Extension {
             $saved_data['plugin_name'] = $saved_data['name'];
         }
 
-        $product_type = $settings['wp_reviews_product_type'];
+        $product_type = isset( $settings['wp_reviews_product_type'] ) ? $settings['wp_reviews_product_type'] : 'plugin';
         if (empty($saved_data['link']) && $product_type == 'plugin' && isset($saved_data['slug'])) {
             //TODO: Its has to be specific reviews link.
             $saved_data['link'] = 'https://wordpress.org/plugins/' . $saved_data['slug'];
@@ -324,7 +324,7 @@ class WPOrgReview extends Extension {
                 $nx_id        = $entry['nx_id'];
                 $settings     = $notifications[$nx_id];
                 $theme        = $settings['theme'];
-                $product_type = $settings['wp_reviews_product_type'];
+                $product_type = isset( $settings['wp_reviews_product_type'] ) ? $settings['wp_reviews_product_type'] : 'plugin';
                 // The "Verified card" Ratings theme shows the same aggregate, once per plugin.
                 if($theme === 'reviews_total-rated' || $theme === 'reviews_vc-ratings'){
                     if(!in_array($nx_id, $nx_ids)){
@@ -334,7 +334,7 @@ class WPOrgReview extends Extension {
                         $entry['name']        = isset($entry['name']) ? wp_strip_all_tags( html_entity_decode( $entry['name'], ENT_QUOTES, 'UTF-8' ) ) : '';
                         $entry['plugin_name'] = $entry['name'];
                         $entry['timestamp']   = time();
-                        $product_type         = $settings['wp_reviews_product_type'];
+                        $product_type         = isset( $settings['wp_reviews_product_type'] ) ? $settings['wp_reviews_product_type'] : 'plugin';
 
                         if (empty($entry['link']) && $product_type == 'plugin' && isset($entry['slug'])) {
                             //TODO: Its has to be specific reviews link.

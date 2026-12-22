@@ -866,3 +866,292 @@ span.coupon-code {
         display: none !important;
     }
 }
+
+/*
+ * Nx Holiday 2026 Notice (Holiday Campaign 2026)
+ * Unlike the older campaigns, no box-shadow is set on the button or the link, so WordPress's own focus ring stays.
+ */
+#wpnotice-notificationx-nx_holiday_2026 {
+    position: relative;
+    border-left: 4px solid #5252dc;
+    background-color: #ffffff;
+    padding: 10px 40px 10px 38px;
+}
+#wpnotice-notificationx-nx_holiday_2026 .wpnotice-thumbnail-wrapper {
+    flex-shrink: 0;
+    /* With the wrapper's 15px gap: 40px between the logo and the text. */
+    padding: 0 25px 0 0;
+}
+#wpnotice-notificationx-nx_holiday_2026 .wpnotice-thumbnail-wrapper img {
+    width: 186px;
+}
+#wpnotice-notificationx-nx_holiday_2026 .wpnotice-content-wrapper {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    flex-direction: column;
+    gap: 8px;
+}
+#wpnotice-notificationx-nx_holiday_2026 .wpnotice-content-wrapper p {
+    font-size: 14px;
+    line-height: 1.4;
+    margin: 0;
+    padding: 0;
+    color: #171717;
+}
+#wpnotice-notificationx-nx_holiday_2026 .wpnotice-content-wrapper p strong {
+    font-weight: 600;
+    color: #171717;
+    white-space: nowrap;
+}
+#wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+#wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button > a.button-primary,
+#wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button > a.button-primary:hover {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    min-height: 32px;
+    margin: 0;
+    padding: 0 18px;
+    background-color: #5252dc;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    text-shadow: none;
+    vertical-align: middle;
+}
+#wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button > a.button-primary:hover {
+    background-color: #4343c9;
+}
+#wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button .nx-notice-action-dismiss.dismiss-btn {
+    background: none;
+    border: none;
+    color: #424242;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: normal;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+    display: inline-block;
+}
+#wpnotice-notificationx-nx_holiday_2026.is-dismissible .notice-dismiss {
+    top: 4px;
+    right: 4px;
+    bottom: auto;
+    transform: none;
+}
+/*
+ * Only the icon changes: a plain thin x (dashicons "no-alt"), as WordPress 7.x draws it, instead of the circled x of
+ * older WordPress versions. Size, colours and the button come from core; the empty alt text is core's own.
+ */
+#wpnotice-notificationx-nx_holiday_2026.is-dismissible .notice-dismiss:before {
+    content: "\f335";
+    content: "\f335" / '';
+}
+/*
+ * Tablet (600px to 1180px): the desktop layout, scaled down. Button, link and close button keep a 44px tap area;
+ * for the button and the link it comes from an invisible ::after, so the banner doesn't get heavier.
+ */
+@media screen and (max-width: 1180px) {
+    #wpnotice-notificationx-nx_holiday_2026 {
+        padding: 12px 44px 12px 20px;
+    }
+    #wpnotice-notificationx-nx_holiday_2026 .wpnotice-thumbnail-wrapper {
+        /* With the wrapper's 15px gap: 24px between the logo and the text. */
+        padding: 0 9px 0 0;
+    }
+    #wpnotice-notificationx-nx_holiday_2026 .wpnotice-thumbnail-wrapper img {
+        width: 120px;
+    }
+    #wpnotice-notificationx-nx_holiday_2026 .wpnotice-content-wrapper p {
+        font-size: 13px;
+        line-height: 1.45;
+    }
+    #wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button {
+        gap: 16px;
+    }
+    #wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button > a.button-primary,
+    #wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button > a.button-primary:hover {
+        position: relative;
+        height: 34px;
+        min-height: 34px;
+        padding: 0 14px;
+        font-size: 13px;
+    }
+    #wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button > a.button-primary::after {
+        content: "";
+        position: absolute;
+        top: -5px;
+        right: 0;
+        bottom: -5px;
+        left: 0;
+    }
+    #wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button .nx-notice-action-dismiss.dismiss-btn {
+        position: relative;
+        font-size: 13px;
+    }
+    #wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button .nx-notice-action-dismiss.dismiss-btn::after {
+        content: "";
+        position: absolute;
+        top: -14px;
+        right: -6px;
+        bottom: -14px;
+        left: -6px;
+    }
+    #wpnotice-notificationx-nx_holiday_2026.is-dismissible .notice-dismiss {
+        top: 0;
+        right: 0;
+        width: 44px;
+        height: 44px;
+        padding: 12px;
+        box-sizing: border-box;
+    }
+}
+/* Small tablet (600px to 680px): a little less logo and padding, so the text still fits on two lines. */
+@media screen and (max-width: 680px) {
+    #wpnotice-notificationx-nx_holiday_2026 {
+        padding-left: 16px;
+    }
+    #wpnotice-notificationx-nx_holiday_2026 .wpnotice-thumbnail-wrapper {
+        padding: 0 5px 0 0;
+    }
+    #wpnotice-notificationx-nx_holiday_2026 .wpnotice-thumbnail-wrapper img {
+        width: 104px;
+    }
+}
+/* Phone (599px and below): logo on top, then the text, then the actions. */
+@media screen and (max-width: 599px) {
+    #wpnotice-notificationx-nx_holiday_2026 {
+        /* The library sets the row layout inline, hence !important. */
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 12px !important;
+        padding: 16px;
+    }
+    #wpnotice-notificationx-nx_holiday_2026 .wpnotice-thumbnail-wrapper {
+        padding: 0;
+    }
+    #wpnotice-notificationx-nx_holiday_2026 .wpnotice-thumbnail-wrapper img {
+        width: 132px;
+    }
+    #wpnotice-notificationx-nx_holiday_2026 .wpnotice-content-wrapper {
+        gap: 14px;
+    }
+    #wpnotice-notificationx-nx_holiday_2026 .wpnotice-content-wrapper p {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+    #wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button {
+        flex-wrap: wrap;
+        gap: 8px 20px;
+    }
+    #wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button > a.button-primary,
+    #wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button > a.button-primary:hover {
+        height: 40px;
+        min-height: 40px;
+        padding: 0 20px;
+        font-size: 14px;
+    }
+    #wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button > a.button-primary::after {
+        top: -2px;
+        bottom: -2px;
+    }
+    #wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button .nx-notice-action-dismiss.dismiss-btn {
+        padding: 10px 0;
+        font-size: 14px;
+    }
+    #wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button .nx-notice-action-dismiss.dismiss-btn::after {
+        top: -4px;
+        bottom: -4px;
+    }
+    /* Centred on the logo row, clear of the text. */
+    #wpnotice-notificationx-nx_holiday_2026.is-dismissible .notice-dismiss {
+        top: 12px;
+        right: 4px;
+    }
+}
+/* Phone (480px and below): a full-width button with the link centred under it, without overlapping tap areas. */
+@media screen and (max-width: 480px) {
+    #wpnotice-notificationx-nx_holiday_2026 .wpnotice-content-wrapper,
+    #wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button {
+        align-items: stretch;
+    }
+    #wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button {
+        flex-direction: column;
+        /* A clear gap, so a tap just under the button never lands on the dismiss link. */
+        gap: 8px;
+    }
+    #wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button > a.button-primary,
+    #wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button > a.button-primary:hover {
+        width: 100%;
+        height: 44px;
+        min-height: 44px;
+        box-sizing: border-box;
+    }
+    #wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button > a.button-primary::after,
+    #wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button .nx-notice-action-dismiss.dismiss-btn::after {
+        top: 0;
+        bottom: 0;
+    }
+    #wpnotice-notificationx-nx_holiday_2026 .nx-notice-action-button .nx-notice-action-dismiss.dismiss-btn {
+        align-self: center;
+        padding: 13px 0;
+    }
+}
+/* Right-to-left admin: the bar, the padding and the close button are mirrored. */
+.rtl #wpnotice-notificationx-nx_holiday_2026 {
+    border-left: 1px solid #c3c4c7;
+    border-right: 4px solid #5252dc;
+    padding: 10px 38px 10px 40px;
+}
+.rtl #wpnotice-notificationx-nx_holiday_2026 .wpnotice-thumbnail-wrapper {
+    padding: 0 0 0 25px;
+}
+.rtl #wpnotice-notificationx-nx_holiday_2026.is-dismissible .notice-dismiss {
+    right: auto;
+    left: 4px;
+}
+@media screen and (max-width: 1180px) {
+    .rtl #wpnotice-notificationx-nx_holiday_2026 {
+        padding: 12px 20px 12px 44px;
+    }
+    .rtl #wpnotice-notificationx-nx_holiday_2026 .wpnotice-thumbnail-wrapper {
+        padding: 0 0 0 9px;
+    }
+    .rtl #wpnotice-notificationx-nx_holiday_2026.is-dismissible .notice-dismiss {
+        right: auto;
+        left: 0;
+    }
+}
+@media screen and (max-width: 680px) {
+    .rtl #wpnotice-notificationx-nx_holiday_2026 {
+        padding-right: 16px;
+    }
+    .rtl #wpnotice-notificationx-nx_holiday_2026 .wpnotice-thumbnail-wrapper {
+        padding: 0 0 0 5px;
+    }
+}
+@media screen and (max-width: 599px) {
+    .rtl #wpnotice-notificationx-nx_holiday_2026 {
+        padding: 16px;
+    }
+    .rtl #wpnotice-notificationx-nx_holiday_2026 .wpnotice-thumbnail-wrapper {
+        padding: 0;
+    }
+    .rtl #wpnotice-notificationx-nx_holiday_2026.is-dismissible .notice-dismiss {
+        right: auto;
+        left: 4px;
+    }
+}

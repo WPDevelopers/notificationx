@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
  * End-to-end check that the frontend `/notice` request does not depend on the
- * large cached builder fields (`nx_builder_fields`, about 840 KB).
+ * large cached builder fields (`nx_builder_fields_<key>`, about 840 KB).
  *
  * A store that cannot keep that value (for example an object cache with an
  * item size limit) used to rebuild the builder fields for every notification
- * read. The frontend now reads a small field list (`nx_builder_field_names`)
+ * read. The frontend now reads a small field list (`nx_builder_field_names_<key>`)
  * once per request. The script sends real `/notice` requests to the site:
  *   1. with no cache at all, which builds both values,
  *   2. with the large value removed behind the plugin's back, as a store that
@@ -83,10 +83,14 @@ const withoutBuildTime = ( body ) =>
 
 const median = ( values ) => [ ...values ].sort( ( a, b ) => a - b )[ Math.floor( values.length / 2 ) ];
 
-/** Which of the two values the store holds right now. */
+/**
+ * Which of the two values the store holds right now, and under which names.
+ * The names hold the plugin version, the environment and the number of times
+ * the cache was cleared, so they are read from the plugin each time.
+ */
 const cacheState = () =>
 	wpJson(
-		'echo wp_json_encode( array( "large" => (bool) get_transient( "nx_builder_fields" ), "list" => is_array( get_transient( \\NotificationX\\NotificationX::FIELD_NAMES_TRANSIENT ) ) ) );'
+		'$nx = \\NotificationX\\NotificationX::get_instance(); echo wp_json_encode( array( "large" => (bool) get_transient( $nx->builder_fields_key() ), "list" => is_array( get_transient( $nx->field_names_key() ) ), "large_key" => $nx->builder_fields_key(), "list_key" => $nx->field_names_key() ) );'
 	);
 
 /** Remove a cached value without running the plugin's hooks. */
@@ -124,8 +128,15 @@ const series = async () => {
 
 const run = async () => {
 	// 1. No cache at all.
+	// Deleting the bare name is how the cache is cleared; the values are stored under the two keys.
+	const before = cacheState();
 	wp( 'transient', 'delete', 'nx_builder_fields' );
-	check( ! cacheState().large && ! cacheState().list, 'clearing the builder fields clears the field list too' );
+	const held = wpJson(
+		`echo wp_json_encode( array( "large" => false !== get_transient( "${ before.large_key }" ), "list" => false !== get_transient( "${ before.list_key }" ) ) );`
+	);
+	check( ! held.large && ! held.list, 'clearing the builder fields clears the field list too' );
+	check( cacheState().large_key !== before.large_key, 'and moves the cache to a new key' );
+	check( ! cacheState().large && ! cacheState().list, 'nothing is cached under the new key yet' );
 
 	const cold = await notice();
 	check( 200 === cold.status, `/notice answers 200 with no cache (${ cold.status })` );
@@ -142,7 +153,7 @@ const run = async () => {
 	check( warm.every( ( r ) => r.body === cold.body ), 'warm responses equal the first response' );
 
 	// 2. The store did not keep the large value.
-	dropSilently( 'nx_builder_fields' );
+	dropSilently( state.large_key );
 	state = cacheState();
 	check( ! state.large && state.list, 'large value removed, field list still cached' );
 
@@ -153,7 +164,7 @@ const run = async () => {
 	check( state.list, 'the field list is still cached' );
 
 	// 3. Nothing is kept.
-	dropSilently( 'nx_builder_field_names' );
+	dropSilently( state.list_key );
 	const withoutBoth = await notice();
 	check(
 		withoutBuildTime( withoutBoth.body ) === withoutBuildTime( cold.body ),

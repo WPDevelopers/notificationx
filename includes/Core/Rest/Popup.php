@@ -117,9 +117,9 @@ class Popup {
                     'sanitize_callback' => 'sanitize_text_field',
                 ],
                 'notification_id' => [
-                    'default' => '',
-                    'type' => 'string',
-                    'sanitize_callback' => 'sanitize_text_field',
+                    'default' => 0,
+                    'type' => 'integer',
+                    'minimum' => 0,
                 ],
             ],
         ]);
