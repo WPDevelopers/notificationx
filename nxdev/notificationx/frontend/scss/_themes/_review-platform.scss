@@ -1,0 +1,83 @@
+// Review platform line ("· on Google": the dot ends the text before it) on review cards (Review Platform field).
+//
+// The line is text in one of the card's rows, so it takes that row's font,
+// colour and Card Size. It is only rendered when a platform is chosen: None
+// adds no markup, so none of these rules can match a card without it.
+
+// The line wraps like the rest of its row, so it never makes a narrow card
+// wider. Its dot ends the text before it (REVIEW_PLATFORM_DOT_HTML), so a
+// wrapped row starts with "on", never "·".
+// The row's direction, not the first letter's (a <bdi> is dir="auto").
+.notification-item .nx-review-platform,
+.notification-item .nx-review-platform-sep {
+    direction: inherit;
+}
+
+// The gap the row's spans keep before the "by NotificationX" credit.
+.notification-item .notificationx-content > p > .nx-review-platform {
+    margin-inline-end: 5px;
+}
+
+// The row's spans keep their 5px on the right on RTL sites too, which is
+// their far side there: the same gap between the dot and the line.
+[dir="rtl"] .notification-item .notificationx-content > p > .nx-review-platform {
+    margin-inline-start: 5px;
+}
+
+// At 576px and below these layouts hide the plugin or place name in row 2
+// (_color-theme-one.scss); the line and its dot go with it, so the row
+// stays empty. With Advanced Template the dot sits in the row's own <p>.
+@media only screen and (max-width: 576px) {
+    .themes-total-rated,
+    .themes-reviewed,
+    .themes-review_saying,
+    .themes-google_reviews_maps_theme {
+        .notificationx-content > p.nx-second-row > .nx-review-platform,
+        .notificationx-content > p.nx-second-row > span .nx-review-platform-sep {
+            display: none;
+        }
+    }
+}
+
+// Verified Cards.
+.notification-item.nx-vc[class*='themes-vc-'] {
+    // Scorecard: "on Google" on its own line under the time, top right.
+    .nx-vc-time.nx-vc-time-platform {
+        text-align: right;
+
+        .nx-vc-time-text,
+        .nx-review-platform {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        // One line, cut with an ellipsis if it is too long.
+        .nx-review-platform {
+            margin-top: 2px;
+            white-space: nowrap;
+        }
+    }
+
+    // More room beside the reviewer's name for the wider corner.
+    .nx-vc-card.has-time.has-review-platform .nx-vc-rsv {
+        padding-right: 104px;
+    }
+
+    // Ratings: under the label in the left column; it may wrap there
+    // ("on" / "WordPress.org") instead of running into the divider.
+    .nx-vc-rt-platform .nx-review-platform {
+        white-space: normal;
+    }
+
+    [dir="rtl"] & {
+        .nx-vc-time.nx-vc-time-platform {
+            text-align: left;
+        }
+
+        .nx-vc-card.has-time.has-review-platform .nx-vc-rsv {
+            padding-right: 0;
+            padding-left: 104px;
+        }
+    }
+}

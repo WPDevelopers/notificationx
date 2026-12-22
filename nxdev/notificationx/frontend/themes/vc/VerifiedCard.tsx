@@ -9,6 +9,7 @@ import VcCredit, { vcShowsCredit } from "./VcCredit";
 import VcStars, { formatVcRating, parseVcRating } from "./VcStars";
 import useVcLineScroll from "./useVcLineScroll";
 import { isBuiltInVcSlug } from "./isVcTheme";
+import { ReviewPlatformLine } from "../helpers/ReviewPlatform";
 
 /**
  * Verified Cards (vc-*): the card Theme.tsx renders for a whitelisted vc key
@@ -36,6 +37,12 @@ import { isBuiltInVcSlug } from "./isVcTheme";
  *                 ("rating::4.7", Google only; elsewhere five fixed stars), no time
  *  - vc-installs: [0] active installs, [1] lead, [2] plugin or theme name
  * An empty slot (no text once tags are stripped) hides its part.
+ *
+ * `reviewPlatform` (Theme: getReviewPlatform) adds "on WordPress.org" to
+ * Scorecard, under the time, and to Ratings, under the label. Not on the slim
+ * card: its single line starts with the stars. A platform with
+ * `apartFromStars` (Google) gets no line on a card that shows stars: Ratings
+ * always, Scorecard when it has a rating.
  *
  * Desktop and tablet get the 344px card; at 480px and below (matchMedia,
  * guarded) the slim two-line card with credit A and option C. Only one
@@ -227,9 +234,24 @@ const ScorecardCard = ({ props, s }) => {
     // (Reviews::conversion_data); don't show it twice.
     const hasTitle = hasText(s[2]) && slotText(s[2]) !== slotText(s[5]);
     const hasSubject = hasText(s[5]);
+    // The corner is right above the stars: not for a platform kept apart from them.
+    const platform = props?.reviewPlatform?.apartFromStars && rating !== null ? null : props?.reviewPlatform;
     return (
-        <div className={classNames("nx-vc-card", "nx-vc-scorecard", { "has-time": hasTime })}>
-            {hasTime && <Html className="nx-vc-time" html={s[6]} />}
+        <div
+            className={classNames("nx-vc-card", "nx-vc-scorecard", {
+                "has-time": hasTime || !!platform,
+                "has-review-platform": !!platform,
+            })}
+        >
+            {platform ? (
+                // The time's corner, "on Google" on its own line under the time.
+                <span className="nx-vc-time nx-vc-time-platform">
+                    {hasTime && <Html className="nx-vc-time-text" html={s[6]} />}
+                    <ReviewPlatformLine platform={platform} />
+                </span>
+            ) : (
+                hasTime && <Html className="nx-vc-time" html={s[6]} />
+            )}
             <div className="nx-vc-row nx-vc-sr-head nx-vc-rsv">
                 <VcImage {...props} />
                 {hasText(s[0]) && <Html as="div" className="nx-vc-name nx-vc-ell" html={s[0]} />}
@@ -368,6 +390,14 @@ const RatingsCard = ({ props, s }) => {
     const average = parseVcRating(s[3]);
     const hasCount = hasText(s[0]);
     const hasLabel = hasText(s[1]);
+    // The left column is beside the stars: not for a platform kept apart from them.
+    const platform = props?.reviewPlatform?.apartFromStars ? null : props?.reviewPlatform;
+    // "on Google" under the label, in the left column, away from the stars.
+    const platformLine = platform ? (
+        <div className="nx-vc-label nx-vc-rt-platform">
+            <ReviewPlatformLine platform={platform} />
+        </div>
+    ) : null;
     return (
         <div className={classNames("nx-vc-card", "nx-vc-ratings", { "is-average": average !== null })}>
             <div className="nx-vc-split">
@@ -381,12 +411,14 @@ const RatingsCard = ({ props, s }) => {
                                 {hasLabel && <Html html={s[1]} />}
                             </div>
                         )}
+                        {platformLine}
                     </div>
                 ) : (
-                    (hasCount || hasLabel) && (
+                    (hasCount || hasLabel || platformLine) && (
                         <div className="nx-vc-rt-left">
                             {hasCount && <Html as="div" className="nx-vc-rt-hero" html={s[0]} />}
                             {hasLabel && <Html as="div" className="nx-vc-label" html={s[1]} />}
+                            {platformLine}
                         </div>
                     )
                 )}
