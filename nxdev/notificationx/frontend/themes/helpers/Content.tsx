@@ -2,7 +2,7 @@ import React from "react";
 import { Branding as NXSvg, ThemeFiveShape } from ".";
 import Star from "../../../icons/Star";
 import { nxApplyFilters, nxApplyListFilter } from "../../core/hooks";
-import { ReviewPlatformLine, REVIEW_PLATFORM_DOT_HTML } from "./ReviewPlatform";
+import { ReviewPlatformLine, withReviewPlatformDot } from "./ReviewPlatform";
 
 const Content = (props) => {
     const { config } = props;
@@ -59,15 +59,15 @@ const Content = (props) => {
         }
 
         // Theme picks a row without stars (pickReviewPlatformRow). The dot ends
-        // the row's own text, so a wrapped row starts with "on", never "·". The
-        // text's trailing space is dropped: the dot brings its own.
+        // the row's own text (withReviewPlatformDot), so a wrapped row starts
+        // with "on", never "·".
         const reviewPlatformHere = props.reviewPlatform && i === props.reviewPlatformRow && !advTmplRatingRow;
 
         return (
             <p key={i} className={rowClasses[i]} style={rowStyle}>
                 {advTmplRatingRow && advTmplRatingRow}
                 {!advTmplRatingRow && (
-                    <span dangerouslySetInnerHTML={{ __html: reviewPlatformHere ? String(row).replace(/\s+$/, "") + REVIEW_PLATFORM_DOT_HTML : row }}></span>
+                    <span dangerouslySetInnerHTML={{ __html: reviewPlatformHere ? withReviewPlatformDot(row) : row }}></span>
                 )}
                 {reviewPlatformHere ? (
                     <>

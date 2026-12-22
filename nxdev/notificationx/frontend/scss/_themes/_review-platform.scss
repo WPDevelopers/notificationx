@@ -26,14 +26,14 @@
 
 // At 576px and below these layouts hide the plugin or place name in row 2
 // (_color-theme-one.scss); the line and its dot go with it, so the row
-// stays empty.
+// stays empty. With Advanced Template the dot sits in the row's own <p>.
 @media only screen and (max-width: 576px) {
     .themes-total-rated,
     .themes-reviewed,
     .themes-review_saying,
     .themes-google_reviews_maps_theme {
         .notificationx-content > p.nx-second-row > .nx-review-platform,
-        .notificationx-content > p.nx-second-row > span > .nx-review-platform-sep {
+        .notificationx-content > p.nx-second-row > span .nx-review-platform-sep {
             display: none;
         }
     }

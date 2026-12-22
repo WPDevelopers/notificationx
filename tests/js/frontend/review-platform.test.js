@@ -15,6 +15,8 @@ import {
 	REVIEW_PLATFORMS,
 	getReviewPlatform,
 	pickReviewPlatformRow,
+	withReviewPlatformDot,
+	REVIEW_PLATFORM_DOT_HTML,
 } from '../../../nxdev/notificationx/frontend/themes/helpers/ReviewPlatform';
 import { renderCard } from './card-size-render';
 
@@ -186,6 +188,23 @@ describe( 'getReviewPlatform', () => {
 
 	it( 'knows only WordPress.org and Google', () => {
 		expect( Object.keys( REVIEW_PLATFORMS ).sort() ).toEqual( [ 'google', 'wordpress_org' ] );
+	} );
+} );
+
+describe( 'withReviewPlatformDot', () => {
+	const DOT = REVIEW_PLATFORM_DOT_HTML;
+	it( 'ends a plain row with the dot, without the trailing space', () => {
+		expect( withReviewPlatformDot( 'NotificationX ' ) ).toBe( `NotificationX${ DOT }` );
+		expect( withReviewPlatformDot( 'NotificationX' ) ).toBe( `NotificationX${ DOT }` );
+	} );
+	it( 'puts the dot before the closing </p> of an Advanced Template row', () => {
+		expect( withReviewPlatformDot( '<p>2 days ago </p>' ) ).toBe( `<p>2 days ago${ DOT }</p>` );
+		expect( withReviewPlatformDot( '<p>2 days ago</p> ' ) ).toBe( `<p>2 days ago${ DOT }</p>` );
+		expect( withReviewPlatformDot( '<P>2 days ago</P>' ) ).toBe( `<P>2 days ago${ DOT }</p>` );
+	} );
+	it( 'only looks at a </p> that ends the row', () => {
+		expect( withReviewPlatformDot( '<p>a</p> b' ) ).toBe( `<p>a</p> b${ DOT }` );
+		expect( withReviewPlatformDot( '<p>a</p><p>b</p>' ) ).toBe( `<p>a</p><p>b${ DOT }</p>` );
 	} );
 } );
 
@@ -385,6 +404,35 @@ describe( 'classic review cards', () => {
 		expect( lines() ).toHaveLength( 1 );
 		expect( lineRow() ).toBe( 2 );
 		expect( container.querySelector( '.notificationx-content.adv-template' ) ).not.toBeNull();
+	} );
+
+	describe( 'Advanced Template rows saved as "<p>…</p>"', () => {
+		// The builder saves one "<p>…</p>" per line (fields/AdvancedTemplate.tsx).
+		const rows = [ '<p>{{tag_username}} just reviewed </p>', '<p>{{tag_plugin_review}}</p>', '<p>{{tag_rating}}</p>' ];
+
+		it.each( [ 'review-comment', 'review-comment-2', 'review-comment-3' ] )( '%s: the dot ends the text inside the row\'s <p>', ( layout ) => {
+			const settings = wpConfig( layout, { review_platform: 'wordpress_org', template_adv: true } );
+			settings.template = [ ...rows ];
+			renderTheme( settings );
+			const dots = container.querySelectorAll( '.nx-review-platform-sep' );
+			expect( dots ).toHaveLength( 1 );
+			expect( lines() ).toHaveLength( 1 );
+			// Inside the template's own <p>, right after its text: never after the </p> on a line of its own.
+			const inner = dots[ 0 ].parentElement;
+			expect( inner.tagName ).toBe( 'P' );
+			expect( inner.closest( '.notificationx-content > p' ) ).not.toBe( inner );
+			expect( dots[ 0 ].nextSibling ).toBeNull();
+			expect( inner.textContent ).not.toMatch( /\s\u00A0·$/ );
+		} );
+
+		it( 'adds the same markup as before to a row without a closing </p>', () => {
+			const settings = wpConfig( 'reviewed', { review_platform: 'wordpress_org', template_adv: true } );
+			settings.template = [ '{{tag_username}} rated {{tag_plugin_name}}', '{{tag_rating}}', '{{tag_time}} ' ];
+			renderTheme( settings );
+			const dot = container.querySelector( '.nx-review-platform-sep' );
+			expect( dot.parentElement.tagName ).toBe( 'SPAN' );
+			expect( dot.previousSibling.textContent ).not.toMatch( /\s$/ );
+		} );
 	} );
 
 	it( 'Advanced Template with the stars on the only line: no line', () => {
