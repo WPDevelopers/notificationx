@@ -182,6 +182,16 @@ class Test_Live_Visitors_Seams extends WP_UnitTestCase {
 		$this->assertArrayNotHasKey( 'nx_awaiting_data', $entries[0], 'false is not a mark' );
 	}
 
+	public function test_an_entry_without_updated_at_is_kept() {
+		$entry = $this->entry( [ 'nx_awaiting_data' => true ] );
+		unset( $entry['updated_at'] );
+		$before  = time();
+		$entries = FrontEnd::get_instance()->filtered_data( [ $entry ], $this->post( 'live_visitors' ), [] );
+		$this->assertCount( 1, $entries );
+		$this->assertSame( '', $entries[0]['updated_at'] );
+		$this->assertGreaterThanOrEqual( $before, $entries[0]['timestamp'] );
+	}
+
 	// nx_public_rest_routes: only routes in NotificationX's own namespace.
 
 	public function test_public_rest_routes_default_to_none() {
