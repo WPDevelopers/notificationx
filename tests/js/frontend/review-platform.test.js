@@ -202,6 +202,11 @@ describe( 'withReviewPlatformDot', () => {
 		expect( withReviewPlatformDot( '<p>2 days ago</p> ' ) ).toBe( `<p>2 days ago${ DOT }</p>` );
 		expect( withReviewPlatformDot( '<P>2 days ago</P>' ) ).toBe( `<P>2 days ago${ DOT }</p>` );
 	} );
+	it( 'drops the &nbsp; the editor saves for a trailing space', () => {
+		expect( withReviewPlatformDot( '<p>Maria just reviewed&nbsp;</p>' ) ).toBe( `<p>Maria just reviewed${ DOT }</p>` );
+		expect( withReviewPlatformDot( '<p>Maria just reviewed &#160;</p>' ) ).toBe( `<p>Maria just reviewed${ DOT }</p>` );
+		expect( withReviewPlatformDot( 'NotificationX&nbsp;' ) ).toBe( `NotificationX${ DOT }` );
+	} );
 	it( 'only looks at a </p> that ends the row', () => {
 		expect( withReviewPlatformDot( '<p>a</p> b' ) ).toBe( `<p>a</p> b${ DOT }` );
 		expect( withReviewPlatformDot( '<p>a</p><p>b</p>' ) ).toBe( `<p>a</p><p>b${ DOT }</p>` );
@@ -407,8 +412,9 @@ describe( 'classic review cards', () => {
 	} );
 
 	describe( 'Advanced Template rows saved as "<p>…</p>"', () => {
-		// The builder saves one "<p>…</p>" per line (fields/AdvancedTemplate.tsx).
-		const rows = [ '<p>{{tag_username}} just reviewed </p>', '<p>{{tag_plugin_review}}</p>', '<p>{{tag_rating}}</p>' ];
+		// The builder saves one "<p>…</p>" per line (fields/AdvancedTemplate.tsx),
+		// a trailing space as &nbsp;.
+		const rows = [ '<p>{{tag_username}} just reviewed&nbsp;</p>', '<p>{{tag_plugin_review}}</p>', '<p>{{tag_rating}}</p>' ];
 
 		it.each( [ 'review-comment', 'review-comment-2', 'review-comment-3' ] )( '%s: the dot ends the text inside the row\'s <p>', ( layout ) => {
 			const settings = wpConfig( layout, { review_platform: 'wordpress_org', template_adv: true } );
@@ -422,7 +428,8 @@ describe( 'classic review cards', () => {
 			expect( inner.tagName ).toBe( 'P' );
 			expect( inner.closest( '.notificationx-content > p' ) ).not.toBe( inner );
 			expect( dots[ 0 ].nextSibling ).toBeNull();
-			expect( inner.textContent ).not.toMatch( /\s\u00A0·$/ );
+			// One no-break space before the dot (its own), not two.
+			expect( inner.textContent ).toMatch( /[^\s\u00A0]\u00A0·$/ );
 		} );
 
 		it( 'adds the same markup as before to a row without a closing </p>', () => {

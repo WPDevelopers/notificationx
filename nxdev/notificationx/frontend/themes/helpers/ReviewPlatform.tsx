@@ -90,6 +90,10 @@ export const reviewPlatformText = (platform: ReviewPlatformInfo) =>
  */
 export const REVIEW_PLATFORM_DOT_HTML = '<bdi class="nx-review-platform-sep" aria-hidden="true">\u00A0·</bdi>';
 
+// Trailing spaces, including the &nbsp; the Advanced Template editor saves
+// for a space at the end of a line.
+const TRAILING_SPACE = /(?:\s|&nbsp;|&#160;)+$/i;
+
 /**
  * A row's HTML with the dot at the end of its text. The text's trailing space
  * is dropped: the dot brings its own. An Advanced Template row is a whole
@@ -100,9 +104,9 @@ export const withReviewPlatformDot = (row): string => {
     const html = String(row);
     const closing = /\s*<\/p>\s*$/i.exec(html);
     if (closing) {
-        return html.slice(0, closing.index).replace(/\s+$/, "") + REVIEW_PLATFORM_DOT_HTML + "</p>";
+        return html.slice(0, closing.index).replace(TRAILING_SPACE, "") + REVIEW_PLATFORM_DOT_HTML + "</p>";
     }
-    return html.replace(/\s+$/, "") + REVIEW_PLATFORM_DOT_HTML;
+    return html.replace(TRAILING_SPACE, "") + REVIEW_PLATFORM_DOT_HTML;
 };
 
 /**
