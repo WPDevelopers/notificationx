@@ -19,11 +19,19 @@ class Test_Audience_Token extends WP_UnitTestCase {
 		$this->assertFalse( AudienceToken::permits( $token, 99 ), '`total` is not an ID list.' );
 	}
 
-	public function test_same_ids_in_any_order_give_the_same_token() {
+	public function test_same_ids_in_any_order_give_the_same_list() {
 		$this->assertSame(
-			AudienceToken::create( array( 'active' => array( 5, 4 ) ) ),
-			AudienceToken::create( array( 'global' => array( 4 ), 'pressbar' => array( 5 ) ) )
+			AudienceToken::allowed_ids( AudienceToken::create( array( 'active' => array( 5, 4 ) ) ) ),
+			AudienceToken::allowed_ids( AudienceToken::create( array( 'global' => array( 4 ), 'pressbar' => array( 5 ) ) ) )
 		);
+	}
+
+	public function test_token_records_when_it_was_made() {
+		$before = time();
+		$token  = AudienceToken::create( array( 'active' => array( 1 ) ) );
+		$this->assertGreaterThanOrEqual( $before, AudienceToken::issued_at( $token ) );
+		$this->assertLessThanOrEqual( time(), AudienceToken::issued_at( $token ) );
+		$this->assertNull( AudienceToken::issued_at( 'bad.token' ) );
 	}
 
 	public function test_no_ids_gives_no_token() {
@@ -42,7 +50,7 @@ class Test_Audience_Token extends WP_UnitTestCase {
 	public function unusable_tokens() {
 		$good = AudienceToken::create( array( 'active' => array( 1 ) ) );
 		list( $payload, $signature ) = explode( '.', $good );
-		$other = rtrim( strtr( base64_encode( wp_json_encode( array( 1, 2 ) ) ), '+/', '-_' ), '=' );
+		$other = rtrim( strtr( base64_encode( wp_json_encode( array( 'i' => array( 1, 2 ), 't' => time() ) ) ), '+/', '-_' ), '=' );
 		return array(
 			'missing'           => array( null ),
 			'empty'             => array( '' ),

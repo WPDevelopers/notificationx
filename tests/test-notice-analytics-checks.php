@@ -121,6 +121,49 @@ class Test_Notice_Analytics_Checks extends WP_UnitTestCase {
 		$this->assertSame( array( $asked ), $this->served_popups( array( 'popup' => array( $asked ), 'nx_token' => $token ) ) );
 	}
 
+	public function test_schedule_is_checked() {
+		$outside = $this->popup(
+			array(
+				'schedule_type'   => 'custom',
+				'custom_schedule' => array( 'startDate' => gmdate( 'Y-m-d', time() - 10 * DAY_IN_SECONDS ), 'endDate' => gmdate( 'Y-m-d', time() - 5 * DAY_IN_SECONDS ) ),
+				'custom_from_time' => '00:00:00',
+				'custom_to_time'   => '23:59:59',
+			)
+		);
+		$inside  = $this->popup(
+			array(
+				'schedule_type'   => 'custom',
+				'custom_schedule' => array( 'startDate' => gmdate( 'Y-m-d', time() - DAY_IN_SECONDS ), 'endDate' => gmdate( 'Y-m-d', time() + DAY_IN_SECONDS ) ),
+				'custom_from_time' => '00:00:00',
+				'custom_to_time'   => '23:59:59',
+			)
+		);
+
+		$this->assertSame( array( $inside ), $this->served_popups( array( 'popup' => array( $outside, $inside ) ) ) );
+	}
+
+	public function test_token_made_before_a_rules_change_stops_covering_it() {
+		$id    = $this->popup( array( 'show_on' => 'on_selected', 'all_locations' => array( 'is_front_page' ) ) );
+		$token = AudienceToken::create( array( 'active' => array( $id ) ) );
+		$this->assertSame( array( $id ), $this->served_popups( array( 'popup' => array( $id ), 'nx_token' => $token ) ) );
+
+		// Another edit that keeps the rules: the token still covers it.
+		$post          = PostType::get_instance()->get_post( $id );
+		$post['title'] = 'Renamed';
+		PostType::get_instance()->save_post( $post );
+		$this->assertSame( array( $id ), $this->served_popups( array( 'popup' => array( $id ), 'nx_token' => $token ) ) );
+
+		// The rules change: older tokens no longer cover it, newer ones do.
+		sleep( 1 );
+		$post                    = PostType::get_instance()->get_post( $id );
+		$post['show_on_display'] = 'logged_in_user';
+		PostType::get_instance()->save_post( $post );
+		$this->assertSame( array(), $this->served_popups( array( 'popup' => array( $id ), 'nx_token' => $token ) ) );
+		sleep( 1 );
+		$fresh = AudienceToken::create( array( 'active' => array( $id ) ) );
+		$this->assertSame( array( $id ), $this->served_popups( array( 'popup' => array( $id ), 'nx_token' => $fresh ) ) );
+	}
+
 	public function test_country_rules_are_checked() {
 		$id = $this->popup( array( 'country_targeting' => array( array( 'value' => 'US', 'label' => 'United States' ) ) ) );
 
@@ -302,6 +345,30 @@ class Test_Notice_Analytics_Checks extends WP_UnitTestCase {
 
 		$this->assertSame( 20, $this->stat( $a, 'clicks' ) );
 		$this->assertSame( 1, $this->stat( $b, 'clicks' ), 'counted per notification' );
+	}
+
+	public function test_analytics_limit_uses_one_row_per_visitor_without_an_object_cache() {
+		global $wpdb;
+		if ( wp_using_ext_object_cache() ) {
+			$this->markTestSkipped( 'Persistent object cache in use.' );
+		}
+		$a = $this->popup();
+		$b = $this->popup();
+		$this->hit( $a );
+		$this->hit( $b );
+		$this->hit( $a );
+		$rows = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_nx\\_analytics\\_rl\\_%'" );
+		$this->assertSame( 1, $rows );
+	}
+
+	public function test_requests_that_are_not_counted_do_not_touch_the_limit() {
+		global $wpdb;
+		$id = $this->popup();
+		Settings::get_instance()->set( 'settings.analytics_from', 'registered_users' );
+		$this->hit( $id );
+		Settings::get_instance()->set( 'settings.analytics_from', 'everyone' );
+		$this->assertSame( 0, $this->stat( $id, 'views' ) );
+		$this->assertSame( 0, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE '%nx\\_analytics\\_rl\\_%'" ) );
 	}
 
 	public function test_analytics_limit_is_filterable() {
