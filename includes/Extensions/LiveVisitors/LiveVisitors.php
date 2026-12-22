@@ -7,6 +7,7 @@
 
 namespace NotificationX\Extensions\LiveVisitors;
 
+use NotificationX\Core\Database;
 use NotificationX\Core\Modules;
 use NotificationX\Core\Rules;
 use NotificationX\Extensions\Extension;
@@ -107,6 +108,10 @@ class LiveVisitors extends Extension {
      * Locks the source card with an update prompt when the active Pro does
      * not count live visitors yet. Without Pro, the usual upsell stays.
      *
+     * The builder only blocks a locked option while Pro is inactive. With Pro
+     * active, the prompt goes in `nx_has_permission`: the builder shows it and
+     * keeps the current source, so this one cannot be picked.
+     *
      * @param array $sources
      * @return array
      */
@@ -116,18 +121,49 @@ class LiveVisitors extends Extension {
             $last                       = count( $sources ) - 1;
             $sources[ $last ]['is_pro'] = true;
             // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- nx_ is this plugin's hook prefix.
-            $sources[ $last ]['popup'] = apply_filters( 'nx_pro_alert_popup', [
+            $popup = apply_filters( 'nx_pro_alert_popup', [
                 'title'             => __( 'NotificationX Pro needs an update.', 'notificationx' ),
                 'html'              => esc_html__( 'Update NotificationX Pro to count live visitors without Google Analytics.', 'notificationx' ),
+                // Unlike the Pro alert, the blocking alert hides this button by default.
+                'showConfirmButton' => true,
                 'confirmButtonText' => sprintf( '<a href="%s">%s</a>', esc_url( self_admin_url( 'plugins.php' ) ), esc_html__( 'Update', 'notificationx' ) ),
                 // The Pro alert buttons take their padding from an inner link.
                 // No href: the button itself closes the popup.
                 'denyButtonText'    => sprintf( '<a style="cursor: pointer;">%s</a>', esc_html__( 'Close', 'notificationx' ) ),
-                // Shown even though Pro is active (the builder skips Pro alerts then).
-                'forced'            => true,
+                // Same button layout as the Pro alert.
+                'customClass'       => [ 'actions' => 'nx-pro-alert-actions' ],
             ] );
+            $sources[ $last ]['popup']             = $popup;
+            $sources[ $last ]['nx_has_permission'] = $popup;
         }
         return $sources;
+    }
+
+    /**
+     * Refuses to save a notification as this source while the active Pro
+     * cannot count visitors: it would be saved enabled and then never shown.
+     * Notifications that already use this source can still be saved, and
+     * their status can still be changed.
+     *
+     * @param array $data Notification data from the builder.
+     * @return true|\WP_Error
+     */
+    public static function check_save( $data ) {
+        if ( empty( $data['source'] ) || self::ID !== $data['source'] || ! empty( $data['update_status'] ) ) {
+            return true;
+        }
+        if ( ! NotificationX::is_pro() || self::is_supported() ) {
+            return true;
+        }
+        $nx_id = ! empty( $data['nx_id'] ) ? absint( $data['nx_id'] ) : 0;
+        if ( $nx_id ) {
+            $saved = Database::get_instance()->get_post( Database::$table_posts, $nx_id, 'source' );
+            if ( ! empty( $saved['source'] ) && self::ID === $saved['source'] ) {
+                return true;
+            }
+        }
+        $message = __( 'NotificationX Pro needs an update.', 'notificationx' ) . ' ' . __( 'Update NotificationX Pro to count live visitors without Google Analytics.', 'notificationx' );
+        return new \WP_Error( 'nx_live_visitors_needs_pro_update', $message, [ 'status' => 409 ] );
     }
 
     /**

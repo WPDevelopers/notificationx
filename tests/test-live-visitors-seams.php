@@ -80,6 +80,15 @@ class Test_Live_Visitors_Seams extends WP_UnitTestCase {
 		$this->assertSame( LiveVisitors::ID, $sources[0]['value'] );
 		$this->assertTrue( $sources[0]['is_pro'] );
 		$this->assertArrayNotHasKey( 'forced', (array) $sources[0]['popup'] );
+		// Without Pro the builder blocks the upsell by itself.
+		$this->assertArrayNotHasKey( 'nx_has_permission', $sources[0] );
+	}
+
+	public function test_saving_is_not_refused_without_pro() {
+		// Without Pro the source is Pro-locked like any other: no update prompt.
+		$this->assertTrue( LiveVisitors::check_save( [ 'source' => LiveVisitors::ID, 'type' => 'page_analytics' ] ) );
+		$this->assertTrue( LiveVisitors::check_save( [ 'source' => 'google' ] ) );
+		$this->assertTrue( LiveVisitors::check_save( [] ) );
 	}
 
 	public function test_unsupported_source_is_kept_off_the_page() {

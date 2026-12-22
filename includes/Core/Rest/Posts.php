@@ -8,6 +8,7 @@ use NotificationX\Core\PostType;
 use NotificationX\Core\REST;
 use NotificationX\Extensions\ExtensionFactory;
 use NotificationX\Extensions\GlobalFields;
+use NotificationX\Extensions\LiveVisitors\LiveVisitors;
 use NotificationX\GetInstance;
 use NotificationX\NotificationX;
 use WP_REST_Controller;
@@ -287,6 +288,10 @@ class Posts extends WP_REST_Controller {
         if ( is_wp_error( $check ) ) {
             return $check;
         }
+        $check = LiveVisitors::check_save( $request->get_params() );
+        if ( is_wp_error( $check ) ) {
+            return $check;
+        }
 
         // $prepared_post = $this->prepare_item_for_database($request);
 
@@ -325,6 +330,10 @@ class Posts extends WP_REST_Controller {
     public function update_item($request) {
         $params = $request->get_params();
         $check  = PostType::get_instance()->check_type_change($params);
+        if ( is_wp_error( $check ) ) {
+            return $check;
+        }
+        $check = LiveVisitors::check_save( $params );
         if ( is_wp_error( $check ) ) {
             return $check;
         }

@@ -30,7 +30,7 @@ no route, no script, no table and no cron come from Free.
 |---|---|
 | Free only | Locked, with the usual upsell popup. Its notifications are skipped on the frontend, like every Pro source. |
 | Pro that counts visitors | Selectable; Pro adds the fields, the counter and the frontend script. |
-| Older Pro (no `nx_live_visitors_supported`) | Locked with an "update NotificationX Pro" popup (`forced`, shown although Pro is active). Its notifications are kept off the page through `nx_show_on_exclude`. |
+| Older Pro (no `nx_live_visitors_supported`) | Locked with an "update NotificationX Pro" popup. The popup goes in the option's `nx_has_permission`, so the builder shows it and keeps the current source (a `forced` Pro alert would show it but still select the source). The REST API also refuses to create a notification with this source, or to switch one to it (`LiveVisitors::check_save()`, 409 `nx_live_visitors_needs_pro_update`). Notifications that already use the source can still be saved and switched on or off. They are kept off the page through `nx_show_on_exclude`. |
 
 ## Extension classes & pairings
 
