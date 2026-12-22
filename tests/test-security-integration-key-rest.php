@@ -26,7 +26,7 @@ class Test_Security_Integration_Key_Rest extends WP_UnitTestCase {
 
 	public function setUp(): void {
 		parent::setUp();
-		foreach ( array( Integration::OPT_API_KEY, Integration::OPT_GRACE_STARTED_AT, Integration::OPT_LEGACY_KEY_LAST_USED, Integration::OPT_SEEDED_VERSION, Integration::OPT_GRACE_FIRST_SEED ) as $option ) {
+		foreach ( array( Integration::OPT_API_KEY, Integration::OPT_GRACE_STARTED_AT, Integration::OPT_LEGACY_KEY_LAST_USED, Integration::OPT_SEEDED_VERSION, Integration::OPT_GRACE_FIRST_SEED, Integration::OPT_KEY_NOTICE ) as $option ) {
 			delete_option( $option );
 		}
 		global $wp_rest_server;
@@ -139,23 +139,45 @@ class Test_Security_Integration_Key_Rest extends WP_UnitTestCase {
 		$this->assertSame( (string) $id, (string) $source_calls[0]['id'] );
 	}
 
-	public function test_legacy_key_works_only_inside_a_window_opened_for_a_legacy_site() {
+	public function test_legacy_site_refuses_the_old_key_and_the_random_key_clears_the_notice() {
 		// Pre-random-key site: no seed marker, no key, a Zapier notification.
 		$id = $this->create_zapier_notification();
 		Integration::maybe_seed_from_upgrade();
+		$this->assertNotEmpty( get_option( Integration::OPT_KEY_NOTICE ) );
 
-		foreach ( $this->legacy_keys() as $key ) {
-			$response = $this->post_entry( $id, $key );
-			$this->assertFalse( $response->get_data()['error'], "legacy key {$key} accepted inside the window" );
+		foreach ( array( 'notificationx/v1', 'notificationx' ) as $namespace ) {
+			foreach ( $this->legacy_keys() as $key ) {
+				$response = $this->post_entry( $id, $key, $namespace );
+				$this->assertNotEmpty( $response->get_data()['error'], "{$namespace} old key {$key}" );
+			}
 		}
-		$this->assertCount( 2, $this->received );
-		$this->assertNotEmpty( get_option( Integration::OPT_LEGACY_KEY_LAST_USED ) );
+		$this->assertSame( array(), $this->received, 'nothing stored with the old key' );
+		$this->assertNotEmpty( get_option( Integration::OPT_KEY_NOTICE ), 'a refused key changes nothing' );
+		$this->assertFalse( get_option( Integration::OPT_LEGACY_KEY_LAST_USED ) );
 
-		// Window over.
-		update_option( Integration::OPT_GRACE_STARTED_AT, time() - Integration::LEGACY_KEY_GRACE_DAYS * DAY_IN_SECONDS, false );
-		$response = $this->post_entry( $id, $this->legacy_keys()[0] );
-		$this->assertNotEmpty( $response->get_data()['error'] );
-		$this->assertCount( 2, $this->received, 'nothing stored after the window closed' );
+		$this->assertFalse( $this->post_entry( $id, Integration::get_api_key() )->get_data()['error'] );
+		$this->assertCount( 1, $this->received );
+		$this->assertFalse( get_option( Integration::OPT_KEY_NOTICE ), 'the integration was updated' );
+	}
+
+	public function test_ifttt_notification_accepts_the_random_key_only() {
+		global $wpdb;
+		update_option( Integration::OPT_SEEDED_VERSION, '3.3.4', false );
+		$key = Integration::get_api_key();
+		$id  = $this->create_zapier_notification();
+		$wpdb->update( Database::$table_posts, array( 'source' => 'ifttt' ), array( 'nx_id' => $id ) );
+		Integration::maybe_seed_from_upgrade();
+
+		$ifttt_calls = array();
+		add_action(
+			'nx_api_response_success_ifttt',
+			function ( $data ) use ( &$ifttt_calls ) {
+				$ifttt_calls[] = $data;
+			}
+		);
+		$this->assertNotEmpty( $this->post_entry( $id, $this->legacy_keys()[1] )->get_data()['error'] );
+		$this->assertFalse( $this->post_entry( $id, $key )->get_data()['error'] );
+		$this->assertCount( 1, $ifttt_calls );
 	}
 
 	public function test_window_left_open_by_an_earlier_version_is_closed_by_the_update() {
@@ -164,13 +186,13 @@ class Test_Security_Integration_Key_Rest extends WP_UnitTestCase {
 		$key = Integration::get_api_key();
 		$id  = $this->create_zapier_notification();
 		update_option( Integration::OPT_GRACE_STARTED_AT, time() - 2 * DAY_IN_SECONDS, false );
-		$this->assertFalse( $this->post_entry( $id, $this->legacy_keys()[0] )->get_data()['error'], 'vulnerable state before the update' );
+		$this->assertNotEmpty( $this->post_entry( $id, $this->legacy_keys()[0] )->get_data()['error'], 'refused even before the update runs' );
 
 		Integration::maybe_seed_from_upgrade();
 
 		$this->assertNotEmpty( $this->post_entry( $id, $this->legacy_keys()[0] )->get_data()['error'] );
 		$this->assertFalse( $this->post_entry( $id, $key )->get_data()['error'] );
-		$this->assertCount( 2, $this->received );
+		$this->assertCount( 1, $this->received );
 	}
 
 	public function test_unknown_notification_id_with_valid_key_raises_no_warning() {
