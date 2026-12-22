@@ -81,6 +81,26 @@ class NotificationBar extends Types {
         }
 
         // 2. Schedule Settings
+        if ($this->outside_schedule($settings)) {
+            return true;
+        }
+
+        // Country & user-role targeting are enforced globally for every type in
+        // NotificationX\Core\Targeting (also hooked on nx_show_on_exclude).
+
+        // If we've made it here, don't exclude the notification
+        return $exclude;
+    }
+
+    /**
+     * Whether the current time is outside the notification's schedule
+     * (`schedule_type` daily, weekly or custom). Also used for public REST
+     * requests (Core\NoticeAccess).
+     *
+     * @param array $settings Notification settings.
+     * @return bool True if the notification should be excluded.
+     */
+    public function outside_schedule($settings) {
         if (!empty($settings['schedule_type'])) {
             $current_time = current_time('timestamp', true);
 
@@ -168,11 +188,7 @@ class NotificationBar extends Types {
             }
         }
 
-        // Country & user-role targeting are enforced globally for every type in
-        // NotificationX\Core\Targeting (also hooked on nx_show_on_exclude).
-
-        // If we've made it here, don't exclude the notification
-        return $exclude;
+        return false;
     }
 
     public static function restResponse($params) {

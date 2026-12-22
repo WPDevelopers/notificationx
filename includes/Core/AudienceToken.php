@@ -12,10 +12,11 @@ namespace NotificationX\Core;
  * given, without running the targeting rules again in a REST request that
  * doesn't have the page's context.
  *
- * The token holds the sorted ID list and an HMAC over it. It names no user
- * or session: visitors of the same page get the same token, so full-page
- * caches keep working. It does not expire; rotating the site's salts makes
- * older tokens invalid until pages are rendered again.
+ * The token holds the sorted ID list, the time it was made and an HMAC over
+ * both. It names no user or session, so full-page caches keep working. It
+ * does not expire; Core\NoticeAccess ignores it for a notification whose page
+ * or login rules changed after it was made, and rotating the site's salts
+ * makes older tokens invalid until pages are rendered again.
  */
 class AudienceToken {
 
@@ -38,7 +39,7 @@ class AudienceToken {
             return '';
         }
 
-        $payload = self::base64url_encode( wp_json_encode( $ids ) );
+        $payload = self::base64url_encode( wp_json_encode( [ 'i' => $ids, 't' => time() ] ) );
 
         return $payload . '.' . hash_hmac( 'sha256', $payload, self::key() );
     }
@@ -51,6 +52,31 @@ class AudienceToken {
      *                    not signed by this site.
      */
     public static function allowed_ids( $token ) {
+        $data = self::read( $token );
+
+        return null === $data ? null : $data['i'];
+    }
+
+    /**
+     * When a token was made.
+     *
+     * @param string $token Token from create().
+     * @return int|null Unix time, or null when the token is not usable.
+     */
+    public static function issued_at( $token ) {
+        $data = self::read( $token );
+
+        return null === $data ? null : $data['t'];
+    }
+
+    /**
+     * The checked contents of a token.
+     *
+     * @param string $token Token from create().
+     * @return array|null `i` (IDs) and `t` (time made), or null when the token
+     *                    is missing, malformed or not signed by this site.
+     */
+    protected static function read( $token ) {
         if ( ! is_string( $token ) || '' === $token || substr_count( $token, '.' ) !== 1 ) {
             return null;
         }
@@ -65,12 +91,15 @@ class AudienceToken {
             return null;
         }
 
-        $ids = json_decode( self::base64url_decode( $payload ), true );
-        if ( ! is_array( $ids ) ) {
+        $data = json_decode( self::base64url_decode( $payload ), true );
+        if ( ! is_array( $data ) || ! isset( $data['i'], $data['t'] ) || ! is_array( $data['i'] ) ) {
             return null;
         }
 
-        return array_map( 'absint', $ids );
+        return [
+            'i' => array_map( 'absint', $data['i'] ),
+            't' => absint( $data['t'] ),
+        ];
     }
 
     /**

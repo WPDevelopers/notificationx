@@ -12,6 +12,7 @@ use NotificationX\Admin\Entries;
 use NotificationX\Admin\Settings;
 use NotificationX\Core\Analytics;
 use NotificationX\Core\AudienceToken;
+use NotificationX\Core\NoticeAccess;
 use NotificationX\Core\Database;
 use NotificationX\Core\GetData;
 use NotificationX\NotificationX;
@@ -66,6 +67,7 @@ class FrontEnd {
         add_filter('nx_frontend_localize_data', [$this, 'get_localize_data']);
         // Last, so the IDs other features add are signed too.
         add_filter('nx_frontend_localize_data', [$this, 'sign_localize_data'], PHP_INT_MAX);
+        add_filter('nx_save_post', [NoticeAccess::class, 'mark_rules_change'], 10, 3);
         // Admin too: block and page-builder previews render shortcodes there.
         add_action('init', [$this, 'register_inline_shortcode_fallback'], 999);
         Preview::get_instance();

@@ -145,6 +145,11 @@ class Analytics {
         if ( ! in_array( $type, [ 'clicks', 'views' ], true ) ) {
             return ['success' => true];
         }
+        // Checked first, so requests that would not be counted (bots, users
+        // excluded by the settings) don't use the limit's storage either.
+        if ( ! CoreAnalytics::get_instance()->should_count() ) {
+            return ['success' => true];
+        }
         if ( ! NoticeAccess::allowed_ids( [ $nx_id ], null, false ) || $this->rate_limited( $nx_id ) ) {
             return ['success' => true];
         }
@@ -154,8 +159,13 @@ class Analytics {
 
     /**
      * Whether this visitor has used up the counts for a notification in the
-     * current window. Uses the popup form's counters (atomic in a persistent
-     * object cache and in MySQL / MariaDB).
+     * current window.
+     *
+     * With a persistent object cache, one atomic counter per visitor and
+     * notification (the popup form's counter). Without one, a single transient
+     * per visitor holds the counts of every notification, so the database gets
+     * one short-lived row per visitor, not one per notification; it is not
+     * atomic, so a burst of parallel requests can pass the limit slightly.
      *
      * @param int $nx_id Notification ID.
      * @return bool
@@ -167,24 +177,35 @@ class Analytics {
             return false;
         }
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- nx_ is this plugin's hook prefix.
-        $window = max( 1, (int) apply_filters( 'nx_analytics_rate_window', self::RATE_WINDOW, $nx_id ) );
-        $ip     = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+        $window  = max( 1, (int) apply_filters( 'nx_analytics_rate_window', self::RATE_WINDOW, $nx_id ) );
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated -- isset-checked.
+        $ip      = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- nx_ is this plugin's hook prefix.
-        $ip     = (string) apply_filters( 'nx_analytics_client_ip', $ip );
-        $key    = 'nx_analytics_rl_' . md5( wp_hash( PopupNotification::submit_address_group( $ip ) . '|' . (int) $nx_id ) );
+        $ip      = (string) apply_filters( 'nx_analytics_client_ip', $ip );
+        $visitor = md5( wp_hash( PopupNotification::submit_address_group( $ip ) ) );
 
         if ( wp_using_ext_object_cache() ) {
-            $hit = PopupNotification::submit_count_in_cache( $key, $window );
-        } else {
-            $hit = PopupNotification::submit_count_in_db( $key, $window );
-            if ( false === $hit ) {
-                // The counter row stayed locked by requests arriving at the same moment.
-                return true;
-            }
-            if ( null === $hit ) {
-                $hit = PopupNotification::submit_count_in_transient( $key, $window );
+            $hit = PopupNotification::submit_count_in_cache( 'nx_analytics_rl_' . md5( $visitor . '|' . (int) $nx_id ), $window );
+            return $hit['count'] > $limit;
+        }
+
+        $key    = 'nx_analytics_rl_' . $visitor;
+        $now    = time();
+        $counts = get_transient( $key );
+        $counts = is_array( $counts ) ? $counts : [];
+        $entry  = isset( $counts[ $nx_id ] ) && is_array( $counts[ $nx_id ] ) ? $counts[ $nx_id ] : [ 0, $now ];
+        if ( $now - (int) $entry[1] >= $window || $now < (int) $entry[1] ) {
+            $entry = [ 0, $now ];
+        }
+        $entry[0]++;
+        $counts[ $nx_id ] = $entry;
+        // Drop the counts of other notifications whose window is over.
+        foreach ( $counts as $id => $other ) {
+            if ( ! is_array( $other ) || $now - (int) $other[1] >= $window ) {
+                unset( $counts[ $id ] );
             }
         }
-        return $hit['count'] > $limit;
+        set_transient( $key, $counts, $window );
+        return $entry[0] > $limit;
     }
 }

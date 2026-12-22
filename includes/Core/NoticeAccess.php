@@ -5,20 +5,27 @@ namespace NotificationX\Core;
 use NotificationX\Extensions\ExitIntent\ExitIntentNotification;
 use NotificationX\Extensions\ExtensionFactory;
 use NotificationX\NotificationX;
+use NotificationX\Types\NotificationBar;
 
 /**
  * Checks the notification IDs a public request names (the `notice` and
  * `analytics` REST routes) against each notification's own settings.
  *
  * An ID is kept only when its notification exists, is enabled, is published
- * (its scheduled time has come), can be rendered, and matches the visitor's
- * country rules. A notification with page or login rules is kept on `notice`
+ * (its scheduled time has come), is inside its schedule, can be rendered, and
+ * matches the visitor's country rules. A notification with page or login rules is kept on `notice`
  * only when the request's signed ID list (`nx_token`, see AudienceToken)
- * covers it, because a REST request can't check those rules itself. IDs are
+ * covers it and was made after those rules last changed, because a REST
+ * request can't check those rules itself. IDs are
  * only ever removed, never added, so a missing or empty token never makes a
  * request get more than it asked for.
  */
 class NoticeAccess {
+
+    /**
+     * Setting that records when the page or login rules last changed.
+     */
+    const CHANGED_AT = 'nx_rules_changed_at';
 
     /**
      * IDs from a request that may be served.
@@ -36,18 +43,87 @@ class NoticeAccess {
             return [];
         }
         $covered = $need_token ? AudienceToken::allowed_ids( $token ) : null;
+        $issued  = $need_token ? (int) AudienceToken::issued_at( $token ) : 0;
         $allowed = [];
         foreach ( PostType::get_instance()->get_posts_by_ids( $ids ) as $settings ) {
             $nx_id = absint( $settings['nx_id'] ?? 0 );
             if ( ! in_array( $nx_id, $ids, true ) || ! self::passes( $settings ) ) {
                 continue;
             }
-            if ( $need_token && self::is_targeted( $settings ) && ! ( is_array( $covered ) && in_array( $nx_id, $covered, true ) ) ) {
+            if ( $need_token && self::is_targeted( $settings ) && ! self::covers( $covered, $issued, $nx_id, $settings ) ) {
                 continue;
             }
             $allowed[] = $nx_id;
         }
         return $allowed;
+    }
+
+    /**
+     * Whether a token's IDs include a notification, and the token was made
+     * after the notification's page or login rules last changed.
+     *
+     * @param array|null $covered  IDs from the token.
+     * @param int        $issued   Time the token was made.
+     * @param int        $nx_id    Notification ID.
+     * @param array      $settings Notification settings.
+     * @return bool
+     */
+    protected static function covers( $covered, $issued, $nx_id, $settings ) {
+        if ( ! is_array( $covered ) || ! in_array( $nx_id, $covered, true ) ) {
+            return false;
+        }
+        $changed = absint( $settings[ self::CHANGED_AT ] ?? 0 );
+        return ! $changed || $issued > $changed;
+    }
+
+    /**
+     * Records when a notification's page or login rules change on save
+     * (`nx_save_post`), so tokens made before then stop covering it.
+     *
+     * @param array $post  Row about to be saved.
+     * @param array $data  Submitted settings.
+     * @param int   $nx_id Notification ID (0 for a new one).
+     * @return array
+     */
+    public static function mark_rules_change( $post, $data, $nx_id ) {
+        if ( empty( $nx_id ) || ! is_array( $post ) || ! isset( $post['data'] ) || ! is_array( $post['data'] ) ) {
+            return $post;
+        }
+        $old = PostType::get_instance()->get_post( $nx_id );
+        if ( ! is_array( $old ) ) {
+            return $post;
+        }
+        $changed = absint( $old[ self::CHANGED_AT ] ?? 0 );
+        if ( self::rules_fingerprint( $old ) !== self::rules_fingerprint( $post['data'] ) ) {
+            $changed = time();
+        }
+        if ( $changed ) {
+            $post['data'][ self::CHANGED_AT ] = $changed;
+        }
+        return $post;
+    }
+
+    /**
+     * The page and login rules of a notification, as one comparable string.
+     *
+     * @param array $settings Notification settings.
+     * @return string
+     */
+    protected static function rules_fingerprint( $settings ) {
+        $rules = [];
+        foreach ( [ 'show_on', 'all_locations', 'custom_ids', 'taxonomy_ids', 'show_on_display', 'targeting_user_roles' ] as $key ) {
+            $value = $settings[ $key ] ?? null;
+            if ( is_array( $value ) ) {
+                $value = array_map( 'strval', array_values( wp_list_pluck( array_map( function ( $v ) {
+                    return is_array( $v ) ? $v : [ 'value' => $v ];
+                }, $value ), 'value' ) ) );
+                sort( $value );
+            } elseif ( null !== $value ) {
+                $value = (string) $value;
+            }
+            $rules[ $key ] = ( '' === $value || [] === $value ) ? null : $value;
+        }
+        return (string) wp_json_encode( $rules );
     }
 
     /**
@@ -104,7 +180,7 @@ class NoticeAccess {
         if ( NotificationX::is_type_unrenderable( $settings['type'] ?? '' ) || NotificationX::is_theme_unrenderable( $settings ) ) {
             return false;
         }
-        if ( ExitIntentNotification::is_past_end( $settings ) ) {
+        if ( ExitIntentNotification::is_past_end( $settings ) || NotificationBar::get_instance()->outside_schedule( $settings ) ) {
             return false;
         }
         return ! Targeting::get_instance()->country_excluded( $settings );
