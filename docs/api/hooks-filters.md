@@ -103,6 +103,7 @@ Fired, roughly in order, as [FrontEnd.php](../../includes/FrontEnd/FrontEnd.php)
 | `nx_show_on_exclude` / `nx_check_location` / `nx_location_status` | Page-targeting / display-location logic ([:570](../../includes/FrontEnd/FrontEnd.php#L570), [:666](../../includes/FrontEnd/FrontEnd.php#L666), [Locations.php:92](../../includes/Core/Locations.php#L92)). `nx_show_on_exclude` runs for every enabled notification on every front-end request, so a callback that throws takes the whole site down. Don't assume a setting's type there; see [types/inline.md](../types/inline.md#excluding-inline-notifications-from-the-popup-loop). | varies |
 | `nx_branding_url` | The "powered by NotificationX" branding link ([:471](../../includes/FrontEnd/FrontEnd.php#L471)). | `$url` |
 | `nx_frontend_js_version` / `nx_frontend_css_version` | Asset cache-bust version ([:80-81](../../includes/FrontEnd/FrontEnd.php#L80)). | `NOTIFICATIONX_VERSION` |
+| `notificationx_frontend_css_split` | Whether a page loads the split stylesheets (`frontend-base.css` plus the type families it uses) instead of the full `frontend.css`. Return false to keep the full stylesheet. See [frontend-performance/05-css-split.md](../features/frontend-performance/05-css-split.md). | `true`, `$ids` (`get_notifications_ids()`) |
 
 ### In-builder preview
 

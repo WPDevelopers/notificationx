@@ -11,5 +11,6 @@ Start with the overview. If you only need to know what not to break, read the gu
 | [02-b1-changes.md](02-b1-changes.md) | Phase B1 (shipped in the working tree, 2026-09-22): every change, why it is safe, the behaviour changes, and the verification results. |
 | [03-guardrails.md](03-guardrails.md) | Rules and checks that stop the regression coming back: the import boundary, the bundle budget, and how to run every test. |
 | [04-roadmap.md](04-roadmap.md) | Phases B2 (CSS) and B3 (consent loader split): plan, risks, and what must keep working. |
+| [05-css-split.md](05-css-split.md) | Split frontend stylesheets: the base and the four type families (bar, popup, Exit Intent, Verified Cards), how they are built, which pages get which files, the full-bundle fallback, the render-time check and the `notificationx_frontend_css_split` filter. |
 
 QA checklist for this work: [../../qa/frontend-performance.md](../../qa/frontend-performance.md).
