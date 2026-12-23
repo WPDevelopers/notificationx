@@ -1,0 +1,6 @@
+// The frontend themes with the type-family boundaries marked, for the split
+// stylesheets. bin/css-split.js cuts the compiled CSS into frontend-base.css and
+// one file per family (Verified Cards, bar, popup, Exit Intent) and drops the
+// markers; frontend.css (theme.scss) stays the full bundle.
+$nx-css-split-markers: true;
+@import "./theme";

@@ -1,18 +1,35 @@
+// Boundaries of the type families for the split stylesheets (theme-split.scss,
+// bin/css-split.js). Off here, so this file compiles to the same CSS as before.
+$nx-css-split-markers: false !default;
+@mixin nx-css-split-marker($name) {
+    @if $nx-css-split-markers {
+        .nx-css-split-#{$name} {
+            --nx-css-split: #{$name};
+        }
+    }
+}
+
 @import "./variables";
 @import "./mixins";
 @import "./extends";
 @import "./container";
 @import "./_responsive/responsive";
 @import "./_themes/common";
+@include nx-css-split-marker(bar-start);
 @import "./_themes/notification-bar-common";
 @import "./_themes/notification-bar-new";
+@include nx-css-split-marker(bar-end);
 @import "./_theme-color/common";
 @import "./_themes/gdpr";
+@include nx-css-split-marker(popup-start);
 @import "./_themes/popup";
+@include nx-css-split-marker(popup-end);
 // The admin modal styles (../../scss/modal, ~305 KB compiled) are only
 // needed by the GDPR cookie-customisation modal: they ship separately as
 // public/css/gdpr-modal.css, enqueued only when a GDPR notice is active.
+@include nx-css-split-marker(exit-intent-start);
 @import "./_themes/exit-intent";
+@include nx-css-split-marker(exit-intent-end);
 @import "./reduced-motion";
 
 // Lets the runtime check that this stylesheet applies (external-styles.ts).

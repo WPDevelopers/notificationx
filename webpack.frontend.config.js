@@ -4,6 +4,7 @@ const defaultConfig = require("@wordpress/scripts/config/webpack.config");
 const { CleanWebpackPlugin } = require("clean-webpack-plugin");
 const MiniCSSExtractPlugin = require("mini-css-extract-plugin");
 const DependencyExtractionWebpackPlugin = require( '@wordpress/dependency-extraction-webpack-plugin' );
+const NxCssSplitPlugin = require( "./bin/css-split" );
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -28,6 +29,12 @@ const config = {
         "gdpr-modal": path.resolve(
             __dirname,
             "nxdev/notificationx/frontend/gdpr-modal.ts"
+        ),
+        // The themes with type-family markers; NxCssSplitPlugin turns it into
+        // frontend-base.css plus one stylesheet per family.
+        "frontend-split": path.resolve(
+            __dirname,
+            "nxdev/notificationx/frontend/css-split.ts"
         ),
     },
     module: {
@@ -89,7 +96,24 @@ const config = {
                 "public/css/gdpr-modal.css.map",
                 "public/js/gdpr-modal.js",
                 "public/js/gdpr-modal.js.map",
+                "public/css/frontend-base.css",
+                "public/css/frontend-vc.css",
+                "public/css/frontend-bar.css",
+                "public/css/frontend-popup.css",
+                "public/css/frontend-exit-intent.css",
             ],
+        }),
+        // Families in the order their partials appear in theme.scss.
+        new NxCssSplitPlugin({
+            source: "public/css/frontend-split.css",
+            remove: ["public/js/frontend-split.js", "public/js/frontend-split.js.map", "public/css/frontend-split.css.map"],
+            base: "public/css/frontend-base.css",
+            families: {
+                vc: "public/css/frontend-vc.css",
+                bar: "public/css/frontend-bar.css",
+                popup: "public/css/frontend-popup.css",
+                "exit-intent": "public/css/frontend-exit-intent.css",
+            },
         }),
         new MiniCSSExtractPlugin({
             filename: ({ chunk }) => {

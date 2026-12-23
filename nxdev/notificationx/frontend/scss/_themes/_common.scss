@@ -380,7 +380,9 @@
     @import "./theme-fifteen";
     @import "./theme-sixteen";
     // Verified Cards (vc-*): every rule needs .nx-vc + themes-vc-*.
+    @include nx-css-split-marker(vc-start);
     @import "./vc";
+    @include nx-css-split-marker(vc-end);
 }
 .notification-res-item {
     &:not(.button-link) .notificationx-link{
