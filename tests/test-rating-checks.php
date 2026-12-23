@@ -137,6 +137,33 @@ class Test_Rating_Checks extends WP_UnitTestCase {
 		$this->assertCount( 2, $this->mails );
 	}
 
+	public function test_a_request_while_the_email_is_being_sent_is_refused() {
+		$this->login();
+		$inner = null;
+		$send  = function ( $return ) use ( &$inner ) {
+			if ( null === $inner ) {
+				$inner = 'pending';
+				$inner = $this->send( array( 'rating' => 5 ) )->get_status();
+			}
+			return $return;
+		};
+		add_filter( 'pre_wp_mail', $send, 5 );
+
+		$outer = $this->send( array( 'rating' => 4 ) )->get_status();
+		remove_filter( 'pre_wp_mail', $send, 5 );
+
+		$this->assertSame( 200, $outer );
+		$this->assertSame( 429, $inner );
+		$this->assertCount( 1, $this->mails );
+	}
+
+	public function test_a_refused_rating_does_not_start_the_wait() {
+		$this->login();
+		$this->assertSame( 400, $this->send( array( 'rating' => 9 ) )->get_status() );
+		$this->assertSame( 200, $this->send( array( 'rating' => 3 ) )->get_status() );
+		$this->assertCount( 1, $this->mails );
+	}
+
 	public function test_the_wait_lasts_one_day() {
 		if ( wp_using_ext_object_cache() ) {
 			$this->markTestSkipped( 'Transient timeouts are not stored as options with an object cache.' );

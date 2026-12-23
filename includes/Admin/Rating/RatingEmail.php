@@ -104,13 +104,17 @@ class RatingEmail {
         
         $headers = ['Content-Type: text/html; charset=UTF-8', "From: NotificationX <support@wpdeveloper.com>"];
     
+        // Start the wait before sending, so requests that arrive while this
+        // email is being sent are refused too; a failed email clears it.
+        set_transient( $sent_key, 1, self::SEND_INTERVAL );
+
         // Send email
         $sent = wp_mail($to, $subject, $message, $headers);
     
         if ($sent) {
-            set_transient( $sent_key, 1, self::SEND_INTERVAL );
             return new \WP_REST_Response(['message' => 'Email sent successfully'], 200);
         } else {
+            delete_transient( $sent_key );
             return new \WP_REST_Response(['message' => 'Failed to send email'], 500);
         }
     }
