@@ -13,25 +13,45 @@ Want to boost business trust & conversions? 97% of visitors hesitate to buy beca
 
 == Description ==
 
-= Best FOMO, social proof, GDPR, WooCommerce sales popup & notification bar plugin with Elementor support =
+NotificationX is a FOMO and social proof plugin for WordPress. It shows live sales notifications, a WooCommerce sales popup with your recent sales, and reviews, comments and download counts, so new visitors see that real people use and trust your site. The same plugin gives you a notification bar for offers and announcements, exit intent popups and a GDPR cookie notice, all without writing code.
 
-= Build instant credibility using social proof notification =
-
-People don’t like being left behind and they love to follow the trends. If your visitors know what other people are buying, reading, and commenting then it’s more likely that they will get the confidence instantly and they will want to buy it as well because of this FOMO effect.
-
-= What is FOMO? =
-
-FOMO means "**F**ear **O**f **M**issing **O**ut"! It’s a popular marketing technique to make your visitors eager to buy from your site leveraging the sense of urgency.
+It works for WooCommerce and Easy Digital Downloads stores, plugin and theme shops, blogs, course sites and any other WordPress website.
 
 https://youtu.be/6A4OLJjRW_g
 
-= Use FOMO to increase your leads, sales & engagements =
+= What is FOMO? =
 
-[NotificationX](https://notificationx.com) helps you to grab the attention of your website visitors and gain their trust instantly by showing real-time sales notifications and engagement. It creates urgency among your visitors to purchase your products right now. No one wants to be left out, after all.
+FOMO means "**F**ear **O**f **M**issing **O**ut"! It’s a popular marketing technique that makes your visitors eager to buy from your site by creating a sense of urgency.
 
-**Sales Notification & Popup Solution for WooCommerce, EDD, Freemius, Envato & More.**
+People don’t like being left behind, and they love to follow trends. When your visitors see what other people are buying, reading and commenting on, they gain confidence and want to join in. That is the FOMO effect, and social proof is how you show it.
+
+[NotificationX](https://notificationx.com) helps you grab the attention of your website visitors and gain their trust instantly by showing real-time sales notifications and engagement. It creates urgency among your visitors to purchase your products right now. No one wants to be left out, after all.
 
 https://youtu.be/6XJ2lLmH3w8?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
+
+= WooCommerce sales popup and sales notifications =
+
+Show a WooCommerce sales pop up each time someone buys. With WooCommerce or Easy Digital Downloads installed, NotificationX turns recent purchases into attention-grabbing sales notifications, so visitors see real customers buying right now.
+
+- **WooCommerce and Easy Digital Downloads:** Show product sales and customer activity live on your site with ready sales popup themes. WooCommerce product reviews are supported too.
+- **More sales sources [PRO]:** Freemius, Envato (ThemeForest, CodeCanyon) and LearnDash.
+- **Growth Alert [PRO]:** Show sales activity right on your product and shop pages.
+- **Free Shipping Progress [PRO]:** Show shoppers how much more they need to spend for free shipping, with a progress bar on product and cart pages.
+- **Order Soon [PRO]:** Count down to your daily order cut-off on product pages, such as “Order within 2h 15m for delivery tomorrow”.
+
+https://youtu.be/bHuaOs9JWvI?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
+
+= Notification bar for announcements and offers =
+
+Let your visitors know about special offers, deals and announcements with a call to action. **NotificationX** brings the [best notification bar](https://notificationx.com/features/) solution for WordPress, and it's absolutely free. Use it as an announcement bar at the top of your site, or turn on Sticky Bar to keep a floating bar fixed at the top or bottom of the screen.
+
+- **Countdown timer:** Set a start and end time and show a countdown to create a sense of urgency.
+- **Evergreen timer [PRO]:** An [exclusive evergreen timer](https://www.youtube.com/watch?v=zZPF5nJD4mo&list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK) keeps the countdown fresh for every visitor.
+- **Ready layouts:** Start from a pre-set layout and design your notification bar with Elementor or the block editor.
+
+https://youtu.be/xMiRgH436SE
+
+https://youtu.be/zZPF5nJD4mo?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
 = Get faster, lighter & best FOMO solution with NotificationX 2.0 updates =
 
@@ -46,12 +66,6 @@ https://youtu.be/6XJ2lLmH3w8?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 - Full WPML Compatibility
 - Set custom random order for any or all notifications[PRO]
 - Seamless performance with many improvements & bug fixes
-
-= Best notification bar plugin for WordPress =
-
-Let the visitors know about your special offers, deals, announcements, etc. with a call to action. **NotificationX** brings the [best notification bar](https://notificationx.com/features/) solution for WordPress, and it's absolutely free. You could turn on the end, and start time, you will get detailed analytics on how your notification bar performed as well.
-
-https://youtu.be/xMiRgH436SE
 
 = Features =
 
@@ -68,23 +82,15 @@ https://youtu.be/xMiRgH436SE
 - Advanced Role Management to decide who can create or edit notifications & check Analytics reports [PRO]
 - Check the results from **Analytics tool** [PRO] and see how many times a certain notification popup has been viewed, clicked or even its Click-through Rate
 - Option to deactivate unnecessary integrations to keep the site lightweight
-- [Exclusive evergreen time](https://www.youtube.com/watch?v=zZPF5nJD4mo&list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK) on Notification [Bar](https://www.youtube.com/watch?v=zZPF5nJD4mo&list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK) to make your bar status refreshing all the time for visitors [PRO]
 - Review Popup will increase your engagement and credibility
 
-https://youtu.be/zZPF5nJD4mo?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
-
-
 = Boost conversions with different notifications =
-
-- **Sales Notifications:** With NotificationX, you can easily design attention-grabbing Sales Notifications to increase your sales rate. If you have WooCommerce or Easy Digital Downloads installed, you can display the recent purchase activity by other customers to influence the website visitors. [More sources in Pro: LearnDash, Envato, Themeforest, CodeCanyon)]
 
 - **WP Comments:** Let you shows the recent comments made by users on your WordPress posts as a notification alert. This is helpful to gain immediate attention from your visitors to check out the specified posts.
 
 - **WordPress/Woocommerce Reviews:** Showcase your Plugin/Theme reviews from WordPress.org & build credibility. [Source: WordPress, Freemius, WooCommerce & also ReviewX]
 
 - **WordPress Download Count:** Display how many people have downloaded your product from WordPress.org recently. [Source: WooCommerce, EDD, Freemius, Envato]
-
-- **Notification Bar:** With "Notification Bar", you can easily display a nice looking special discount offer or important notice on your website. Besides, you can even use a countdown timer to create a sense of urgency among your customers or users to hurry up.
 
 - **Contact Form Notifications:** Display your favourite contact form popup notifications on websites and create urgency among your site visitors to get engaged with you. [Source: Contact Form 7, Ninja Forms, WPForms, Gravity Forms (PRO)]
 
@@ -97,8 +103,6 @@ https://youtu.be/AGaq1wtdd00?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 = Power up with advanced integrations =
 
 - **[WooCommerce](https://notificationx.com/integrations/woocommerce/):** Showcase your product sales alert and customer activities live on the website with an automated process to increase your eCommerce site conversion rates. **From V 1.7.0 we now support WooCommerce Product reviews as well.**
-
-    https://youtu.be/bHuaOs9JWvI?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
 - **[Easy Digital Downloads](https://notificationx.com/integrations/easy-digital-downloads/):** Display your clients’ live sales updates on the website to build credibility and gather more traffic to boost business growth.
 
