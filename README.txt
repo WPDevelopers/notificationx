@@ -61,19 +61,16 @@ Some messages need more room than a small notification. NotificationX also shows
 - **Exit intent popup:** Catch visitors just as they are about to leave. Build the popup with Elementor, turn any Announcement into an exit intent popup, and stop showing it after an end date.
 - **Popup forms:** Collect entries from popup forms, with spam protection and a separate “show again” rule after someone submits.
 
-= Boost conversions with different notifications =
+= More social proof notifications =
 
-- **WP Comments:** Let you shows the recent comments made by users on your WordPress posts as a notification alert. This is helpful to gain immediate attention from your visitors to check out the specified posts.
+Sales are only one kind of proof. Show any activity that builds trust:
 
-- **WordPress/Woocommerce Reviews:** Showcase your Plugin/Theme reviews from WordPress.org & build credibility. [Source: WordPress, Freemius, WooCommerce & also ReviewX]
-
-- **WordPress Download Count:** Display how many people have downloaded your product from WordPress.org recently. [Source: WooCommerce, EDD, Freemius, Envato]
-
-- **Contact Form Notifications:** Display your favourite contact form popup notifications on websites and create urgency among your site visitors to get engaged with you. [Source: Contact Form 7, Ninja Forms, WPForms, Gravity Forms (PRO)]
-
-- **Email Subscriptions [PRO]:** MailChimp notification lets you showcase the users who have subscribed to your MailChimp list as a popup on your website. [Source: MailChimp, ConvertKit, ActiveCampaign, Brevo]
-
-- **CUSTOM NOTIFICATIONS [PRO]:** You can create advanced and customized notifications just the way you want using these options.
+- **WordPress comments:** Show the latest comments on your posts as a notification, so visitors check out the discussion.
+- **Reviews:** Showcase plugin and theme reviews from WordPress.org, WooCommerce product reviews, ReviewX reviews and Freemius reviews [PRO] to build credibility.
+- **Download count:** Display how many people downloaded your plugin or theme from WordPress.org recently. Freemius download stats are available in Pro.
+- **Contact form notifications:** Show recent form submissions to get visitors engaged, from Contact Form 7, Ninja Forms, WPForms and Gravity Forms [PRO].
+- **Email subscriptions [PRO]:** Show people who just subscribed to your list, from Mailchimp, ConvertKit, ActiveCampaign or Brevo.
+- **Custom notifications [PRO]:** Create advanced, customized notifications just the way you want.
 
 https://youtu.be/AGaq1wtdd00?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
@@ -125,8 +122,6 @@ https://youtu.be/lWLY72HrqDM?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
 = Featured in top publications =
 
-https://youtu.be/ZpnXpb6QD04?si=nlVY2IBSWD5TNdE2
-
 [WPMayor](https://wpmayor.com/notificationx-review-add-fomo-inducing-notifications-to-wordpress/):
 > 'NotificationX is a freemium WordPress plugin that helps bring those two marketing strategies to your WordPress site, with eye-catching notification alerts for new sales, comments, reviews, and more. The designs are modern and nice-looking right out of the box, and I like how it supports different notification types, which makes it work for an eCommerce store, blog, WordPress theme/plugin shop, and more.'
 
@@ -135,30 +130,24 @@ https://youtu.be/ZpnXpb6QD04?si=nlVY2IBSWD5TNdE2
 
 **Thanks:** This project is inspired by WPFomify, Puneet & his team did amazing work, and we are very thankful to them. They are one of the first to do Fomo in WordPress right way, we are passionately taking it to a whole different level and love to see we are inspiring them as well, that's the beauty of OpenSource!
 
+https://youtu.be/ZpnXpb6QD04?si=nlVY2IBSWD5TNdE2
 
 = Documentation and support =
 
-- For documentation and tutorials go to our [Documentation](https://notificationx.com/docs)
-- If you have any more questions, visit our support on the [Plugin’s Forum](https://wordpress.org/support/plugin/notificationx/)
-- For more information about features, FAQs and documentation, check out our website at [NotificationX](https://notificationx.com)
+- **Documentation:** For documentation and tutorials, go to our [Documentation](https://notificationx.com/docs).
+- **Support:** If you have any questions, ask on the [Plugin’s Forum](https://wordpress.org/support/plugin/notificationx/).
+- **Website:** For more about features, FAQs and documentation, visit [NotificationX](https://notificationx.com).
+- **Community:** Join our [Facebook Group](https://www.facebook.com/groups/NotificationX.Community/) and learn from our tutorials on the [YouTube Channel](https://wpdeveloper.com/go/youtube-channel).
+- **Loving NotificationX?** Please [rate us](https://notificationx.com/go/review-nx) on WordPress.
 
-= Loving NotificationX? =
-
-- Join our [Facebook Group](https://www.facebook.com/groups/NotificationX.Community/)
-- Learn from our tutorials on [Youtube Channel](https://wpdeveloper.com/go/youtube-channel)
-- Or [rate us](https://notificationx.com/go/review-nx) on WordPress
-
-= Get freebies for your WordPress site =
+= More from WPDeveloper =
 
 NotificationX is backed by WPDeveloper, a dedicated team trusted by more than 6 Million users. Consider checking out our other WordPress solutions & boost your WordPress website:
 
-🔝 [Essential Addons For Elementor](https://wordpress.org/plugins/essential-addons-for-elementor-lite/): Most popular Elementor extensions with 2+ Million active users & 95+ advanced widgets.
-
-📄 [EmbedPress](https://wordpress.org/plugins/embedpress/): EmbedPress lets you embed videos, images, audio, maps, upload PDF, DOC, PPT & all other types of content into your WordPress site with one click.
-
-☁ [Templately](https://wordpress.org/plugins/templately/): Ultimate Template clouds with 5000+ ready templates for Elementor & Gutenberg along with FREE cloud collaboration with your team
-
-📚 [BetterDocs](https://wordpress.org/plugins/betterdocs/): Best Documentation & Knowledge Base Plugin for WordPress to reduce manual support tickets & improve user experience.
+- **[Essential Addons For Elementor](https://wordpress.org/plugins/essential-addons-for-elementor-lite/):** Most popular Elementor extensions with 2+ Million active users & 95+ advanced widgets.
+- **[EmbedPress](https://wordpress.org/plugins/embedpress/):** EmbedPress lets you embed videos, images, audio, maps, upload PDF, DOC, PPT & all other types of content into your WordPress site with one click.
+- **[Templately](https://wordpress.org/plugins/templately/):** Ultimate Template clouds with 5000+ ready templates for Elementor & Gutenberg along with FREE cloud collaboration with your team.
+- **[BetterDocs](https://wordpress.org/plugins/betterdocs/):** Best Documentation & Knowledge Base Plugin for WordPress to reduce manual support tickets & improve user experience.
 
 = Third-party services =
 
