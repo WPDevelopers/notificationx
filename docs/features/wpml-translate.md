@@ -13,7 +13,7 @@ Code: [`includes/ThirdParty/WPML.php`](../../includes/ThirdParty/WPML.php) (hook
 | The link carries a nonce for the `nx-translate` action (`translate_nonce` in the builder config, sent only to those users) | `WPML::builder_configs()`, `translateLink()` |
 | The AJAX action `wp_ajax_nx-translate` checks both rights, then the nonce, then that the notification exists | `WPML::translate()` |
 
-A request that fails the rights check ends with WordPress's `-1` (HTTP 403); one without a valid nonce ends with WordPress's "link has expired" screen. Neither changes the notification. An unknown or missing ID changes nothing.
+A request that fails the rights check ends with WordPress's `-1` (HTTP 403); one without a valid nonce ends with WordPress's "The link you followed has expired." message (HTTP 403). Neither changes the notification. An unknown or missing ID changes nothing.
 
 ## Upgrade note
 
