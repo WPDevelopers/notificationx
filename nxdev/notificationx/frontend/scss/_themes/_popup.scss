@@ -1,6 +1,9 @@
 .nx-container {
     margin-left: 30px;
     margin-bottom: 30px;
+    // Every notification's container uses the spacing above: it stays in
+    // frontend-base.css, the popup family starts here (theme.scss).
+    @include nx-css-split-marker(popup-start);
     .nx-popup-overlay {
         position: absolute;
     }

@@ -140,7 +140,12 @@ class Test_Frontend_Css_Split extends WP_UnitTestCase {
 			$this->assertStringContainsString( '.nx-style-probe{--nx-css-', file_get_contents( NOTIFICATIONX_ASSETS_PATH . $file ) );
 		}
 		// The base keeps the probe the runtime waits for before its first render.
-		$this->assertStringContainsString( '--nx-frontend:1', file_get_contents( NOTIFICATIONX_ASSETS_PATH . 'public/css/frontend-base.css' ) );
+		$base = file_get_contents( NOTIFICATIONX_ASSETS_PATH . 'public/css/frontend-base.css' );
+		$this->assertStringContainsString( '--nx-frontend:1', $base );
+		// The corner spacing of every notification container (legacy spacing)
+		// starts _popup.scss but is not popup-only: it stays in the base.
+		$this->assertStringContainsString( '.nx-container{margin-bottom:30px;margin-left:30px}', $base );
+		$this->assertStringNotContainsString( '.nx-container{margin-bottom:30px;margin-left:30px}', file_get_contents( NOTIFICATIONX_ASSETS_PATH . 'public/css/frontend-popup.css' ) );
 	}
 
 	// The page itself.

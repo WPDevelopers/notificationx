@@ -21,7 +21,8 @@ $nx-css-split-markers: false !default;
 @include nx-css-split-marker(bar-end);
 @import "./_theme-color/common";
 @import "./_themes/gdpr";
-@include nx-css-split-marker(popup-start);
+// The popup family starts inside _popup.scss, after the corner spacing that
+// every notification container uses.
 @import "./_themes/popup";
 @include nx-css-split-marker(popup-end);
 // The admin modal styles (../../scss/modal, ~305 KB compiled) are only
