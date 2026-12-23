@@ -15,6 +15,11 @@ class RatingEmail {
     private static $_namespace   = 'notificationx';
     private static $_version     = 1;
     private static $_mail_sendto = 'support@wpdeveloper.com';
+
+    /**
+     * How long a user waits between two feedback emails.
+     */
+    const SEND_INTERVAL = DAY_IN_SECONDS;
     /**
      * Instance of RatingEmail
      *
@@ -72,8 +77,16 @@ class RatingEmail {
         $rating = isset($params['rating']) ? intval($params['rating']) : null;
         $review = isset($params['review']) ? sanitize_text_field($params['review']) : '';
     
-        if (!$rating) {
+        // The widget offers one to five stars.
+        if ( $rating < 1 || $rating > 5 ) {
             return new \WP_REST_Response(['message' => 'Invalid rating'], 400);
+        }
+
+        // At most one feedback email per user per day. A refused request
+        // changes nothing.
+        $sent_key = self::sent_key( get_current_user_id() );
+        if ( get_transient( $sent_key ) ) {
+            return new \WP_REST_Response(['message' => 'Failed to send email'], 429);
         }
 
         update_option('nx_feedback_shared', true);
@@ -95,6 +108,7 @@ class RatingEmail {
         $sent = wp_mail($to, $subject, $message, $headers);
     
         if ($sent) {
+            set_transient( $sent_key, 1, self::SEND_INTERVAL );
             return new \WP_REST_Response(['message' => 'Email sent successfully'], 200);
         } else {
             return new \WP_REST_Response(['message' => 'Failed to send email'], 500);
@@ -102,6 +116,16 @@ class RatingEmail {
     }
     
 
+
+    /**
+     * Transient that marks a user's last feedback email (see send_rating()).
+     *
+     * @param int $user_id User ID.
+     * @return string
+     */
+    public static function sent_key( $user_id ) {
+        return 'nx_rating_sent_' . absint( $user_id );
+    }
 
     public static function _namespace(){
         return  self::$_namespace . '/v' . self::$_version;
