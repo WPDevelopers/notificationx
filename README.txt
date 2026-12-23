@@ -13,7 +13,7 @@ Want to boost business trust & conversions? 97% of visitors hesitate to buy beca
 
 == Description ==
 
-NotificationX is a FOMO and social proof plugin for WordPress. It shows live sales notifications, a WooCommerce sales popup with your recent sales, and reviews, comments and download counts, so new visitors see that real people use and trust your site. The same plugin gives you a notification bar for offers and announcements, exit intent popups and a GDPR cookie notice, all without writing code.
+NotificationX is a FOMO and social proof plugin for WordPress. It shows live sales notifications and a WooCommerce sales popup with your recent sales, plus reviews, comments and download counts, so new visitors see that real people use and trust your site. The same plugin gives you a notification bar for offers and announcements, exit intent popups and a GDPR cookie notice, all without writing code.
 
 It works for WooCommerce and Easy Digital Downloads stores, plugin and theme shops, blogs, course sites and any other WordPress website.
 
@@ -25,15 +25,15 @@ FOMO means "**F**ear **O**f **M**issing **O**ut"! It’s a popular marketing tec
 
 People don’t like being left behind, and they love to follow trends. When your visitors see what other people are buying, reading and commenting on, they gain confidence and want to join in. That is the FOMO effect, and social proof is how you show it.
 
-[NotificationX](https://notificationx.com) helps you grab the attention of your website visitors and gain their trust instantly by showing real-time sales notifications and engagement. It creates urgency among your visitors to purchase your products right now. No one wants to be left out, after all.
+[NotificationX](https://notificationx.com) grabs your visitors’ attention and earns their trust by showing real-time sales notifications and engagement. It creates urgency to buy right now. No one wants to be left out, after all. Use FOMO to grow your leads, sales and engagement.
 
 https://youtu.be/6XJ2lLmH3w8?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
 = WooCommerce sales popup and sales notifications =
 
-Show a WooCommerce sales pop up each time someone buys. With WooCommerce or Easy Digital Downloads installed, NotificationX turns recent purchases into attention-grabbing sales notifications, so visitors see real customers buying right now.
+Show a WooCommerce sales pop up each time someone buys, and let FOMO do the rest. With WooCommerce or Easy Digital Downloads installed, NotificationX turns recent purchases into attention-grabbing sales notifications, so visitors see real customers buying right now.
 
-- **WooCommerce and Easy Digital Downloads:** Show product sales and customer activity live on your site with ready sales popup themes. WooCommerce product reviews are supported too.
+- **WooCommerce and Easy Digital Downloads:** Show product sales and customer activity live on your site with ready sales popup themes.
 - **More sales sources [PRO]:** Freemius, Envato (ThemeForest, CodeCanyon) and LearnDash.
 - **Growth Alert [PRO]:** Show sales activity right on your product and shop pages.
 - **Free Shipping Progress [PRO]:** Show shoppers how much more they need to spend for free shipping, with a progress bar on product and cart pages.
@@ -43,9 +43,9 @@ https://youtu.be/bHuaOs9JWvI?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
 = Notification bar for announcements and offers =
 
-Let your visitors know about special offers, deals and announcements with a call to action. **NotificationX** brings the [best notification bar](https://notificationx.com/features/) solution for WordPress, and it's absolutely free. Use it as an announcement bar at the top of your site, or turn on Sticky Bar to keep a floating bar fixed at the top or bottom of the screen.
+Let your visitors know about special offers, deals and announcements with a call to action. **NotificationX** brings the [best notification bar](https://notificationx.com/features/) solution for WordPress, and it's absolutely free. Use the notification bar as an announcement bar at the top of your site, or turn on Sticky Bar to keep a floating bar fixed at the top or bottom of the screen.
 
-- **Countdown timer:** Set a start and end time and show a countdown to create a sense of urgency.
+- **Countdown timer:** Set a start and end time and show a countdown to create FOMO and a sense of urgency.
 - **Evergreen timer [PRO]:** An [exclusive evergreen timer](https://www.youtube.com/watch?v=zZPF5nJD4mo&list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK) keeps the countdown fresh for every visitor.
 - **Ready layouts:** Start from a pre-set layout and design your notification bar with Elementor or the block editor.
 
@@ -55,22 +55,22 @@ https://youtu.be/zZPF5nJD4mo?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
 = Popups, announcements and exit intent =
 
-Some messages need more room than a small notification. NotificationX also shows full popups for your news, offers and forms.
+Some messages need more room than a small notification or a notification bar. NotificationX also shows full popups for your news, offers and forms.
 
 - **Announcement:** Show a popup with an offer, news or a form, and open it on click. Ready themes include coupon popups with a code your visitors can copy.
-- **Exit intent popup:** Catch visitors just as they are about to leave. Build the popup with Elementor, turn any Announcement into an exit intent popup, and stop showing it after an end date.
-- **Popup forms:** Collect entries from popup forms, with spam protection and a separate “show again” rule after someone submits.
+- **Exit intent popup:** Catch visitors as they are about to leave. Build the popup with Elementor, turn any Announcement into an exit intent popup, and stop showing it after an end date.
+- **Popup forms:** Collect entries from popup forms, with spam protection.
 
 = More social proof notifications =
 
 Sales are only one kind of proof. Show any activity that builds trust:
 
-- **WordPress comments:** Show the latest comments on your posts as a notification, so visitors check out the discussion.
-- **Reviews:** Showcase plugin and theme reviews from WordPress.org, WooCommerce product reviews, ReviewX reviews and Freemius reviews [PRO] to build credibility.
-- **Download count:** Display how many people downloaded your plugin or theme from WordPress.org recently. Freemius download stats are available in Pro.
-- **Contact form notifications:** Show recent form submissions to get visitors engaged, from Contact Form 7, Ninja Forms, WPForms and Gravity Forms [PRO].
-- **Email subscriptions [PRO]:** Show people who just subscribed to your list, from Mailchimp, ConvertKit, ActiveCampaign or Brevo.
-- **Custom notifications [PRO]:** Create advanced, customized notifications just the way you want.
+- **WordPress comments:** Show the latest comments on your posts so visitors join the discussion.
+- **Reviews:** Showcase reviews from WordPress.org, WooCommerce, ReviewX and Freemius [PRO] to build credibility.
+- **Download count:** Show how many people recently downloaded your plugin or theme from WordPress.org, or from Freemius [PRO].
+- **Contact form notifications:** Show recent form submissions from Contact Form 7, Ninja Forms, WPForms and Gravity Forms [PRO].
+- **Email subscriptions [PRO]:** Show new subscribers from Mailchimp, ConvertKit, ActiveCampaign or Brevo.
+- **Custom notifications [PRO]:** Create advanced notifications just the way you want.
 
 https://youtu.be/AGaq1wtdd00?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
@@ -80,43 +80,43 @@ Show a cookie notice banner that asks visitors for cookie consent, with Accept A
 
 = Key features =
 
-Since the [NotificationX 2.0](https://notificationx.com/blog/update-notificationx-2-0/) rebuild, NotificationX runs on a faster, API-based interface with optimized queries. Here is what you get:
+Since [NotificationX 2.0](https://notificationx.com/blog/update-notificationx-2-0/), the plugin runs on a faster, API-based interface with optimized queries.
 
-- **Quick Builder:** Set up a notification in a few steps with the setup wizard and Quick Builder, no code needed.
-- **Ready themes and design options:** Pick a ready theme and adjust the design. Notifications are mobile responsive, with separate designs for responsive mode.
+- **Quick Builder:** Create a notification in a few steps with the setup wizard and Quick Builder.
+- **Ready themes and design options:** Pick a ready theme, adjust the design, and set separate designs for responsive mode.
 - **Display rules:** Show notifications across the site, on specific posts or pages, or exclude any location.
-- **Targeting [PRO]:** Show notifications only to visitors from chosen countries or to chosen user groups.
-- **Preview anywhere:** Preview a notification on any page of your site, or in a new tab.
-- **Health check:** Check a notification’s health to find out why it is not showing.
-- **Lightweight:** Turn off the integrations you don’t use to keep your site light.
+- **Targeting [PRO]:** Show notifications to visitors from chosen countries or user groups.
+- **Preview anywhere:** Preview a notification on any page, or in a new tab.
+- **Health check:** Check a notification’s health to see why it is not showing.
+- **Lightweight:** Turn off integrations you don’t use.
 - **WPML compatible:** Translate your notifications with WPML.
-- **MCP server:** Securely connect NotificationX with AI assistants through the built-in MCP server.
-- **Analytics [PRO]:** See how many times each notification was viewed and clicked, and its click-through rate.
-- **Cross Domain Notice [PRO]:** Show live notifications on any other WordPress or non-WordPress website with [Cross Domain Notice](https://notificationx.com/docs/notificationx-cross-domain-notice/).
-- **Global Queue Management [PRO]:** Get full control over the order of your popup notifications.
-- **Role Management [PRO]:** Decide who can create or edit notifications and check Analytics reports.
-- **Random order [PRO]:** Show any or all notifications in a custom random order.
-- **Flashing Tab [PRO]:** Bring back visitors who switched to another browser tab with Flashing Tab alerts.
+- **MCP server:** Securely connect NotificationX with AI assistants.
+- **Analytics [PRO]:** See views, clicks and click-through rate for each notification.
+- **Cross Domain Notice [PRO]:** Show live notifications on other WordPress or non-WordPress sites with [Cross Domain Notice](https://notificationx.com/docs/notificationx-cross-domain-notice/).
+- **Global Queue Management [PRO]:** Control the order of your popup notifications.
+- **Role Management [PRO]:** Decide who can create or edit notifications and see Analytics.
+- **Random order [PRO]:** Show notifications in a custom random order.
+- **Flashing Tab [PRO]:** Bring back visitors who switched browser tabs.
 
 = Integrations =
 
-Power up your social proof with **19+ integrations**. Each WooCommerce notification, form entry, sign-up or course enrollment can come straight from the tools you already use.
+Power up your social proof with **19+ integrations**, so every WooCommerce notification, sign-up or enrollment comes straight from the tools you already use.
 
-- **[WooCommerce](https://notificationx.com/integrations/woocommerce/):** Show product sales alerts, customer activity and product reviews live on your site to raise your store’s conversion rate.
-- **[Easy Digital Downloads](https://notificationx.com/integrations/easy-digital-downloads/):** Display your clients’ live sales updates on the website to build credibility and grow your business.
+- **[WooCommerce](https://notificationx.com/integrations/woocommerce/):** Show sales alerts, customer activity and product reviews live to raise your store’s conversion rate.
+- **[Easy Digital Downloads](https://notificationx.com/integrations/easy-digital-downloads/):** Display your clients’ live sales updates to build credibility.
 - **FluentCart:** Show live sales from your FluentCart store.
-- **[Freemius [PRO]](https://notificationx.com/integrations/freemius/):** Show your customers’ real-time sales and review activity from your Freemius account.
+- **[Freemius [PRO]](https://notificationx.com/integrations/freemius/):** Show real-time sales and review activity from your Freemius account.
 - **[GiveWP](https://notificationx.com/integrations/givewp/):** Show live donation notifications to encourage more donations.
-- **[Zapier [PRO]](https://notificationx.com/integrations/zapier/):** Connect NotificationX with Zapier to pull data from supported apps and show it as real-time notifications.
-- **Bit Integrations:** Bring in sales, reviews and email sign-ups from apps connected through Bit Integrations.
-- **[Mailchimp [PRO]](https://notificationx.com/integrations/mailchimp/):** Show new sign-ups to your email list and raise engagement.
+- **[Zapier [PRO]](https://notificationx.com/integrations/zapier/):** Pull data from supported apps and show it as real-time notifications.
+- **Bit Integrations:** Bring in sales, reviews and sign-ups from apps connected through Bit Integrations.
+- **[Mailchimp [PRO]](https://notificationx.com/integrations/mailchimp/):** Show new sign-ups to your email list.
 - **[ConvertKit [PRO]](https://notificationx.com/integrations/convertkit/):** Show real-time sign-ups from ConvertKit.
-- **[Brevo [PRO]](https://notificationx.com/integrations/brevo/):** Turn your Brevo (formerly Sendinblue) contact lists into live subscription alerts.
-- **[LearnDash [PRO]](https://notificationx.com/integrations/learndash/):** Show course enrollments to encourage others to sign up for your next course.
-- **[Envato [PRO]](https://notificationx.com/integrations/envato/):** Display download and sales notifications from Envato (ThemeForest, CodeCanyon).
-- **[Google Analytics [PRO]](https://notificationx.com/integrations/google-analytics/):** Display Google Analytics insights and visitor counts to engage potential buyers.
+- **[Brevo [PRO]](https://notificationx.com/integrations/brevo/):** Turn Brevo (formerly Sendinblue) contact lists into live subscription alerts.
+- **[LearnDash [PRO]](https://notificationx.com/integrations/learndash/):** Show course enrollments to encourage more sign-ups.
+- **[Envato [PRO]](https://notificationx.com/integrations/envato/):** Show download and sales notifications from ThemeForest and CodeCanyon.
+- **[Google Analytics [PRO]](https://notificationx.com/integrations/google-analytics/):** Display Google Analytics insights and visitor counts.
 - **[ReviewX](https://reviewx.io/):** Display multi-criteria WooCommerce reviews from ReviewX.
-- **[Elementor](https://wordpress.org/plugins/elementor/):** Design notification bars and exit intent popups with Elementor, starting from pre-set layouts you can customize.
+- **[Elementor](https://wordpress.org/plugins/elementor/):** Design notification bars from pre-set layouts, and build exit intent popups.
 
 https://youtu.be/lWLY72HrqDM?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
@@ -134,9 +134,9 @@ https://youtu.be/ZpnXpb6QD04?si=nlVY2IBSWD5TNdE2
 
 = Documentation and support =
 
-- **Documentation:** For documentation and tutorials, go to our [Documentation](https://notificationx.com/docs).
-- **Support:** If you have any questions, ask on the [Plugin’s Forum](https://wordpress.org/support/plugin/notificationx/).
-- **Website:** For more about features, FAQs and documentation, visit [NotificationX](https://notificationx.com).
+- **Documentation:** Read our [Documentation](https://notificationx.com/docs) and tutorials.
+- **Support:** Ask your questions on the [Plugin’s Forum](https://wordpress.org/support/plugin/notificationx/).
+- **Website:** Visit [NotificationX](https://notificationx.com) for more about features.
 - **Community:** Join our [Facebook Group](https://www.facebook.com/groups/NotificationX.Community/) and learn from our tutorials on the [YouTube Channel](https://wpdeveloper.com/go/youtube-channel).
 - **Loving NotificationX?** Please [rate us](https://notificationx.com/go/review-nx) on WordPress.
 
@@ -204,7 +204,7 @@ Yes. Besides sales, NotificationX can show comments, form submissions, reviews, 
 
 = What social proof can I display? =
 
-Recent sales, product and plugin reviews, WordPress comments, download counts, contact form entries, donations through GiveWP and email subscriptions [PRO]. Each one appears as a small social proof notification on the pages you choose.
+Sales, product and plugin reviews, WordPress comments, download counts, contact form entries, donations through GiveWP and email subscriptions [PRO]. Each one appears as a small social proof notification on the pages you choose.
 
 = Can I create an announcement bar or floating bar? =
 
