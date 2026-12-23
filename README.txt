@@ -184,19 +184,51 @@ To build it: install Node.js (version in `.nvmrc`) and Composer, then run `compo
 
 = Do I need coding skills to use NotificationX? =
 
-Not at all! NotificationX has simple and super user-friendly setup wizard to help you configure the notification without any need of code intervention.
+Not at all! NotificationX has a simple, user-friendly setup wizard and a Quick Builder, so you can create and configure notifications without writing any code.
 
-= Can I use NotificationX on non eCommerce websites?
+= Do I need to edit my current WordPress theme? =
 
-Yes, NotificationX can be used to display comment activity, promotional announcements and more which can be use on any website.
+No. NotificationX works with any WordPress theme. Install and activate the plugin, and the setup wizard guides you through the rest.
 
-= Do I need to edit my current WordPress theme?
+= Can I show a WooCommerce sales pop up with recent sales? =
 
-No, NotificationX works seamlessly with any WordPress themes. You just need to install the plugin and you will get the direction for the rest.
+Yes. Choose WooCommerce as the source, and NotificationX shows your recent sales as a sales popup. Easy Digital Downloads and FluentCart stores are supported too.
 
-= Is our website’s data legally safe with NotificationX?
+= Which WooCommerce notification types are available? =
 
-Yes. Your data is legally safe and we guarantee to not make use of your data under any circumstances. And your data stays at your site, so zero risk, its not like other SaaS based solution.
+The free plugin shows WooCommerce sales notifications and product reviews. NotificationX Pro adds Growth Alert, Free Shipping Progress and Order Soon, which show sales activity, a free shipping progress bar and an order cut-off countdown on your store pages.
+
+= Can I use NotificationX on non eCommerce websites? =
+
+Yes. Besides sales, NotificationX can show comments, form submissions, reviews, download counts, email sign-ups [PRO] and announcements. That makes it useful for blogs, plugin and theme shops, course sites and any other website.
+
+= What social proof can I display? =
+
+Recent sales, product and plugin reviews, WordPress comments, download counts, contact form entries, donations through GiveWP and email subscriptions [PRO]. Each one appears as a small social proof notification on the pages you choose.
+
+= Can I create an announcement bar or floating bar? =
+
+Yes. Use the Notification Bar to show an announcement bar with a call to action and an optional countdown. Turn on Sticky Bar to keep it as a floating bar at the top or bottom of the screen.
+
+= Can I design with Elementor or the block editor? =
+
+Yes. You can design a notification bar with Elementor or the block editor, starting from a pre-set layout. Exit intent popups can be built with Elementor too.
+
+= Does NotificationX support exit intent popups? =
+
+Yes. Create an Exit Intent Popup to reach visitors just as they are about to leave, or turn an existing Announcement into one. You can also set an end date after which it stops showing.
+
+= Can I show a GDPR cookie notice? =
+
+Yes. The Cookie Notice shows a banner where visitors can accept, reject or customize cookies, and the Cookie Scanner helps you list the cookies your site uses. It does not make your site legally compliant by itself, so check the rules that apply to you.
+
+= Which features need NotificationX Pro? =
+
+Many notification types, the notification bar, Announcement and exit intent popups and the cookie notice work in the free plugin. NotificationX Pro adds more sources, more notification types and advanced options. See the [pricing page](https://notificationx.com/#pricing) for what each plan includes.
+
+= Is our website’s data legally safe with NotificationX? =
+
+NotificationX keeps your notifications and settings in your own WordPress database, not on a separate SaaS platform. Some optional features contact outside services, such as Country Targeting and the Cookie Scanner, and usage data is sent only if you opt in. These are listed under Third-party services in the description. Check that your setup and privacy policy meet the laws that apply to you.
 
 == Screenshots ==
 
