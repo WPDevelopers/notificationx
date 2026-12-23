@@ -13,18 +13,19 @@ Want to boost business trust & conversions? 97% of visitors hesitate to buy beca
 
 == Description ==
 
-== Best FOMO, Social Proof, GDPR, WooCommerce Sales Popup & Notification Bar Plugin With Elementor Support ==
+= Best FOMO, social proof, GDPR, WooCommerce sales popup & notification bar plugin with Elementor support =
 
-#### **BUILD INSTANT CREDIBILITY USING SOCIAL PROOF NOTIFICATION** ####
+= Build instant credibility using social proof notification =
 
 People don’t like being left behind and they love to follow the trends. If your visitors know what other people are buying, reading, and commenting then it’s more likely that they will get the confidence instantly and they will want to buy it as well because of this FOMO effect.
 
-#### **What is 'FOMO'?** ####
+= What is FOMO? =
+
 FOMO means "**F**ear **O**f **M**issing **O**ut"! It’s a popular marketing technique to make your visitors eager to buy from your site leveraging the sense of urgency.
 
 https://youtu.be/6A4OLJjRW_g
 
-## 🌟 USE FOMO TO INCREASE YOUR LEADS, SALES & ENGAGEMENTS ##
+= Use FOMO to increase your leads, sales & engagements =
 
 [NotificationX](https://notificationx.com) helps you to grab the attention of your website visitors and gain their trust instantly by showing real-time sales notifications and engagement. It creates urgency among your visitors to purchase your products right now. No one wants to be left out, after all.
 
@@ -32,11 +33,11 @@ https://youtu.be/6A4OLJjRW_g
 
 https://youtu.be/6XJ2lLmH3w8?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
-## Get Faster, Lighter & Best Fomo Solution With NotificationX 2.0 Updates 🔥 ##
+= Get faster, lighter & best FOMO solution with NotificationX 2.0 updates =
 
 [NotificationX 2.0](https://notificationx.com/blog/update-notificationx-2-0/)  has been introduced with a fully revamped user interface to keep an excellent user experience than before. It ensures faster performance, even lighter and best fomo marketing solution on latest.
 
-## Powerful Features of NotificationX 2.0  🚀 ##
+= Powerful features of NotificationX 2.0 =
 
 - Get a completely revamped & faster user interface
 - Redesigned Quick Builder to create instant notifications
@@ -46,13 +47,13 @@ https://youtu.be/6XJ2lLmH3w8?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 - Set custom random order for any or all notifications[PRO]
 - Seamless performance with many improvements & bug fixes
 
-## 📌 BEST NOTIFICATION BAR PLUGIN FOR WORDPRESS ##
+= Best notification bar plugin for WordPress =
 
 Let the visitors know about your special offers, deals, announcements, etc. with a call to action. **NotificationX** brings the [best notification bar](https://notificationx.com/features/) solution for WordPress, and it's absolutely free. You could turn on the end, and start time, you will get detailed analytics on how your notification bar performed as well.
 
 https://youtu.be/xMiRgH436SE
 
-### 🔝 FEATURES: ###
+= Features =
 
 - Super simple interface, ready themes, and advanced design options and to easy to set up the notifications alert
 - Quick Builder Setup to improve user experience
@@ -73,7 +74,7 @@ https://youtu.be/xMiRgH436SE
 https://youtu.be/zZPF5nJD4mo?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
 
-## 🚀 BOOST CONVERSIONS WITH DIFFERENT NOTIFICATIONS ##
+= Boost conversions with different notifications =
 
 - **Sales Notifications:** With NotificationX, you can easily design attention-grabbing Sales Notifications to increase your sales rate. If you have WooCommerce or Easy Digital Downloads installed, you can display the recent purchase activity by other customers to influence the website visitors. [More sources in Pro: LearnDash, Envato, Themeforest, CodeCanyon)]
 
@@ -93,7 +94,7 @@ https://youtu.be/zZPF5nJD4mo?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
 https://youtu.be/AGaq1wtdd00?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
-## 🔥 POWER UP WITH ADVANCED INTEGRATIONS ##
+= Power up with advanced integrations =
 
 - **[WooCommerce](https://notificationx.com/integrations/woocommerce/):** Showcase your product sales alert and customer activities live on the website with an automated process to increase your eCommerce site conversion rates. **From V 1.7.0 we now support WooCommerce Product reviews as well.**
 
@@ -126,7 +127,7 @@ https://youtu.be/AGaq1wtdd00?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 https://youtu.be/lWLY72HrqDM?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
 
-## 🏆 FEATURED IN TOP PUBLICATIONS ##
+= Featured in top publications =
 
 https://youtu.be/ZpnXpb6QD04?si=nlVY2IBSWD5TNdE2
 
@@ -139,19 +140,19 @@ https://youtu.be/ZpnXpb6QD04?si=nlVY2IBSWD5TNdE2
 **Thanks:** This project is inspired by WPFomify, Puneet & his team did amazing work, and we are very thankful to them. They are one of the first to do Fomo in WordPress right way, we are passionately taking it to a whole different level and love to see we are inspiring them as well, that's the beauty of OpenSource!
 
 
-### Documentation and Support ###
+= Documentation and support =
 
 - For documentation and tutorials go to our [Documentation](https://notificationx.com/docs)
 - If you have any more questions, visit our support on the [Plugin’s Forum](https://wordpress.org/support/plugin/notificationx/)
 - For more information about features, FAQs and documentation, check out our website at [NotificationX](https://notificationx.com)
 
-### Loving NotificationX? ###
+= Loving NotificationX? =
 
 - Join our [Facebook Group](https://www.facebook.com/groups/NotificationX.Community/)
 - Learn from our tutorials on [Youtube Channel](https://wpdeveloper.com/go/youtube-channel)
 - Or [rate us](https://notificationx.com/go/review-nx) on WordPress
 
-### 🎁 GET FREEBIES FOR YOUR WORDPRESS SITE ###
+= Get freebies for your WordPress site =
 
 NotificationX is backed by WPDeveloper, a dedicated team trusted by more than 6 Million users. Consider checking out our other WordPress solutions & boost your WordPress website:
 
@@ -163,7 +164,7 @@ NotificationX is backed by WPDeveloper, a dedicated team trusted by more than 6 
 
 📚 [BetterDocs](https://wordpress.org/plugins/betterdocs/): Best Documentation & Knowledge Base Plugin for WordPress to reduce manual support tickets & improve user experience.
 
-### Acknowledgements ###
+= Third-party services =
 
 This plugin relies on third-party services only for the following optional features:
 
@@ -173,7 +174,7 @@ This plugin relies on third-party services only for the following optional featu
 
 – [fonts.googleapis.com](https://policies.google.com/privacy): Used for rendering fonts.
 
-== Source code ==
+= Source code =
 
 The JavaScript and CSS in this plugin are built from human-readable source code, which is not included in the plugin zip. It is public at https://github.com/WPDevelopers/notificationx (React/TypeScript in `nxdev/`, the Gutenberg block in `blocks/`).
 
