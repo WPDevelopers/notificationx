@@ -227,7 +227,7 @@ Yes. Your data is legally safe and we guarantee to not make use of your data und
 
 == Changelog ==
 
-= 3.4.4 - 22/12/2026 =
+= 3.4.4 - 23/12/2026 =
 Fixed: Close After Expire no longer crashes on an ended countdown.
 Improved: Plugin install requests from the dashboard are now limited to an approved list.
 Few minor bug fixes and improvements.
