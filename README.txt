@@ -53,36 +53,13 @@ https://youtu.be/xMiRgH436SE
 
 https://youtu.be/zZPF5nJD4mo?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
-= Get faster, lighter & best FOMO solution with NotificationX 2.0 updates =
+= Popups, announcements and exit intent =
 
-[NotificationX 2.0](https://notificationx.com/blog/update-notificationx-2-0/)  has been introduced with a fully revamped user interface to keep an excellent user experience than before. It ensures faster performance, even lighter and best fomo marketing solution on latest.
+Some messages need more room than a small notification. NotificationX also shows full popups for your news, offers and forms.
 
-= Powerful features of NotificationX 2.0 =
-
-- Get a completely revamped & faster user interface
-- Redesigned Quick Builder to create instant notifications
-- Robust API-based applications for faster response time
-- Query Optimization to enhance performance
-- Full WPML Compatibility
-- Set custom random order for any or all notifications[PRO]
-- Seamless performance with many improvements & bug fixes
-
-= Features =
-
-- Super simple interface, ready themes, and advanced design options and to easy to set up the notifications alert
-- Quick Builder Setup to improve user experience
-- Supports WooCommerce, Easy Digital Download, Freemius [PRO], Envato [PRO]
-- Customization option to display across the site, on specific posts, pages or exclude from the specific location
-- Display cookie notification banner on your website for seamless cookie consent and GDPR compliance from users/visitors
-- Get notifications that are perfectly mobile responsive with bunch of customization options based on your needs
-- Advanced **19+ integrations** to power up your social-proof marketing strategies
-- Connect NotificationX with **Zapier** to build absolutely anything [PRO]
-- Showcase live notifications to any other WordPress or non-WordPress websites with [Cross Domain Notice](https://notificationx.com/docs/notificationx-cross-domain-notice/) [PRO]
-- Global Queue Management to get full control over your popup notifications [PRO]
-- Advanced Role Management to decide who can create or edit notifications & check Analytics reports [PRO]
-- Check the results from **Analytics tool** [PRO] and see how many times a certain notification popup has been viewed, clicked or even its Click-through Rate
-- Option to deactivate unnecessary integrations to keep the site lightweight
-- Review Popup will increase your engagement and credibility
+- **Announcement:** Show a popup with an offer, news or a form, and open it on click. Ready themes include coupon popups with a code your visitors can copy.
+- **Exit intent popup:** Catch visitors just as they are about to leave. Build the popup with Elementor, turn any Announcement into an exit intent popup, and stop showing it after an end date.
+- **Popup forms:** Collect entries from popup forms, with spam protection and a separate “show again” rule after someone submits.
 
 = Boost conversions with different notifications =
 
@@ -100,36 +77,51 @@ https://youtu.be/zZPF5nJD4mo?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
 https://youtu.be/AGaq1wtdd00?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
-= Power up with advanced integrations =
+= GDPR cookie notice =
 
-- **[WooCommerce](https://notificationx.com/integrations/woocommerce/):** Showcase your product sales alert and customer activities live on the website with an automated process to increase your eCommerce site conversion rates. **From V 1.7.0 we now support WooCommerce Product reviews as well.**
+Show a cookie notice banner that asks visitors for cookie consent, with Accept All, Reject All and Customize buttons and a link to your cookie policy. The Cookie Scanner checks your site for the cookies it sets, so you can list them in the notice. The scan runs on an external service, listed under Third-party services below. With Elementor you can also design a GDPR cookie consent bar [PRO].
 
-- **[Easy Digital Downloads](https://notificationx.com/integrations/easy-digital-downloads/):** Display your clients’ live sales updates on the website to build credibility and gather more traffic to boost business growth.
+= Key features =
 
-- **[Freemius [PRO]](https://notificationx.com/integrations/freemius/):** Lets you showcase your customers' real-time sales and review activities through live notification pop ups from the Freemius account to your website.
+Since the [NotificationX 2.0](https://notificationx.com/blog/update-notificationx-2-0/) rebuild, NotificationX runs on a faster, API-based interface with optimized queries. Here is what you get:
 
-- **[GiveWP](https://notificationx.com/integrations/givewp/):** Showcase your donor live notification popup on the website to influence others to make more donations.
+- **Quick Builder:** Set up a notification in a few steps with the setup wizard and Quick Builder, no code needed.
+- **Ready themes and design options:** Pick a ready theme and adjust the design. Notifications are mobile responsive, with separate designs for responsive mode.
+- **Display rules:** Show notifications across the site, on specific posts or pages, or exclude any location.
+- **Targeting [PRO]:** Show notifications only to visitors from chosen countries or to chosen user groups.
+- **Preview anywhere:** Preview a notification on any page of your site, or in a new tab.
+- **Health check:** Check a notification’s health to find out why it is not showing.
+- **Lightweight:** Turn off the integrations you don’t use to keep your site light.
+- **WPML compatible:** Translate your notifications with WPML.
+- **MCP server:** Securely connect NotificationX with AI assistants through the built-in MCP server.
+- **Analytics [PRO]:** See how many times each notification was viewed and clicked, and its click-through rate.
+- **Cross Domain Notice [PRO]:** Show live notifications on any other WordPress or non-WordPress website with [Cross Domain Notice](https://notificationx.com/docs/notificationx-cross-domain-notice/).
+- **Global Queue Management [PRO]:** Get full control over the order of your popup notifications.
+- **Role Management [PRO]:** Decide who can create or edit notifications and check Analytics reports.
+- **Random order [PRO]:** Show any or all notifications in a custom random order.
+- **Flashing Tab [PRO]:** Bring back visitors who switched to another browser tab with Flashing Tab alerts.
 
-- **[Zapier [PRO]](https://notificationx.com/integrations/zapier/):** Integrate Zapier with NotificationX to pull data from supported apps and display custom popups of users' real-time notifications to convert your visitors into your permanent clients.
+= Integrations =
 
-- **[MailChimp [PRO]](https://notificationx.com/integrations/mailchimp/):** Create urgency among your visitors to signup for your email list to get updates and increase your overall engagement rates.
+Power up your social proof with **19+ integrations**. Each WooCommerce notification, form entry, sign-up or course enrollment can come straight from the tools you already use.
 
-- **[ConvertKit [PRO]](https://notificationx.com/integrations/convertkit/):** Enhance your email marketing strategy by showcasing real-time signup activities from ConvertKit and boost site engagement rate instantly.
-
-- **[Brevo [PRO]](https://notificationx.com/integrations/brevo/):** Turn your Brevo (formerly Sendinblue) contact lists into live subscription alerts and show visitors that people are signing up right now.
-
-- **[LearnDash [PRO]](https://notificationx.com/integrations/learndash/):** Showcase your course enrollment activities to gain credibility and influence others to signup for your next online course.
-
-- **[Envato [PRO]](https://notificationx.com/integrations/envato/):** Display your download or sales notification from Envato (Themeforest/CodeCanyon) and increase conversion rates.
-
-- **[Google Analytics[PRO]](https://notificationx.com/integrations/google-analytics/):** Display Google Analytics insights and visitor counts with more marketing insight to engage your potential buyers.
-
-- **[ReviewX](https://reviewx.io/):** Display beautiful reviews from ReviewX. Currently it supports WooCommerce, and you can showcase your multi-criteria reviews.
-
-- **[Elementor](https://wordpress.org/plugins/elementor/):** With the introduction of Elementor integration, you can create & design stunning Notification Bars quite easily. You can choose from various pre-set layouts and customize the layout any way you want. Also can create a GDPR Cookie consent bar[PRO], and use an evergreen timer [PRO].
+- **[WooCommerce](https://notificationx.com/integrations/woocommerce/):** Show product sales alerts, customer activity and product reviews live on your site to raise your store’s conversion rate.
+- **[Easy Digital Downloads](https://notificationx.com/integrations/easy-digital-downloads/):** Display your clients’ live sales updates on the website to build credibility and grow your business.
+- **FluentCart:** Show live sales from your FluentCart store.
+- **[Freemius [PRO]](https://notificationx.com/integrations/freemius/):** Show your customers’ real-time sales and review activity from your Freemius account.
+- **[GiveWP](https://notificationx.com/integrations/givewp/):** Show live donation notifications to encourage more donations.
+- **[Zapier [PRO]](https://notificationx.com/integrations/zapier/):** Connect NotificationX with Zapier to pull data from supported apps and show it as real-time notifications.
+- **Bit Integrations:** Bring in sales, reviews and email sign-ups from apps connected through Bit Integrations.
+- **[Mailchimp [PRO]](https://notificationx.com/integrations/mailchimp/):** Show new sign-ups to your email list and raise engagement.
+- **[ConvertKit [PRO]](https://notificationx.com/integrations/convertkit/):** Show real-time sign-ups from ConvertKit.
+- **[Brevo [PRO]](https://notificationx.com/integrations/brevo/):** Turn your Brevo (formerly Sendinblue) contact lists into live subscription alerts.
+- **[LearnDash [PRO]](https://notificationx.com/integrations/learndash/):** Show course enrollments to encourage others to sign up for your next course.
+- **[Envato [PRO]](https://notificationx.com/integrations/envato/):** Display download and sales notifications from Envato (ThemeForest, CodeCanyon).
+- **[Google Analytics [PRO]](https://notificationx.com/integrations/google-analytics/):** Display Google Analytics insights and visitor counts to engage potential buyers.
+- **[ReviewX](https://reviewx.io/):** Display multi-criteria WooCommerce reviews from ReviewX.
+- **[Elementor](https://wordpress.org/plugins/elementor/):** Design notification bars and exit intent popups with Elementor, starting from pre-set layouts you can customize.
 
 https://youtu.be/lWLY72HrqDM?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
-
 
 = Featured in top publications =
 
