@@ -180,24 +180,24 @@ class Test_Frontend_Css_Split extends WP_UnitTestCase {
 		$this->assertStringContainsString( "media='print'", $tag );
 	}
 
-	public function test_the_custom_css_goes_after_the_last_family() {
-		$this->notification( [ 'type' => 'popup', 'source' => 'popup_notification', 'themes' => 'popup_notification_theme-one', 'advance_edit' => true, 'bg_color' => '#123456' ] );
+	public function test_the_custom_css_field_goes_after_the_last_family() {
+		$this->notification( [ 'type' => 'popup', 'source' => 'popup_notification', 'themes' => 'popup_notification_theme-one', 'add_custom_css' => '.nx-qa-custom{color:red}' ] );
 		$this->notification( [ 'type' => 'notification_bar', 'source' => 'press_bar', 'themes' => 'press_bar_theme-one' ] );
 		$styles = $this->enqueue();
 		$this->assertTrue( wp_style_is( 'notificationx-public-popup', 'enqueued' ) );
 		$this->assertTrue( wp_style_is( 'notificationx-public-bar', 'enqueued' ) );
-		$this->assertNotEmpty( $styles->get_data( 'notificationx-public-popup', 'after' ), 'popup is the last family in load order' );
+		$this->assertStringContainsString( '.nx-qa-custom', implode( '', (array) $styles->get_data( 'notificationx-public-popup', 'after' ) ), 'popup is the last family in load order' );
 		$this->assertEmpty( $styles->get_data( 'notificationx-public', 'after' ) );
 	}
 
 	public function test_without_the_split_the_page_loads_frontend_css_as_before() {
 		add_filter( 'notificationx_frontend_css_split', '__return_false' );
-		$this->notification( [ 'type' => 'notification_bar', 'source' => 'press_bar', 'themes' => 'press_bar_theme-one', 'advance_edit' => true, 'bg_color' => '#123456' ] );
+		$this->notification( [ 'type' => 'notification_bar', 'source' => 'press_bar', 'themes' => 'press_bar_theme-one', 'add_custom_css' => '.nx-qa-custom{color:red}' ] );
 		$styles = $this->enqueue();
 		$this->assertStringEndsWith( 'public/css/frontend.css', $styles->registered['notificationx-public']->src );
 		$this->assertFalse( wp_style_is( 'notificationx-public-bar', 'registered' ) );
 		$this->assertArrayNotHasKey( 'css_split', FrontEnd::get_instance()->get_localize_data( [] ) );
-		$this->assertNotEmpty( $styles->get_data( 'notificationx-public', 'after' ) );
+		$this->assertStringContainsString( '.nx-qa-custom', implode( '', (array) $styles->get_data( 'notificationx-public', 'after' ) ) );
 	}
 
 	public function test_an_id_a_filter_adds_keeps_frontend_css() {
