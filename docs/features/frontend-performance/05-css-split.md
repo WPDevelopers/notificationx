@@ -21,6 +21,7 @@ The families load in this order, the order of their partials in `scss/theme.scss
 - `scss/theme-split.scss` turns the markers on and is compiled by the CSS-only entry `frontend-split` (`frontend/css-split.ts`).
 - `bin/css-split.js` (a webpack plugin in `webpack.frontend.config.js`) cuts that file at the markers with postcss: each family's top-level rules go to its file, the rest to `frontend-base.css`, in order. It drops the markers and the entry's own files, and appends a probe (`.nx-style-probe{--nx-css-<family>:1}`) to each family file. The build fails on a missing, nested or unknown marker.
 - A family partial must not define a `%placeholder` or a class that base code `@extend`s: Sass would emit the extending base selector inside the family's rules.
+- Every rule between a family's markers must be for that family only. `_popup.scss` starts with the corner spacing every notification container uses (`.nx-container` margins, the legacy spacing setting), so the popup marker sits inside that block, after those declarations.
 
 ## Which files a page gets
 
@@ -45,10 +46,9 @@ The page loads the full `frontend.css`, as before, when any of these is true:
 ## At render time
 
 The `/notice` response carries each notification's type and design. Before rendering (`core/css-split.ts`, called from `useNotificationX.ts`), the runtime makes sure the families those notifications need are on the page:
-- a family link PHP printed deferred is switched on and waited for;
-- a missing family is added right after the base (or the last family before it), so the cascade order is the same as PHP's, and waited for;
-- a family with no link that already applies through a combined file (its probe applies) is left alone;
-- after 500 ms it renders anyway.
+- a family link PHP printed deferred is switched on and waited for until it loads or fails, as `notificationx-public` is;
+- a missing family is added right after the base (or the last family before it), so the cascade order is the same as PHP's, and waited for at most 500 ms;
+- a family with no link that already applies through a combined file (its probe applies) is left alone.
 
 This covers shortcodes, notifications added or enabled after a page was cached, and types PHP did not see. It does nothing on pages with the full `frontend.css`, Cross Domain Notice pages and older free versions (no `css_split` in the config).
 
