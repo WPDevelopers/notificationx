@@ -30,6 +30,12 @@ const link = ( id, attrs = {} ) => {
 const ids = () => [ ...document.head.children ].map( ( el ) => el.id || el.tagName );
 const fire = ( id, type = 'load' ) => document.getElementById( id ).dispatchEvent( new Event( type ) );
 const flush = () => new Promise( ( r ) => setTimeout( r, 0 ) );
+// Settle pending promise callbacks while timers are faked.
+const ticks = async () => {
+	for ( let i = 0; i < 10; i++ ) {
+		await Promise.resolve();
+	}
+};
 
 afterEach( () => {
 	document.head.innerHTML = '';
@@ -124,17 +130,30 @@ describe( 'ensureFamilyStyles', () => {
 		await wait;
 	} );
 
-	it( 'renders anyway after the time limit', async () => {
+	it( 'waits for a family PHP printed until it loads, with no time limit', async () => {
+		jest.useFakeTimers();
+		link( 'notificationx-public-css' );
+		link( 'notificationx-public-popup-css', { media: 'print', 'data-nx-style': 'print' } );
+		let done = false;
+		ensureFamilyStyles( config, popupResponse ).then( () => { done = true; } );
+		jest.advanceTimersByTime( 5000 );
+		await ticks();
+		expect( done ).toBe( false );
+		fire( 'notificationx-public-popup-css' );
+		await ticks();
+		expect( done ).toBe( true );
+	} );
+
+	it( 'renders anyway when a family it added is still loading after the time limit', async () => {
 		jest.useFakeTimers();
 		link( 'notificationx-public-css' );
 		let done = false;
 		ensureFamilyStyles( config, popupResponse ).then( () => { done = true; } );
 		jest.advanceTimersByTime( 499 );
-		await Promise.resolve();
+		await ticks();
 		expect( done ).toBe( false );
 		jest.advanceTimersByTime( 1 );
-		await Promise.resolve();
-		await Promise.resolve();
+		await ticks();
 		expect( done ).toBe( true );
 	} );
 

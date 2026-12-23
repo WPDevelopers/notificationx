@@ -23,7 +23,11 @@ const KNOWN_TYPES = [
     'page_analytics', 'popup', 'reviews', 'video', 'woocommerce_sales',
 ];
 
-/** Wait at most this long for a family before rendering anyway. */
+/**
+ * Wait at most this long for a family the runtime adds before rendering
+ * anyway. A family PHP printed is waited for until it loads or fails, like
+ * `notificationx-public` (whenStyled()).
+ */
 export const CSS_SPLIT_TIMEOUT = 500;
 
 /**
@@ -118,16 +122,18 @@ const loaded = (link: HTMLLinkElement): Promise<void> => new Promise((resolve) =
  * applyDeferredStyles() does. A family with no link on the page may still
  * apply through a file an optimizer combined: its probe rule tells.
  */
-const ensureFamily = (family: CssFamily, href: unknown): Promise<void> => {
+type FamilyWait = { wait: Promise<void>, added: boolean };
+
+const ensureFamily = (family: CssFamily, href: unknown): FamilyWait => {
     const existing = document.getElementById(linkId(family)) as HTMLLinkElement | null;
     if (existing && existing.tagName === 'LINK') {
         if (existing.media === 'print') {
             existing.media = 'all';
         }
-        return loaded(existing);
+        return { wait: loaded(existing), added: false };
     }
     if (existing || typeof href !== 'string' || !href || styleApplies('css-' + family)) {
-        return Promise.resolve();
+        return { wait: Promise.resolve(), added: false };
     }
     const link = document.createElement('link');
     link.id = linkId(family);
@@ -138,13 +144,13 @@ const ensureFamily = (family: CssFamily, href: unknown): Promise<void> => {
     link.addEventListener('load', settle, { once: true });
     link.addEventListener('error', settle, { once: true });
     insertLink(link, family);
-    return loaded(link);
+    return { wait: loaded(link), added: true };
 };
 
 /**
- * Resolve once the families a `/notice` response needs apply, or after
- * `timeout` ms, whichever comes first. Resolves at once when the page does not
- * use the split stylesheets.
+ * Resolve once the families a `/notice` response needs apply. Families the
+ * runtime had to add are waited for at most `timeout` ms. Resolves at once
+ * when the page does not use the split stylesheets.
  *
  * @param config   The runtime config (`notificationXArr` item).
  * @param response The raw `/notice` response.
@@ -159,8 +165,10 @@ export const ensureFamilyStyles = (config: any, response: any, timeout = CSS_SPL
     if (!waits.length) {
         return Promise.resolve();
     }
-    return Promise.race([
-        Promise.all(waits).then(() => undefined),
-        new Promise<void>((resolve) => setTimeout(resolve, timeout)),
-    ]);
+    const printed = Promise.all(waits.filter((w) => !w.added).map((w) => w.wait));
+    const added = waits.filter((w) => w.added).map((w) => w.wait);
+    const limited = added.length
+        ? Promise.race([Promise.all(added), new Promise<void>((resolve) => setTimeout(resolve, timeout))])
+        : Promise.resolve();
+    return Promise.all([printed, limited]).then(() => undefined);
 };
