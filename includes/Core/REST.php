@@ -132,17 +132,27 @@ class REST {
     public function settings_permission( $request ) {
         return current_user_can('edit_notificationx_settings');
     }
+    /**
+     * Users who can both install and activate plugins.
+     *
+     * Request parameters play no part in the check. Kept for NotificationX
+     * Pro, whose routes use it.
+     *
+     * @param \WP_REST_Request $request Request (not used).
+     * @return bool
+     */
     public function activate_plugin_permission( $request ) {
-        $params = $request->get_params();
-        if(isset($params['is_installed'])){
-            if($params['is_installed']){
-                return current_user_can('activate_plugins');
-            }
-            else{
-                return current_user_can('install_plugins');
-            }
-        }
-        return current_user_can('activate_plugins') && current_user_can('install_plugins');
+        return current_user_can( 'activate_plugins' ) && current_user_can( 'install_plugins' );
+    }
+
+    /**
+     * `/core-install`: users who can activate plugins. Installing a missing
+     * plugin is checked again on the server (CoreInstaller::install_allowed_plugin()).
+     *
+     * @return bool
+     */
+    public function core_install_permission() {
+        return current_user_can( 'activate_plugins' );
     }
 
     /**
@@ -158,7 +168,7 @@ class REST {
         register_rest_route( $namespace, '/core-install', array(
             'methods'   => WP_REST_Server::EDITABLE,
             'callback'  => array( $this, 'core_install' ),
-            'permission_callback' => array($this, 'activate_plugin_permission'),
+            'permission_callback' => array( $this, 'core_install_permission' ),
         ));
         // Elementor Import
         register_rest_route( $namespace, '/elementor/import', array(
@@ -509,17 +519,24 @@ class REST {
     }
 
     /**
-     * Undocumented function
+     * Installs (when missing) and activates a plugin the admin screens use.
      *
-     * @param \WP_REST_Request $request
-     * @return
+     * Only plugins from CoreInstaller::allowed_plugins(). `is_installed` from
+     * the request is ignored: the server checks what is installed.
+     *
+     * @param \WP_REST_Request $request Request with `slug` and `file`.
+     * @return bool|\WP_Error True once active; false when installing or
+     *                        activating fails; an error when not allowed.
      */
-    public function core_install( \WP_REST_Request $request ){
-        $params = $request->get_params();
-        $slug = $params['slug'];
-        $file = $params['file'];
-        $result = CoreInstaller::get_instance()->install_plugin($slug, $file);
-        return $result == null;
+    public function core_install( \WP_REST_Request $request ) {
+        $slug   = $request->get_param( 'slug' );
+        $file   = $request->get_param( 'file' );
+        $result = CoreInstaller::get_instance()->install_allowed_plugin( is_string( $slug ) ? $slug : '', is_string( $file ) ? $file : '' );
+        if ( is_wp_error( $result ) && in_array( $result->get_error_code(), array( 'nx_plugin_not_allowed', 'nx_plugin_no_permission' ), true ) ) {
+            return $result;
+        }
+
+        return true === $result;
     }
 
     /**

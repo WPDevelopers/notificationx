@@ -5,7 +5,7 @@ Tags: sales notification, fomo, social proof, woocommerce sales, notification ba
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 5.6
-Stable tag: 3.4.3
+Stable tag: 3.4.4
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -226,6 +226,11 @@ Yes. Your data is legally safe and we guarantee to not make use of your data und
 10. Notification Bar with Countdown
 
 == Changelog ==
+
+= 3.4.4 - 23/12/2026 =
+Fixed: Close After Expire no longer crashes on an ended countdown.
+Improved: Plugin install requests from the dashboard are now limited to an approved list.
+Few minor bug fixes and improvements.
 
 = 3.4.3 - 17/12/2026 =
 Improved: Popup and Exit Intent submissions are no longer removed by the Cache Limit.
