@@ -52,6 +52,64 @@ class FrontEnd {
     protected $gutenberg_bar_assets = [];
 
     /**
+     * Type families of the split frontend stylesheets, in load order (the order
+     * of their partials in scss/theme.scss), keyed by family => file.
+     *
+     * frontend-base.css holds everything else and loads under the
+     * `notificationx-public` handle; each family loads as
+     * `notificationx-public-{family}`. See css_split_families().
+     *
+     */
+    const CSS_FAMILIES = [
+        'vc'          => 'public/css/frontend-vc.css',
+        'bar'         => 'public/css/frontend-bar.css',
+        'popup'       => 'public/css/frontend-popup.css',
+        'exit-intent' => 'public/css/frontend-exit-intent.css',
+    ];
+
+    /**
+     * Notification types whose styles are known to be in frontend-base.css
+     * plus the families css_families_for() gives them. A notification of any
+     * other type (a Pro or third-party type) loads the full frontend.css.
+     *
+     */
+    const CSS_SPLIT_TYPES = [
+        'comments',
+        'conversions',
+        'custom',
+        'donation',
+        'download_stats',
+        'elearning',
+        'email_subscription',
+        'exit_intent',
+        'form',
+        'gdpr',
+        'notification_bar',
+        'page_analytics',
+        'popup',
+        'reviews',
+        'video',
+        'woocommerce_sales',
+    ];
+
+    /**
+     * Type, source and design of each notification get_notifications_ids()
+     * found eligible on this request, keyed by ID (css_split_families()).
+     *
+     * @var array<int, array{type: string, source: string, themes: string}>
+     */
+    protected $css_split_settings = [];
+
+    /**
+     * Family => stylesheet URL when this page loads the split stylesheets,
+     * for the runtime to add a family a notification needs later (a shortcode,
+     * or a page cached before a notification was added).
+     *
+     * @var array<string, string>
+     */
+    protected $css_split_urls = [];
+
+    /**
      * Initially Invoked
      * when its initialized.
      */
@@ -245,6 +303,9 @@ class FrontEnd {
      */
     public function non_blocking_style_tag($tag, $handle) {
         $handles = ['notificationx-public', 'notificationx-gdpr-modal', 'notificationx-open-sans', 'notificationx-fontawesome-4'];
+        foreach (array_keys(self::CSS_FAMILIES) as $family) {
+            $handles[] = 'notificationx-public-' . $family;
+        }
         if (!in_array($handle, $handles, true) || false !== strpos($tag, 'onload=')) {
             return $tag;
         }
@@ -367,6 +428,13 @@ class FrontEnd {
                     }
                 }
 
+                // The custom CSS goes after the last NotificationX stylesheet,
+                // as it did after the full frontend.css.
+                $last_style = 'notificationx-public';
+                $families   = $this->css_split_families($this->notificationXArr);
+                if (null !== $families) {
+                    $last_style = $this->use_split_css($families);
+                }
                 wp_enqueue_style('notificationx-public');
                 $this->enqueue_external_styles();
                 if ( ! empty( $this->notificationXArr['gdpr'] ) ) {
@@ -375,12 +443,139 @@ class FrontEnd {
                 wp_enqueue_script('notificationx-public');
                 wp_enqueue_style('dashicons');
                 do_action('notificationx_scripts', $this->notificationXArr);
-                wp_add_inline_style( 'notificationx-public', $custom_css );
+                wp_add_inline_style( $last_style, $custom_css );
             }
         } else {
             // @todo maybe elementor edit mode CSS. to move to top.
             // LATER
         }
+    }
+
+    /**
+     * The type families of the split stylesheets a notification needs.
+     *
+     * @param array $settings Notification settings with `type`, `source`, `themes`.
+     * @return string[]|null Families (keys of CSS_FAMILIES); null when the type
+     *                       is not in CSS_SPLIT_TYPES, so the full frontend.css
+     *                       is needed.
+     */
+    public static function css_families_for($settings) {
+        $type   = isset($settings['type']) && is_string($settings['type']) ? $settings['type'] : '';
+        $source = isset($settings['source']) && is_string($settings['source']) ? $settings['source'] : '';
+        $themes = isset($settings['themes']) && is_string($settings['themes']) ? $settings['themes'] : '';
+        if (!in_array($type, self::CSS_SPLIT_TYPES, true)) {
+            return null;
+        }
+        $families = [];
+        if (preg_match('/(^|_)vc-/', $themes)) {
+            $families[] = 'vc';
+        }
+        if ('notification_bar' === $type || 'press_bar' === $source) {
+            $families[] = 'bar';
+        }
+        if ('popup' === $type || 'popup_notification' === $source) {
+            $families[] = 'popup';
+        }
+        if ('exit_intent' === $type || 'exit_intent_custom' === $source) {
+            $families[] = 'exit-intent';
+        }
+        return $families;
+    }
+
+    /**
+     * Which split stylesheets this page needs, or null for the full frontend.css.
+     *
+     * The split stylesheets are used only when every notification found for
+     * the page has a known type (css_families_for()). Otherwise, and in the
+     * builder preview, the admin, without the built files, or when the
+     * `notificationx_frontend_css_split` filter returns false, the page loads
+     * the full frontend.css as before.
+     *
+     * The runtime still checks each notification it renders and loads a
+     * family that is missing (core/css-split.ts).
+     *
+     * @param array $ids get_notifications_ids() result.
+     * @return string[]|null Families in load order, or null.
+     */
+    public function css_split_families($ids) {
+        /**
+         * Filters whether pages load the split frontend stylesheets
+         * (frontend-base.css plus the type families they use) instead of the
+         * full frontend.css.
+         *
+             * @param bool  $split Default true.
+         * @param array $ids   The page's notification IDs (get_notifications_ids()).
+         */
+        if (!apply_filters('notificationx_frontend_css_split', true, $ids)) {
+            return null;
+        }
+        if (is_admin() || Preview::get_instance()->is_preview() || !is_array($ids)) {
+            return null;
+        }
+        if (!file_exists(Helper::file('public/css/frontend-base.css'))) {
+            return null;
+        }
+        $needed = [];
+        foreach ($ids as $key => $group) {
+            if ('total' === $key) {
+                continue;
+            }
+            if (!is_array($group)) {
+                return null;
+            }
+            foreach ($group as $item) {
+                if (is_array($item)) {
+                    $settings = $item;
+                } elseif (is_numeric($item) && isset($this->css_split_settings[(int) $item])) {
+                    $settings = $this->css_split_settings[(int) $item];
+                } else {
+                    // Added by a filter after the IDs were checked: not known here.
+                    return null;
+                }
+                $families = self::css_families_for($settings);
+                if (null === $families) {
+                    return null;
+                }
+                $needed = array_merge($needed, $families);
+            }
+        }
+        foreach (self::CSS_FAMILIES as $family => $file) {
+            if (!file_exists(Helper::file($file))) {
+                return null;
+            }
+        }
+        return array_values(array_intersect(array_keys(self::CSS_FAMILIES), $needed));
+    }
+
+    /**
+     * Point `notificationx-public` at frontend-base.css and enqueue the given
+     * families after it.
+     *
+     * The handle stays `notificationx-public`, so stylesheets that depend on
+     * it (NotificationX Pro's) still load after the NotificationX styles.
+     *
+     * @param string[] $families Families in load order.
+     * @return string The handle of the last NotificationX stylesheet.
+     */
+    protected function use_split_css($families) {
+        $styles = wp_styles();
+        if (isset($styles->registered['notificationx-public'])) {
+            $styles->registered['notificationx-public']->src = Helper::file('public/css/frontend-base.css', true);
+        }
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $version = apply_filters('nx_frontend_css_version', NOTIFICATIONX_VERSION);
+        $last    = 'notificationx-public';
+        $this->css_split_urls = [];
+        foreach (self::CSS_FAMILIES as $family => $file) {
+            $handle = 'notificationx-public-' . $family;
+            wp_register_style($handle, Helper::file($file, true), ['notificationx-public'], $version, 'all');
+            $this->css_split_urls[$family] = $this->style_url($handle);
+            if (in_array($family, $families, true)) {
+                wp_enqueue_style($handle);
+                $last = $handle;
+            }
+        }
+        return $last;
     }
 
     /**
@@ -581,6 +776,11 @@ class FrontEnd {
             }
             if ($styles) {
                 $data['styles'] = $styles;
+            }
+            // The page loads the split stylesheets: the runtime adds a family
+            // a notification needs when its link is not on the page.
+            if ($this->css_split_urls) {
+                $data['css_split'] = $this->css_split_urls;
             }
         }
         $data['is_pro']        = false;
@@ -1025,6 +1225,12 @@ class FrontEnd {
             // if((empty($args['source']) || $args['source'] !== 'press_bar') && $settings['source'] == 'press_bar'){
             // continue;
             // }
+
+            $this->css_split_settings[ (int) $settings['nx_id'] ] = [
+                'type'   => (string) ( $settings['type'] ?? '' ),
+                'source' => (string) ( $settings['source'] ?? '' ),
+                'themes' => (string) ( $settings['themes'] ?? '' ),
+            ];
 
             $active_global_queue = boolval($settings['global_queue']);
             if ($settings['source'] == 'press_bar') {
