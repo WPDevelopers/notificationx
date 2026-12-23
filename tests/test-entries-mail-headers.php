@@ -181,6 +181,16 @@ class Test_Entries_Mail_Headers extends WP_UnitTestCase {
 		$this->assertSame( 'wordpress@' . wp_parse_url( home_url(), PHP_URL_HOST ), $mail['from'] );
 	}
 
+	public function test_site_name_with_a_line_break_gives_a_one_line_sender() {
+		update_option( 'blogname', "Shop\r\nTwo\tThree" );
+		$this->assertSame( 'Shop Two Three', $this->entry_mail( 'Hello' )['from_name'] );
+	}
+
+	public function test_non_breaking_space_is_kept() {
+		$subject = "Nouveau message\xC2\xA0: merci";
+		$this->assertSame( $subject, $this->entry_mail( $subject )['subject'] );
+	}
+
 	public function test_plain_subject_is_sent_as_typed() {
 		$this->assertSame( 'New order received', $this->entry_mail( 'New order received' )['subject'] );
 	}

@@ -146,7 +146,8 @@ class EntriesMailReceiver {
      * @return string
      */
     public function email_subject() {
-        $subject = $this->prepare_subject( (string) Settings::get_instance()->get( 'settings.entries_mail_subject', '' ) );
+        $saved   = Settings::get_instance()->get( 'settings.entries_mail_subject', '' );
+        $subject = $this->prepare_subject( is_string( $saved ) ? $saved : '' );
         if ( '' === $subject ) {
             /* translators: %s: site name */
             $subject = self::clean_subject( sprintf( __( 'New Entry Received on "%s"', 'notificationx' ), $this->site_name() ) );
@@ -178,24 +179,44 @@ class EntriesMailReceiver {
      * Line breaks, tabs and other control characters become a space, runs
      * of spaces become one, and the result is trimmed and kept to
      * SUBJECT_MAX_LENGTH characters. Everything else (quotes, "&", "<",
-     * "%", backslashes) stays exactly as typed.
+     * "%", backslashes, non-breaking spaces) stays exactly as typed.
      *
      * @param string $subject Subject as saved or typed.
      * @return string
      */
     public static function clean_subject( $subject ) {
-        $subject = wp_check_invalid_utf8( (string) $subject, true );
-        $subject = preg_replace( '/[\p{Cc}\x{2028}\x{2029}\s]+/u', ' ', $subject );
-        if ( ! is_string( $subject ) ) {
-            return '';
+        $subject = self::single_line( $subject );
+        if ( strlen( $subject ) <= self::SUBJECT_MAX_LENGTH ) {
+            return $subject;
         }
-        $subject = trim( $subject );
-        if ( function_exists( 'mb_substr' ) ) {
+        if ( ! preg_match( '//u', $subject ) ) {
+            // Not UTF-8 (a site with another charset): cut by bytes.
+            $subject = substr( $subject, 0, self::SUBJECT_MAX_LENGTH );
+        } elseif ( function_exists( 'mb_substr' ) ) {
             $subject = mb_substr( $subject, 0, self::SUBJECT_MAX_LENGTH, 'UTF-8' );
         } elseif ( preg_match( '/^.{0,' . self::SUBJECT_MAX_LENGTH . '}/us', $subject, $match ) ) {
             $subject = $match[0];
         }
         return rtrim( $subject );
+    }
+
+    /**
+     * Turn line breaks, tabs, other control characters and any of $extra
+     * into a space, collapse runs of spaces and trim.
+     *
+     * @param string $text  Text.
+     * @param string $extra More characters to replace (plain ASCII).
+     * @return string
+     */
+    private static function single_line( $text, $extra = '' ) {
+        $text  = wp_check_invalid_utf8( (string) $text, true );
+        $quote = preg_quote( $extra, '/' );
+        $clean = preg_replace( '/[\p{Cc}\x{2028}\x{2029}' . $quote . ']+/u', ' ', $text );
+        if ( ! is_string( $clean ) ) {
+            // Not UTF-8 (a site with another charset): ASCII control characters only.
+            $clean = preg_replace( '/[\x00-\x1F\x7F' . $quote . ']+/', ' ', $text );
+        }
+        return trim( (string) preg_replace( '/ {2,}/', ' ', (string) $clean ) );
     }
 
     /**
@@ -217,8 +238,8 @@ class EntriesMailReceiver {
      * @return string[]
      */
     private function mail_headers() {
-        // Characters that would break the "Name <address>" form are dropped.
-        $name = trim( (string) preg_replace( '/[\p{Cc}\x{2028}\x{2029}\s<>"]+/u', ' ', wp_check_invalid_utf8( $this->site_name(), true ) ) );
+        // Characters that would break the "Name <address>" form become a space.
+        $name = self::single_line( $this->site_name(), '<>"' );
         if ( '' === $name ) {
             $name = 'WordPress';
         }
@@ -229,8 +250,9 @@ class EntriesMailReceiver {
     }
 
     /**
-     * The address wp_mail() uses when no sender is given: wordpress@ and the
-     * site's host without "www.".
+     * The address wp_mail() uses when no sender is given (WordPress 5.5 and
+     * later): wordpress@ and the host of the network's home URL without
+     * "www." (on a single site, the site's own host).
      *
      * @return string
      */

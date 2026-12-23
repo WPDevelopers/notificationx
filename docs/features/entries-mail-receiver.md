@@ -1,6 +1,6 @@
 # Entries Mail Receiver
 
-**NotificationX → Settings → Advanced Settings → Entries Mail Receiver** sends an email every time a new NotificationX entry is
+**NotificationX → Settings → Analytics & Reporting → Entries Mail Receiver** sends an email every time a new NotificationX entry is
 stored (a popup or form submission, for example). The settings page also has a **Send Test Email** button.
 
 Code: [`includes/Admin/EntriesMailReceiver.php`](../../includes/Admin/EntriesMailReceiver.php). Settings fields:
@@ -22,10 +22,10 @@ Only users with `edit_notificationx_settings` can change these or press **Send T
 
 Both the entry mail and the test mail are sent as **`<site name> <wordpress@<site host>>`**:
 
-- **Name:** the site name (Settings → General → Site Title) as plain text, so `&` stays `&`. Line breaks, `<`, `>`
-  and `"` are dropped so the header stays well formed. An empty name falls back to `WordPress`.
-- **Address:** the same address WordPress uses for its own mail: `wordpress@` and the host of the site address, without
-  `www.`.
+- **Name:** the site name (Settings → General → Site Title) as plain text, so `&` stays `&`. Line breaks, other control
+  characters, `<`, `>` and `"` are replaced by a space (runs of spaces become one) so the header stays well formed. An empty name falls back to `WordPress`.
+- **Address:** the same address WordPress (5.5 and later) uses for its own mail: `wordpress@` and the host of the home
+  URL, without `www.`. On multisite this is the network's main home URL, as in core.
 - **Filters:** the core `wp_mail_from` and `wp_mail_from_name` filters run afterwards, so an SMTP plugin or site code
   that sets the sender still decides. NotificationX has no setting or filter of its own for the sender.
 
@@ -38,9 +38,10 @@ The subject is cleaned the same way for the entry mail and the test mail (`Entri
 
 1. Line breaks, tabs and other control characters become a space.
 2. Runs of spaces become one space, and the ends are trimmed.
-3. The subject is cut to 200 characters (`SUBJECT_MAX_LENGTH`, counted in characters, not bytes).
+3. The subject is cut to 200 characters (`SUBJECT_MAX_LENGTH`, counted in characters, not bytes; in bytes on a site
+   whose charset is not UTF-8).
 
-Everything else is sent exactly as typed: quotes, `&`, `<`, `%` and backslashes. Earlier versions ran the subject
+Everything else is sent exactly as typed: quotes, `&`, `<`, `%`, backslashes and non-breaking spaces. Earlier versions ran the subject
 through `stripcslashes()`, so a subject such as `Path C:\new\table` arrived with a line break and a tab in it.
 
 Empty after cleaning: the default subject. A settings page saved without editing the subject stored the default
