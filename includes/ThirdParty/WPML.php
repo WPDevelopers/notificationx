@@ -23,6 +23,11 @@ class WPML {
      */
     use GetInstance;
 
+    /**
+     * Nonce action of the Translate link (`wp_ajax_nx-translate`).
+     */
+    const TRANSLATE_NONCE_ACTION = 'nx-translate';
+
     protected $inclued_entry_key = [
         'name',
         'first_name',
@@ -222,15 +227,21 @@ class WPML {
     /**
      * We are only translating when user click translate button.
      *
-     * @param [type] $request
-     * @return void
+     * Needs the same rights as the Translate icon (can_translate()) and the
+     * nonce the builder sends with the link (builder_configs()).
+     *
+     * @param mixed $request Unused.
+     * @return WP_Error|void
      */
-    public function translate($request){
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reviewed for the NotificationX codebase: acceptable in this context.
-        if(!empty($_GET['id'])){
-            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reviewed for the NotificationX codebase: acceptable in this context.
-            $nx_id = sanitize_text_field( wp_unslash( $_GET['id'] ) );
-            $post = PostType::get_instance()->get_post($nx_id);
+    public function translate($request = null){
+        if ( ! $this->can_translate() ) {
+            wp_die( -1, 403 );
+        }
+        check_admin_referer( self::TRANSLATE_NONCE_ACTION );
+
+        $nx_id = isset( $_GET['id'] ) ? absint( wp_unslash( $_GET['id'] ) ) : 0;
+        $post  = $nx_id ? PostType::get_instance()->get_post( $nx_id ) : null;
+        if ( $post ) {
             if($post['source'] == 'press_bar' && !empty($post['elementor_id'])){
 		        $cookie = new \WPML_Cookie();
 				$cookie_data = filter_var( http_build_query( ['type' => 'nx_bar'] ), FILTER_SANITIZE_URL );
@@ -239,7 +250,7 @@ class WPML {
                 wp_safe_redirect(admin_url("admin.php?page=wpml-translation-management/menu/main.php&sm=dashboard"));
                 die;
             }
-            else if($post){
+            else {
                 $post['is_translated'] = true;
                 PostType::get_instance()->update_post([
                     'data' => $post,
@@ -252,8 +263,15 @@ class WPML {
         }
 		return new WP_Error();
     }
-    public function can_translate( $request ) {
-        return current_user_can('wpml_manage_string_translation');
+    /**
+     * Whether the current user may translate notifications: they must be able
+     * to edit notifications and to manage WPML string translations.
+     *
+     * @param mixed $request Unused.
+     * @return bool
+     */
+    public function can_translate( $request = null ) {
+        return current_user_can( 'edit_notificationx' ) && current_user_can( 'wpml_manage_string_translation' );
     }
 
     /**
@@ -280,7 +298,12 @@ class WPML {
      * @return void
      */
     public function builder_configs($tabs){
-        $tabs['can_translate'] = true;
+        // The Translate icon shows only to users who can use it; they get the
+        // nonce the translate link needs.
+        $tabs['can_translate'] = $this->can_translate();
+        if ( $tabs['can_translate'] ) {
+            $tabs['translate_nonce'] = wp_create_nonce( self::TRANSLATE_NONCE_ACTION );
+        }
         return $tabs;
     }
 

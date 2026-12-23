@@ -18,6 +18,7 @@ import deleteIcon from '../icons/trash.png';
 import xssIcon from '../icons/xss.png';
 import threeDots from '../icons/three-dots.svg';
 import WhyNotShowingModal from './WhyNotShowing/WhyNotShowingModal';
+import translateLink from './translateLink';
 
 // import copyToClipboard from '../icons/cross.png';
 
@@ -289,7 +290,7 @@ const SingleNotificationAction = ({
                 )
             );
         }else{
-            window.open(`${ajaxurl}?action=nx-translate&id=${id}`);
+            window.open(translateLink(ajaxurl, id, nxContext?.translate_nonce));
         }
     }
     
