@@ -396,7 +396,7 @@ class Settings extends UsabilityDynamicsSettings {
                                     'type'     => 'text',
                                     'label'    => __( 'Email Subject', 'notificationx' ),
                                     /* translators: %s: site name */
-                                    'default'  => sprintf( __( 'New Entry Received on "%s"', 'notificationx' ), $site_name ),
+                                    'default'  => sprintf( __( 'New Entry Received on "%s"', 'notificationx' ), wp_specialchars_decode( $site_name, ENT_QUOTES ) ),
                                     'priority' => 2,
                                     'rules'    => Rules::is( 'enable_entries_mail', true ),
                                 ),

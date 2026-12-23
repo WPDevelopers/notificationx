@@ -23,6 +23,11 @@ class EntriesMailReceiver {
 
     use GetInstance;
 
+    /**
+     * Longest subject sent, in characters.
+     */
+    const SUBJECT_MAX_LENGTH = 200;
+
     public function __construct() {
         if ( Settings::get_instance()->get( 'settings.enable_entries_mail', false ) ) {
             add_action( 'nx_after_entry_inserted', [ $this, 'notify_on_entry' ] );
@@ -42,13 +47,9 @@ class EntriesMailReceiver {
             return;
         }
 
-        $body    = $this->build_email_body( $entry );
-        $headers = [
-            'Content-Type: text/html; charset=UTF-8',
-            'From: NotificationX <support@wpdeveloper.com>',
-        ];
+        $body = $this->build_email_body( $entry );
 
-        wp_mail( $emails, $subject, $body, $headers );
+        wp_mail( $emails, $subject, $body, $this->mail_headers() );
     }
 
     /**
@@ -66,7 +67,10 @@ class EntriesMailReceiver {
             return new \WP_Error( 'nx_invalid_email', __( 'Please provide a valid email address.', 'notificationx' ) );
         }
 
-        if ( empty( $subject ) ) {
+        // The subject typed on the settings screen, handled like the saved one;
+        // the saved subject when none was sent.
+        $subject = is_string( $subject ) ? $this->prepare_subject( $subject ) : '';
+        if ( '' === $subject ) {
             $subject = $this->email_subject();
         }
 
@@ -80,13 +84,9 @@ class EntriesMailReceiver {
             ],
         ];
 
-        $body    = $this->build_email_body( $dummy_entry );
-        $headers = [
-            'Content-Type: text/html; charset=UTF-8',
-            'From: NotificationX <support@wpdeveloper.com>',
-        ];
+        $body = $this->build_email_body( $dummy_entry );
 
-        $sent = wp_mail( $emails, $subject, $body, $headers );
+        $sent = wp_mail( $emails, $subject, $body, $this->mail_headers() );
 
         if ( $sent ) {
             return [ 'message' => __( 'Test email sent successfully.', 'notificationx' ) ];
@@ -146,13 +146,100 @@ class EntriesMailReceiver {
      * @return string
      */
     public function email_subject() {
-        $subject = Settings::get_instance()->get( 'settings.entries_mail_subject', '' );
-        if ( empty( $subject ) ) {
-            $site_name = get_bloginfo( 'name' );
+        $subject = $this->prepare_subject( (string) Settings::get_instance()->get( 'settings.entries_mail_subject', '' ) );
+        if ( '' === $subject ) {
             /* translators: %s: site name */
-            $subject   = sprintf( __( 'New Entry Received on "%s"', 'notificationx' ), $site_name );
+            $subject = self::clean_subject( sprintf( __( 'New Entry Received on "%s"', 'notificationx' ), $this->site_name() ) );
         }
-        return stripcslashes( $subject );
+        return $subject;
+    }
+
+    /**
+     * Clean a saved or typed subject; empty when the default should be used.
+     *
+     * A settings screen saved without editing the subject stored the default
+     * built from the HTML-escaped site name. That value is treated as the
+     * default, so "&" in the site name is not shown as "&amp;".
+     *
+     * @param string $subject Subject as saved or typed.
+     * @return string
+     */
+    private function prepare_subject( $subject ) {
+        /* translators: %s: site name */
+        if ( sprintf( __( 'New Entry Received on "%s"', 'notificationx' ), get_bloginfo( 'name' ) ) === $subject ) {
+            return '';
+        }
+        return self::clean_subject( $subject );
+    }
+
+    /**
+     * Make a subject safe to hand to wp_mail() without changing its text.
+     *
+     * Line breaks, tabs and other control characters become a space, runs
+     * of spaces become one, and the result is trimmed and kept to
+     * SUBJECT_MAX_LENGTH characters. Everything else (quotes, "&", "<",
+     * "%", backslashes) stays exactly as typed.
+     *
+     * @param string $subject Subject as saved or typed.
+     * @return string
+     */
+    public static function clean_subject( $subject ) {
+        $subject = wp_check_invalid_utf8( (string) $subject, true );
+        $subject = preg_replace( '/[\p{Cc}\x{2028}\x{2029}\s]+/u', ' ', $subject );
+        if ( ! is_string( $subject ) ) {
+            return '';
+        }
+        $subject = trim( $subject );
+        if ( function_exists( 'mb_substr' ) ) {
+            $subject = mb_substr( $subject, 0, self::SUBJECT_MAX_LENGTH, 'UTF-8' );
+        } elseif ( preg_match( '/^.{0,' . self::SUBJECT_MAX_LENGTH . '}/us', $subject, $match ) ) {
+            $subject = $match[0];
+        }
+        return rtrim( $subject );
+    }
+
+    /**
+     * Site name as plain text (WordPress stores it HTML-escaped).
+     *
+     * @return string
+     */
+    private function site_name() {
+        return wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+    }
+
+    /**
+     * Headers for every entries mail: HTML body, sent from the site.
+     *
+     * The sender is the site name at the address WordPress itself sends
+     * from (see wp_mail()). The wp_mail_from and wp_mail_from_name filters
+     * still apply after this, so SMTP plugins and site code keep control.
+     *
+     * @return string[]
+     */
+    private function mail_headers() {
+        // Characters that would break the "Name <address>" form are dropped.
+        $name = trim( (string) preg_replace( '/[\p{Cc}\x{2028}\x{2029}\s<>"]+/u', ' ', wp_check_invalid_utf8( $this->site_name(), true ) ) );
+        if ( '' === $name ) {
+            $name = 'WordPress';
+        }
+        return [
+            'Content-Type: text/html; charset=UTF-8',
+            sprintf( 'From: %s <%s>', $name, $this->default_from_address() ),
+        ];
+    }
+
+    /**
+     * The address wp_mail() uses when no sender is given: wordpress@ and the
+     * site's host without "www.".
+     *
+     * @return string
+     */
+    private function default_from_address() {
+        $host = wp_parse_url( network_home_url(), PHP_URL_HOST );
+        if ( is_string( $host ) && 0 === strpos( $host, 'www.' ) ) {
+            $host = substr( $host, 4 );
+        }
+        return 'wordpress@' . ( is_string( $host ) ? $host : '' );
     }
 
     /**
