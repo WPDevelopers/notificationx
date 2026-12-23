@@ -105,6 +105,12 @@ These handle popup **and** exit-intent form submissions (`source IN ('popup_noti
 | --- | --- | --- | --- |
 | GET | `/why-not-showing/(?P<id>\d+)` | `edit_notificationx` | The reasons one notification may not appear: `{ id, title, reasons[], browser }`. Each reason has `key`, `level` (`blocked`, `limited`, `note`, `ok`), `title`, `detail`, `fix` (`{label, url}` or `null`). `browser` lists the cookie, localStorage and sessionStorage keys the front end writes when this notification is closed, so the admin screen can check the admin's own browser. Read-only, `Cache-Control: no-store`, `404` for an unknown id. See [../features/why-not-showing.md](../features/why-not-showing.md). |
 
+### Rating widget — `includes/Admin/Rating/RatingEmail.php`
+
+| Method | Route | Permission | Purpose |
+| --- | --- | --- | --- |
+| POST, PUT, PATCH | `/send-rating` | `read_notificationx` | The "Rate NotificationX" widget on the Create and Edit screens. `rating` must be 1 to 5 (otherwise `400`, nothing saved or sent); `review` is optional text. Emails the feedback to the NotificationX team and sets `nx_feedback_shared`, which hides the widget. One user sends at most one email per day: a second request inside that day returns `429` and changes nothing (transient `nx_rating_sent_<user ID>`, set only when the email was sent). |
+
 ## Auth & nonces
 
 **Custom capabilities.** Permission callbacks check NotificationX-specific caps rather than raw WP caps: `read_notificationx`, `edit_notificationx`, `edit_notificationx_settings`, and `read_notificationx_analytics`. These are mapped onto roles by `WPDRoleManagement` using the settings role map (see [../architecture/plugin-lifecycle.md](../architecture/plugin-lifecycle.md)). A few endpoints instead require core WP caps (`install_plugins` / `activate_plugins` for `/core-install`).
