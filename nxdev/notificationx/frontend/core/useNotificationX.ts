@@ -12,6 +12,7 @@ import { loadAddonScripts, needsAddonScripts } from "./addons";
 import { listenForClicks, mayOpenAutomatically, mayOpenOnClick, opensAutomatically, rememberOpener } from "./clickOpen";
 import { isExitIntentPastEnd } from "./exitIntentEnd";
 import { isHiddenBySubmit } from "./submitRule";
+import { ensureFamilyStyles } from "./css-split";
 
 const useNotificationX = (props: any) => {
 
@@ -231,6 +232,9 @@ const useNotificationX = (props: any) => {
         .post(url, data, args)
         // Add-on scripts must register their filters before the first render.
         .then((response: any) => loadAddonScripts(response?.addon_scripts).then(() => response))
+        // The split stylesheets: a notification's type family must be on the
+        // page before it renders (core/css-split.ts).
+        .then((response: any) => ensureFamilyStyles(props.config, response).then(() => response))
         .then(response => normalizeResponse(response))
         .then((response: any) => {
             // Add Active Notices into State
