@@ -103,20 +103,28 @@ Since [NotificationX 2.0](https://notificationx.com/blog/update-notificationx-2-
 Power up your social proof with **19+ integrations**, so every WooCommerce notification, sign-up or enrollment comes straight from the tools you already use.
 
 - **[WooCommerce](https://notificationx.com/integrations/woocommerce/):** Show sales alerts, customer activity and product reviews live to raise your store’s conversion rate.
+- **Cart Peek [PRO]:** Show WooCommerce products that other shoppers just added to their carts.
 - **[Easy Digital Downloads](https://notificationx.com/integrations/easy-digital-downloads/):** Display your clients’ live sales updates to build credibility.
 - **FluentCart:** Show live sales from your FluentCart store.
+- **SureCart:** Show new orders from your SureCart store.
 - **[Freemius [PRO]](https://notificationx.com/integrations/freemius/):** Show real-time sales and review activity from your Freemius account.
 - **[GiveWP](https://notificationx.com/integrations/givewp/):** Show live donation notifications to encourage more donations.
 - **[Zapier [PRO]](https://notificationx.com/integrations/zapier/):** Pull data from supported apps and show it as real-time notifications.
+- **IFTTT [PRO]:** Show email sign-ups sent from IFTTT through a webhook.
 - **Bit Integrations:** Bring in sales, reviews and sign-ups from apps connected through Bit Integrations.
+- **Fluent Forms:** Show new Fluent Forms submissions.
 - **[Mailchimp [PRO]](https://notificationx.com/integrations/mailchimp/):** Show new sign-ups to your email list.
 - **[ConvertKit [PRO]](https://notificationx.com/integrations/convertkit/):** Show real-time sign-ups from ConvertKit.
 - **[Brevo [PRO]](https://notificationx.com/integrations/brevo/):** Turn Brevo (formerly Sendinblue) contact lists into live subscription alerts.
 - **[LearnDash [PRO]](https://notificationx.com/integrations/learndash/):** Show course enrollments to encourage more sign-ups.
+- **LearnPress:** Show course enrollments from LearnPress.
+- **Tutor LMS:** Show course enrollments from Tutor LMS.
 - **[Envato [PRO]](https://notificationx.com/integrations/envato/):** Show download and sales notifications from ThemeForest and CodeCanyon.
 - **[Google Analytics [PRO]](https://notificationx.com/integrations/google-analytics/):** Display Google Analytics insights and visitor counts.
+- **Google Reviews [PRO]:** Show your Google reviews.
 - **[ReviewX](https://reviewx.io/):** Display multi-criteria WooCommerce reviews from ReviewX.
 - **[Elementor](https://wordpress.org/plugins/elementor/):** Design notification bars from pre-set layouts, and build exit intent popups.
+- **Discount Alert [PRO]:** Show an offer you write, with an optional discount, image and expiry date.
 
 https://youtu.be/lWLY72HrqDM?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
