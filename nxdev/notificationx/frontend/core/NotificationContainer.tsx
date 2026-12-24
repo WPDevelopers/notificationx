@@ -4,6 +4,10 @@ import GDPR from "./GDPR";
 import Popup from "./Popup";
 import ExitIntentPopup from "./ExitIntentPopup";
 import { nxApplyFilters, nxApplyListFilter } from "./hooks";
+import StackGlide from "./StackGlide";
+
+// 84710: stacked cards glide in the four corners (not shortcode, center or cookie containers).
+const GLIDE_POSITIONS = ['bottom_left', 'bottom_right', 'top_left', 'top_right'];
 const NotificationContainer = (props: any) => {
     const frontendContext = useNotificationContext();
     const [isMobile, setIsMobile] = useState(false);
@@ -34,7 +38,13 @@ const NotificationContainer = (props: any) => {
         const ownRendererTypes = ['popup', 'exit_intent', 'gdpr', 'notification_bar'];
         
         return (
-            <div className={`nx-container nxc-${position}`} key={`container-${position}`}>
+            <StackGlide
+                key={`container-${position}`}
+                enabled={GLIDE_POSITIONS.includes(position)}
+                itemKeys={NoticeList.map((notice) => notice?.id).join(',')}
+            >
+            {(glideRef) => (
+            <div className={`nx-container nxc-${position}`} ref={glideRef}>
                 {NoticeList.map((notice) => {
                     const { nx_id, notification_reappearance, countdown_rand } = notice?.config ?? {};
                     const countRand = countdown_rand ? `-${countdown_rand}` : '';
@@ -54,7 +64,8 @@ const NotificationContainer = (props: any) => {
                     const crossValue = window?.notificationXArr[0]?.cross;
                     const reappearance = crossValue ? 'show_notification_next_visit' : notification_reappearance;
                     
-                    if (storageMap[reappearance]?.getItem(storageKey) || shouldShowBar) {
+                    // A visitor's click opens a popup whatever was closed before (clickOpen.ts).
+                    if (!notice?.config?.nx_click_open && (storageMap[reappearance]?.getItem(storageKey) || shouldShowBar)) {
                         return null;
                     }
 
@@ -86,7 +97,10 @@ const NotificationContainer = (props: any) => {
                         const popupItem = notice;
                         return (
                             <Popup
-                                key={`popup-${popupItem?.config?.nx_id}`}
+                                // Its own key per copy: with "both", the automatic copy and a
+                                // clicked one can be in the list together (clickOpen.ts), and a
+                                // shared key let React drop the visible one when the other left.
+                                key={`popup-${popupItem?.config?.nx_id}-${popupItem?.id}`}
                                 position={position}
                                 nxPopup={popupItem}
                                 dispatch={frontendContext.dispatch} />
@@ -123,6 +137,8 @@ const NotificationContainer = (props: any) => {
                     );
                 })}
             </div>
+            )}
+            </StackGlide>
         );
     };    
     return (

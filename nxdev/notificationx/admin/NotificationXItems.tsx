@@ -7,6 +7,7 @@ import { useLocation } from "react-router";
 import Pagination from "rc-pagination";
 import localeInfo from 'rc-pagination/es/locale/en_US';
 import NavLink from "../components/NavLink";
+import { toListPage, toListPerPage, toListStatus, toSearchText } from "./listParams";
 import { SelectControl } from "@wordpress/components";
 import { WrapperWithLoader } from "../components";
 import { useNotificationXContext } from "../hooks";
@@ -40,9 +41,9 @@ export const NotificationXItems = (props) => {
         const query = nxHelper.useQuery(location.search);
         return query.get(param) || d;
     };
-    const [searchKey, setSearchKey] = useState( getParam('s','') );
-    const status = getParam("status", "all");
-    const search = getParam('s', '');
+    const [searchKey, setSearchKey] = useState( toSearchText( getParam('s','') ) );
+    const status = toListStatus( getParam("status", "all") );
+    const search = toSearchText( getParam('s', '') );
     const itemRender = (current, type, element) => {
         return <NavLink status={status} current={current} perPage={perPage} s={search}>{__(current)}</NavLink>;
     };
@@ -52,8 +53,8 @@ export const NotificationXItems = (props) => {
         // Not Needed
         const p = getParam("p", 1);
         const pp = getParam("per-page", 20);
-        setCurrentPage(Number(p));
-        setPerPage(Number(pp));
+        setCurrentPage(toListPage(p));
+        setPerPage(toListPerPage(pp));
         return () => {
             isMounted.current = false
         }
@@ -61,7 +62,7 @@ export const NotificationXItems = (props) => {
 
     useEffect(() => {
       if( getParam('s', '') ) {
-        setSearchKey( getParam('s', '') );
+        setSearchKey( toSearchText( getParam('s', '') ) );
       }
     }, [location.search])
     
@@ -71,7 +72,7 @@ export const NotificationXItems = (props) => {
         setIsLoading(true);
         const controller = typeof AbortController === 'undefined' ? undefined : new AbortController();        
         nxHelper
-            .get(`nx?status=${status}&page=${currentPage}&per_page=${perPage}&s=${searchKey}`,
+            .get('nx', { status, page: toListPage(currentPage), per_page: toListPerPage(perPage), s: toSearchText(searchKey) },
                 { signal: controller?.signal }
             )
             .then((res: any) => {
@@ -119,7 +120,7 @@ export const NotificationXItems = (props) => {
             page: `nx-admin`,
             status: status,
             p: currentPage,
-            s: searchKey,
+            s: toSearchText(searchKey),
             'per-page': perPage,
         });
     }, [perPage, currentPage, searchKey]);
@@ -213,7 +214,7 @@ export const NotificationXItems = (props) => {
                                     label="Show Notifications :"
                                     value={perPage.toString()}
                                     onChange={(p) => {
-                                        setPerPage(parseInt(p));
+                                        setPerPage(toListPerPage(p));
                                         setCurrentPage(1);
                                     }}
                                     options={[

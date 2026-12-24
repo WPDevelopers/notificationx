@@ -6,7 +6,7 @@ The admin SPA, the public popup runtime, and third-party integrations all talk t
 
 The base namespace is **`notificationx/v1`** (`notificationx` + version `1`, from `REST::_namespace()` in [../../includes/Core/REST.php](../../includes/Core/REST.php)).
 
-`REST` is instantiated from the root singleton. Its constructor spins up the per-area controllers in [../../includes/Core/Rest/](../../includes/Core/Rest/) — `Posts`, `Integration`, `Entries`, `Analytics`, `BulkAction`, `Popup` — and registers its own routes on `rest_api_init`. Each controller registers its own routes on `rest_api_init` as well. One legacy route also registers under the un-versioned `notificationx` namespace as a Zapier fallback.
+`REST` is instantiated from the root singleton. Its constructor spins up the per-area controllers in [../../includes/Core/Rest/](../../includes/Core/Rest/) — `Posts`, `Integration`, `Entries`, `Analytics`, `BulkAction`, `Popup`, `PreviewPages` — and registers its own routes on `rest_api_init`. Each controller registers its own routes on `rest_api_init` as well. One legacy route also registers under the un-versioned `notificationx` namespace as a Zapier fallback.
 
 Method mapping (WordPress `WP_REST_Server` constants): `READABLE` = GET, `CREATABLE` = POST, `EDITABLE` = POST/PUT/PATCH, `DELETABLE` = DELETE.
 
@@ -88,17 +88,37 @@ These handle popup **and** exit-intent form submissions (`source IN ('popup_noti
 
 | Method | Route | Permission | Purpose |
 | --- | --- | --- | --- |
-| POST | `/popup-submit` | `__return_true` (public) | **Frontend**: accept a popup/exit-intent form submission. Only for a notification whose source is in `Popup::form_sources()` (`popup_notification`, `exit_intent_custom`), enabled or disabled; any other ID gets `404`. |
+| POST | `/popup-submit` | `__return_true` (public) | **Frontend**: accept a popup/exit-intent form submission. Only for a notification whose source is in `Popup::form_sources()` (`popup_notification`, `exit_intent_custom`), enabled or disabled; any other ID gets `404`. Rate-limited per visitor address and popup: over the limit the reply is `429` with the same `{success, message}` body and a `Retry-After` header, and nothing is saved. Submissions don't count toward the Cache Limit. |
 | GET | `/feedback-entries` | `read_notificationx` | List submissions (paginated, searchable). |
 | DELETE | `/feedback-entries/(?P<id>\d+)` | `edit_notificationx` | Delete one submission. |
 | POST | `/feedback-entries/bulk-delete` | `edit_notificationx` | Delete many submissions by `ids`. |
 | POST | `/feedback-entries/export` | `read_notificationx` | Export submissions as CSV. |
+### Builder Preview pages — `includes/Core/Rest/PreviewPages.php` (base `preview/pages`)
+
+| Method | Route | Permission | Purpose |
+| --- | --- | --- | --- |
+| GET | `/preview/pages` | `can_search` (`edit_notificationx`) | Available from Free 3.4.0. The Preview's page picker. `search` (optional) matches titles; `url` (optional) names that page (the Preview's default page) in `current`. Returns `items`: `id`, `title`, `type`, `type_label`, `status`, `password`, `public` (published, no password, viewable type), `front`, `url` (the permalink, or the preview link for drafts, scheduled and pending posts). Up to 8 per post type; the front page first when there's no search. Drafts, scheduled, pending and private posts only when the user can `read_post` each one. Post types: public and searchable, no attachments; filter `nx_preview_page_post_types`. It lists pages only: the preview itself is still the nonce-checked POST. |
+
+### Why isn't it showing? — `includes/Core/WhyNotShowing.php`
+
+| Method | Route | Permission | Purpose |
+| --- | --- | --- | --- |
+| GET | `/why-not-showing/(?P<id>\d+)` | `edit_notificationx` | The reasons one notification may not appear: `{ id, title, reasons[], browser }`. Each reason has `key`, `level` (`blocked`, `limited`, `note`, `ok`), `title`, `detail`, `fix` (`{label, url}` or `null`). `browser` lists the cookie, localStorage and sessionStorage keys the front end writes when this notification is closed, so the admin screen can check the admin's own browser. Read-only, `Cache-Control: no-store`, `404` for an unknown id. See [../features/why-not-showing.md](../features/why-not-showing.md). |
 
 ## Auth & nonces
 
 **Custom capabilities.** Permission callbacks check NotificationX-specific caps rather than raw WP caps: `read_notificationx`, `edit_notificationx`, `edit_notificationx_settings`, and `read_notificationx_analytics`. These are mapped onto roles by `WPDRoleManagement` using the settings role map (see [../architecture/plugin-lifecycle.md](../architecture/plugin-lifecycle.md)). A few endpoints instead require core WP caps (`install_plugins` / `activate_plugins` for `/core-install`).
 
 **Public endpoints.** `/notice`, `/analytics`, `/delete-cookies`, `/popup-submit`, and the `/notification/{id}` integration routes use `permission_callback => '__return_true'` because they serve unauthenticated visitors. The integration routes compensate with the random `api_key` check (see above); `/popup-submit` sanitizes each input field and accepts entries only for `popup_notification` / `exit_intent_custom` notifications. Before that check, anyone could post an entry into any campaign (for example a WordPress.org Reviews campaign), and the inline shortcode rendered it as HTML (Wordfence report against <= 3.3.3). Keep the route public: restrict it by source, never by capability. Do not add an enabled-status check: the Elementor "NX Form" widget can be bound to a disabled popup, and form-source entries are never rendered on the public site.
+
+**`/popup-submit` limits** (`PopupNotification`, free x.x.x):
+- **Rate limit.** At most `SUBMIT_RATE_LIMIT` (30) submissions per `SUBMIT_RATE_WINDOW` (600 s) from one visitor address to one popup; the window starts with the first submission. It only counts requests that pass the not-found and source checks. Refused submissions count too, but don't make the window longer.
+  - The counter is atomic, so submissions sent at the same moment can't get past the limit: with a persistent object cache it uses `wp_cache_add()` / `wp_cache_incr()`; otherwise one SQL statement in the options table (`INSERT … ON DUPLICATE KEY UPDATE` with `LAST_INSERT_ID(expr)`), in rows named like transients so WordPress' expired-transient clean-up removes them. If the database refuses that statement, a plain transient counter (not atomic) is used.
+  - Over the limit: `429` with `{success: false, message}` and `Retry-After`. No entry is saved and no Entries mail is sent.
+  - The address is `REMOTE_ADDR` only (forwarded headers can be set by anyone). An IPv6 address counts by its /64; an IPv4-mapped one counts as IPv4.
+  - Filters: `nx_popup_submit_rate_limit` (`$limit, $nx_id`; 0 or less turns the limit off), `nx_popup_submit_rate_window` (`$seconds, $nx_id`), `nx_popup_submit_client_ip` (for sites behind a proxy or CDN that doesn't pass the real address on).
+- **Lengths.** `message` 5000, `name` 255, `title` 500, `theme` 100 characters; longer values are cut, never refused. An `email` over 254 characters is dropped and the rest of the submission kept. Filter: `nx_popup_submit_max_lengths`.
+- **Cache Limit.** Submissions are leads, saved through `save_submission()` (the `nx_can_entry_popup_notification` filter still decides) without the `Limiter` clean-up, so the Cache Limit never removes them. Owners delete or export them on the Feedback Entries screen. For display entries, the Cache Limit clean-up removes the oldest by the entry's own time (`ORDER BY created_at, entry_id`); a first load can insert the newest entry first, so `entry_id` alone isn't the age.
 
 **Nonces & localized data.** The admin SPA authenticates with a standard `wp_rest` nonce. `REST::rest_data()` supplies the client with `root` (REST URL), `namespace`, `nonce` (`wp_create_nonce('wp_rest')`), and `omit_credentials`, filtered through `nx_rest_data`.
 
@@ -112,3 +132,5 @@ These handle popup **and** exit-intent form submissions (`source IN ('popup_noti
 - [../../includes/Core/Rest/Analytics.php](../../includes/Core/Rest/Analytics.php)
 - [../../includes/Core/Rest/BulkAction.php](../../includes/Core/Rest/BulkAction.php)
 - [../../includes/Core/Rest/Popup.php](../../includes/Core/Rest/Popup.php)
+- [../../includes/Core/Rest/PreviewPages.php](../../includes/Core/Rest/PreviewPages.php)
+- [../../includes/Core/WhyNotShowing.php](../../includes/Core/WhyNotShowing.php)

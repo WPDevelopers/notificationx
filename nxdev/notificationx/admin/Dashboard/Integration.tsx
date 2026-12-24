@@ -21,7 +21,7 @@ const Integration = ({props, context, onTotalsChange}: { props: any; context: an
   useEffect(() => {
       const controller = typeof AbortController === 'undefined' ? undefined : new AbortController();
       nxHelper
-          .get(`nx?&per_page=3`,
+          .get('nx', { per_page: 3 },
               { signal: controller?.signal }
           )
           .then((res: any) => {

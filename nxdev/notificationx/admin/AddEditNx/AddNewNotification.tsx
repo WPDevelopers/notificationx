@@ -7,6 +7,7 @@ import { Instructions, WrapperWithLoader } from '../../components';
 import DashboardHeader from '../Dashboard/DashboardHeader';
 import { builderLogoVars } from '../../components/builderLogos';
 import nxHelper from '../../core/functions';
+import { toPositiveInt } from '../listParams';
 import withDocumentTitle from '../../core/withDocumentTitle';
 import { useNotificationXContext } from '../../hooks';
 
@@ -36,8 +37,9 @@ const AddNewNotification = (props) => {
         }
 
 
-        if (props?.location?.state?.duplicate) {
-            const ID = parseInt(props?.location?.state?._id);
+        const duplicateID = toPositiveInt(props?.location?.state?._id, null);
+        if (props?.location?.state?.duplicate && duplicateID) {
+            const ID = duplicateID;
             setIsLoading(true);
             nxHelper.get(`nx/${ID}`).then((res: any) => {
                 if (res) {

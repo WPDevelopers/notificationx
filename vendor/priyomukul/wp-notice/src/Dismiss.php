@@ -45,9 +45,8 @@ class Dismiss extends Base {
 		$_id   = '#wpnotice-' . esc_attr( $this->app->app ) . '-' . esc_attr( $this->id );
 		?>
 		<script>
-			window.addEventListener('load', function () {
-				var dismissBtn = document.querySelector('<?php echo $_id ?> .notice-dismiss');
-				var extraDismissBtn = document.querySelectorAll('<?php echo $_id ?> .dismiss-btn');
+			(function () {
+				var noticeSelector = '<?php echo $_id ?>';
 
 				function wpNoticeDismissFunc(event) {
 					event.preventDefault();
@@ -78,12 +77,15 @@ class Dismiss extends Base {
 					httpRequest.send(postData);
 				}
 
-				// Add an event listener to the dismiss button.
-				dismissBtn && dismissBtn.addEventListener('click', wpNoticeDismissFunc);
-				if (extraDismissBtn.length > 0) {
-					extraDismissBtn.forEach(btn => btn.addEventListener('click', wpNoticeDismissFunc))
-				}
-			});
+				// Listen on the document: WordPress adds the .notice-dismiss button after this script has run.
+				document.addEventListener('click', function (event) {
+					var btn = event.target.closest && event.target.closest(noticeSelector + ' .notice-dismiss, ' + noticeSelector + ' .dismiss-btn');
+					if (!btn) {
+						return;
+					}
+					wpNoticeDismissFunc({ preventDefault: function () { event.preventDefault(); }, target: btn });
+				});
+			})();
 		</script>
 		<?php
 	}

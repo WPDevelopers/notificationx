@@ -3,9 +3,9 @@ Contributors: Asif2BD, priyomukul, wpdevteam, re_enter_rupok, alimuzzamanalim, f
 Donate link: https://notificationx.com
 Tags: sales notification, fomo, social proof, woocommerce sales, notification bar
 Requires at least: 5.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 5.6
-Stable tag: 3.3.7
+Stable tag: 3.4.4
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -226,6 +226,46 @@ Yes. Your data is legally safe and we guarantee to not make use of your data und
 10. Notification Bar with Countdown
 
 == Changelog ==
+
+= 3.4.4 - 23/12/2026 =
+Fixed: Close After Expire no longer crashes on an ended countdown.
+Improved: Plugin install requests from the dashboard are now limited to an approved list.
+Few minor bug fixes and improvements.
+
+= 3.4.3 - 17/12/2026 =
+Improved: Popup and Exit Intent submissions are no longer removed by the Cache Limit.
+Improved: Spam protection for popup form submissions.
+Fixed: Free Shipping Progress and Order Soon were missing from the Notification Type list without Pro.
+Fixed: PHP warnings when a notification uses a Pro source while NotificationX Pro is inactive.
+Few minor bug fixes and improvements.
+
+= 3.4.2 - 10/12/2026 =
+Improved: Security enhancements.
+Improved: Faster responses while NotificationX updates on multi-server sites.
+Fixed: PHP warnings in the notification Preview.
+Few minor bug fixes and improvements.
+
+= 3.4.1 - 06/12/2026 =
+Added: Option to Check Notification's health.
+Added: Click to open Announcement popup.
+Improved: Essential Blocks installation Process.
+Few minor bug fixes and improvements.
+
+= 3.4.0 - 24/11/2026 =
+Added: Verified Cards notification themes.
+Added: Card size options for notifications.
+Added: Preview on any page of your site, or in a new tab.
+Added: Separate "show again" rule after a form is submitted.
+Added: Option to stop showing Exit Intent popups after an end date.
+Improved: Call-to-action button animation and accessibility.
+Improved: Frontend notification loading speed.
+Few minor bug fixes and improvements.
+
+= 3.3.8 - 11/11/2026 =
+Added: Motion support
+Improved: Notification layout, spacing and timing.
+Improved: Security Enhancement
+Few minor bug fixes and improvements.
 
 = 3.3.7 - 02/11/2026 =
 Improved: Rating feedback handling.

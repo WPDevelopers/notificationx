@@ -1,16 +1,18 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import classNames from 'classnames';
 import { isAdminBar } from './utils';
 import CloseIcon from '../../icons/Close';
 import useNotificationContext from "./NotificationProvider";
-import { isObject, handleCloseNotification } from "../core/functions";
+import { isObject, handleCloseNotification, getAnimationTiming } from "../core/functions";
 import { getIconUrl } from "../../shared/helpers";
+import { rememberSubmit } from "./submitRule";
 
 import { __ } from '@wordpress/i18n';
 import nxHelper from './functions';
 import NXBranding from '../themes/helpers/NXBranding';
 import PopupHeader from './helper/PopupHeader';
 import { nxApplyFilters } from "./hooks";
+import { markClickOpened, markOpen, mayOpenAutomatically, returnFocus } from "./clickOpen";
 
 const useMediaQuery = (query: string) => {
     const mediaQuery = window.matchMedia(query);
@@ -49,13 +51,19 @@ const Popup = (props: any) => {
     const { position, nxPopup, dispatch } = props;
     const { config: settings, data: content } = nxPopup;
     const frontEndContext = useNotificationContext();
-    const isExitIntent = !!settings?.convert_to_exit_intent;
+    // Opened by a visitor's click (clickOpen.ts): shown at once, whatever
+    // was closed before, and focus goes back to the clicked element.
+    const clickOpened = !!settings?.nx_click_open;
+    const isExitIntent = !!settings?.convert_to_exit_intent && !clickOpened;
     const [isVisible, setIsVisible] = useState(!isExitIntent);
+    const dialogRef = useRef<HTMLDivElement>(null);
     const [animation, setAnimation] = useState(false);
     const isMobile = useMediaQuery("(max-width: 480px)");
     const isTablet = useMediaQuery("(max-width: 768px)");
     const [notificationSize, setNotificationSize] = useState();
     const is_pro = frontEndContext?.state?.is_pro ?? false;
+    // Show timing; add-ons can change it (filter `nx_frontend_animation_timing`).
+    const animationTiming = getAnimationTiming(settings, is_pro);
     const [isButtonHovered, setIsButtonHovered] = useState(false);
     const [focusedField, setFocusedField] = useState<string | null>(null);
     const [couponCopied, setCouponCopied] = useState(false);
@@ -116,6 +124,7 @@ const Popup = (props: any) => {
 
     // Check if popup was closed in this session
     useEffect(() => {
+        if (clickOpened) return;
         const cookieKey = "notificationx_popup_" + settings?.nx_id;
         const wasClosed = sessionStorage.getItem(cookieKey);
 
@@ -225,6 +234,42 @@ const Popup = (props: any) => {
         setTimeout(() => {
             setIsVisible(false);
         }, 300);
+        if (clickOpened) {
+            returnFocus(settings?.nx_id);
+        }
+    };
+
+    // Click-opened: one open at a time per popup, Esc closes, focus moves in.
+    useEffect(() => {
+        if (!isVisible) return;
+        const unmark = markOpen(settings?.nx_id);
+        if (!clickOpened) return unmark;
+        markClickOpened(settings?.nx_id);
+        dialogRef.current?.focus?.();
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                handleClose();
+            }
+        };
+        document.addEventListener('keydown', onKey);
+        return () => {
+            unmark();
+            document.removeEventListener('keydown', onKey);
+        };
+    }, [isVisible, clickOpened]);
+
+    // Closing after a submit the "After a form submit" rule took over
+    // (submitRule.ts): the same hide and removal as handleClose(), without
+    // storing a close (no exit intent cookie, no close rule).
+    const closeAfterSubmit = () => {
+        setAnimation(true);
+        dispatch?.({
+            type: "REMOVE_NOTIFICATION",
+            payload: nxPopup.id,
+        });
+        setTimeout(() => {
+            setIsVisible(false);
+        }, 300);
     };
 
     // Validation functions
@@ -300,6 +345,10 @@ const Popup = (props: any) => {
 
             if (response && response.success) {
                 setSubmitSuccess(true);
+                // True when the "After a form submit" rule takes over from the
+                // close rule. For "Same as closing", in the builder preview, or
+                // when the browser refuses the write, the popup closes as before.
+                const submitRuleApplies = rememberSubmit(settings, frontEndContext);
                 setTimeout(() => {
                     if (dispatch) {
                         dispatch({
@@ -307,7 +356,11 @@ const Popup = (props: any) => {
                             payload: nxPopup.id,
                         });
                     }
-                    handleClose();
+                    if (submitRuleApplies) {
+                        closeAfterSubmit();
+                    } else {
+                        handleClose();
+                    }
                 }, 1000);
             }
         } catch (error) {
@@ -370,12 +423,21 @@ const Popup = (props: any) => {
 
     useEffect(() => {
         if (isExitIntent) return;
+        if (clickOpened) {
+            setIsVisible(true);
+            return;
+        }
         const delay = (+settings?.delay_before || 0) * 1000;
         // Hide first
         setIsVisible(false);
 
-        // Show after initial delay
+        // Show after initial delay - unless a visitor's click opened it
+        // meanwhile ("both"): then this automatic copy goes away.
         const timer = setTimeout(() => {
+            if (!mayOpenAutomatically(settings)) {
+                dispatch?.({ type: "REMOVE_NOTIFICATION", payload: nxPopup.id });
+                return;
+            }
             setIsVisible(true);
         }, delay);
 
@@ -440,6 +502,7 @@ const Popup = (props: any) => {
         maxWidth: `${notificationSize}px`,
         ...getAnimationStyles(),
         ...mainBGColor,
+        ...animationTiming.style,
     };
 
     if (settings?.advance_edit && settings?.popup_width) {
@@ -464,7 +527,7 @@ const Popup = (props: any) => {
     ];
 
     let componentClasses: string;
-    let animationStyle = 'fadeIn 300ms';
+    let animationStyle = `fadeIn ${Math.round(300 * animationTiming.scale)}ms`;
 
     // Notification animations are rendered by NotificationX Pro (filter
     // `nx_frontend_animation`): it returns the animate.css classes and the
@@ -486,6 +549,9 @@ const Popup = (props: any) => {
             ...baseClasses
         );
         componentStyle.animation = animationStyle
+    }
+    if (animationTiming.className) {
+        componentClasses = classNames(componentClasses, animationTiming.className);
     }
     const iconUrl = getIconUrl(settings?.popup_icon);
     const buttonIconUrl = getIconUrl(settings?.popup_button_icon);
@@ -518,6 +584,14 @@ const Popup = (props: any) => {
                 className={componentClasses}
                 style={componentStyle}
                 onClick={(e) => e.stopPropagation()}
+                {...(clickOpened ? {
+                    ref: dialogRef,
+                    role: 'dialog',
+                    'aria-modal': true,
+                    tabIndex: -1,
+                    // The dialog's name: the popup's title, else a generic one.
+                    'aria-label': String(settings?.popup_title || '').trim() || __('Popup', 'notificationx'),
+                } : {})}
             >
                 <div className="nx-popup-container">
                     {/* Close Button */}

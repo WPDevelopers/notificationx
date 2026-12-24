@@ -318,7 +318,7 @@ class NinjaForms extends Extension {
 
         if (isset($args['form_id'])) {
             if( is_array( $args['form_id'] ) ) {
-                $form_id = intval($args['form_id']['value']);
+                $form_id = isset( $args['form_id']['value'] ) ? intval( $args['form_id']['value'] ) : 0;
             }else{
                 $form_id = intval($args['form_id']);
             }

@@ -8,6 +8,7 @@
 
 namespace NotificationX\FrontEnd;
 
+use NotificationX\Core\CardSize;
 use NotificationX\Core\Helper;
 use NotificationX\Core\Rules;
 use NotificationX\GetInstance;
@@ -90,6 +91,9 @@ class Preview {
                 return $args;
             }
 
+            // A preview is never counted: the runtime posts no clicks.
+            $settings['enable_analytics'] = false;
+
             $source = $settings['source'];
             $type   = $settings['type'];
             if ($type === 'exit_intent') {
@@ -138,6 +142,7 @@ class Preview {
             }
 
             $args['settings'] = FrontEnd::get_instance()->get_settings();
+            $args['settings']['enable_analytics'] = false;
 
             // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
             $this->notificationXArr = apply_filters('get_notifications_ids', $args);
@@ -362,21 +367,21 @@ class Preview {
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
         $defaults  = apply_filters("nx_filtered_entry_$source", $defaults, $settings);
         // $defaults  = $this->link_url($defaults, $settings);
-        if (strpos($settings['theme'], 'maps_theme') !== false && 'maps_image' === $settings['show_notification_image']) {
+        if (strpos($settings['theme'], 'maps_theme') !== false && 'maps_image' === ($settings['show_notification_image'] ?? '')) {
             $defaults['image_data'] = array(
                 'url'     => NOTIFICATIONX_ASSETS . 'admin/images/map.jpg',
                 'alt'     => '',
                 'classes' => 'greview_icon',
             );
         }
-        if ('gravatar' === $settings['show_notification_image']) {
+        if ('gravatar' === ($settings['show_notification_image'] ?? '')) {
             $defaults['image_data'] = array(
                 'url'     => NOTIFICATIONX_PUBLIC_URL . 'image/icons/pink-face-looped.gif',
                 'alt'     => '',
                 'classes' => 'greview_icon',
             );
         }
-        if ('none' === $settings['show_notification_image'] && !$settings['show_default_image']) {
+        if ('none' === ($settings['show_notification_image'] ?? '') && empty($settings['show_default_image'])) {
             $defaults['image_data'] = false;
         }
         return $defaults;
@@ -385,7 +390,7 @@ class Preview {
     public function get_settings() {
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in is_authorized_preview_request().
         if ( empty( $_POST['nx-preview'] ) || ! $this->is_authorized_preview_request() ) {
-            return array();
+            return $this->trusted_settings();
         }
 
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in is_authorized_preview_request().
@@ -406,6 +411,42 @@ class Preview {
         return $settings;
     }
 
+    /**
+     * Preview settings an add-on supplies from the server for this request,
+     * for example a stored snapshot behind a share link.
+     *
+     * Consulted only when the request carries no authorised preview POST, and
+     * it never reads `$_POST`: the request payload stays readable only through
+     * the nonce and capability check above. The settings are cleaned like a
+     * POSTed payload, so they render the same way.
+     *
+     * @since 3.4.0
+     * @return array
+     */
+    protected function trusted_settings() {
+        /**
+         * Filters the settings a preview renders when there is no authorised
+         * preview POST. Return only settings your own code stored, never
+         * anything taken from the request. Use with `nx_is_preview`.
+         *
+         * @since 3.4.0
+         * @param array $settings Notification settings, or an empty array.
+         */
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- nx_ is this plugin's hook prefix.
+        $settings = apply_filters( 'nx_preview_trusted_settings', array() );
+        if ( ! is_array( $settings ) || empty( $settings ) ) {
+            return array();
+        }
+
+        array_walk_recursive( $settings, function ( &$value ) {
+            if ( is_string( $value ) ) {
+                $value = wp_strip_all_tags( $value );
+            }
+        });
+
+        return $settings;
+    }
+
     public function preview_settings($settings = []) {
         $settings = !empty($settings) ? $settings : $this->get_settings();
 
@@ -413,7 +454,7 @@ class Preview {
             return [];
         }
 
-        if ($settings['global_queue']) {
+        if (!empty($settings['global_queue'])) {
             $settings['global_queue']  = false;
             $settings['_global_queue'] = true;
         }
@@ -435,6 +476,8 @@ class Preview {
         $settings = apply_filters("nx_preview_settings_{$settings['source']}", $settings);
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
         $settings = apply_filters('nx_get_post', $settings);
+        // The preview doesn't pass nx_filtered_post: apply the card size guard here.
+        $settings = CardSize::normalize($settings);
         return $settings;
     }
 

@@ -17,6 +17,7 @@ import refreshIcon from '../icons/refresh.svg';
 import deleteIcon from '../icons/trash.png';
 import xssIcon from '../icons/xss.png';
 import threeDots from '../icons/three-dots.svg';
+import WhyNotShowingModal from './WhyNotShowing/WhyNotShowingModal';
 
 // import copyToClipboard from '../icons/cross.png';
 
@@ -32,6 +33,7 @@ const SingleNotificationAction = ({
 }) => {
     const nxContext = useNotificationXContext();
     const [action, setAction] = useState(false);
+    const [whyOpen, setWhyOpen] = useState(false);
     const buttonRef = useRef(null);    
     let xssText = null;
     if (nxContext?.is_pro_active) {
@@ -109,7 +111,7 @@ const SingleNotificationAction = ({
             reverseButtons: true,
             customClass: { actions: "nx-delete-actions" },
             confirmedCallback: () => {
-                return nxHelper.get(`regenerate/${id}`, { nx_id: id });
+                return nxHelper.get(`regenerate/${id}`);
             },
             completeAction: (response) => { },
             completeArgs: () => {
@@ -242,7 +244,7 @@ const SingleNotificationAction = ({
                 actions: "nx-delete-actions nx-reset-analytics-action",
             },
             confirmedCallback: () => {
-                return nxHelper.get(`reset/${id}`, { nx_id: id });
+                return nxHelper.get(`reset/${id}`);
             },
             completeAction: (response) => { 
                 nxContext.setReset({
@@ -315,6 +317,9 @@ const SingleNotificationAction = ({
                     <img src={threeDots} alt="" />
                 </a>
             </div>
+            {whyOpen && (
+                <WhyNotShowingModal id={id} title={item?.title} onClose={() => setWhyOpen(false)} />
+            )}
             { action && 
                 <div className="nx-admin-actions nx-admin-actions-lists">
                     {/*  || item?.elementor_id */}
@@ -332,6 +337,24 @@ const SingleNotificationAction = ({
                                 <span>{__("Edit", "notificationx")}</span>
                             </Link>
                         </li>
+                        {/* The check needs edit_notificationx (its REST route does too). */}
+                        {!nxContext?.createRedirect && <li>
+                            <a
+                                className="nx-admin-title-why-not-showing"
+                                title={__("Why isn’t it showing?", "notificationx")}
+                                onClick={() => {
+                                    setAction(false);
+                                    setWhyOpen(true);
+                                }}
+                            >
+                                <svg className="nx-admin-why-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                    <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                                    <path d="M6.2 6.1a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.1v.4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                                    <circle cx="8" cy="11.6" r=".9" fill="currentColor" />
+                                </svg>
+                                <span>{__("Why isn’t it showing?", "notificationx")}</span>
+                            </a>
+                        </li>}
                         <li>
                             <a
                                 className={classNames("nx-admin-title-translate", {

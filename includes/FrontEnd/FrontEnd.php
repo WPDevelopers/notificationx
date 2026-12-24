@@ -19,8 +19,10 @@ use NotificationX\Core\PostType;
 use NotificationX\Core\REST;
 use NotificationX\GetInstance;
 use NotificationX\Extensions\PressBar\PressBar;
+use NotificationX\Extensions\Popup\PopupNotification;
 use NotificationX\Core\Helper;
 use NotificationX\Extensions\ExtensionFactory;
+use NotificationX\Extensions\ExitIntent\ExitIntentNotification;
 use NotificationX\Types\GDPR;
 
 /**
@@ -400,7 +402,9 @@ class FrontEnd {
     public function nx_add_body_class($classes) {
         $classes[] = 'has-notificationx';
         // Tells the runtime it need not fetch these bars' pages for their assets.
-        foreach (array_keys($this->gutenberg_bar_assets) as $gutenberg_id) {
+        // A bar left at false still waits on Essential Blocks' stylesheets, so the
+        // runtime must fetch its page (see needs_essential_blocks_styles()).
+        foreach (array_keys(array_filter($this->gutenberg_bar_assets)) as $gutenberg_id) {
             $classes[] = 'nx-bar-assets-' . $gutenberg_id;
         }
         return $classes;
@@ -446,7 +450,33 @@ class FrontEnd {
         } finally {
             ob_end_clean();
         }
-        $this->gutenberg_bar_assets[$gutenberg_id] = true;
+        $this->gutenberg_bar_assets[$gutenberg_id] = !$this->needs_essential_blocks_styles($post);
+    }
+
+    /**
+     * Whether Essential Blocks has yet to write a bar's stylesheets.
+     *
+     * Essential Blocks writes a post's block CSS to uploads/eb-style/ when the
+     * post's own page is first viewed, or when it is saved in the editor, and
+     * its NotificationX support enqueues those files only once they exist.
+     * Rendering the blocks above does not write them, so a bar imported from a
+     * theme and never opened in the editor has none: its rows stack and its
+     * buttons lose their styling. Until both files exist the bar is left
+     * unmarked, and the runtime fetches the bar's permalink as it did before
+     * 3.3.3, which makes Essential Blocks write them; every later page view
+     * takes the fast path.
+     *
+     * @param \WP_Post $post Bar post.
+     * @return bool
+     */
+    protected function needs_essential_blocks_styles($post) {
+        if (!defined('ESSENTIAL_BLOCKS_FILE') || false === strpos($post->post_content, '<!-- wp:essential-blocks/')) {
+            return false;
+        }
+        $upload = wp_upload_dir(null, false);
+        $dir    = trailingslashit($upload['basedir']) . 'eb-style/';
+        return !file_exists($dir . 'eb-style-' . $post->ID . '.min.css')
+            || !file_exists($dir . 'frontend/frontend-' . $post->ID . '.min.css');
     }
 
     private function separate_css($css) {
@@ -554,6 +584,7 @@ class FrontEnd {
             }
         }
         $data['is_pro']        = false;
+        $data['spacing_v2']    = (bool) Settings::get_instance()->get('settings.corner_spacing_v2', false);
         $data['gmt_offset']    = get_option('gmt_offset');
         $data['lang']          = get_locale();
         $data['common_assets'] = NOTIFICATIONX_COMMON_URL;
@@ -568,6 +599,8 @@ class FrontEnd {
             // Cross-domain embeds have no WordPress enqueue: the runtime adds these.
             $data['external_styles'] = $this->get_external_styles(true);
         }
+        // Scopes the visitor's "submitted" key to this site (submitRule.ts).
+        $data['storage_scope'] = Helper::storage_scope();
         return $data;
     }
 
@@ -807,6 +840,10 @@ class FrontEnd {
                 if ( !$settings['enabled'] ) {
                     continue;
                 }
+                // "Stop Showing After End Date": the IDs can come from a cached page.
+                if ( ExitIntentNotification::is_past_end( $settings ) ) {
+                    continue;
+                }
                 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
                 $settings = apply_filters('nx_filtered_post', $settings, $params);
                 $result['exit_intent'][$_nx_id]['post']    = $settings;
@@ -926,6 +963,14 @@ class FrontEnd {
             // }
 
             /**
+             * Skip a source no plugin registers now (NotificationX Pro off, or
+             * a Pro without that feature): nothing can render it.
+             */
+            if (!ExtensionFactory::get_instance()->has_source($settings['source'] ?? '')) {
+                continue;
+            }
+
+            /**
              * Check if it's a pro source and pro plugin is disabled.
              */
             if(!NotificationX::is_pro()){
@@ -944,7 +989,9 @@ class FrontEnd {
 
             $countdown_rand = !empty($settings['countdown_rand']) ? "-{$settings['countdown_rand']}" : '';
 
-            if (!empty($_COOKIE["notificationx_{$settings['nx_id']}$countdown_rand"]) && $_COOKIE["notificationx_{$settings['nx_id']}$countdown_rand"] == true) {
+            // A popup that opens on a click is still sent: the click always opens
+            // it; the browser keeps its automatic opening closed.
+            if (!empty($_COOKIE["notificationx_{$settings['nx_id']}$countdown_rand"]) && $_COOKIE["notificationx_{$settings['nx_id']}$countdown_rand"] == true && !PopupNotification::opens_on_click($settings)) {
                 unset($notifications[$key]);
                 continue;
             }
@@ -1005,6 +1052,10 @@ class FrontEnd {
             } elseif($settings['source'] == 'popup_notification') {
                 $popup_notifications[] = $settings['nx_id'];
             } elseif($settings['source'] == 'exit_intent_custom') {
+                // "Stop Showing After End Date" is on and the end date has passed.
+                if ( ExitIntentNotification::is_past_end( $settings ) ) {
+                    continue;
+                }
                 $exit_intent_notifications[] = $settings['nx_id'];
                 // Force Elementor's frontend runtime + per-widget assets onto the
                 // page (elementor-frontend.js, the document CSS, and each widget's
@@ -1112,6 +1163,14 @@ class FrontEnd {
             }
 
             /**
+             * Skip a source no plugin registers now (NotificationX Pro off, or
+             * a Pro without that feature): nothing can render it.
+             */
+            if (!ExtensionFactory::get_instance()->has_source($value['source'] ?? '')) {
+                continue;
+            }
+
+            /**
              * Check if it's a pro source and pro plugin is disabled.
              */
             if(!NotificationX::is_pro()){
@@ -1140,6 +1199,12 @@ class FrontEnd {
             foreach ($ids as $id) {
                 if (!empty($notifications[$id])) {
                     $post         = $notifications[$id];
+                    // Popup and exit-intent form submissions are leads: they are
+                    // never shown on the site, and the Cache Limit doesn't cap
+                    // them, so they are not loaded here.
+                    if ( in_array( $post['source'], \NotificationX\Core\Rest\Popup::form_sources(), true ) ) {
+                        continue;
+                    }
                     $global_query =  " nx_id = " . absint($id) . " AND source = '" . esc_sql($post['source']) . "'";
                     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
                     $_q = apply_filters("nx_get_entries_query_part_{$notifications[$id]['source']}",$global_query, $notifications[$id], $params );
@@ -1207,7 +1272,7 @@ class FrontEnd {
             'alt' => $alt_title,
         ];
 
-        if ($settings['show_default_image']) {
+        if (!empty($settings['show_default_image'])) {
             if (!empty($settings['image_url']['url'])) {
                 $image_size = (string) Settings::get_instance()->get('settings.notification_image_size', '100_100');
                 $image_size = explode('_', $image_size);
