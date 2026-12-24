@@ -169,7 +169,7 @@ This plugin relies on third-party services only for the following optional featu
 
 – [api.notificationx.com](https://notificationx.com/privacy-policy/): Used for the Cookie Scanner. When you start a scan, it receives the address of the page to scan.
 
-– [send.wpinsight.com](https://wpinsight.com/privacy-policy/): Used for usage data, only if you opt in. It receives your site URL and name, your email address, WordPress, PHP and server details, your active plugins and theme, and your NotificationX version and notification counts. If you deactivate the plugin, it also receives the reason you choose.
+– [send.wpinsight.com](https://wpinsight.com/privacy-policy/): Used for usage data, only if you opt in. It receives your site URL and name, your email address, WordPress, PHP and server details, your active plugins and theme, and your NotificationX version and notification counts. If you deactivate the plugin, it also receives the reason you choose. The opt-in notice in the plugin lists every item.
 
 = Source code =
 
