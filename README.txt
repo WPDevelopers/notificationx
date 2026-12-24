@@ -76,14 +76,14 @@ https://youtu.be/AGaq1wtdd00?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
 = GDPR cookie notice =
 
-Show a cookie notice banner that asks visitors for cookie consent, with Accept All, Reject All and Customize buttons and a link to your cookie policy. The Cookie Scanner checks your site for the cookies it sets, so you can list them in the notice. The scan runs on an external service, listed under Third-party services below. With Elementor you can also design a GDPR cookie consent bar [PRO].
+Show a cookie notice banner that asks visitors for cookie consent, with Accept All, Reject All and Customize buttons and a link to your cookie policy. The Cookie Scanner checks your site for the cookies it sets, so you can list them in the notice. The free plugin includes 5 scans. The scan runs on an external service, listed under Third-party services below. With Elementor you can also design a GDPR cookie consent bar [PRO].
 
 = Key features =
 
 Since [NotificationX 2.0](https://notificationx.com/blog/update-notificationx-2-0/), the plugin runs on a faster, API-based interface with optimized queries.
 
 - **Quick Builder:** Create a notification in a few steps with the setup wizard and Quick Builder.
-- **Ready themes and design options:** Pick a ready theme, adjust the design, and set separate designs for responsive mode.
+- **Ready themes and design options:** Pick a ready theme and adjust the design. Set separate designs for responsive mode [PRO].
 - **Display rules:** Show notifications across the site, on specific posts or pages, or exclude any location.
 - **Targeting [PRO]:** Show notifications to visitors from chosen countries or user groups.
 - **Preview anywhere:** Preview a notification on any page, or in a new tab.
@@ -111,7 +111,7 @@ Power up your social proof with **19+ integrations**, so every WooCommerce notif
 - **[GiveWP](https://notificationx.com/integrations/givewp/):** Show live donation notifications to encourage more donations.
 - **[Zapier [PRO]](https://notificationx.com/integrations/zapier/):** Pull data from supported apps and show it as real-time notifications.
 - **IFTTT [PRO]:** Show email sign-ups sent from IFTTT through a webhook.
-- **Bit Integrations:** Bring in sales, reviews and sign-ups from apps connected through Bit Integrations.
+- **Bit Integrations:** Bring in sales, reviews and email sign-ups [PRO] from apps connected through Bit Integrations.
 - **Fluent Forms:** Show new Fluent Forms submissions.
 - **[Mailchimp [PRO]](https://notificationx.com/integrations/mailchimp/):** Show new sign-ups to your email list.
 - **[ConvertKit [PRO]](https://notificationx.com/integrations/convertkit/):** Show real-time sign-ups from ConvertKit.
