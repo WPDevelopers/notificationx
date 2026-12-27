@@ -58,8 +58,8 @@ https://youtu.be/zZPF5nJD4mo?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 Some messages need more room than a small notification or a notification bar. NotificationX also shows full popups for your news, offers and forms.
 
 - **Announcement:** Show a popup with an offer, news or a form, and open it on click. Ready themes include coupon popups with a code your visitors can copy.
-- **Exit intent popup:** Catch visitors as they are about to leave. Build the popup with Elementor, turn any Announcement into an exit intent popup, and stop showing it after an end date.
-- **Popup forms:** Collect entries from popup forms, with spam protection.
+- **Exit intent popup:** Catch visitors as they are about to leave. Build the popup with Elementor and stop showing it after an end date, or turn any Announcement into an exit intent popup.
+- **Popup forms:** Collect messages from popup forms, with spam protection. Add name and email fields [PRO].
 
 = More social proof notifications =
 
@@ -76,7 +76,7 @@ https://youtu.be/AGaq1wtdd00?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
 = GDPR cookie notice =
 
-Show a cookie notice banner that asks visitors for cookie consent, with Accept All, Reject All and Customize buttons and a link to your cookie policy. The Cookie Scanner checks your site for the cookies it sets, so you can list them in the notice. The free plugin includes 5 scans. The scan runs on an external service, listed under Third-party services below. With Elementor you can also design a GDPR cookie consent bar [PRO].
+Show a cookie notice banner that asks visitors for cookie consent, with Accept All, Reject All and Customize buttons and a link to your cookie policy. The Cookie Scanner checks your site for the cookies it sets, so you can list them in the notice. The free plugin includes 5 scans. The scan runs on an external service, listed under Third-party services below. With Elementor you can also design your own GDPR cookie consent message as a notification bar.
 
 = Key features =
 
@@ -91,7 +91,7 @@ Since [NotificationX 2.0](https://notificationx.com/blog/update-notificationx-2-
 - **Lightweight:** Turn off integrations you don’t use.
 - **WPML compatible:** Translate your notifications with WPML.
 - **MCP server:** Securely connect NotificationX with AI assistants.
-- **Analytics [PRO]:** See views, clicks and click-through rate for each notification.
+- **Analytics:** See views and clicks for your notifications. Compare views, clicks and click-through rate in charts [PRO].
 - **Cross Domain Notice [PRO]:** Show live notifications on other WordPress or non-WordPress sites with [Cross Domain Notice](https://notificationx.com/docs/notificationx-cross-domain-notice/).
 - **Global Queue Management [PRO]:** Control the order of your popup notifications.
 - **Role Management [PRO]:** Decide who can create or edit notifications and see Analytics.
@@ -119,7 +119,7 @@ Power up your social proof with **19+ integrations**, so every WooCommerce notif
 - **[LearnDash [PRO]](https://notificationx.com/integrations/learndash/):** Show course enrollments to encourage more sign-ups.
 - **LearnPress:** Show course enrollments from LearnPress.
 - **Tutor LMS:** Show course enrollments from Tutor LMS.
-- **[Envato [PRO]](https://notificationx.com/integrations/envato/):** Show download and sales notifications from ThemeForest and CodeCanyon.
+- **[Envato [PRO]](https://notificationx.com/integrations/envato/):** Show sales notifications from ThemeForest and CodeCanyon.
 - **[Google Analytics [PRO]](https://notificationx.com/integrations/google-analytics/):** Display Google Analytics insights and visitor counts.
 - **Google Reviews [PRO]:** Show your Google reviews.
 - **[ReviewX](https://reviewx.io/):** Display multi-criteria WooCommerce reviews from ReviewX.
@@ -144,7 +144,7 @@ https://youtu.be/ZpnXpb6QD04?si=nlVY2IBSWD5TNdE2
 
 - **Documentation:** Read our [Documentation](https://notificationx.com/docs) and tutorials.
 - **Support:** Ask your questions on the [Plugin’s Forum](https://wordpress.org/support/plugin/notificationx/).
-- **Website:** Visit [NotificationX](https://notificationx.com) for more about features.
+- **Website:** Visit [NotificationX](https://notificationx.com) for more about its features.
 - **Community:** Join our [Facebook Group](https://www.facebook.com/groups/NotificationX.Community/) and learn from our tutorials on the [YouTube Channel](https://wpdeveloper.com/go/youtube-channel).
 - **Loving NotificationX?** Please [rate us](https://notificationx.com/go/review-nx) on WordPress.
 
@@ -228,7 +228,7 @@ Yes. You can design a notification bar with Elementor or the block editor, start
 
 = Does NotificationX support exit intent popups? =
 
-Yes. Create an Exit Intent Popup to reach visitors just as they are about to leave, or turn an existing Announcement into one. You can also set an end date after which it stops showing.
+Yes. Create an Exit Intent Popup to reach visitors just as they are about to leave, and set an end date after which it stops showing. You can also turn an existing Announcement into an exit intent popup.
 
 = Can I show a GDPR cookie notice? =
 
