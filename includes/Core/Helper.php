@@ -11,6 +11,11 @@ use NotificationX\Admin\Settings;
  */
 class Helper {
     /**
+     * Most items, at all levels, that plain_value() accepts in one array.
+     */
+    const MAX_PLAIN_ITEMS = 1000000;
+
+    /**
      * Get all post types
      *
      * @param array $exclude
@@ -310,11 +315,15 @@ class Helper {
      * @return mixed Plain value.
      */
     public static function decode_stored_value( $value ) {
+        $max_items = self::MAX_PLAIN_ITEMS;
         if ( is_string( $value ) && is_serialized( $value ) ) {
-            // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize, WordPress.PHP.NoSilencedErrors.Discouraged -- The one place that decodes: classes are off, and damaged data gives false, as with maybe_unserialize().
+            // Every item takes more than one byte of the text, so only an array
+            // that repeats itself by reference can hold more items than this.
+            $max_items = strlen( $value );
+            // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize, WordPress.PHP.NoSilencedErrors.Discouraged -- Classes are off, and damaged data gives false, as with maybe_unserialize(). Call this helper instead of decoding elsewhere.
             $value = @unserialize( trim( $value ), array( 'allowed_classes' => false ) );
         }
-        return self::plain_value( $value );
+        return self::plain_value( $value, $max_items );
     }
 
     /**
@@ -323,53 +332,67 @@ class Helper {
      * A date object becomes its "Y-m-d H:i:s" text (FluentCart gives its order
      * dates as objects). Any other object becomes null, at any depth.
      *
-     * @param mixed $value Any value.
+     * @param mixed $value     Any value.
+     * @param int   $max_items An array with more items than this, counted at all
+     *                         levels, gives null.
      * @return mixed Plain value.
      */
-    public static function plain_value( $value ) {
+    public static function plain_value( $value, $max_items = self::MAX_PLAIN_ITEMS ) {
         if ( ! is_array( $value ) ) {
             return self::plain_item( $value );
         }
-        // Normal data ends here; this runs for every row that is read.
-        if ( self::is_plain_array( $value ) ) {
-            return $value;
-        }
-        try {
-            array_walk_recursive(
-                $value,
-                function ( &$leaf ) {
-                    $leaf = self::plain_item( $leaf );
-                }
-            );
-        } catch ( \Error $e ) {
-            // PHP 8 refuses an array that contains itself; no real data does.
+        $is_plain = true;
+        if ( ! self::check_array( $value, $max_items, $is_plain ) ) {
             return null;
         }
-        return $value;
+        // Normal data is returned as it is; this runs for every row that is read.
+        return $is_plain ? $value : self::plain_copy( $value );
     }
 
     /**
-     * Whether an array holds only text, numbers, booleans, null and such arrays.
+     * Go through an array once, within limits.
      *
-     * @param array $value Array.
-     * @param int   $depth Level, starting at 0. Too deep counts as not plain, so
-     *                     an array that contains itself ends here.
-     * @return bool
+     * @param array $value      Array.
+     * @param int   $items_left Items that may still be visited, updated.
+     * @param bool  $is_plain   Set to false when something other than text, numbers,
+     *                          booleans, null and arrays is found.
+     * @param int   $depth      Level, starting at 0.
+     * @return bool False when the array is too large, too deep or contains itself.
      */
-    private static function is_plain_array( $value, $depth = 0 ) {
-        if ( $depth > 100 ) {
+    private static function check_array( $value, &$items_left, &$is_plain, $depth = 0 ) {
+        // PHP itself decodes no more than 4096 levels.
+        if ( $depth > 4096 ) {
             return false;
         }
         // The leading backslashes skip a name lookup per value.
         foreach ( $value as $item ) {
+            if ( --$items_left < 0 ) {
+                return false;
+            }
             if ( null === $item || \is_scalar( $item ) ) {
                 continue;
             }
-            if ( ! \is_array( $item ) || ! self::is_plain_array( $item, $depth + 1 ) ) {
+            if ( ! \is_array( $item ) ) {
+                $is_plain = false;
+            } elseif ( ! self::check_array( $item, $items_left, $is_plain, $depth + 1 ) ) {
                 return false;
             }
         }
         return true;
+    }
+
+    /**
+     * Copy of an array with plain values only. Call check_array() first.
+     *
+     * @param array $value Array.
+     * @return array
+     */
+    private static function plain_copy( $value ) {
+        $copy = array();
+        foreach ( $value as $key => $item ) {
+            $copy[ $key ] = is_array( $item ) ? self::plain_copy( $item ) : self::plain_item( $item );
+        }
+        return $copy;
     }
 
     /**

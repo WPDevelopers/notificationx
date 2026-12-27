@@ -127,12 +127,46 @@ class Test_Decode_Stored_Value extends WP_UnitTestCase {
 
     /** Such an array gives null. */
     public function test_an_array_that_contains_itself_does_not_loop() {
-        if ( PHP_VERSION_ID < 80000 ) {
-            $this->markTestSkipped( 'PHP 7 only warns here.' );
-        }
         $value    = array( 'red' );
         $value[1] = &$value;
         $this->assertNull( Helper::plain_value( $value ) );
+        $this->assertNull( Helper::decode_stored_value( serialize( $value ) ) );
+    }
+
+    /** A small text can stand for a very large array; it is not walked through. */
+    public function test_an_array_that_repeats_itself_many_times_gives_null() {
+        $value = array( 'red' );
+        for ( $level = 0; $level < 40; $level++ ) {
+            $value = array( &$value, &$value );
+            $next  = $value;
+            unset( $value );
+            $value = $next;
+            unset( $next );
+        }
+        $text = serialize( $value );
+        $this->assertLessThan( 2000, strlen( $text ) );
+        $start = microtime( true );
+        $this->assertNull( Helper::decode_stored_value( $text ) );
+        $this->assertLessThan( 1, microtime( true ) - $start );
+    }
+
+    /** Large and deep normal data is kept. */
+    public function test_large_and_deep_normal_data_is_kept() {
+        $flat = array_fill( 0, 20000, 0 );
+        $this->assertSame( $flat, Helper::decode_stored_value( serialize( $flat ) ) );
+        $deep = array();
+        for ( $level = 0; $level < 300; $level++ ) {
+            $deep = array( $deep );
+        }
+        $this->assertSame( $deep, Helper::decode_stored_value( serialize( $deep ) ) );
+    }
+
+    /** A variable the array refers to is not changed. */
+    public function test_a_referenced_variable_is_not_changed() {
+        $kept  = new NX_Test_Empty_Value();
+        $value = array( 'one' => &$kept );
+        $this->assertSame( array( 'one' => null ), Helper::plain_value( $value ) );
+        $this->assertInstanceOf( NX_Test_Empty_Value::class, $kept );
     }
 
     /** A resource becomes null. */
