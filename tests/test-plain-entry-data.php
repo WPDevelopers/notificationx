@@ -343,4 +343,66 @@ class Test_Plain_Entry_Data extends WP_UnitTestCase {
         $this->assert_plain( $row );
         $this->assertSame( 'njf_1', $row['data']['form_list'] );
     }
+
+    /**
+     * One notification as the All NotificationX list returns it.
+     *
+     * @param int   $nx_id Notification.
+     * @param mixed $data  Settings to store in its row first.
+     * @return array
+     */
+    private function listed( $nx_id, $data ) {
+        global $wpdb;
+        $wpdb->update( $wpdb->prefix . 'nx_posts', array( 'data' => serialize( $data ) ), array( 'nx_id' => $nx_id ) );
+        wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+        // Database::query() keeps one shared builder in a PHP process: start and leave it fresh.
+        $query = new ReflectionProperty( Database::class, 'query' );
+        $query->setAccessible( true );
+        $query->setValue( null, null );
+        $response = rest_get_server()->dispatch( new WP_REST_Request( 'GET', '/notificationx/v1/nx' ) );
+        $query->setValue( null, null );
+        $this->assertSame( 200, $response->get_status() );
+        $posts = array_column( $response->get_data()['posts'], null, 'nx_id' );
+        $this->assertArrayHasKey( $nx_id, $posts );
+        return $posts[ $nx_id ];
+    }
+
+    /** The All NotificationX list returns normal settings with their values and types. */
+    public function test_the_notification_list_keeps_normal_settings() {
+        $nx_id = $this->notification( 'form', 'njf', 'form_theme-one' );
+        $data  = Database::get_instance()->get_post( Database::$table_posts, $nx_id )['data'];
+        $extra = array(
+            'extra_text'   => "Blue \"T-Shirt\" \u{00e9} 50% <b>off</b>",
+            'extra_number' => 5,
+            'extra_float'  => 1.5,
+            'extra_on'     => true,
+            'extra_off'    => false,
+            'extra_none'   => null,
+            'extra_list'   => array( 'red', array( 'size' => 'L' ), array() ),
+            'extra_stored' => serialize( array( 'kept' => 'as text' ) ),
+        );
+        $post  = $this->listed( $nx_id, array_merge( $data, $extra ) );
+        foreach ( $extra as $key => $value ) {
+            $this->assertSame( $value, $post[ $key ], $key );
+        }
+        $this->assertSame( 'njf_1', $post['form_list'] );
+        $this->assertSame( $data['notification-template'], $post['notification-template'] );
+        $this->assertTrue( $post['enabled'] );
+        $this->assertArrayNotHasKey( 'data', $post );
+    }
+
+    /** The All NotificationX list holds no object from an earlier row, and keeps the rest. */
+    public function test_the_notification_list_holds_no_object() {
+        $nx_id = $this->notification( 'form', 'njf', 'form_theme-one' );
+        $data  = Database::get_instance()->get_post( Database::$table_posts, $nx_id )['data'];
+        $extra = array(
+            'extra_value' => new NX_Test_Empty_Value(),
+            'extra_list'  => array( 'red', new NX_Test_Empty_Value() ),
+        );
+        $post  = $this->listed( $nx_id, array_merge( $data, $extra ) );
+        $this->assert_plain( $post );
+        $this->assertNull( $post['extra_value'] );
+        $this->assertSame( array( 'red', null ), $post['extra_list'] );
+        $this->assertSame( 'njf_1', $post['form_list'] );
+    }
 }

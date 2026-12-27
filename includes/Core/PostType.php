@@ -495,7 +495,7 @@ class PostType {
         foreach ( $posts as $key => $value ) {
             $value = get_object_vars($value);
             if ( ! empty( $value['data'] ) ) {
-                $data                  = (array) maybe_unserialize( $value['data'] );
+                $data                  = (array) Helper::decode_stored_value( $value['data'] );
                 $value                 = array_merge( $data, $value );
                 $value['enabled']      = (bool) $value['enabled'];
                 $value['global_queue'] = (bool) $value['global_queue'];
