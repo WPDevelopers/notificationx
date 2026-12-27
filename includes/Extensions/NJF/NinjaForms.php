@@ -230,7 +230,7 @@ class NinjaForms extends Extension {
                       $field_labels[ $field->get_id() ] = \WPN_Helper::maybe_escape_csv_column( $field->get_setting( 'label' ) );
                   }
 
-                  $field_value = maybe_unserialize( $sub->get_field_value( $field_id ) );
+                  $field_value = Helper::decode_stored_value( $sub->get_field_value( $field_id ) );
 
                   // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
                   $field_value = apply_filters('nf_subs_export_pre_value', $field_value, $field_id);
@@ -349,13 +349,13 @@ class NinjaForms extends Extension {
 
     public function keys_generator($fieldsString) {
         $fields = array();
-        $fieldsdata = unserialize($fieldsString);
-        if (!empty($fieldsdata)) {
+        $fieldsdata = Helper::decode_stored_value( $fieldsString );
+        if ( ! empty( $fieldsdata ) && is_array( $fieldsdata ) ) {
             foreach ($fieldsdata as $field) {
                 if(!is_string($field)){
                     $field = !empty($field['cells'][0]['fields'][0]) ? $field['cells'][0]['fields'][0] : null;
                 }
-                if ($field && Helper::filter_contactform_key_names($field)) {
+                if ( $field && is_string( $field ) && Helper::filter_contactform_key_names( $field ) ) {
                     $fields[] = Helper::rename_contactform_key_names($field);
                 }
             }
