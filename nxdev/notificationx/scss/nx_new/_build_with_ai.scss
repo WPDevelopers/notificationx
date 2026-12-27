@@ -25,71 +25,128 @@
         border-bottom-right-radius: 10px;
 
         .nx-build-ai {
+            // Free / outdated-Pro: the notice sits on a dimmed screenshot of
+            // the feature. Inset like the theme grid (24px) so it stays inside
+            // the card, and `cover` so the screenshot fills the whole panel at
+            // any card width (at `100%` it left white bands above and below).
             &.nx-build-ai-free-bg {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                min-height: 320px;
+                margin: 16px 24px 24px;
+                padding: 40px 20px;
+                box-sizing: border-box;
+                border-radius: 12px;
+                background-color: #4f4a6e;
                 background-image: url('/assets/images/build-ai-bg.png');
-                padding: 100px 0;
-                background-position: center;
+                background-position: center top;
                 background-repeat: no-repeat;
-                background-size: 100%;
-                border-radius: 0 0 10px 10px;
+                background-size: cover;
+
+                @media screen and (max-width: 600px) {
+                    min-height: 0;
+                    margin: 12px 12px 12px;
+                    padding: 24px 12px;
+                }
             }
 
             .nx-bar_build_with_ai-pro-alert {
                 display: flex;
                 flex-direction: column;
-                justify-content: center;
                 align-items: center;
-                text-align: center;
-                background: #FFF;
-                box-shadow: 0px 3px 14px 4px #06041B1F;
-                border-radius: 8px;
-                width: 470px;
+                width: 100%;
+                max-width: 420px;
                 margin: 0 auto;
+                box-sizing: border-box;
+                padding: 28px 28px 24px;
+                border-radius: 14px;
+                background: #fff;
+                box-shadow: 0 20px 40px -12px rgba(16, 24, 40, 0.35), 0 4px 10px -4px rgba(16, 24, 40, 0.12);
+                text-align: center;
+                font-family: "DM Sans", sans-serif;
+
                 &-info {
-                    padding: 24px;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
 
                     svg {
-                        flex: 1;
-                        margin-bottom: 16px;
+                        display: block;
+                        width: 48px;
+                        height: 48px;
+                        margin-bottom: 14px;
                     }
+
                     h3 {
-                        color: #092161;
-                        font-size: 20px;
-                        font-weight: 600;
-                        margin: 0;
-                        margin-bottom: 16px;
+                        margin: 0 0 8px;
+                        color: #101828;
+                        font-size: 18px;
+                        font-weight: 700;
+                        line-height: 1.3;
+                        letter-spacing: -0.01em;
                     }
+
                     span {
+                        max-width: 340px;
+                        color: #667085;
                         font-size: 14px;
-                        line-height: 100%;
-                        color: #535D77;
-                        max-width: 336px;
+                        line-height: 1.5;
                     }
                 }
+
                 &-button {
-                    padding: 16px 0;
-                    border-top: 1px solid #EAECFA;
                     width: 100%;
+                    margin-top: 20px;
 
                     a {
-                        font-size: 14px;
-                        line-height: 100%;
-                        font-weight: 500;
-                        color: #FFF;
-                        background: #FF8A25;
                         display: inline-flex;
                         align-items: center;
                         justify-content: center;
                         gap: 8px;
-                        border-radius: 8px;
-                        padding: 12px 48px;
-                        border: 1px solid #FFD4AE;
-                        box-shadow: 0px 8px 10px 0px #FFFFFF80 inset;
+                        height: 42px;
+                        padding: 0 22px;
+                        border: 0;
+                        border-radius: 10px;
+                        background: #6a4bff;
+                        color: #fff;
+                        font-size: 14px;
+                        font-weight: 600;
+                        line-height: 1;
                         text-decoration: none;
+                        box-shadow: 0 8px 20px -10px rgba(106, 75, 255, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+                        transition: background-color 0.15s ease, transform 0.15s ease;
 
-                        &:first-child {
-                            display: none;
+                        &:hover,
+                        &:focus {
+                            background: #5838f5;
+                            color: #fff;
                         }
+
+                        &:hover {
+                            transform: translateY(-1px);
+                        }
+
+                        &:focus {
+                            outline: none;
+                            box-shadow: none;
+                        }
+
+                        &:focus-visible {
+                            box-shadow: 0 0 0 3px rgba(106, 75, 255, 0.3);
+                        }
+
+                        svg {
+                            flex: none;
+                        }
+                    }
+                }
+
+                @media screen and (max-width: 600px) {
+                    padding: 22px 18px 18px;
+
+                    &-button a {
+                        width: 100%;
                     }
                 }
             }
@@ -103,8 +160,9 @@
                 background: #FFF;
                 border-radius: 8px;
                 padding: 24px;
-                width: 470px;
-                max-width: 90%;
+                width: 100%;
+                max-width: 420px;
+                box-sizing: border-box;
                 margin: 0 auto;
                 box-shadow: 0px 3px 14px 4px #06041B1F;
                 svg {
