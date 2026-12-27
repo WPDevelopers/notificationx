@@ -36,10 +36,24 @@ class Test_Build_With_Ai_Upsell extends WP_UnitTestCase {
 		$tab = $this->our_tab( GlobalFields::get_instance()->build_with_ai_upsell_tab( $this->design_fields() ) );
 		$this->assertNotNull( $tab );
 		$this->assertSame( 'nx_type_build_with_ai', $tab['name'] );
-		$this->assertEquals( Rules::includes( 'type', [ 'popup', 'conversions', 'reviews', 'woocommerce_sales' ] ), $tab['rules'] );
+		$this->assertEquals(
+			Rules::logicalRule( [
+				Rules::includes( 'type', [ 'popup', 'conversions', 'reviews', 'woocommerce_sales' ] ),
+				Rules::includes( 'source', [ 'woocommerce_sales' ], true ),
+			] ),
+			$tab['rules'],
+			'AI types only, and not WooCommerce > Sales Notification.'
+		);
 		$section = $tab['fields']['nx_type_build_with_ai'];
 		$this->assertSame( 'exit_intent_ai_tab', $section['classes'], 'Gets the Exit Intent upsell card styles.' );
 		$this->assertSame( 'nxbar-build_with_ai', $section['fields']['nx_type_build_with_ai_fields']['type'], 'The field that shows the Pro notice without Pro.' );
+	}
+
+	public function test_woocommerce_sales_notification_has_no_ai_tab() {
+		$this->assertSame( [ 'woocommerce_sales' ], GlobalFields::AI_EXCLUDED_SOURCES );
+		$rules = GlobalFields::ai_types_tab_rules();
+		$this->assertSame( 'and', $rules[0] );
+		$this->assertEquals( Rules::includes( 'source', [ 'woocommerce_sales' ], true ), $rules[2] );
 	}
 
 	public function test_the_tab_is_registered_after_exit_intent_tabs() {
