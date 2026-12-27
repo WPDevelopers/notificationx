@@ -39,19 +39,13 @@ Show a WooCommerce sales pop up each time someone buys, and let FOMO do the rest
 - **Free Shipping Progress [PRO]:** Show shoppers how much more they need to spend for free shipping, with a progress bar on product and cart pages.
 - **Order Soon [PRO]:** Count down to your daily order cut-off on product pages, such as “Order within 2h 15m for delivery tomorrow”.
 
-https://youtu.be/bHuaOs9JWvI?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
-
 = Notification bar for announcements and offers =
 
 Let your visitors know about special offers, deals and announcements with a call to action. **NotificationX** brings the [best notification bar](https://notificationx.com/features/) solution for WordPress, and it's absolutely free. Use the notification bar as an announcement bar at the top of your site, or turn on Sticky Bar to keep a floating bar fixed at the top or bottom of the screen.
 
 - **Countdown timer:** Set a start and end time and show a countdown to create FOMO and a sense of urgency.
-- **Evergreen timer [PRO]:** An [exclusive evergreen timer](https://www.youtube.com/watch?v=zZPF5nJD4mo&list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK) keeps the countdown fresh for every visitor.
+- **Evergreen timer [PRO]:** An [exclusive evergreen timer](https://notificationx.com/docs/evergreen-timer/) keeps the countdown fresh for every visitor.
 - **Ready layouts:** Start from a pre-set layout and design your notification bar with Elementor or the block editor.
-
-https://youtu.be/xMiRgH436SE
-
-https://youtu.be/zZPF5nJD4mo?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
 = Popups, announcements and exit intent =
 
@@ -72,11 +66,15 @@ Sales are only one kind of proof. Show any activity that builds trust:
 - **Email subscriptions [PRO]:** Show new subscribers from Mailchimp, ConvertKit, ActiveCampaign or Brevo.
 - **Custom notifications [PRO]:** Create advanced notifications just the way you want.
 
-https://youtu.be/AGaq1wtdd00?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
+https://youtu.be/bHuaOs9JWvI?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
 = GDPR cookie notice =
 
 Show a cookie notice banner that asks visitors for cookie consent, with Accept All, Reject All and Customize buttons and a link to your cookie policy. The Cookie Scanner checks your site for the cookies it sets, so you can list them in the notice. The free plugin includes 5 scans. The scan runs on an external service, listed under Third-party services below. With Elementor you can also design your own GDPR cookie consent message as a notification bar.
+
+https://youtu.be/xMiRgH436SE
+
+https://youtu.be/lWLY72HrqDM?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
 = Key features =
 
@@ -126,14 +124,16 @@ Power up your social proof with **19+ integrations**, so every WooCommerce notif
 - **[Elementor](https://wordpress.org/plugins/elementor/):** Design notification bars from pre-set layouts, and build exit intent popups.
 - **Discount Alert [PRO]:** Show an offer you write, with an optional discount, image and expiry date.
 
-https://youtu.be/lWLY72HrqDM?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
+https://youtu.be/zZPF5nJD4mo?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
+
+https://youtu.be/AGaq1wtdd00?list=PLWHp1xKHCfxAj4AAs3kmzmDZKvjv6eycK
 
 = Featured in top publications =
 
 [WPMayor](https://wpmayor.com/notificationx-review-add-fomo-inducing-notifications-to-wordpress/):
 > 'NotificationX is a freemium WordPress plugin that helps bring those two marketing strategies to your WordPress site, with eye-catching notification alerts for new sales, comments, reviews, and more. The designs are modern and nice-looking right out of the box, and I like how it supports different notification types, which makes it work for an eCommerce store, blog, WordPress theme/plugin shop, and more.'
 
-[BobWP](https://bobwp.com/notification-display-woocommerce-notificationx-plugin/):
+BobWP:
 > 'The power of NotificationX lies in its integrations. The integration with WordPress.org makes it slick to pull in download numbers and reviews. This is a perfect option if you are selling freemium plugins and themes. The plugin is intuitive and easy to set up. With the various notifications, you can get creative and go beyond product sales with your WooCommerce store.'
 
 **Thanks:** This project is inspired by WPFomify, Puneet & his team did amazing work, and we are very thankful to them. They are one of the first to do Fomo in WordPress right way, we are passionately taking it to a whole different level and love to see we are inspiring them as well, that's the beauty of OpenSource!
@@ -170,6 +170,10 @@ This plugin relies on third-party services only for the following optional featu
 – [api.notificationx.com](https://notificationx.com/privacy-policy/): Used for the Cookie Scanner. When you start a scan, it receives the address of the page to scan.
 
 – [send.wpinsight.com](https://wpinsight.com/privacy-policy/): Used for usage data, only if you opt in. It receives your site URL and name, your email address, WordPress, PHP and server details, your active plugins and theme, and your NotificationX version and notification counts. If you deactivate the plugin, it also receives the reason you choose. The opt-in notice in the plugin lists every item.
+
+– [Gravatar](https://automattic.com/privacy/): Used for avatars, when Gravatar is the notification image. Some sources, such as WordPress comments, use it by default, and you can change it. It receives a hash of the person's email address.
+
+– [YouTube](https://policies.google.com/privacy) and [Vimeo](https://vimeo.com/privacy): Used when a popup includes a video from them. One ready Announcement design comes with a sample YouTube video that you can replace or remove. The video loads from their servers in your visitor's browser. The plugin's own help videos also load from YouTube when you open them in your dashboard.
 
 = Source code =
 
