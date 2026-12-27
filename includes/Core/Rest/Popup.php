@@ -3,6 +3,7 @@
 namespace NotificationX\Core\Rest;
 
 use NotificationX\GetInstance;
+use NotificationX\Core\Helper;
 use NotificationX\Core\PopupNotification;
 use NotificationX\Extensions\Popup\PopupNotification as PopupPopupNotification;
 use WP_REST_Server;
@@ -257,7 +258,7 @@ class Popup {
 
         $formatted_entries = [];
         foreach ($entries as $entry) {
-            $data = maybe_unserialize($entry['data']);
+            $data = Helper::decode_stored_value( $entry['data'] );
             $formatted_entries[] = [
                 'id'                => $entry['entry_id'],
                 'date'              => $entry['created_at'],
@@ -487,7 +488,7 @@ class Popup {
         // Add data rows
         $counter = 1;
         foreach ($entries as $entry) {
-            $data = maybe_unserialize($entry['data']);
+            $data = Helper::decode_stored_value( $entry['data'] );
             $date = new \DateTime($entry['created_at']);
 
             $row = [

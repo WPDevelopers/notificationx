@@ -311,9 +311,17 @@ class Database {
         return implode( ', ', $parts );
     }
 
+    /**
+     * Prepare a row for writing. Every insert and update of the plugin's tables
+     * goes through here, so `data` is reduced to plain values in this one place,
+     * whatever source or filter it came from (see Helper::plain_value()).
+     *
+     * @param array $post Row.
+     * @return array
+     */
     public function serialize_data( $post ) {
         if ( ! empty( $post['data'] ) ) {
-            $post['data'] = maybe_serialize( $post['data'] );
+            $post['data'] = maybe_serialize( Helper::plain_value( $post['data'] ) );
         }
         // created_at and updated_at if not empty convert to mysql date
         if ( ! empty( $post['created_at'] ) ) {
@@ -325,9 +333,15 @@ class Database {
         return $post;
     }
 
+    /**
+     * Decode `data` of a row that was read. The counterpart of serialize_data().
+     *
+     * @param array $post Row.
+     * @return array
+     */
     public function unserialize_data( $post ) {
         if ( ! empty( $post['data'] ) ) {
-            $post['data'] = maybe_unserialize( $post['data'] );
+            $post['data'] = Helper::decode_stored_value( $post['data'] );
         }
         return $post;
     }

@@ -14,6 +14,8 @@
 
 namespace NotificationX\Abilities\Read;
 
+use NotificationX\Core\Helper;
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
@@ -116,7 +118,7 @@ trait EntriesReader {
      * @return array
      */
     protected function map_entry_row( $row, $is_pro ) {
-        $data = maybe_unserialize( isset( $row['data'] ) ? $row['data'] : '' );
+        $data = Helper::decode_stored_value( isset( $row['data'] ) ? $row['data'] : '' );
         if ( ! is_array( $data ) ) {
             $data = array();
         }
