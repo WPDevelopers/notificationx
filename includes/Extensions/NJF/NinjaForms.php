@@ -168,6 +168,7 @@ class NinjaForms extends Extension {
         $hidden_field_types = apply_filters( 'nf_sub_hidden_field_types', array() );
         $display_from = !empty( $data['display_from'] ) ? intval( $data['display_from'] ) : 30;        
         $cutoff_timestamp = strtotime("-{$display_from} days");
+        $value_array = array();
 
         foreach( $subs as $sub ){
             $timestamp = strtotime( $sub->get_sub_date('Y-m-d H:i') );
