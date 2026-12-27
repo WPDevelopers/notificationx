@@ -109,7 +109,7 @@ Views are counted on the server, inside the front-end `notice` request: `Analyti
 
 Record analytics only through `insert_analytics()`, so the setting, `analytics_from` and the bot filter keep applying. Tests: [tests/test-analytics-disabled.php](../../tests/test-analytics-disabled.php), [tests/e2e/analytics-disabled.js](../../tests/e2e/analytics-disabled.js).
 
-`Database` also exposes generic helpers (`insert_post`, `update_post`, `get_posts`, `delete_posts`, `get_where_query`, `serialize_data`/`unserialize_data`) that operate on these tables and are used throughout the plugin. Query building also uses the `wpdeveloper/query-builder` package (`Database::query()`).
+`Database` also exposes generic helpers (`insert_post`, `update_post`, `get_posts`, `delete_posts`, `get_where_query`, `serialize_data`/`unserialize_data`) that operate on these tables and are used throughout the plugin. `data` holds plain values only: `serialize_data()` removes objects before a row is written, and `unserialize_data()` decodes with `Helper::decode_stored_value()` (see [../development/decoding-stored-data.md](../development/decoding-stored-data.md)). Query building also uses the `wpdeveloper/query-builder` package (`Database::query()`).
 
 ## Auxiliary post types (Elementor / Gutenberg bodies)
 

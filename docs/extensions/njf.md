@@ -91,7 +91,7 @@ to fan built entries out to enabled `nx_id` posts using this source.
   (form ID) doesn't match the selected form.
 - **Select a Tag** — field/tag picker for notification content, resolved via
   `restResponse()`: given a `form_id`, it queries `{prefix}nf3_form_meta` for the
-  `formContentData` meta value, unserializes it, and runs `keys_generator()` (which
+  `formContentData` meta value, decodes it with `Helper::decode_stored_value()`, and runs `keys_generator()` (which
   walks each field — including nested `cells[0].fields[0]` rows — through
   `Helper::filter_contactform_key_names()` / `Helper::rename_contactform_key_names()`)
   to list available field tags as `tag_<name>` options; given an `inputValue` instead,

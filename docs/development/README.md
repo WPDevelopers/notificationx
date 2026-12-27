@@ -11,6 +11,7 @@ How-to guides for extending NotificationX. For the underlying architecture see [
 | [creating-a-gutenberg-block.md](creating-a-gutenberg-block.md) | Author a new block under `blocks/`. |
 | [creating-an-elementor-widget.md](creating-an-elementor-widget.md) | Add an Elementor widget. |
 | [adding-a-settings-tab.md](adding-a-settings-tab.md) | Add a tab/section to the admin settings. |
+| [decoding-stored-data.md](decoding-stored-data.md) | Read a serialized value: always `Helper::decode_stored_value()`. |
 | [building-assets.md](building-assets.md) | The wp-scripts build/watch commands and what they emit. |
 | [documentation-conventions.md](documentation-conventions.md) | House style for these docs — read before adding one. |
 
