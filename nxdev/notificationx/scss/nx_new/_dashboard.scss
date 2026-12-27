@@ -2537,7 +2537,349 @@ $nx-tones: (
     }
 }
 
+// Upgrade-to-PRO modal, shown once to free users (rendered in <body>) --------
+// Compact by design: ~720px wide and short enough for a 13" laptop. Below
+// 680px the illustration drops away; below 480px the buttons stack.
+@at-root {
+    .nx-upgrade-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: rgba(16, 24, 40, 0.6);
+        backdrop-filter: blur(4px);
+        opacity: 0;
+        transition: opacity 0.15s ease;
+
+        &.ReactModal__Overlay--after-open {
+            opacity: 1;
+        }
+
+        &.ReactModal__Overlay--before-close {
+            opacity: 0;
+        }
+
+        @media screen and (max-width: 480px) {
+            padding: 12px;
+        }
+    }
+
+    .nx-upgrade-modal {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 280px;
+        width: min(720px, 100%);
+        max-height: calc(100vh - 48px);
+        max-height: calc(100dvh - 48px);
+        overflow: auto;
+        overscroll-behavior: contain;
+        border-radius: 16px;
+        background: $nx-surface;
+        box-shadow: 0 24px 48px -12px rgba(16, 24, 40, 0.3), 0 6px 12px -6px rgba(16, 24, 40, 0.1);
+        font-family: "DM Sans", sans-serif;
+        color: $nx-text;
+        outline: none;
+        transform: translateY(8px) scale(0.98);
+        transition: transform 0.15s ease;
+
+        .ReactModal__Overlay--after-open & {
+            transform: none;
+        }
+
+        .ReactModal__Overlay--before-close & {
+            transform: translateY(8px) scale(0.98);
+        }
+
+        .nx-icon {
+            flex: none;
+            display: block;
+        }
+
+        &__close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border: 0;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.75);
+            color: $nx-muted;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease;
+            @include nx-focus;
+
+            &:hover {
+                background: #fff;
+                color: $nx-ink;
+            }
+        }
+
+        &__body {
+            padding: 28px 28px 24px;
+        }
+
+        &__badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 9px;
+            border: 1px solid #fed7aa;
+            border-radius: 999px;
+            background: #fff7ed;
+            color: #c2410c;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1;
+        }
+
+        &__title {
+            margin: 12px 0 6px;
+            padding: 0;
+            color: $nx-ink;
+            font-family: inherit;
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1.25;
+            letter-spacing: -0.015em;
+            text-wrap: balance;
+        }
+
+        &__desc {
+            margin: 0 0 16px;
+            color: $nx-muted;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        &__features {
+            display: grid;
+            gap: 8px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        &__feature {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            color: $nx-text;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.35;
+        }
+
+        &__feature-icon {
+            display: inline-flex;
+            flex: none;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            @include nx-tone(violet);
+        }
+
+        &__actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 20px;
+        }
+
+        &__cta,
+        &__later {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 42px;
+            border-radius: $nx-radius-sm;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1;
+            white-space: nowrap;
+            text-decoration: none;
+            cursor: pointer;
+            box-sizing: border-box;
+            transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+            @include nx-focus;
+        }
+
+        &__cta {
+            padding: 0 20px;
+            border: 0;
+            background: $nx-primary;
+            color: #fff;
+            box-shadow: 0 8px 20px -10px rgba(106, 75, 255, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+
+            &:hover,
+            &:focus {
+                background: $nx-primary-hover;
+                color: #fff;
+            }
+
+            &:hover {
+                transform: translateY(-1px);
+            }
+        }
+
+        &__later {
+            padding: 0 14px;
+            border: 0;
+            background: transparent;
+            color: $nx-muted;
+
+            &:hover {
+                background: $nx-hover;
+                color: $nx-ink;
+            }
+        }
+
+        &__guarantee {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin: 12px 0 0;
+            color: $nx-muted;
+            font-size: 12px;
+            line-height: 1.4;
+
+            .nx-icon {
+                color: #079455;
+            }
+        }
+
+        &__media {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 16px 24px;
+            background:
+                radial-gradient(circle at 70% 20%, rgba(255, 255, 255, 0.9) 0, rgba(255, 255, 255, 0) 55%),
+                linear-gradient(160deg, #f6f3ff 0%, #e6e0ff 100%);
+
+            img {
+                display: block;
+                width: 100%;
+                max-width: 289px; // native width: stays sharp
+                height: auto;
+                filter: drop-shadow(0 12px 20px rgba(89, 80, 146, 0.18));
+            }
+        }
+
+        // Tablet: narrower illustration column.
+        @media screen and (max-width: 820px) {
+            grid-template-columns: minmax(0, 1fr) 230px;
+
+            &__media {
+                padding: 40px 12px 20px;
+            }
+        }
+
+        // Small tablet / large phone: text only.
+        @media screen and (max-width: 680px) {
+            grid-template-columns: minmax(0, 1fr);
+            width: min(460px, 100%);
+
+            &__media {
+                display: none;
+            }
+
+            &__close {
+                background: transparent;
+            }
+
+            &__title {
+                padding-right: 28px;
+            }
+        }
+
+        // Phone: tighter spacing, full-width stacked buttons.
+        @media screen and (max-width: 480px) {
+            max-height: calc(100vh - 24px);
+            max-height: calc(100dvh - 24px);
+            border-radius: 14px;
+
+            &__body {
+                padding: 22px 18px 18px;
+            }
+
+            &__title {
+                font-size: 20px;
+            }
+
+            &__desc {
+                font-size: 13px;
+            }
+
+            &__feature {
+                font-size: 13px;
+            }
+
+            &__feature-icon {
+                width: 26px;
+                height: 26px;
+            }
+
+            &__actions {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 4px;
+            }
+
+            &__guarantee {
+                justify-content: center;
+            }
+        }
+
+        // Short screens (landscape phones, small laptops at high zoom).
+        @media screen and (max-height: 560px) {
+            &__media {
+                display: none;
+            }
+
+            grid-template-columns: minmax(0, 1fr);
+            width: min(460px, 100%);
+
+            &__body {
+                padding-top: 20px;
+                padding-bottom: 18px;
+            }
+
+            &__desc {
+                margin-bottom: 12px;
+            }
+
+            &__features {
+                gap: 6px;
+            }
+
+            &__actions {
+                margin-top: 14px;
+            }
+        }
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .nx-upgrade-overlay,
+    .nx-upgrade-modal {
+        transition: none !important;
+        transform: none !important;
+    }
+
     .nx-topbar *,
     .nx-dash *,
     .nx-help-fab * {
