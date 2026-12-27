@@ -299,6 +299,85 @@ class Helper {
     }
 
     /**
+     * Decode a value read from the database, or from another plugin's stored data.
+     *
+     * Use this instead of unserialize() and maybe_unserialize(). It returns what
+     * maybe_unserialize() returns for normal data, but only ever text, numbers,
+     * booleans, null and arrays of those: never an object. See
+     * docs/development/decoding-stored-data.md.
+     *
+     * @param mixed $value Stored value, serialized or not.
+     * @return mixed Plain value.
+     */
+    public static function decode_stored_value( $value ) {
+        if ( is_string( $value ) && is_serialized( $value ) ) {
+            // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize, WordPress.PHP.NoSilencedErrors.Discouraged -- The one place that decodes: classes are off, and damaged data gives false, as with maybe_unserialize().
+            $value = @unserialize( trim( $value ), array( 'allowed_classes' => false ) );
+        }
+        return self::plain_value( $value );
+    }
+
+    /**
+     * Reduce a value to plain data: text, numbers, booleans, null and arrays.
+     *
+     * A date object becomes its "Y-m-d H:i:s" text (FluentCart gives its order
+     * dates as objects). Any other object becomes null, at any depth.
+     *
+     * @param mixed $value Any value.
+     * @return mixed Plain value.
+     */
+    public static function plain_value( $value ) {
+        if ( ! is_array( $value ) ) {
+            return self::plain_item( $value );
+        }
+        foreach ( $value as $item ) {
+            if ( null === $item || is_scalar( $item ) ) {
+                continue;
+            }
+            // Only an array that holds more than plain values needs the full walk.
+            try {
+                array_walk_recursive(
+                    $value,
+                    function ( &$leaf ) {
+                        $leaf = self::plain_item( $leaf );
+                    }
+                );
+            } catch ( \Error $e ) {
+                // PHP 8 refuses an array that contains itself; no real data does.
+                return null;
+            }
+            break;
+        }
+        return $value;
+    }
+
+    /**
+     * Plain form of one value that is not an array.
+     *
+     * @param mixed $item Value.
+     * @return string|int|float|bool|null
+     */
+    private static function plain_item( $item ) {
+        if ( null === $item || is_scalar( $item ) ) {
+            return $item;
+        }
+        if ( $item instanceof \DateTimeInterface ) {
+            return $item->format( 'Y-m-d H:i:s' );
+        }
+        if ( $item instanceof \__PHP_Incomplete_Class ) {
+            // A stored date object, decoded without its class: keep its date text.
+            $stored = (array) $item;
+            if (
+                isset( $stored['date'], $stored['timezone_type'] ) && is_string( $stored['date'] )
+                && preg_match( '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/', $stored['date'], $match )
+            ) {
+                return $match[0];
+            }
+        }
+        return null;
+    }
+
+    /**
      * Developer log helper. Writes only when WP_DEBUG is on, and is used by the
      * Pro plugin's Google/YouTube integrations to report API failures.
      */
