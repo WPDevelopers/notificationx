@@ -330,25 +330,46 @@ class Helper {
         if ( ! is_array( $value ) ) {
             return self::plain_item( $value );
         }
-        foreach ( $value as $item ) {
-            if ( null === $item || is_scalar( $item ) ) {
-                continue;
-            }
-            // Only an array that holds more than plain values needs the full walk.
-            try {
-                array_walk_recursive(
-                    $value,
-                    function ( &$leaf ) {
-                        $leaf = self::plain_item( $leaf );
-                    }
-                );
-            } catch ( \Error $e ) {
-                // PHP 8 refuses an array that contains itself; no real data does.
-                return null;
-            }
-            break;
+        // Normal data ends here; this runs for every row that is read.
+        if ( self::is_plain_array( $value ) ) {
+            return $value;
+        }
+        try {
+            array_walk_recursive(
+                $value,
+                function ( &$leaf ) {
+                    $leaf = self::plain_item( $leaf );
+                }
+            );
+        } catch ( \Error $e ) {
+            // PHP 8 refuses an array that contains itself; no real data does.
+            return null;
         }
         return $value;
+    }
+
+    /**
+     * Whether an array holds only text, numbers, booleans, null and such arrays.
+     *
+     * @param array $value Array.
+     * @param int   $depth Level, starting at 0. Too deep counts as not plain, so
+     *                     an array that contains itself ends here.
+     * @return bool
+     */
+    private static function is_plain_array( $value, $depth = 0 ) {
+        if ( $depth > 100 ) {
+            return false;
+        }
+        // The leading backslashes skip a name lookup per value.
+        foreach ( $value as $item ) {
+            if ( null === $item || \is_scalar( $item ) ) {
+                continue;
+            }
+            if ( ! \is_array( $item ) || ! self::is_plain_array( $item, $depth + 1 ) ) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
