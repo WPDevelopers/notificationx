@@ -12,10 +12,10 @@
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
-	exit;
+    exit;
 }
 
-$nx_bar_frame_html = \NotificationX\Extensions\PressBar\PressBar::get_instance()->render_bar_frame( get_queried_object_id() );
+$notificationx_bar_frame_html = \NotificationX\Extensions\PressBar\PressBar::get_instance()->render_bar_frame( get_queried_object_id() );
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
@@ -26,7 +26,7 @@ $nx_bar_frame_html = \NotificationX\Extensions\PressBar\PressBar::get_instance()
 <?php
 wp_styles()->do_items();
 if ( function_exists( 'wp_print_font_faces' ) ) {
-	wp_print_font_faces();
+    wp_print_font_faces();
 }
 wp_custom_css_cb();
 ?>
@@ -40,56 +40,56 @@ html::before, html::after, body::before, body::after { display: none !important;
 <div id="nx-bar-frame">
 <?php
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The rendered design, the same HTML the bar prints on this site.
-echo $nx_bar_frame_html;
+echo $notificationx_bar_frame_html;
 ?>
 </div>
 <?php wp_scripts()->do_items(); ?>
-<script id="nx-bar-frame-js">
+<script id="nx-bar-frame-js" data-no-optimize="1" data-cfasync="false" nowprocket>
 (function () {
-	var root = document.getElementById( 'nx-bar-frame' );
-	var ready = false;
-	var last = '';
-	if ( window.parent === window ) {
-		return;
-	}
-	function send( message ) {
-		message.type = 'nx-bar-frame';
-		// Any site may show the bar, and nothing here is private.
-		window.parent.postMessage( message, '*' );
-	}
-	function size() {
-		var height = root.getBoundingClientRect().height;
-		if ( height + ':' + ready !== last ) {
-			last = height + ':' + ready;
-			send( { height: height, ready: ready } );
-		}
-	}
-	document.addEventListener( 'click', function ( event ) {
-		var target = event.target && event.target.closest ? event.target : null;
-		var link = target && target.closest( 'a[href]' );
-		var accept = target && target.closest( '#nx-consent-accept' );
-		var href = link ? link.getAttribute( 'href' ) : '';
-		if ( ! link && ! accept ) {
-			return;
-		}
-		send( {
-			click: !! link,
-			accept: !! accept,
-			hash: '#' === href.charAt( 0 ) && ! event.defaultPrevented ? href : ''
-		} );
-		// "#section" means the page around the bar, not this one.
-		if ( '#' === href.charAt( 0 ) ) {
-			event.preventDefault();
-		}
-	} );
-	if ( window.ResizeObserver ) {
-		new window.ResizeObserver( size ).observe( root );
-	}
-	window.addEventListener( 'resize', size );
-	window.addEventListener( 'load', function () {
-		ready = true;
-		size();
-	} );
+    var root = document.getElementById( 'nx-bar-frame' );
+    var ready = false;
+    var last = '';
+    if ( window.parent === window ) {
+        return;
+    }
+    function send( message ) {
+        message.type = 'nx-bar-frame';
+        // Any site may show the bar, and nothing here is private.
+        window.parent.postMessage( message, '*' );
+    }
+    function size() {
+        var height = root.getBoundingClientRect().height;
+        if ( height + ':' + ready !== last ) {
+            last = height + ':' + ready;
+            send( { height: height, ready: ready } );
+        }
+    }
+    document.addEventListener( 'click', function ( event ) {
+        var target = event.target && event.target.closest ? event.target : null;
+        var link = target && target.closest( 'a[href]' );
+        var accept = target && target.closest( '#nx-consent-accept' );
+        var href = link ? link.getAttribute( 'href' ) : '';
+        if ( ! link && ! accept ) {
+            return;
+        }
+        send( {
+            click: !! link,
+            accept: !! accept,
+            hash: '#' === href.charAt( 0 ) && ! event.defaultPrevented ? href : ''
+        } );
+        // "#section" means the page around the bar, not this one.
+        if ( '#' === href.charAt( 0 ) ) {
+            event.preventDefault();
+        }
+    } );
+    if ( window.ResizeObserver ) {
+        new window.ResizeObserver( size ).observe( root );
+    }
+    window.addEventListener( 'resize', size );
+    window.addEventListener( 'load', function () {
+        ready = true;
+        size();
+    } );
 })();
 </script>
 </body>

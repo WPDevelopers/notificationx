@@ -35,6 +35,7 @@ class Test_Bar_Frame extends WP_UnitTestCase {
 			'title'   => 'Bar',
 			'type'    => 'notification_bar',
 			'source'  => 'press_bar',
+			'themes'  => 'press_bar_theme-one',
 		), $data ) );
 		return (int) $saved['nx_id'];
 	}

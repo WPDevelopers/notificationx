@@ -309,7 +309,7 @@ class PressBar extends Extension {
         add_filter("nx_delete_post", [$this, 'nx_delete_post'], 10, 2);
         add_filter("nx_filtered_post", [$this, 'add_scripts'], 10, 2);
         // A Cross Domain Notice site shows a custom bar's design through this page.
-        add_action('wp', [$this, 'bar_frame_setup'], 0);
+        add_action( 'wp', array( $this, 'bar_frame_setup' ), 0 );
     }
 
     /**
@@ -2136,23 +2136,27 @@ class PressBar extends Extension {
      */
     public function bar_frame_setup() {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public, read-only page of a published design.
-        if ( is_admin() || ! isset( $_GET['nx_bar_frame'] ) || ! is_singular( [ 'nx_bar', 'nx_bar_eb' ] ) || ! $this->bar_frame_post( get_queried_object_id() ) ) {
+        if ( is_admin() || ! isset( $_GET['nx_bar_frame'] ) || ! is_singular( array( 'nx_bar', 'nx_bar_eb' ) ) || ! $this->bar_frame_post( get_queried_object_id() ) ) {
             return;
         }
         show_admin_bar( false );
-        add_filter( 'nx_before_enqueue_scripts', [ $this, 'bar_frame_no_notifications' ], 99 );
-        add_filter( 'template_include', [ $this, 'bar_frame_template' ], 999 );
+        add_filter( 'nx_before_enqueue_scripts', array( $this, 'bar_frame_no_notifications' ), 99 );
+        add_filter( 'template_include', array( $this, 'bar_frame_template' ), 999 );
     }
 
     /**
+     * Keeps every notification off the page.
+     *
      * @hooked nx_before_enqueue_scripts (bar frame only)
      * @return array
      */
     public function bar_frame_no_notifications() {
-        return [ 'total' => 0 ];
+        return array( 'total' => 0 );
     }
 
     /**
+     * The page's template.
+     *
      * @hooked template_include (bar frame only)
      * @return string
      */
@@ -2180,20 +2184,20 @@ class PressBar extends Extension {
         ob_start();
         wp_enqueue_scripts();
         ob_end_clean();
-        wp_scripts()->queue = [];
+        wp_scripts()->queue = array();
 
         $elementor = 'nx_bar' === $post->post_type;
         // Elementor prints nothing for a design inside that design's own page,
         // so render it as the live bar does: on a page of something else.
         $current         = isset( $GLOBALS['post'] ) ? $GLOBALS['post'] : null;
         $GLOBALS['post'] = null; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Put back below.
-        $html            = (string) $this->print_bar_notice( [ $elementor ? 'elementor_id' : 'gutenberg_id' => $post->ID ] );
+        $html            = (string) $this->print_bar_notice( array( $elementor ? 'elementor_id' : 'gutenberg_id' => $post->ID ) );
         $GLOBALS['post'] = $current; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Its own value again.
 
         if ( $elementor ) {
             $frontend = \Elementor\Plugin::$instance->frontend;
             // What Elementor's own wp_footer() does.
-            foreach ( [ 'enqueue_styles', 'enqueue_scripts', 'print_fonts_links' ] as $method ) {
+            foreach ( array( 'enqueue_styles', 'enqueue_scripts', 'print_fonts_links' ) as $method ) {
                 if ( method_exists( $frontend, $method ) ) {
                     $frontend->$method();
                 }

@@ -1,5 +1,5 @@
 import { __ } from '@wordpress/i18n';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 
 /** Longest wait for the frame's page (ms). */
 export const BAR_FRAME_TIMEOUT = 8000;
@@ -37,23 +37,18 @@ type BarFrameProps = {
     onClick: ( link: { click?: boolean; accept?: boolean; hash?: string } ) => void;
 };
 
-/**
- * A custom bar's design (block editor or Elementor) on another site.
- *
- * The design needs the styles and scripts of the site it was made on, so that
- * site serves it as a page of its own (PressBar::bar_frame_setup() in PHP),
- * which reports its height and clicks.
- *
- * @param  root0
- * @param  root0.src
- */
+// A custom bar's design (block editor or Elementor) on another site. It needs
+// the styles and scripts of the site it was made on, so that site serves it as a
+// page of its own (PressBar::bar_frame_setup() in PHP), which reports its height
+// and clicks.
 const BarFrame = ( { src, ...callbacks }: BarFrameProps ) => {
 	const frame = useRef<HTMLIFrameElement>( null );
 	const latest = useRef( callbacks );
 	latest.current = callbacks;
 	const [ height, setHeight ] = useState( 0 );
 
-	useEffect( () => {
+	// Before the browser paints, so no message or `load` of the page is missed.
+	useLayoutEffect( () => {
 		let settled = false;
 		let grace = null;
 		const settle = ( callback: () => void ) => {
@@ -92,8 +87,6 @@ const BarFrame = ( { src, ...callbacks }: BarFrameProps ) => {
 		const element = frame.current;
 		window.addEventListener( 'message', onMessage );
 		element.addEventListener( 'load', onLoad );
-		// Set here, so nothing is missed before the listeners are in place.
-		element.src = src;
 		return () => {
 			settled = true;
 			clearTimeout( timer );
@@ -106,6 +99,7 @@ const BarFrame = ( { src, ...callbacks }: BarFrameProps ) => {
 	return (
 		<iframe
 			ref={ frame }
+			src={ src }
 			className="nx-bar-frame"
 			title={ __( 'Notification Bar', 'notificationx' ) }
 			scrolling="no"
