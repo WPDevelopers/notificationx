@@ -3,6 +3,6 @@
 	"bar_coupon": [ "and", [ "is", "source", "press_bar" ], [ "and", [ "!isOfType", "elementor_id", "number" ], [ "!isOfType", "gutenberg_id", "number" ] ] ],
 	"countdown_timer": [ "and", [ "is", "source", "press_bar" ] ],
 	"countdown_custom_design_note": [ "or", [ "isOfType", "elementor_id", "number" ], [ "isOfType", "gutenberg_id", "number" ] ],
-	"countdown_text": [ "and", [ "and", [ "!isOfType", "elementor_id", "number" ], [ "!isOfType", "gutenberg_id", "number" ] ], [ "is", "enable_countdown", true ] ],
+	"countdown_text": [ "and", [ "!isOfType", "elementor_id", "number" ], [ "!isOfType", "gutenberg_id", "number" ], [ "is", "enable_countdown", true ] ],
 	"countdown_end_date": [ "and", [ "is", "evergreen_timer", false ], [ "is", "enable_countdown", true ] ]
 }

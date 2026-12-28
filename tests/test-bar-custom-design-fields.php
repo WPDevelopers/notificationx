@@ -77,6 +77,7 @@ class Test_Bar_Custom_Design_Fields extends WP_UnitTestCase {
 			array(
 				'type'             => 'notification_bar',
 				'source'           => 'press_bar',
+				'themes'           => 'press_bar_theme-one',
 				'title'            => 'custom design',
 				'enabled'          => true,
 				'gutenberg_id'     => 87,
