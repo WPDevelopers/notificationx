@@ -28,7 +28,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Erasing empties the personal fields and every field holding that email,
  * and keeps the entry, so counts stay right. Name fields become "Someone",
  * the word sources already use for anonymous entries, so a notification
- * still reads naturally. A site can keep an entry through the
+ * still reads naturally. Contact form entries hold whatever the form asks for,
+ * under the form's own field names, so there every field is emptied except
+ * the form's title and ID and the time. A site can keep an entry through the
  * `nx_privacy_erase_entry` filter; WordPress then reports it as retained.
  *
  * Each call covers one window of entry IDs, counted from the person's first
@@ -50,7 +52,7 @@ class PrivacyData {
      *
      * @var string[]
      */
-    const NAME_KEYS = array( 'name', 'first_name', 'display_name', 'username' );
+    const NAME_KEYS = array( 'name', 'first_name', 'full_name', 'display_name', 'username' );
 
     /**
      * Fields that hold personal data, whatever their value.
@@ -61,6 +63,7 @@ class PrivacyData {
         'name',
         'first_name',
         'last_name',
+        'full_name',
         'email',
         'username',
         'display_name',
@@ -85,6 +88,24 @@ class PrivacyData {
         'latitude',
         'longitude',
         'map_url',
+    );
+
+    /**
+     * Contact form sources, Pro's included, and the fields each one writes
+     * about the form itself. Every other field comes from the visitor. A
+     * source that doesn't store the form's ID has none here: an `id` field in
+     * its entries is one of the form's own fields.
+     *
+     * @var array<string, string[]>
+     */
+    const FORM_KEEP_KEYS = array(
+        'cf7'            => array( 'title', 'id', 'timestamp' ),
+        'wpf'            => array( 'title', 'id', 'timestamp' ),
+        'njf'            => array( 'title', 'timestamp' ),
+        'fluentform'     => array( 'title', 'timestamp' ),
+        'grvf'           => array( 'title', 'timestamp' ),
+        'elementor_form' => array( 'title', 'form_id', 'timestamp' ),
+        'form_webhook'   => array( 'title', 'timestamp' ),
     );
 
     /**
@@ -227,7 +248,7 @@ class PrivacyData {
                 $retained = true;
                 continue;
             }
-            $data = $this->anonymize( $row['data'], (string) $email );
+            $data = $this->anonymize( $row['data'], (string) $email, (string) $row['source'] );
             // The dates are written back as they were: on some MySQL and
             // MariaDB setups the first TIMESTAMP column updates itself.
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- plugin table; nothing caches entries.
@@ -363,18 +384,21 @@ class PrivacyData {
     /**
      * The entry with its personal fields and every field holding this email
      * emptied, at every level. Name fields become "Someone"; a personal
-     * field holding a list keeps its keys with empty values.
+     * field holding a list keeps its keys with empty values. For a contact
+     * form source, every field but FORM_KEEP_KEYS counts as personal.
      *
-     * @param array  $data  Entry data.
-     * @param string $email Email address.
+     * @param array  $data   Entry data.
+     * @param string $email  Email address.
+     * @param string $source The entry's source.
      * @return array
      */
-    public function anonymize( $data, $email ) {
+    public function anonymize( $data, $email, $source = '' ) {
         $email = strtolower( trim( (string) $email ) );
+        $keep  = isset( self::FORM_KEEP_KEYS[ $source ] ) ? self::FORM_KEEP_KEYS[ $source ] : null;
         foreach ( $data as $key => $value ) {
             if ( in_array( (string) $key, self::NAME_KEYS, true ) && is_scalar( $value ) && '' !== trim( (string) $value ) ) {
                 $data[ $key ] = __( 'Someone', 'notificationx' );
-            } elseif ( in_array( (string) $key, self::PERSONAL_KEYS, true ) ) {
+            } elseif ( in_array( (string) $key, self::PERSONAL_KEYS, true ) || ( null !== $keep && ! in_array( (string) $key, $keep, true ) ) ) {
                 $data[ $key ] = $this->blank( $value );
             } elseif ( is_array( $value ) ) {
                 $data[ $key ] = $this->anonymize( $value, $email );
