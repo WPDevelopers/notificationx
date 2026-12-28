@@ -1,0 +1,177 @@
+// Design tab › Themes: the selected theme summary that replaces the theme
+// grid once a theme is picked (nxdev/notificationx/fields/ThemeSummary.tsx).
+// Uses the tokens from _dashboard.scss, which is imported before this file.
+
+// State classes live on <body> (ThemeSummary.tsx); this file is imported
+// inside #notificationx, so these rules start at the root.
+@at-root body.nx-themes-collapsed #notificationx #design_tab .wprf-control-section.themes {
+    > .wprf-section-fields {
+        > .wprf-control-section.themes_section,
+        > .wprf-control-wrapper.wprf-name-themes,
+        > .wprf-control-section.responsive_themes {
+            display: none !important;
+        }
+    }
+}
+
+// While a theme is being chosen, Advanced Design waits; once one is picked
+// its options show without the toggle (AdvancedDesignStatus.tsx).
+@at-root body.nx-theme-choosing #notificationx #design_tab .wprf-control-section.advance_design_section {
+    display: none !important;
+}
+
+// The section pads its options only while `advance_edit` is on
+// (.advanced_active); without the toggle they show either way.
+@at-root body.nx-theme-picked #notificationx .wp-react-form.wprf-tabs-wrapper .wprf-tab-content-wrapper #design_tab .advance_design_section {
+    > .wprf-section-title {
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+        margin-bottom: 2px;
+    }
+
+    > .wprf-section-fields {
+        padding: 20px 24px 24px !important;
+    }
+}
+
+@at-root body.nx-theme-picked #notificationx #design_tab {
+    .wprf-control-section.themes .wprf-control-wrapper.wprf-name-advance_edit,
+    .wprf-control-section.advance_design_section .wprf-control-wrapper.wprf-name-advance_edit {
+        display: none !important;
+    }
+}
+
+// "Use theme design": right side of the Advanced Design title
+// (AdvancedDesignStatus.tsx). The field's own row stays empty, so hide it.
+#notificationx .wprf-control-wrapper.wprf-name-advance_design_status {
+    display: none !important;
+}
+
+#notificationx #advance_design_section > .wprf-section-title.has-advanced-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    > h4 {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+}
+
+.nx-advanced-status {
+    flex-shrink: 0;
+
+    &:empty {
+        display: none;
+    }
+
+    &__reset {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 32px;
+        padding: 0 12px;
+        border: 1px solid $nx-primary-border;
+        border-radius: $nx-radius-sm;
+        background: $nx-primary-soft;
+        color: $nx-primary;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+        @include nx-focus;
+
+        &:hover {
+            border-color: $nx-primary;
+            background: $nx-hover;
+            color: $nx-primary-hover;
+        }
+    }
+}
+
+.nx-theme-summary {
+    padding: 20px 24px;
+    border-bottom: 1px solid $nx-border;
+
+    &[hidden] {
+        display: none;
+    }
+
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+    }
+
+    &__titles {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    &__title {
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.4;
+        color: $nx-ink;
+    }
+
+    &__hint {
+        font-size: 13px;
+        line-height: 1.5;
+        color: $nx-muted;
+    }
+
+    &__change {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+        height: 38px;
+        padding: 0 16px;
+        border: 1px solid $nx-primary-border;
+        border-radius: $nx-radius-sm;
+        background: $nx-primary-soft;
+        color: $nx-primary;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        @include nx-focus;
+
+        &:hover {
+            background: $nx-primary;
+            border-color: $nx-primary;
+            color: #fff;
+        }
+
+        svg {
+            flex-shrink: 0;
+        }
+    }
+
+    @media (max-width: 782px) {
+        padding: 16px;
+
+        &__head {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        &__change {
+            justify-content: center;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &__change {
+            transition: none;
+        }
+    }
+}

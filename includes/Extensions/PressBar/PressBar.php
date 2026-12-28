@@ -539,7 +539,7 @@ class PressBar extends Extension {
             'name'   => "bar_editor",
             'type'   => "section",
             'priority' => 2,
-            'rules'  => ["and", ['is', 'source', $this->id], ['is', 'advance_edit', true]],
+            'rules'  => ["and", ['is', 'source', $this->id], GlobalFields::advanced_design_rule()],
             'fields' => [],
         ];
         $_fields["bar_design"]       = [
@@ -548,7 +548,7 @@ class PressBar extends Extension {
             'name'   => "bar_design",
             'type'   => "section",
             'priority' => 5,
-            'rules'  => ["and", ['is', 'source', $this->id], ['is', 'advance_edit', true]],
+            'rules'  => ["and", ['is', 'source', $this->id], GlobalFields::advanced_design_rule()],
             'fields' => [
                 [
                     'label' => __('Background Color', 'notificationx'),
@@ -687,7 +687,7 @@ class PressBar extends Extension {
             'name'   => "bar_typography",
             'type'   => "section",
             'priority' => 10,
-            'rules'  => ["and", ['is', 'source', $this->id], ['is', 'advance_edit', true]],
+            'rules'  => ["and", ['is', 'source', $this->id], GlobalFields::advanced_design_rule()],
             'fields' => [
                 [
                     'label'       => __('Font Size', 'notificationx'),

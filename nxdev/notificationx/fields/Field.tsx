@@ -24,6 +24,8 @@ import NxBarPresets from './NxBarPresets';
 import ExitIntentPreset from './ExitIntentPreset';
 import { FeedbackEntries } from '../admin';
 import BuildWithAI from './BuildWithAI';
+import ThemeSummary from './ThemeSummary';
+import AdvancedDesignStatus from './AdvancedDesignStatus';
 
 const Field = (ret, type, props) => {
 
@@ -75,6 +77,10 @@ const Field = (ret, type, props) => {
             return <ExitIntentPreset {...props} />;
         case "feedback-entries":
             return <FeedbackEntries {...props} />;
+        case "nx-theme-summary":
+            return <ThemeSummary {...props} />;
+        case "nx-advanced-design-status":
+            return <AdvancedDesignStatus {...props} />;
         case "nxbar-build_with_ai":
         case "exit-intent-build_with_ai":
             return <BuildWithAI {...props} />;

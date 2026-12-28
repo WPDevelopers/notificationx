@@ -110,6 +110,9 @@ const NotificationContainer = (props: any) => {
                     if (
                         isMobile &&
                         notice?.config?.is_mobile_responsive &&
+                        // No mobile theme picked: keep the desktop design
+                        // instead of an unstyled `themes-undefined` card.
+                        notice?.config?.responsive_themes &&
                         !noMobileDesign?.includes(notice?.config?.source) &&
                         !ownRendererTypes.includes(notice?.config?.type)
                     ) {

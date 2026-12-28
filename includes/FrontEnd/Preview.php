@@ -500,7 +500,9 @@ class Preview {
         // The nonce is not added here: GlobalFields::tabs() output is cached in
         // the shared nx_builder_fields transient. PostType::get_localize_scripts()
         // sends it per user as notificationxTabs.preview_nonce.
-        $tabs['config']['content_heading']['preview'] = apply_filters('nx_content_heading_preview', [
+        // Used by the sidebar Preview and its "Open large preview" popup
+        // (PreviewWidget.tsx); no longer a button in each step's heading.
+        $tabs['config']['preview_widget'] = apply_filters('nx_content_heading_preview', [
             'label'  => __('Preview', 'notificationx'),
             'type'   => 'preview-modal',
             'name'   => 'preview',

@@ -11,10 +11,26 @@ import PreviewToolbar from "./preview/PreviewToolbar";
 import { PreviewPage } from "./preview/PagePicker";
 import { popupWidth, toolbarSize } from "./preview/size";
 
+/**
+ * The large Preview popup. Opened by its own button (the builder's Preview
+ * field), or controlled with `isOpen`/`onClose` and `hideTrigger` (the
+ * sidebar preview's "Open large preview" button).
+ */
 const PreviewModal = (props) => {
-    const [isOpen, setIsOpen] = useState(false);
+    const controlled = typeof props.isOpen === "boolean";
+    const [ownOpen, setOwnOpen] = useState(false);
+    const isOpen = controlled ? props.isOpen : ownOpen;
+    const setIsOpen = (open: boolean) => {
+        if (controlled) {
+            if (!open) {
+                props.onClose?.();
+            }
+            return;
+        }
+        setOwnOpen(open);
+    };
     const context = useBuilderContext();
-    const [previewType, setPreviewType] = useState("desktop");
+    const [previewType, setPreviewType] = useState(props.initialPreviewType || "desktop");
     const iframeRef = useRef(null);
     // The page the owner picked; null shows the default page, as before.
     const [chosenPage, setChosenPage] = useState<PreviewPage | null>(null);
@@ -39,7 +55,7 @@ const PreviewModal = (props) => {
     const { source } = context.values;
     const defaultUrl = props.urls?.[source]
         ? props.urls[source]
-        : props.urls["default"];
+        : props.urls?.["default"];
     const previewUrl = chosenPage?.url || defaultUrl;
 
     const postPreview = (target: string) => {
@@ -91,12 +107,14 @@ const PreviewModal = (props) => {
 
     return (
         <>
-            <Button
-                className={`wprf-btn wprf-step-btn-${props.name}`}
-                onClick={openModal}
-            >
-                {props.label}
-            </Button>
+            {!props.hideTrigger && (
+                <Button
+                    className={`wprf-btn wprf-step-btn-${props.name}`}
+                    onClick={openModal}
+                >
+                    {props.label}
+                </Button>
+            )}
             <ReactModal
                 isOpen={isOpen}
                 onAfterOpen={onAfterOpen}
@@ -207,7 +225,7 @@ const PreviewModal = (props) => {
                                     color: "#7c8db5",
                                 }}
                             >
-                                {props.errors[context.values.source]}
+                                {props.errors?.[context.values.source]}
                             </div>
                         ) : (
                             <iframe

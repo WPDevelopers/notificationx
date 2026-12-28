@@ -87,6 +87,36 @@ class GlobalFields {
     }
 
     /**
+     * Types whose Design tab has no plain theme grid, so no selected theme
+     * summary (field `theme_summary`, ThemeSummary.tsx) either.
+     *
+     * @since 3.4.5
+     */
+    const THEME_SUMMARY_EXCLUDED_TYPES = [ 'gdpr', 'exit_intent' ];
+
+    /**
+     * Builder rule for the option groups of Advanced Design. They show when
+     * Advanced Design is on, or, without a toggle, once a theme is picked
+     * (`theme_summary` is true while the theme grid is folded). Then
+     * `advance_edit` turns on with the first change in them
+     * (AdvancedDesignStatus.tsx), so an untouched notification keeps the look
+     * of its theme.
+     *
+     * @since 3.4.5
+     * @return array
+     */
+    public static function advanced_design_rule() {
+        return Rules::logicalRule( [
+            Rules::is( 'advance_edit', true ),
+            Rules::logicalRule( [
+                Rules::is( 'theme_summary', true ),
+                Rules::includes( 'type', self::THEME_SUMMARY_EXCLUDED_TYPES, true ),
+                Rules::includes( 'themes', self::vc_theme_keys(), true ),
+            ] ),
+        ], 'or' );
+    }
+
+    /**
      * Without Pro, adds the Build With AI tab next to For Desktop / For Mobile
      * for the types Pro builds with AI, showing the same "Pro only" notice as
      * the Notification Bar and Exit Intent tabs (field `nxbar-build_with_ai`).
@@ -495,6 +525,14 @@ class GlobalFields {
                                         Rules::is( 'type', 'gdpr' ),
                                     ]),
                                 ],
+                                // Folds the theme grid into the selected theme once one is
+                                // picked, with a "Change theme" button that opens it again.
+                                // nxdev/notificationx/fields/ThemeSummary.tsx.
+                                'theme_summary' => [
+                                    'name'  => 'theme_summary',
+                                    'type'  => 'nx-theme-summary',
+                                    'rules' => Rules::includes( 'type', self::THEME_SUMMARY_EXCLUDED_TYPES, true ),
+                                ],
                                 "themes_section" => [
                                     'type'    => 'section',
                                     'name'    => 'themes_section',
@@ -717,6 +755,18 @@ class GlobalFields {
                                 'selector' => '#advance_design_section',
                             ],
                             'fields' => [
+                                // No toggle once a theme is picked: turns Advanced Design on
+                                // with the first change. AdvancedDesignStatus.tsx.
+                                'advance_design_status' => [
+                                    'name'     => 'advance_design_status',
+                                    'type'     => 'nx-advanced-design-status',
+                                    'priority' => 0,
+                                    'rules'    => Rules::logicalRule( [
+                                        Rules::is( 'theme_summary', true ),
+                                        Rules::includes( 'type', self::THEME_SUMMARY_EXCLUDED_TYPES, true ),
+                                        Rules::includes( 'themes', self::vc_theme_keys(), true ),
+                                    ] ),
+                                ],
                                 "advance_edit" => [
                                     'label'    => __("Advanced Toggle", 'notificationx'),
                                     'name'     => "advance_edit",
@@ -731,8 +781,7 @@ class GlobalFields {
                                     'name'     => "design",
                                     'type'     => "section",
                                     'priority' => 5,
-                                    'rules'    => Rules::is('advance_edit', true),
-                                    // 'rules' => Rules::is( 'advance_edit', true ),
+                                    'rules'    => self::advanced_design_rule(),
                                     'fields' => [
                                         [
                                             'label' => __("Background Color", 'notificationx'),
@@ -804,7 +853,7 @@ class GlobalFields {
                                     'name'     => "typography",
                                     'type'     => "section",
                                     'priority' => 10,
-                                    'rules'    => Rules::is( 'advance_edit', true ),
+                                    'rules'    => self::advanced_design_rule(),
                                     'fields'   => [
                                         [
                                             'label'       => __('Font Size', 'notificationx'),
@@ -837,7 +886,7 @@ class GlobalFields {
                                     'name'     => "image-appearance",
                                     'type'     => "section",
                                     'priority' => 15,
-                                    'rules'    => Rules::is( 'advance_edit', true ),
+                                    'rules'    => self::advanced_design_rule(),
                                     'fields'   => [
                                         'image_shape' => [
                                             'label'    => __('Image Shape', 'notificationx'),
@@ -869,7 +918,7 @@ class GlobalFields {
                                     'name'     => "custom_css",
                                     'type'     => "section",
                                     'priority' => 150,
-                                    'rules'    => Rules::is( 'advance_edit', true ),
+                                    'rules'    => self::advanced_design_rule(),
                                     'fields'   => [
                                         [
                                             'label'        => __('Add Custom CSS', 'notificationx'),

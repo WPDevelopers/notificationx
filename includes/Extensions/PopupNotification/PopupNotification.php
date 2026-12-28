@@ -330,7 +330,7 @@ class PopupNotification extends Extension {
             'priority' => 5,
             'rules'    => Rules::logicalRule([
                 Rules::is('source', $this->id, false),
-                Rules::is('advance_edit', true),
+                GlobalFields::advanced_design_rule(),
             ]),
             'fields' => [
                 [
@@ -386,7 +386,7 @@ class PopupNotification extends Extension {
             'priority' => 6,
             'rules'    => Rules::logicalRule([
                 Rules::is('source', $this->id, false),
-                Rules::is('advance_edit', true),
+                GlobalFields::advanced_design_rule(),
             ]),
             'fields' => [
                 [
@@ -465,7 +465,7 @@ class PopupNotification extends Extension {
             'priority' => 7,
             'rules'    => Rules::logicalRule([
                 Rules::is('source', $this->id, false),
-                Rules::is('advance_edit', true),
+                GlobalFields::advanced_design_rule(),
             ]),
             'fields' => [
                 [
@@ -567,7 +567,7 @@ class PopupNotification extends Extension {
             'priority' => 8,
             'rules'    => Rules::logicalRule([
                 Rules::is('source', $this->id, false),
-                Rules::is('advance_edit', true),
+                GlobalFields::advanced_design_rule(),
                 Rules::logicalRule([
                     Rules::is('themes', 'popup_notification_theme-five'),
                     Rules::is('themes', 'popup_notification_theme-six'),
@@ -643,7 +643,7 @@ class PopupNotification extends Extension {
             'priority' => 9,
             'rules'    => Rules::logicalRule([
                 Rules::is('source', $this->id, false),
-                Rules::is('advance_edit', true),
+                GlobalFields::advanced_design_rule(),
                 Rules::is('themes', 'popup_notification_theme-three'),
             ]),
             'fields' => [

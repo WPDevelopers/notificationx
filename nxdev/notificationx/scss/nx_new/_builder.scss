@@ -3109,7 +3109,15 @@ $nx-icon-default: nx-mask("%3Ccircle cx='12' cy='12' r='9'/%3E");
         }
 
         .nx-widget-content {
-            padding: 16px;
+            padding: 12px;
+        }
+    }
+
+    // A wider column for a larger preview where the screen has room.
+    @media screen and (min-width: 1600px) {
+        .nx-admin-wrapper .nx-admin-sidebar {
+            flex-basis: 340px;
+            width: 340px;
         }
     }
 
@@ -3132,6 +3140,80 @@ $nx-icon-default: nx-mask("%3Ccircle cx='12' cy='12' r='9'/%3E");
     }
 
     .nx-preview-widget {
+        &__devices {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 4px;
+            margin: 0 0 12px;
+            padding: 4px;
+            border-radius: 10px;
+            background: $nx-hover;
+        }
+
+        &__device {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 0;
+            height: 32px;
+            padding: 0;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: $nx-muted;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+            @include nx-focus;
+
+            svg {
+                flex-shrink: 0;
+                width: 16px;
+                height: 16px;
+
+                * {
+                    fill: none;
+                    stroke: currentColor;
+                }
+            }
+
+            &:hover {
+                color: $nx-ink;
+            }
+
+            &.is-active {
+                background: $nx-surface;
+                color: $nx-primary;
+                box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08), 0 1px 3px rgba(16, 24, 40, 0.06);
+            }
+        }
+
+        &__expand {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border: 1px solid $nx-border;
+            border-radius: 50%;
+            background: $nx-surface;
+            color: $nx-text;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+            @include nx-focus;
+
+            svg * {
+                fill: none;
+                stroke: currentColor;
+            }
+
+            &:hover {
+                border-color: $nx-primary-border;
+                background: $nx-primary-soft;
+                color: $nx-primary;
+            }
+        }
+
         &__status {
             display: inline-flex;
             align-items: center;
@@ -3152,6 +3234,18 @@ $nx-icon-default: nx-mask("%3Ccircle cx='12' cy='12' r='9'/%3E");
                 background: #17b26a;
                 animation: nx-preview-pulse 1.4s ease-in-out infinite;
             }
+        }
+
+        &__empty {
+            margin: 0;
+            padding: 24px 12px;
+            border: 1px dashed $nx-border;
+            border-radius: 10px;
+            background: #f9fafb;
+            color: $nx-muted;
+            font-size: 13px;
+            line-height: 1.5;
+            text-align: center;
         }
 
         &__stage {
