@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-3.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: NotificationX 3.4.3\n"
+"Project-Id-Version: NotificationX 3.4.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/notificationx\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17T08:00:36+00:00\n"
+"POT-Creation-Date: 2026-12-22T12:02:01+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: notificationx\n"
@@ -11787,55 +11787,63 @@ msgstr ""
 msgid "Link Color"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:156
+#: includes/Admin/PrivacyData.php:159
 msgid "First name"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:157
+#: includes/Admin/PrivacyData.php:160
 msgid "Last name"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:160
+#: includes/Admin/PrivacyData.php:163
 msgid "Display name"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:161
+#: includes/Admin/PrivacyData.php:164
 msgid "IP address"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:162
+#: includes/Admin/PrivacyData.php:165
 msgid "City"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:163
+#: includes/Admin/PrivacyData.php:166
 msgid "State"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:164
+#: includes/Admin/PrivacyData.php:167
 msgid "Country"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:165
-#: includes/Admin/PrivacyData.php:166
+#: includes/Admin/PrivacyData.php:168
+#: includes/Admin/PrivacyData.php:169
 msgid "Postal code"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:167
+#: includes/Admin/PrivacyData.php:170
 msgid "Phone"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:169
+#: includes/Admin/PrivacyData.php:172
 msgid "User ID"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:189
+#: includes/Admin/PrivacyData.php:192
 msgid "Notification"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:213
+#: includes/Admin/PrivacyData.php:216
 msgid "NotificationX entries"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:274
+#: includes/Admin/PrivacyData.php:277
 msgid "Some NotificationX entries were kept by a site setting."
+msgstr ""
+
+#: includes/CoreInstaller.php:120
+msgid "This plugin can't be installed from here."
+msgstr ""
+
+#: includes/CoreInstaller.php:129
+msgid "You don't have permission to install or activate this plugin."
 msgstr ""
