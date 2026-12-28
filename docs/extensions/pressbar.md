@@ -81,6 +81,11 @@ There is no source-event → `get_data()` step for PressBar. Instead:
 - Content tab: `bar_content_type` (`static` vs pro-gated `sliding`), `press_content`
   (rich text via `nx-editor`), `sliding_content` (repeater, pro), plus countdown and
   button fields — added via `content_fields()` on `nx_content_fields`.
+- A bar built with Elementor or Gutenberg prints only its own design, so the Content tab
+  hides the Coupon section and **Countdown Text** for it. **Enable Countdown** and its
+  dates stay: they decide when the bar closes, and the `countdown_custom_design_note`
+  line says so. Saved values are kept. A timer inside the design comes from the
+  NotificationX Countdown Timer widget or block.
 - Design tab: `design_tab_fields()`, `design_tab_presets_fields()`, and
   `design_tab_fields_for_button()` add bar colors/borders/counter styling, hooked on
   `nx_design_tab_fields`.
