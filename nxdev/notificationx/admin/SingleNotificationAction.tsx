@@ -16,6 +16,7 @@ import regenerateIcon from '../icons/regenerate.png';
 import refreshIcon from '../icons/refresh.svg';
 import deleteIcon from '../icons/trash.png';
 import xssIcon from '../icons/xss.png';
+import { crossDomainIds } from './crossDomain';
 import threeDots from '../icons/three-dots.svg';
 import WhyNotShowingModal from './WhyNotShowing/WhyNotShowingModal';
 
@@ -37,19 +38,7 @@ const SingleNotificationAction = ({
     const buttonRef = useRef(null);    
     let xssText = null;
     if (nxContext?.is_pro_active) {
-        let xss_id = {};
-        if (item.source == "press_bar") {
-            if (!item?.elementor_id) {
-                xss_id = { pressbar: [id] };
-            }
-        } if (item.source == "popup_notification") {
-            xss_id = { popup: [id] };
-        } else if (item?.global_queue) {
-            xss_id = { global: [id] };
-        } else {
-            xss_id = { active: [id] };
-        }
-        const xss_data = { ...nxContext.xss_data, ...xss_id, cross: true };
+        const xss_data = { ...nxContext.xss_data, ...crossDomainIds(item, id), cross: true };
         xssText = sprintf(
             `<script>\n window.notificationXArr = window.notificationXArr || []; \nwindow.notificationXArr.push(%s);\n</script>%s`,
             JSON.stringify(xss_data),
@@ -403,7 +392,7 @@ const SingleNotificationAction = ({
                             </li>
                         )}
                         <li>
-                            {!item?.elementor_id && item.source != "flashing_tab" && item.source != "gdpr_notification" && (
+                            {(!item?.elementor_id || item.source == "press_bar") && item.source != "flashing_tab" && item.source != "gdpr_notification" && (
                                 <CopyToClipboard
                                     className="nx-admin-title-xss"
                                     title={__("Cross Domain Notice", "notificationx")}

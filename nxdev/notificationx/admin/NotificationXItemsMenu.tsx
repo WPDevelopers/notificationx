@@ -180,9 +180,7 @@ const NotificationXItemsMenu = ({
             const id = parseInt(notice.nx_id);
             if(selectedItem.includes(id)){
                 if(notice.source == 'press_bar'){
-                    if(!notice?.elementor_id){
-                        xss_id.pressbar.push(id);
-                    }
+                    xss_id.pressbar.push(id);
                 }
                 else{
                     if(notice?.global_queue){
