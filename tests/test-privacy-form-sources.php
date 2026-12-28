@@ -9,10 +9,13 @@
  * @package NotificationX
  */
 
+use NotificationX\Admin\Entries;
 use NotificationX\Core\Database;
 use NotificationX\Core\PostType;
 use NotificationX\Extensions\ExtensionFactory;
 use NotificationX\Extensions\FluentCart\FluentCart;
+use NotificationX\Extensions\FluentForm\FluentForm;
+use NotificationX\Extensions\WPF\WPForms;
 
 /**
  * Contact form and FluentCart entries in WordPress's personal data tools.
@@ -146,6 +149,7 @@ class Test_Privacy_Form_Sources extends WP_UnitTestCase {
                     'title'     => 'Contact',
                     'timestamp' => 1796119200,
                     'id'        => 12,
+                    'entry__id' => '31',
                 ),
             ),
             // NinjaForms::save_new_records(): the form's field keys, so `id` is a visitor's field.
@@ -179,8 +183,9 @@ class Test_Privacy_Form_Sources extends WP_UnitTestCase {
                     'subject'     => 'From Jane',
                 ),
                 array(
-                    'title'     => 'Contact',
-                    'timestamp' => 1796119200,
+                    'title'         => 'Contact',
+                    'timestamp'     => 1796119200,
+                    'submission_id' => 31,
                 ),
             ),
             // Pro GravityForms::save_new_records(): input ID and label.
@@ -285,6 +290,21 @@ class Test_Privacy_Form_Sources extends WP_UnitTestCase {
                 $this->assertContains( (string) $value, $values, $source );
             }
         );
+    }
+
+    /** After an erase, saving the notification doesn't import the same submission again. */
+    public function test_an_erased_submission_is_still_known() {
+        $sources = $this->sources();
+        foreach ( array( 'WPForms', 'Fluent Forms' ) as $name ) {
+            list( $source, $personal, $kept ) = $sources[ $name ];
+            $this->entry( $personal + $kept, $source );
+            $this->run_tool( 'wp_privacy_personal_data_erasers' );
+            $known = 'wpf' === $source
+                ? WPForms::get_instance()->is_entry_exists( $this->nx_id, '31' )
+                : FluentForm::get_instance()->is_submission_exists( $this->nx_id, 31 );
+            $this->assertTrue( $known, $name );
+            Entries::get_instance()->delete_entries( $this->nx_id );
+        }
     }
 
     /** Only the person's own entries change. */

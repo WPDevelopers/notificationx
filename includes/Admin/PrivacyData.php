@@ -94,15 +94,17 @@ class PrivacyData {
      * Contact form sources, Pro's included, and the fields each one writes
      * about the form itself. Every other field comes from the visitor. A
      * source that doesn't store the form's ID has none here: an `id` field in
-     * its entries is one of the form's own fields.
+     * its entries is one of the form's own fields. The form plugin's submission
+     * number (`entry__id`, `submission_id`) stays: with it, a saved notification
+     * knows the submission is already here and doesn't import it again.
      *
      * @var array<string, string[]>
      */
     const FORM_KEEP_KEYS = array(
         'cf7'            => array( 'title', 'id', 'timestamp' ),
-        'wpf'            => array( 'title', 'id', 'timestamp' ),
+        'wpf'            => array( 'title', 'id', 'timestamp', 'entry__id' ),
         'njf'            => array( 'title', 'timestamp' ),
-        'fluentform'     => array( 'title', 'timestamp' ),
+        'fluentform'     => array( 'title', 'timestamp', 'submission_id' ),
         'grvf'           => array( 'title', 'timestamp' ),
         'elementor_form' => array( 'title', 'form_id', 'timestamp' ),
         'form_webhook'   => array( 'title', 'timestamp' ),

@@ -36,9 +36,13 @@ The entry is kept and anonymized, so counts and campaign history stay right:
 
 | Source | Kept |
 |---|---|
-| Contact Form 7 (`cf7`), WPForms (`wpf`) | `title`, `id` (the form's ID), `timestamp` |
-| Ninja Forms (`njf`), Fluent Forms (`fluentform`), Gravity Forms (`grvf`, Pro), Other Forms (`form_webhook`, Pro) | `title`, `timestamp` |
+| Contact Form 7 (`cf7`) | `title`, `id` (the form's ID), `timestamp` |
+| WPForms (`wpf`) | `title`, `id`, `timestamp`, `entry__id` |
+| Fluent Forms (`fluentform`) | `title`, `timestamp`, `submission_id` |
+| Ninja Forms (`njf`), Gravity Forms (`grvf`, Pro), Other Forms (`form_webhook`, Pro) | `title`, `timestamp` |
 | Elementor forms (`elementor_form`, Pro) | `title`, `form_id`, `timestamp` |
+
+`entry__id` and `submission_id` are the form plugin's own submission numbers. NotificationX uses them to see that a submission is already imported, so an erased one isn't imported again when the notification is saved.
 
 The entry's `entry_key` column still names the form. Plain name fields (`name`, `first_name`, ...) become "Someone" here too; a name under the form's own field name is emptied, so a notification that shows that field has no name for this entry. A new contact form source has to be added to `FORM_KEEP_KEYS`; a test fails when a registered one is missing.
 
@@ -62,7 +66,7 @@ WordPress calls the exporter and the eraser page by page. Each call covers one w
 
 - Removing NotificationX's tables when the plugin is deleted (`uninstall.php`).
 - What integrations send (Zapier and similar): an integration request is stored with the sender's field names. This feature finds the entry by the email in any field and empties that email, but a name under the sender's own field name (for example `Full Name`) stays; the export lists it so the person can see it.
-- Entries rebuilt from their source: when a notification is saved or re-synced, sources such as WooCommerce, MailChimp, ConvertKit or a form plugin that stores its submissions fetch their records again, and an erased name comes back if the source still has it. Erase the person in that source too (WooCommerce's own order eraser is off by default).
+- Entries rebuilt from their source: when a notification is saved or re-synced, sources such as WooCommerce, MailChimp, ConvertKit Ninja Forms, Gravity Forms or Elementor forms fetch their records again, and an erased name comes back if the source still has it. Erase the person in that source too (WooCommerce's own order eraser is off by default).
 - Rows an admin types into NotificationX Pro's Custom Notification are stored with the notification's settings (`nx_posts`), not as entries.
 - NotificationX Pro's map data (the `nx_maps` table and the map image files).
 - The suggested privacy-policy text still says the tools don't cover NotificationX until that text is updated.
