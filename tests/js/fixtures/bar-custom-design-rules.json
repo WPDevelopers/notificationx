@@ -1,0 +1,8 @@
+{
+	"_comment": "Builder rules of a Notification Bar's coupon and countdown settings, as the PHP builder sends them. tests/test-bar-custom-design-fields.php checks the PHP fields still produce exactly these; tests/js/frontend/bar-custom-design-rules.test.js evaluates them with quickbuilder's own rule engine.",
+	"bar_coupon": [ "and", [ "is", "source", "press_bar" ], [ "and", [ "!isOfType", "elementor_id", "number" ], [ "!isOfType", "gutenberg_id", "number" ] ] ],
+	"countdown_timer": [ "and", [ "is", "source", "press_bar" ] ],
+	"countdown_custom_design_note": [ "or", [ "isOfType", "elementor_id", "number" ], [ "isOfType", "gutenberg_id", "number" ] ],
+	"countdown_text": [ "and", [ "and", [ "!isOfType", "elementor_id", "number" ], [ "!isOfType", "gutenberg_id", "number" ] ], [ "is", "enable_countdown", true ] ],
+	"countdown_end_date": [ "and", [ "is", "evergreen_timer", false ], [ "is", "enable_countdown", true ] ]
+}
