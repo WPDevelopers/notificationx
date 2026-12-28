@@ -242,6 +242,7 @@ class QuickBuild {
                 'sliding_content',
                 'countdown_timer',
                 'enable_countdown',
+                'countdown_custom_design_note',
                 'evergreen_timer',
                 'countdown_text',
                 'countdown_expired_text',

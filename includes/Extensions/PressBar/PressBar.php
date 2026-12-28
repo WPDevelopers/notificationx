@@ -1801,6 +1801,13 @@ class PressBar extends Extension {
             ]),
         ];
 
+        // A bar built with Elementor or Gutenberg prints only its own design, so
+        // the settings that nothing shows there are left out of the builder.
+        $not_custom_design = Rules::logicalRule([
+            Rules::isOfType('elementor_id', 'number', true),
+            Rules::isOfType('gutenberg_id', 'number', true),
+        ], 'and');
+
         $fields['bar_coupon'] = array(
             'name'     => 'bar_coupon',
             'label'    => __('Coupon', 'notificationx'),
@@ -1892,6 +1899,7 @@ class PressBar extends Extension {
             ),
             'rules' => Rules::logicalRule([
                 Rules::is('source', $this->id),
+                $not_custom_design,
             ]),
         );
 
@@ -1906,6 +1914,15 @@ class PressBar extends Extension {
                     'label' => __('Enable Countdown', 'notificationx'),
                     'type'  => 'checkbox',
                     // 'default' => true,
+                ),
+                'countdown_custom_design_note' => array(
+                    'name'    => 'countdown_custom_design_note',
+                    'type'    => 'message',
+                    'message' => __('For Elementor and Gutenberg designs, this only sets the end date for closing the bar. To show a timer, add the Countdown Timer widget or block to your design.', 'notificationx'),
+                    'rules'   => Rules::logicalRule([
+                        Rules::isOfType('elementor_id', 'number'),
+                        Rules::isOfType('gutenberg_id', 'number'),
+                    ], 'or'),
                 ),
                 'evergreen_timer'        => array(
                     'name'        => 'evergreen_timer',
@@ -1922,8 +1939,7 @@ class PressBar extends Extension {
                     'type'  => 'text',
                     'default' => __('Ending in', 'notificationx'),
                     'rules'  => Rules::logicalRule([
-                        // Rules::is('elementor_id', false),
-                        // Rules::is('gutenberg_id', false),
+                        $not_custom_design,
                         Rules::is('enable_countdown', true),
                     ]),
                 ),
