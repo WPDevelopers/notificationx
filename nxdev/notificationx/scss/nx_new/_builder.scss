@@ -142,16 +142,37 @@ $nx-icon-default: nx-mask("%3Ccircle cx='12' cy='12' r='9'/%3E");
             align-items: center;
 
             label {
+                flex: 0 1 auto;
+                min-width: 0;
                 margin: 0;
             }
 
-            // Info icon on the label's line (it has no height of its own)
+            // Info icon on the label's line. It takes its own 16px (the
+            // legacy rule makes it 0 wide, so the icon could sit on the text)
             .wprf-info {
+                flex: 0 0 16px;
                 align-self: center;
+                width: 16px !important;
                 height: 16px;
-                margin-left: 6px;
+                margin: 0 0 0 6px;
                 // Beats a legacy `translate(10px, -8px) !important` nudge
                 transform: none !important;
+
+                .wprf-info-button {
+                    display: block;
+                    margin: 0;
+                    padding: 0;
+                }
+
+                // Tooltip above the icon, its arrow on the icon's centre (the
+                // legacy `bottom: 0` opened it over the icon and the label)
+                .wprf-info-text {
+                    top: auto;
+                    bottom: 100%;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    z-index: 100;
+                }
             }
         }
 
@@ -1117,10 +1138,24 @@ $nx-icon-default: nx-mask("%3Ccircle cx='12' cy='12' r='9'/%3E");
                 .wprf-select-wrapper,
                 input {
                     width: 100%;
+                    min-width: 0;
                     max-width: none;
                     margin: 0;
                 }
             }
+        }
+    }
+
+    // Pro crown of a select (Order Status, ...): in the label line after the
+    // info icon. The legacy rule puts it at a fixed `right: -388px`, which
+    // lands outside the card or on the select depending on the width.
+    .wprf-tab-content .wprf-control-wrapper.wprf-type-select,
+    .wprf-tab-content .wprf-control-wrapper.wprf-type-better-select {
+        > .wprf-badge-wrapper > .wprf-control-label .wprf-badge {
+            position: static;
+            flex: 0 0 auto;
+            margin: 0 0 0 8px;
+            transform: none;
         }
     }
 
