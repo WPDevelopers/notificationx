@@ -76,6 +76,31 @@ There is no source-event → `get_data()` step for PressBar. Instead:
    `Analytics::get_instance()->insert_views()` on the public/frontend pass. Nothing
    is written when **Enable Analytics** is off.
 
+## Custom bars on another site (Cross Domain Notice)
+
+A design made with the block editor or Elementor needs the styles and scripts of the
+site it was made on. A Cross Domain Notice page has none of them, and its browser may
+not read this site's pages to collect them. The design is therefore shown in a frame:
+
+1. The runtime sends `bar_frame: true` with its `notice` request when the page belongs
+   to another site (`isOtherSite()` in
+   [`BarFrame.tsx`](../../nxdev/notificationx/frontend/core/BarFrame.tsx)).
+2. `PressBar::bar_frame_url()` adds `bar_frame_url` to the bar: the design's own address
+   with `nx_bar_frame=1`. Only a published design without a password has one.
+3. That page ([`views/bar-frame.php`](../../includes/Extensions/PressBar/views/bar-frame.php))
+   prints the design with all of the site's styles, but only the scripts the design asks
+   for. It does not call `wp_head()` or `wp_footer()`, so statistics, chat and cookie
+   plugins do not run in it, and no notification shows inside it.
+4. The page posts its height and link clicks (`type: 'nx-bar-frame'`). The bar keeps its
+   position, close button, page padding and click count. Links open in the whole window;
+   a relative link leads to the site the design was made on.
+5. If the page is refused (for example by `X-Frame-Options`), empty, or takes over 8
+   seconds, the bar shows the design's HTML without its styles.
+
+Limits: the snippet for all notifications leaves out Elementor bars
+(`FrontEnd::get_notifications_data()`), so they need their own snippet from the row menu.
+A form submitted inside the frame is not remembered for the "After a form submit" rule.
+
 ## Fields & settings
 
 - Content tab: `bar_content_type` (`static` vs pro-gated `sliding`), `press_content`
@@ -121,6 +146,7 @@ There is no source-event → `get_data()` step for PressBar. Instead:
 | Elementor bar theme templates | [`includes/Extensions/PressBar/jsons/`](../../includes/Extensions/PressBar/jsons/) |
 | Gutenberg/Essential-Blocks bar theme templates | [`includes/Extensions/PressBar/jsons-gb/`](../../includes/Extensions/PressBar/jsons-gb/) |
 | Registration | [`includes/Extensions/ExtensionFactory.php`](../../includes/Extensions/ExtensionFactory.php) (`'press_bar' => 'NotificationX\Extensions\PressBar\PressBar'`) |
+| Design page for other sites | [`includes/Extensions/PressBar/views/bar-frame.php`](../../includes/Extensions/PressBar/views/bar-frame.php) |
 | Shared fields | [`includes/Extensions/GlobalFields.php`](../../includes/Extensions/GlobalFields.php) |
 | Frontend data routing/rendering | [`includes/FrontEnd/FrontEnd.php`](../../includes/FrontEnd/FrontEnd.php) (`pressbar` bucket, `get_bar_content()`) |
 
