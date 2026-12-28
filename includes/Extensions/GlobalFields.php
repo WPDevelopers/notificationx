@@ -64,29 +64,6 @@ class GlobalFields {
     const AI_TYPES = [ 'popup', 'conversions', 'reviews', 'woocommerce_sales' ];
 
     /**
-     * Sources of the AI types that get no Build With AI tab: WooCommerce >
-     * Sales Notification shows only For Desktop / For Mobile. NotificationX
-     * Pro's own tab (Pro GlobalFields::add_ai_types_tab()) excludes them too.
-     *
-     * @since 3.4.5
-     */
-    const AI_EXCLUDED_SOURCES = [ 'woocommerce_sales' ];
-
-    /**
-     * Builder rule for the Build With AI tab: an AI type, and not one of the
-     * excluded sources.
-     *
-     * @since 3.4.5
-     * @return array
-     */
-    public static function ai_types_tab_rules() {
-        return Rules::logicalRule( [
-            Rules::includes( 'type', self::AI_TYPES ),
-            Rules::includes( 'source', self::AI_EXCLUDED_SOURCES, true ),
-        ] );
-    }
-
-    /**
      * Types whose Design tab has no plain theme grid, so no selected theme
      * summary (field `theme_summary`, ThemeSummary.tsx) either.
      *
@@ -137,7 +114,7 @@ class GlobalFields {
             'id'     => self::AI_TYPES_TAB,
             'type'   => 'section',
             'icon'   => NOTIFICATIONX_ADMIN_URL . 'images/icons/build-with-ai-icon.svg',
-            'rules'  => self::ai_types_tab_rules(),
+            'rules'  => Rules::includes( 'type', self::AI_TYPES ),
             'fields' => [
                 self::AI_TYPES_TAB => [
                     'label'   => __( 'Build With AI', 'notificationx' ),
