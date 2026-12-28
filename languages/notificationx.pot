@@ -11787,55 +11787,55 @@ msgstr ""
 msgid "Link Color"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:135
+#: includes/Admin/PrivacyData.php:156
 msgid "First name"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:136
+#: includes/Admin/PrivacyData.php:157
 msgid "Last name"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:139
+#: includes/Admin/PrivacyData.php:160
 msgid "Display name"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:140
+#: includes/Admin/PrivacyData.php:161
 msgid "IP address"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:141
+#: includes/Admin/PrivacyData.php:162
 msgid "City"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:142
+#: includes/Admin/PrivacyData.php:163
 msgid "State"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:143
+#: includes/Admin/PrivacyData.php:164
 msgid "Country"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:144
-#: includes/Admin/PrivacyData.php:145
+#: includes/Admin/PrivacyData.php:165
+#: includes/Admin/PrivacyData.php:166
 msgid "Postal code"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:146
+#: includes/Admin/PrivacyData.php:167
 msgid "Phone"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:148
+#: includes/Admin/PrivacyData.php:169
 msgid "User ID"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:168
+#: includes/Admin/PrivacyData.php:189
 msgid "Notification"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:192
+#: includes/Admin/PrivacyData.php:213
 msgid "NotificationX entries"
 msgstr ""
 
-#: includes/Admin/PrivacyData.php:253
+#: includes/Admin/PrivacyData.php:274
 msgid "Some NotificationX entries were kept by a site setting."
 msgstr ""
