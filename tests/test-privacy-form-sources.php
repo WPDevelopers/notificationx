@@ -51,6 +51,25 @@ class Test_Privacy_Form_Sources extends WP_UnitTestCase {
     }
 
     /**
+     * Makes the entries' notification a contact form one.
+     *
+     * @param string $source   Source.
+     * @param array  $template Notification Template values.
+     */
+    private function form_notification( $source, $template ) {
+        global $wpdb;
+        $wpdb->update(
+            Database::$table_posts,
+            array(
+                'type'   => 'form',
+                'source' => $source,
+                'data'   => maybe_serialize( array( 'notification-template' => $template ) ),
+            ),
+            array( 'nx_id' => $this->nx_id )
+        );
+    }
+
+    /**
      * Saves an entry.
      *
      * @param array  $data   Entry data.
@@ -290,6 +309,66 @@ class Test_Privacy_Form_Sources extends WP_UnitTestCase {
                 $this->assertContains( (string) $value, $values, $source );
             }
         );
+    }
+
+    /**
+     * The field a notification's text starts with, under each form's own name for it.
+     */
+    public function name_fields() {
+        return array(
+            'Contact Form 7'  => array( 'Contact Form 7', 'your-name' ),
+            'WPForms'         => array( 'WPForms', '1_first_name' ),
+            'Ninja Forms'     => array( 'Ninja Forms', 'your_name' ),
+            'Fluent Forms'    => array( 'Fluent Forms', '_first_name' ),
+            'a list of names' => array( 'Fluent Forms', 'names' ),
+            'Gravity Forms'   => array( 'Gravity Forms', '1.3_first' ),
+            'Elementor forms' => array( 'Elementor forms', 'el_field_1a2b3c' ),
+        );
+    }
+
+    /**
+     * The notification then reads "Someone recently contacted via ...".
+     *
+     * @dataProvider name_fields
+     *
+     * @param string $name  Name in sources().
+     * @param string $field The form's name field.
+     */
+    public function test_the_erased_name_field_reads_someone( $name, $field ) {
+        list( $source, $personal, $kept ) = $this->sources()[ $name ];
+        foreach ( array( 'first_param', 'res_first_param' ) as $param ) {
+            $this->form_notification( $source, array( $param => 'tag_' . $field ) );
+            $id = $this->entry( $personal + $kept, $source );
+            $this->run_tool( 'wp_privacy_personal_data_erasers' );
+            $data = $this->row( $id )['data'];
+            $this->assertSame( 'Someone', $data[ $field ], $param );
+            unset( $data[ $field ] );
+            $this->assertSame( '', implode( '', array_filter( array_diff_key( $data, $kept, array( 'name' => 1 ) ), 'is_string' ) ), 'only the shown field' );
+            foreach ( self::PERSONAL as $text ) {
+                $this->assertStringNotContainsString( $text, wp_json_encode( $data ) );
+            }
+        }
+    }
+
+    /** An email or message field, a name left empty and the form's title don't become "Someone". */
+    public function test_only_a_filled_name_field_reads_someone() {
+        $data = array(
+            'your-name' => '',
+            'email'     => self::EMAIL,
+            'message'   => 'Private words',
+            'title'     => 'Contact',
+        );
+        foreach ( array(
+            'your-name' => '',
+            'email'     => '',
+            'message'   => '',
+            'title'     => 'Contact',
+        ) as $field => $expected ) {
+            $this->form_notification( 'cf7', array( 'first_param' => 'tag_' . $field ) );
+            $id = $this->entry( $data, 'cf7' );
+            $this->run_tool( 'wp_privacy_personal_data_erasers' );
+            $this->assertSame( $expected, $this->row( $id )['data'][ $field ], $field );
+        }
     }
 
     /** After an erase, saving the notification doesn't import the same submission again. */

@@ -8,6 +8,7 @@
 namespace NotificationX\Admin;
 
 use NotificationX\Core\Database;
+use NotificationX\Core\PostType;
 use NotificationX\GetInstance;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -250,7 +251,7 @@ class PrivacyData {
                 $retained = true;
                 continue;
             }
-            $data = $this->anonymize( $row['data'], (string) $email, (string) $row['source'] );
+            $data = $this->anonymize( $row['data'], (string) $email, (string) $row['source'], $this->name_fields( $row ) );
             // The dates are written back as they were: on some MySQL and
             // MariaDB setups the first TIMESTAMP column updates itself.
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- plugin table; nothing caches entries.
@@ -387,21 +388,25 @@ class PrivacyData {
      * The entry with its personal fields and every field holding this email
      * emptied, at every level. Name fields become "Someone"; a personal
      * field holding a list keeps its keys with empty values. For a contact
-     * form source, every field but FORM_KEEP_KEYS counts as personal.
+     * form source, every field but FORM_KEEP_KEYS counts as personal, and the
+     * fields in `$names` become "Someone" too.
      *
-     * @param array  $data   Entry data.
-     * @param string $email  Email address.
-     * @param string $source The entry's source.
+     * @param array    $data   Entry data.
+     * @param string   $email  Email address.
+     * @param string   $source The entry's source.
+     * @param string[] $names  The form's own fields that hold the name.
      * @return array
      */
-    public function anonymize( $data, $email, $source = '' ) {
+    public function anonymize( $data, $email, $source = '', $names = array() ) {
         $email = strtolower( trim( (string) $email ) );
         $keep  = isset( self::FORM_KEEP_KEYS[ $source ] ) ? self::FORM_KEEP_KEYS[ $source ] : null;
         foreach ( $data as $key => $value ) {
             if ( in_array( (string) $key, self::NAME_KEYS, true ) && is_scalar( $value ) && '' !== trim( (string) $value ) ) {
                 $data[ $key ] = __( 'Someone', 'notificationx' );
             } elseif ( in_array( (string) $key, self::PERSONAL_KEYS, true ) || ( null !== $keep && ! in_array( (string) $key, $keep, true ) ) ) {
-                $data[ $key ] = $this->blank( $value );
+                $is_name      = null !== $keep && in_array( (string) $key, $names, true ) && ! in_array( (string) $key, self::PERSONAL_KEYS, true );
+                $blank        = $this->blank( $value );
+                $data[ $key ] = $is_name && $blank !== $value ? __( 'Someone', 'notificationx' ) : $blank;
             } elseif ( is_array( $value ) ) {
                 $data[ $key ] = $this->anonymize( $value, $email );
             } elseif ( is_scalar( $value ) && strtolower( trim( (string) $value ) ) === $email ) {
@@ -409,6 +414,28 @@ class PrivacyData {
             }
         }
         return $data;
+    }
+
+    /**
+     * The form's own fields that a contact form notification shows as the
+     * name: the ones its text starts with, on desktop and on mobile.
+     *
+     * @param array $row Entry row.
+     * @return string[]
+     */
+    private function name_fields( $row ) {
+        if ( ! isset( self::FORM_KEEP_KEYS[ $row['source'] ] ) ) {
+            return array();
+        }
+        $post     = PostType::get_instance()->get_post( (int) $row['nx_id'] );
+        $template = isset( $post['notification-template'] ) && is_array( $post['notification-template'] ) ? $post['notification-template'] : array();
+        $names    = array();
+        foreach ( array( 'first_param', 'res_first_param' ) as $param ) {
+            if ( isset( $template[ $param ] ) && is_string( $template[ $param ] ) && 0 === strpos( $template[ $param ], 'tag_' ) ) {
+                $names[] = substr( $template[ $param ], strlen( 'tag_' ) );
+            }
+        }
+        return $names;
     }
 
     /**
