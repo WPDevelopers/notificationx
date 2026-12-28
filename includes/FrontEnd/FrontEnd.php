@@ -789,6 +789,10 @@ class FrontEnd {
                 if ($bar_content !== '&nbsp;' || !empty($settings['enable_countdown'])) {
                     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
                     $settings = apply_filters('nx_filtered_post', $settings, $params);
+                    // The page is on another site, which has none of the design's assets.
+                    if ( ! empty( $_params['bar_frame'] ) && rest_sanitize_boolean( $_params['bar_frame'] ) ) {
+                        $settings['bar_frame_url'] = PressBar::get_instance()->bar_frame_url( $settings );
+                    }
                     $result['pressbar'][$_nx_id]['post']    = $settings;
                     $result['pressbar'][$_nx_id]['content'] = $bar_content;
                 }

@@ -9,6 +9,7 @@ import moment from "moment";
 import usePreviewType from "./usePreviewType";
 import { releaseBarReserve, reservedBarId } from "./barReserve";
 import { loadAddonScripts, needsAddonScripts } from "./addons";
+import { isOtherSite } from "./BarFrame";
 import { listenForClicks, mayOpenAutomatically, mayOpenOnClick, opensAutomatically, rememberOpener } from "./clickOpen";
 import { isExitIntentPastEnd } from "./exitIntentEnd";
 import { isHiddenBySubmit } from "./submitRule";
@@ -220,6 +221,8 @@ const useNotificationX = (props: any) => {
             // No WordPress hooks registry means no WordPress script loading
             // (a Cross Domain Notice site): ask for the add-on scripts. See core/addons.ts.
             addon_scripts: needsAddonScripts(),
+            // On another site a custom bar's design is shown in a frame. See core/BarFrame.tsx.
+            bar_frame: isOtherSite(props.config),
         };
 
         const args: {[key: string]: any} = {};

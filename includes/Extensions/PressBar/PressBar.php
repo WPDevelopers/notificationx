@@ -308,6 +308,8 @@ class PressBar extends Extension {
         add_filter("nx_get_post", [$this, 'nx_get_post'], 9);
         add_filter("nx_delete_post", [$this, 'nx_delete_post'], 10, 2);
         add_filter("nx_filtered_post", [$this, 'add_scripts'], 10, 2);
+        // A Cross Domain Notice site shows a custom bar's design through this page.
+        add_action('wp', [$this, 'bar_frame_setup'], 0);
     }
 
     /**
@@ -2078,6 +2080,133 @@ class PressBar extends Extension {
             $settings['gutenberg_url'] = get_permalink($settings['gutenberg_id']);
         }
         return $settings;
+    }
+
+    /**
+     * The design post a custom bar shows, if its own page can be framed.
+     *
+     * Only a published bar design without a password: the page is requested by
+     * visitors of another site, who are not logged in here.
+     *
+     * @param mixed $post_id Design post id.
+     * @return \WP_Post|null
+     */
+    protected function bar_frame_post( $post_id ) {
+        $post = is_numeric( $post_id ) && $post_id > 0 ? get_post( absint( $post_id ) ) : null;
+        if ( ! $post || 'publish' !== $post->post_status || '' !== $post->post_password ) {
+            return null;
+        }
+        if ( 'nx_bar_eb' === $post->post_type || ( 'nx_bar' === $post->post_type && class_exists( '\Elementor\Plugin' ) ) ) {
+            return $post;
+        }
+        return null;
+    }
+
+    /**
+     * Address of the page that shows only a custom bar's design.
+     *
+     * A design needs this site's styles (theme, blocks, Elementor), and a
+     * Cross Domain Notice site has none of them: the runtime shows the design
+     * in a frame there. See docs/extensions/pressbar.md.
+     *
+     * @param array $settings Notification settings.
+     * @return string Empty when the bar has no design to frame.
+     */
+    public function bar_frame_url( $settings ) {
+        // Same order and translation lookup as print_bar_notice().
+        if ( ! empty( $settings['elementor_id'] ) ) {
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML's own filter.
+            $post_id = apply_filters( 'wpml_object_id', $settings['elementor_id'], 'nx_bar', true );
+        } elseif ( ! empty( $settings['gutenberg_id'] ) ) {
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML's own filter.
+            $post_id = apply_filters( 'wpml_object_id', $settings['gutenberg_id'], 'wp_block', true );
+        } else {
+            return '';
+        }
+        $post = $this->bar_frame_post( $post_id );
+        $url  = $post ? get_permalink( $post ) : '';
+        return $url ? add_query_arg( 'nx_bar_frame', '1', $url ) : '';
+    }
+
+    /**
+     * Turns a design's own page into the bare page of bar_frame_url().
+     *
+     * @hooked wp
+     * @return void
+     */
+    public function bar_frame_setup() {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public, read-only page of a published design.
+        if ( is_admin() || ! isset( $_GET['nx_bar_frame'] ) || ! is_singular( [ 'nx_bar', 'nx_bar_eb' ] ) || ! $this->bar_frame_post( get_queried_object_id() ) ) {
+            return;
+        }
+        show_admin_bar( false );
+        add_filter( 'nx_before_enqueue_scripts', [ $this, 'bar_frame_no_notifications' ], 99 );
+        add_filter( 'template_include', [ $this, 'bar_frame_template' ], 999 );
+    }
+
+    /**
+     * @hooked nx_before_enqueue_scripts (bar frame only)
+     * @return array
+     */
+    public function bar_frame_no_notifications() {
+        return [ 'total' => 0 ];
+    }
+
+    /**
+     * @hooked template_include (bar frame only)
+     * @return string
+     */
+    public function bar_frame_template() {
+        return __DIR__ . '/views/bar-frame.php';
+    }
+
+    /**
+     * Renders a design and queues what it needs.
+     *
+     * All of the site's styles stay queued, because the design was made with
+     * them. Of the scripts only those the design itself asks for are kept:
+     * this page is loaded by every visitor of the other site, so the site's
+     * own scripts (visitor statistics, chat) must not run in it.
+     *
+     * @param int $post_id Design post id.
+     * @return string
+     */
+    public function render_bar_frame( $post_id ) {
+        $post = $this->bar_frame_post( $post_id );
+        if ( ! $post ) {
+            return '';
+        }
+        // Buffered: a plugin may print from this hook, before the doctype.
+        ob_start();
+        wp_enqueue_scripts();
+        ob_end_clean();
+        wp_scripts()->queue = [];
+
+        $elementor = 'nx_bar' === $post->post_type;
+        // Elementor prints nothing for a design inside that design's own page,
+        // so render it as the live bar does: on a page of something else.
+        $current         = isset( $GLOBALS['post'] ) ? $GLOBALS['post'] : null;
+        $GLOBALS['post'] = null; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Put back below.
+        $html            = (string) $this->print_bar_notice( [ $elementor ? 'elementor_id' : 'gutenberg_id' => $post->ID ] );
+        $GLOBALS['post'] = $current; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Its own value again.
+
+        if ( $elementor ) {
+            $frontend = \Elementor\Plugin::$instance->frontend;
+            // What Elementor's own wp_footer() does.
+            foreach ( [ 'enqueue_styles', 'enqueue_scripts', 'print_fonts_links' ] as $method ) {
+                if ( method_exists( $frontend, $method ) ) {
+                    $frontend->$method();
+                }
+            }
+        }
+        // Themes without block support get these in the footer, after the content.
+        if ( function_exists( 'wp_enqueue_global_styles' ) && ! wp_style_is( 'global-styles', 'enqueued' ) ) {
+            wp_enqueue_global_styles();
+        }
+        if ( function_exists( 'wp_enqueue_stored_styles' ) ) {
+            wp_enqueue_stored_styles();
+        }
+        return $html;
     }
 
     public function hide_image_field($fields) {

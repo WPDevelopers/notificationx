@@ -6,7 +6,8 @@ import cookie from "react-cookies";
 import { createPortal } from "react-dom";
 import usePortal from "../hooks/usePortal";
 import { Close } from "../themes/helpers";
-import Analytics, { analyticsOnClick } from "./Analytics";
+import Analytics, { analyticsOnClick, recordAnalyticsClick } from "./Analytics";
+import BarFrame from "./BarFrame";
 import useNotificationContext from "./NotificationProvider";
 import nxHelper, { addParentSelectorToCSS } from "./functions";
 import { loadAssets } from "./LoadAssets";
@@ -37,7 +38,10 @@ const Pressbar = ({ position, nxBar, dispatch }) => {
     const [closed, setClosed] = useState(false);
     const [isTimeBetween,setIsTimeBetween] = useState(false);
     const assetsOnPage = gutenbergAssetsOnPage(settings);
-    const [isLoading, setIsLoading] = useState(settings.is_gutenberg && settings.gutenberg_id && !assetsOnPage);
+    // On another site the design is shown in a frame; '' once that has failed.
+    const [frameUrl, setFrameUrl] = useState(assetsOnPage ? '' : settings.bar_frame_url || '');
+    const [frameHeight, setFrameHeight] = useState(0);
+    const [isLoading, setIsLoading] = useState(!!frameUrl || (settings.is_gutenberg && settings.gutenberg_id && !assetsOnPage));
 
     const common_assets_url = frontendContext.assets.common + 'images/';
     const consentCallback = useCallback( (event) => {
@@ -50,6 +54,19 @@ const Pressbar = ({ position, nxBar, dispatch }) => {
         analyticsOnClick(event, restUrl, settings, frontendContext.rest.omit_credentials);
     }, []
     );
+
+    const onFrameClick = ({ click, accept, hash }) => {
+        // As on the site itself, only the links of an Elementor design are counted.
+        if (click && settings?.elementor_id) {
+            recordAnalyticsClick(nxHelper.getPath(frontendContext.rest, `analytics/`), settings, frontendContext.rest.omit_credentials)
+                .catch((err) => console.error("Fetch Error: ", err));
+        }
+        if (accept) {
+            setClosed(true);
+        } else if (typeof hash === 'string' && hash.length > 1 && hash.charAt(0) === '#') {
+            window.location.hash = hash;
+        }
+    };
 
     const getTime = (settings) => {
         let currentTime = new Date().getTime();
@@ -222,7 +239,7 @@ const Pressbar = ({ position, nxBar, dispatch }) => {
             // A form locked by an earlier submit elsewhere is not a submit here.
             if (!alreadySubmitted) rememberSubmit(settings, frontendContext);
         });
-    }, [settings?.elementor_id, content]);
+    }, [settings?.elementor_id, content, frameUrl]);
 
     useEffect(() => {
         setTimeout(() => {
@@ -258,10 +275,10 @@ const Pressbar = ({ position, nxBar, dispatch }) => {
         return () => {
             if (typeof cleanup === 'function') cleanup();
         };
-    }, [isLoading, gutenbergRef.current, settings]);
+    }, [isLoading, gutenbergRef.current, settings, frameHeight]);
 
     useEffect(() => {
-        if(!settings.is_gutenberg || !settings.gutenberg_id){
+        if(frameUrl || !settings.is_gutenberg || !settings.gutenberg_id){
             return;
         }
         if (assetsOnPage) {
@@ -323,7 +340,7 @@ const Pressbar = ({ position, nxBar, dispatch }) => {
             }
             originalAddEventListener = null;
         }
-    }, []);
+    }, [frameUrl]);
 
     const [currentSlide, setCurrentSlide] = useState(0);
     const slidingContent = settings?.sliding_content || [];
@@ -367,7 +384,23 @@ const Pressbar = ({ position, nxBar, dispatch }) => {
     }, [slidingContent, slideInterval]);
     
     // debugger;
-    if (settings?.elementor_id) {
+    if (frameUrl) {
+        innerContent = (
+            <div className="nx-bar-content-wrap">
+                <BarFrame
+                    src={frameUrl}
+                    onReady={() => setIsLoading(false)}
+                    onFail={() => {
+                        // Show the design without its styles, as before the frame.
+                        setFrameUrl('');
+                        setIsLoading(false);
+                    }}
+                    onHeight={setFrameHeight}
+                    onClick={onFrameClick}
+                />
+            </div>
+        );
+    } else if (settings?.elementor_id) {
         innerContent = (
             <div
                 ref={elementorRef}
