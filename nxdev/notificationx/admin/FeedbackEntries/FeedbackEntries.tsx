@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef, Fragment, useCallback } from 'react
 import { __, sprintf, _n } from '@wordpress/i18n';
 import withDocumentTitle from '../../core/withDocumentTitle';
 import nxHelper, { assetsURL, getAlert, proAlert } from '../../core/functions';
+import { toPositiveInt } from '../listParams';
 import Pagination from "rc-pagination";
 import localeInfo from 'rc-pagination/es/locale/en_US';
 import { SelectControl } from "@wordpress/components";
@@ -126,20 +127,15 @@ const FeedbackEntries = (props: any) => {
             setLoading(true);
             const controller = typeof AbortController === 'undefined' ? undefined : new AbortController();
 
-            // Build query parameters
-            const queryParams = new URLSearchParams({
-                page: currentPage.toString(),
-                per_page: perPage.toString(),
-                s: searchKey
-            });
-
-            // Add notification filter if selected
-            if (selectedNotification?.value) {
-                queryParams.append('notification_id', selectedNotification.value.toString());
-            }
-
+            // Query values; the notification filter only when one is selected.
             const response = await nxHelper.get(
-                `feedback-entries?${queryParams.toString()}`,
+                'feedback-entries',
+                {
+                    page: currentPage,
+                    per_page: perPage,
+                    s: searchKey,
+                    notification_id: toPositiveInt(selectedNotification?.value, undefined),
+                },
                 { signal: controller?.signal }
             );
 
@@ -170,7 +166,8 @@ const FeedbackEntries = (props: any) => {
             const controller = typeof AbortController === 'undefined' ? undefined : new AbortController();
 
             const response = await nxHelper.get(
-                `nx?per_page=100`,
+                'nx',
+                { per_page: 100 },
                 { signal: controller?.signal }
             );
 

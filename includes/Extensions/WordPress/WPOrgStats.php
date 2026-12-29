@@ -254,8 +254,8 @@ class WPOrgStats extends Extension {
             return;
         }
         $this->helper = new WPOrg_Helper();
-        $product_type = $_nx_meta['wp_stats_product_type'];
-        $plugin_slug = $_nx_meta['wp_stats_slug'];
+        $product_type = isset( $_nx_meta['wp_stats_product_type'] ) ? $_nx_meta['wp_stats_product_type'] : 'plugin';
+        $plugin_slug = isset( $_nx_meta['wp_stats_slug'] ) ? $_nx_meta['wp_stats_slug'] : '';
 
         if (!$plugin_slug) {
             return;

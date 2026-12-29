@@ -2,20 +2,20 @@
 # This file is distributed under the GPL-3.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: NotificationX 3.4.1\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/notificationx\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T11:39:21+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-29T08:10:09+00:00\n"
+"Project-Id-Version: NotificationX 3.4.4\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/notificationx\n"
 "X-Domain: notificationx\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: notificationx.php
+#: notificationx.php:3
 #: includes/Abilities/Registrar.php:175
 #: includes/Admin/Settings.php:131
 #: includes/Core/QuickBuild.php:116
@@ -30,22 +30,22 @@ msgid "NotificationX"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: notificationx.php
+#: notificationx.php:4
 msgid "https://notificationx.com"
 msgstr ""
 
 #. Description of the plugin
-#: notificationx.php
+#: notificationx.php:5
 msgid "Social Proof & Recent Sales Popup, Comment Notification, Subscription Notification, Notification Bar and many more."
 msgstr ""
 
 #. Author of the plugin
-#: notificationx.php
+#: notificationx.php:7
 msgid "WPDeveloper"
 msgstr ""
 
 #. Author URI of the plugin
-#: notificationx.php
+#: notificationx.php:8
 msgid "https://wpdeveloper.com"
 msgstr ""
 
@@ -163,7 +163,6 @@ msgstr ""
 msgid "Unknown notification type: %s. Call list-types (or describe-type with no argument) for valid ids."
 msgstr ""
 
-#. translators: %d: notification id.
 #. translators: %d: notification ID
 #: includes/Abilities/Read/EntriesReader.php:128
 #: includes/Core/Rest/Popup.php:497
@@ -235,50 +234,50 @@ msgid "NotificationX Pro needs a compatibility update. Please update to the v%s 
 msgstr ""
 
 #: includes/Admin/Admin.php:272
-#: includes/Extensions/GlobalFields.php:2798
+#: includes/Extensions/GlobalFields.php:2824
 #: assets/admin/js/admin.js:1
 #: assets/admin/js/admin.js:21
 msgid "Update"
 msgstr ""
 
-#: includes/Admin/Admin.php:301
+#: includes/Admin/Admin.php:302
 msgid "We hope you're enjoying NotificationX! Could you please do us a BIG favor and give it a 5-star rating on WordPress to help us spread the word and boost our motivation?"
 msgstr ""
 
-#: includes/Admin/Admin.php:306
+#: includes/Admin/Admin.php:307
 msgid "Ok, you deserve it!"
 msgstr ""
 
-#: includes/Admin/Admin.php:310
+#: includes/Admin/Admin.php:311
 msgid "I already did"
 msgstr ""
 
-#: includes/Admin/Admin.php:317
+#: includes/Admin/Admin.php:318
 msgid "Maybe Later"
 msgstr ""
 
-#: includes/Admin/Admin.php:325
+#: includes/Admin/Admin.php:326
 msgid "I need help"
 msgstr ""
 
-#: includes/Admin/Admin.php:329
+#: includes/Admin/Admin.php:330
 #: includes/Core/Helper.php:1527
 msgid "Never show again"
 msgstr ""
 
-#: includes/Admin/Admin.php:362
+#: includes/Admin/Admin.php:363
 msgid "<p><strong>Black Friday Exclusive:</strong> SAVE up to 40% & access to <strong>NotificationX Pro</strong> features.</p>"
 msgstr ""
 
-#: includes/Admin/Admin.php:362
+#: includes/Admin/Admin.php:363
 msgid "Grab The Offer"
 msgstr ""
 
-#: includes/Admin/Admin.php:554
+#: includes/Admin/Admin.php:579
 msgid "Want to help make <strong>NotificationX</strong> even more awesome? You can get a <strong>10% discount coupon</strong> for Premium extensions if you allow us to track the usage."
 msgstr ""
 
-#: includes/Admin/Admin.php:558
+#: includes/Admin/Admin.php:583
 msgid "Only if you allow it, NotificationX sends this to WPDeveloper (send.wpinsight.com): once right away, once a day after that, and once if you deactivate the plugin. It includes your site URL and name; WordPress, PHP and server versions; language, charset, text direction and whether it is a multisite; your active plugins and theme, and how many plugins are inactive; the NotificationX version; a site ID the service assigns; how many notifications you have of each type and source; your email address, to send you the discount coupon; and, if you deactivate the plugin, the reason you choose. No spam, I promise."
 msgstr ""
 
@@ -987,6 +986,10 @@ msgstr ""
 
 #: includes/Admin/Settings.php:566
 msgid "Number of Notification Data to be saved in Database."
+msgstr ""
+
+#: includes/Admin/Settings.php:566
+msgid "Popup and Exit Intent form submissions are not counted and are never removed by this limit."
 msgstr ""
 
 #: includes/Admin/Settings.php:573
@@ -2045,7 +2048,7 @@ msgstr ""
 #: includes/FrontEnd/FrontEnd.php:649
 #: includes/FrontEnd/FrontEnd.php:650
 #: includes/FrontEnd/FrontEnd.php:651
-#: includes/FrontEnd/FrontEnd.php:1307
+#: includes/FrontEnd/FrontEnd.php:1329
 #: includes/Types/Comments.php:54
 #: includes/Types/Comments.php:67
 #: includes/Types/Comments.php:80
@@ -2098,7 +2101,7 @@ msgstr ""
 #: includes/Extensions/GlobalFields.php:1623
 #: includes/Extensions/GlobalFields.php:1677
 #: includes/Extensions/GlobalFields.php:1731
-#: includes/Extensions/PopupNotification/PopupNotification.php:1002
+#: includes/Extensions/PopupNotification/PopupNotification.php:1027
 #: includes/Extensions/PressBar/PressBar.php:1689
 #: assets/admin/js/admin.js:1
 #: assets/admin/js/admin.js:13
@@ -2126,7 +2129,7 @@ msgstr ""
 #: includes/Core/QuickBuild.php:92
 #: includes/Extensions/GlobalFields.php:870
 #: includes/Extensions/GlobalFields.php:899
-#: includes/Extensions/PopupNotification/PopupNotification.php:751
+#: includes/Extensions/PopupNotification/PopupNotification.php:776
 #: includes/Extensions/PressBar/PressBar.php:1654
 msgid "Content"
 msgstr ""
@@ -2203,19 +2206,19 @@ msgstr ""
 msgid "Cookie Notice"
 msgstr ""
 
-#: includes/Core/REST.php:389
+#: includes/Core/REST.php:399
 msgid "You are not allowed to delete this design."
 msgstr ""
 
-#: includes/Core/REST.php:587
+#: includes/Core/REST.php:604
 msgid "Unauthorized Access: You have to logged in first."
 msgstr ""
 
-#: includes/Core/REST.php:590
+#: includes/Core/REST.php:607
 msgid "Invalid Type: You have to give a type."
 msgstr ""
 
-#: includes/Core/REST.php:593
+#: includes/Core/REST.php:610
 msgid "400 Bad Request."
 msgstr ""
 
@@ -2226,7 +2229,7 @@ msgstr ""
 #: includes/Core/Rest/Integration.php:105
 #: includes/Core/Rest/Integration.php:129
 #: includes/Core/Rest/Integration.php:146
-#: includes/Core/Rest/Posts.php:89
+#: includes/Core/Rest/Posts.php:110
 msgid "Unique identifier for the object."
 msgstr ""
 
@@ -2327,16 +2330,32 @@ msgstr ""
 msgid "Successfully prepared %d entries for export"
 msgstr ""
 
-#: includes/Core/Rest/Posts.php:113
+#: includes/Core/Rest/Posts.php:134
 msgid "Whether to bypass Trash and force deletion."
 msgstr ""
 
-#: includes/Core/Rest/Posts.php:239
+#: includes/Core/Rest/Posts.php:180
+msgid "Show all, enabled or disabled notifications."
+msgstr ""
+
+#: includes/Core/Rest/Posts.php:186
+msgid "Page of the list."
+msgstr ""
+
+#: includes/Core/Rest/Posts.php:193
+msgid "Notifications per page."
+msgstr ""
+
+#: includes/Core/Rest/Posts.php:200
+msgid "Search by title or ID."
+msgstr ""
+
+#: includes/Core/Rest/Posts.php:302
 msgid "Invalid notification ID."
 msgstr ""
 
-#: includes/Core/Rest/Posts.php:261
-#: includes/Core/Rest/Posts.php:281
+#: includes/Core/Rest/Posts.php:324
+#: includes/Core/Rest/Posts.php:344
 msgid "Cannot create existing post."
 msgstr ""
 
@@ -2627,23 +2646,19 @@ msgstr ""
 msgid "Pick the locations, or set “Show On” to Show Everywhere."
 msgstr ""
 
-#. translators: %s: list of locations.
 #: includes/Core/WhyNotShowing.php:563
 msgid "It shows only on selected pages"
 msgstr ""
 
-#. translators: %s: list of locations.
 #: includes/Core/WhyNotShowing.php:563
 #, php-format
 msgid "Only on: %s."
 msgstr ""
 
-#. translators: %s: list of locations.
 #: includes/Core/WhyNotShowing.php:565
 msgid "It’s hidden on some pages"
 msgstr ""
 
-#. translators: %s: list of locations.
 #: includes/Core/WhyNotShowing.php:565
 #, php-format
 msgid "Not on: %s."
@@ -2689,13 +2704,11 @@ msgstr ""
 msgid "Only some user roles see it"
 msgstr ""
 
-#. translators: %s: list of user roles.
 #: includes/Core/WhyNotShowing.php:602
 #, php-format
 msgid "Target audience: %s."
 msgstr ""
 
-#. translators: %s: list of user roles.
 #: includes/Core/WhyNotShowing.php:602
 msgid "Change the target audience"
 msgstr ""
@@ -2705,13 +2718,11 @@ msgstr ""
 msgid "Only visitors from some countries see it"
 msgstr ""
 
-#. translators: %s: list of countries.
 #: includes/Core/WhyNotShowing.php:613
 #, php-format
 msgid "Countries: %s. Visitors whose country can’t be found still see it."
 msgstr ""
 
-#. translators: %s: list of countries.
 #: includes/Core/WhyNotShowing.php:613
 msgid "Change the countries"
 msgstr ""
@@ -2749,7 +2760,6 @@ msgstr ""
 msgid "It’s hidden on some devices"
 msgstr ""
 
-#. translators: %s: list of devices.
 #: includes/Core/WhyNotShowing.php:642
 #, php-format
 msgid "Not on %s."
@@ -2781,7 +2791,6 @@ msgstr ""
 msgid "Once closed, it waits"
 msgstr ""
 
-#. translators: %d: number of days.
 #: includes/Core/WhyNotShowing.php:665
 #, php-format
 msgid "A visitor who closed it doesn’t see it again for %d day. It also needs the visitor to move to leave the page."
@@ -2802,7 +2811,6 @@ msgstr ""
 msgid "Once closed, it stays hidden for that visitor"
 msgstr ""
 
-#. translators: %d: number of days.
 #: includes/Core/WhyNotShowing.php:675
 #, php-format
 msgid "A visitor who closes it doesn’t see it again in that browser for %d day."
@@ -2827,13 +2835,11 @@ msgstr ""
 msgid "It waits a while before appearing"
 msgstr ""
 
-#. translators: %d: seconds.
 #: includes/Core/WhyNotShowing.php:710
 #, php-format
 msgid "The first notification appears %d seconds after the page loads."
 msgstr ""
 
-#. translators: %d: seconds.
 #: includes/Core/WhyNotShowing.php:710
 msgid "Change the timing"
 msgstr ""
@@ -2854,39 +2860,38 @@ msgstr ""
 msgid "Appears soon after the page loads"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:744
+#: includes/Core/WhyNotShowing.php:752
 msgid "No other notification shares its place"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:751
+#: includes/Core/WhyNotShowing.php:759
 msgid "It shares the global queue"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:751
+#: includes/Core/WhyNotShowing.php:759
 msgid "Other notifications share its place"
 msgstr ""
 
 #. translators: %s: list of notifications.
-#: includes/Core/WhyNotShowing.php:753
+#: includes/Core/WhyNotShowing.php:761
 #, php-format
 msgid "Notifications in the global queue take turns, so it may appear later: %s."
 msgstr ""
 
-#. translators: %s: list of notifications.
-#: includes/Core/WhyNotShowing.php:753
+#: includes/Core/WhyNotShowing.php:761
 #, php-format
 msgid "They take turns or stack at the same position, so it may appear later or under another one: %s."
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:755
+#: includes/Core/WhyNotShowing.php:763
 msgid "Change the position"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:762
+#: includes/Core/WhyNotShowing.php:770
 msgid "A page cache is on"
 msgstr ""
 
-#: includes/Core/WhyNotShowing.php:762
+#: includes/Core/WhyNotShowing.php:770
 msgid "Cached pages can keep the old set of notifications until the cache refreshes. After a change, clear the page cache or check in a private window."
 msgstr ""
 
@@ -2896,6 +2901,14 @@ msgstr ""
 
 #: includes/CoreInstaller.php:76
 msgid "You don't have set any slug and file name to install the plugins"
+msgstr ""
+
+#: includes/CoreInstaller.php:120
+msgid "This plugin can't be installed from here."
+msgstr ""
+
+#: includes/CoreInstaller.php:129
+msgid "You don't have permission to install or activate this plugin."
 msgstr ""
 
 #: includes/Extensions/ActiveCampaign/ActiveCampaign.php:43
@@ -3111,6 +3124,8 @@ msgstr ""
 #: includes/Extensions/Freemius/FreemiusReviews.php:48
 #: includes/Extensions/Freemius/FreemiusStats.php:49
 #: includes/Extensions/GlobalFields.php:2767
+#: includes/Extensions/GlobalFields.php:2787
+#: includes/Extensions/GlobalFields.php:2800
 #: includes/Extensions/Google/GoogleReviews.php:228
 #: includes/Extensions/Google/YouTube.php:256
 #: includes/Extensions/GRVF/GravityForms.php:50
@@ -3571,7 +3586,7 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2456
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2494
 #: includes/Extensions/GlobalFields.php:629
-#: includes/Extensions/PopupNotification/PopupNotification.php:1306
+#: includes/Extensions/PopupNotification/PopupNotification.php:1643
 #: blocks/countdown/components/constants.js:34
 #: blocks/countdown/index.js:1
 msgid "Center"
@@ -3608,7 +3623,7 @@ msgstr ""
 #: includes/Extensions/Elementor/CountdownWidget.php:649
 #: includes/Extensions/GlobalFields.php:1360
 #: includes/Extensions/GlobalFields.php:2260
-#: includes/Extensions/PopupNotification/PopupNotification.php:1334
+#: includes/Extensions/PopupNotification/PopupNotification.php:1671
 #: includes/Extensions/PressBar/PressBar.php:1153
 #: assets/public/js/crossSite.js:2
 #: assets/public/js/frontend.js:2
@@ -3811,7 +3826,7 @@ msgstr ""
 #: includes/Extensions/Elementor/CountdownWidget.php:571
 #: includes/Extensions/Elementor/FormWidget.php:430
 #: includes/Extensions/Elementor/FormWidget.php:518
-#: includes/Extensions/PopupNotification/PopupNotification.php:511
+#: includes/Extensions/PopupNotification/PopupNotification.php:536
 #: blocks/countdown/components/inspector.js:321
 #: blocks/countdown/index.js:1
 msgid "Padding"
@@ -3832,8 +3847,8 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2284
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2343
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2401
-#: includes/Extensions/PopupNotification/PopupNotification.php:330
-#: includes/Extensions/PopupNotification/PopupNotification.php:504
+#: includes/Extensions/PopupNotification/PopupNotification.php:355
+#: includes/Extensions/PopupNotification/PopupNotification.php:529
 #: includes/Extensions/PressBar/PressBar.php:487
 msgid "Border Radius"
 msgstr ""
@@ -3865,8 +3880,8 @@ msgstr ""
 #: includes/Extensions/GDPR/GDPR_Notification.php:237
 #: includes/Extensions/GDPR/GDPR_Notification.php:275
 #: includes/Extensions/GlobalFields.php:715
-#: includes/Extensions/PopupNotification/PopupNotification.php:312
-#: includes/Extensions/PopupNotification/PopupNotification.php:447
+#: includes/Extensions/PopupNotification/PopupNotification.php:337
+#: includes/Extensions/PopupNotification/PopupNotification.php:472
 #: includes/Extensions/PressBar/PressBar.php:554
 #: blocks/countdown/components/inspector.js:341
 #: blocks/countdown/components/inspector.js:396
@@ -3908,7 +3923,7 @@ msgstr ""
 #: includes/Extensions/GDPR/GDPR_Notification.php:243
 #: includes/Extensions/GDPR/GDPR_Notification.php:281
 #: includes/Extensions/GlobalFields.php:752
-#: includes/Extensions/PopupNotification/PopupNotification.php:469
+#: includes/Extensions/PopupNotification/PopupNotification.php:494
 #: blocks/countdown/components/inspector.js:399
 #: blocks/countdown/index.js:1
 msgid "Border Color"
@@ -3928,7 +3943,7 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2291
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2354
 #: includes/Extensions/GDPR/GDPR_Notification.php:123
-#: includes/Extensions/PopupNotification/PopupNotification.php:368
+#: includes/Extensions/PopupNotification/PopupNotification.php:393
 #: blocks/countdown/components/inspector.js:416
 #: blocks/countdown/index.js:1
 msgid "Title Color"
@@ -3941,7 +3956,7 @@ msgstr ""
 #: includes/Extensions/GDPR/GDPR_Notification.php:249
 #: includes/Extensions/GDPR/GDPR_Notification.php:287
 #: includes/Extensions/GlobalFields.php:721
-#: includes/Extensions/PopupNotification/PopupNotification.php:458
+#: includes/Extensions/PopupNotification/PopupNotification.php:483
 #: includes/Extensions/PressBar/PressBar.php:566
 #: blocks/countdown/components/inspector.js:417
 #: blocks/countdown/index.js:1
@@ -4073,8 +4088,8 @@ msgstr ""
 #: includes/Extensions/Elementor/FormWidget.php:285
 #: includes/Extensions/Elementor/FormWidget.php:298
 #: includes/Extensions/Elementor/FormWidget.php:674
-#: includes/Extensions/PopupNotification/PopupNotification.php:151
-#: includes/Extensions/PopupNotification/PopupNotification.php:162
+#: includes/Extensions/PopupNotification/PopupNotification.php:176
+#: includes/Extensions/PopupNotification/PopupNotification.php:187
 msgid "Submit"
 msgstr ""
 
@@ -4085,7 +4100,7 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1822
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1860
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2040
-#: includes/Extensions/PopupNotification/PopupNotification.php:923
+#: includes/Extensions/PopupNotification/PopupNotification.php:948
 #: includes/Extensions/PressBar/PressBar.php:1734
 #: includes/Extensions/PressBar/PressBar.php:1824
 #: includes/Types/GDPR.php:424
@@ -4121,7 +4136,7 @@ msgstr ""
 #: includes/Extensions/Elementor/FormWidget.php:371
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2142
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2433
-#: includes/Extensions/PopupNotification/PopupNotification.php:559
+#: includes/Extensions/PopupNotification/PopupNotification.php:584
 msgid "Input Text Color"
 msgstr ""
 
@@ -4331,7 +4346,7 @@ msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:840
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:841
-#: includes/Extensions/PopupNotification/PopupNotification.php:1312
+#: includes/Extensions/PopupNotification/PopupNotification.php:1649
 #: includes/Types/ExitIntent.php:34
 #: includes/Types/ExitIntent.php:35
 #: assets/admin/js/admin.js:13
@@ -4468,7 +4483,7 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:935
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1434
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1643
-#: includes/Extensions/PopupNotification/PopupNotification.php:1032
+#: includes/Extensions/PopupNotification/PopupNotification.php:1057
 msgid "50% OFF"
 msgstr ""
 
@@ -4508,7 +4523,7 @@ msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:923
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1819
-#: includes/Extensions/PopupNotification/PopupNotification.php:878
+#: includes/Extensions/PopupNotification/PopupNotification.php:903
 msgid "Enter your email"
 msgstr ""
 
@@ -4659,7 +4674,7 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1532
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1660
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1867
-#: includes/Extensions/PopupNotification/PopupNotification.php:935
+#: includes/Extensions/PopupNotification/PopupNotification.php:960
 #: includes/Extensions/PressBar/PressBar.php:1745
 msgid "Button URL"
 msgstr ""
@@ -4703,8 +4718,8 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1504
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1592
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1981
-#: includes/Extensions/PopupNotification/PopupNotification.php:719
-#: includes/Extensions/PopupNotification/PopupNotification.php:1019
+#: includes/Extensions/PopupNotification/PopupNotification.php:744
+#: includes/Extensions/PopupNotification/PopupNotification.php:1044
 msgid "Subtitle"
 msgstr ""
 
@@ -4738,8 +4753,8 @@ msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1632
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1974
-#: includes/Extensions/PopupNotification/PopupNotification.php:712
-#: includes/Extensions/PopupNotification/PopupNotification.php:1013
+#: includes/Extensions/PopupNotification/PopupNotification.php:737
+#: includes/Extensions/PopupNotification/PopupNotification.php:1038
 #: includes/Types/GDPR.php:294
 #: includes/Types/GDPR.php:297
 #: includes/Types/GDPR.php:404
@@ -4820,7 +4835,7 @@ msgid "We'd love to understand what's holding you back"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:1989
-#: includes/Extensions/PopupNotification/PopupNotification.php:830
+#: includes/Extensions/PopupNotification/PopupNotification.php:855
 msgid "Show Name Field"
 msgstr ""
 
@@ -4829,12 +4844,12 @@ msgid "Name Placeholder"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2006
-#: includes/Extensions/PopupNotification/PopupNotification.php:860
+#: includes/Extensions/PopupNotification/PopupNotification.php:885
 msgid "Show Email Field"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2023
-#: includes/Extensions/PopupNotification/PopupNotification.php:890
+#: includes/Extensions/PopupNotification/PopupNotification.php:915
 msgid "Show Message Field"
 msgstr ""
 
@@ -4843,35 +4858,35 @@ msgid "Message Placeholder"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2107
-#: includes/Extensions/PopupNotification/PopupNotification.php:385
-#: includes/Extensions/PopupNotification/PopupNotification.php:497
-#: includes/Extensions/PopupNotification/PopupNotification.php:653
+#: includes/Extensions/PopupNotification/PopupNotification.php:410
+#: includes/Extensions/PopupNotification/PopupNotification.php:522
+#: includes/Extensions/PopupNotification/PopupNotification.php:678
 msgid "Normal (400)"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2108
-#: includes/Extensions/PopupNotification/PopupNotification.php:386
-#: includes/Extensions/PopupNotification/PopupNotification.php:498
-#: includes/Extensions/PopupNotification/PopupNotification.php:654
+#: includes/Extensions/PopupNotification/PopupNotification.php:411
+#: includes/Extensions/PopupNotification/PopupNotification.php:523
+#: includes/Extensions/PopupNotification/PopupNotification.php:679
 msgid "Medium (500)"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2109
-#: includes/Extensions/PopupNotification/PopupNotification.php:387
-#: includes/Extensions/PopupNotification/PopupNotification.php:499
-#: includes/Extensions/PopupNotification/PopupNotification.php:655
+#: includes/Extensions/PopupNotification/PopupNotification.php:412
+#: includes/Extensions/PopupNotification/PopupNotification.php:524
+#: includes/Extensions/PopupNotification/PopupNotification.php:680
 msgid "Semi Bold (600)"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2110
-#: includes/Extensions/PopupNotification/PopupNotification.php:388
-#: includes/Extensions/PopupNotification/PopupNotification.php:500
-#: includes/Extensions/PopupNotification/PopupNotification.php:656
+#: includes/Extensions/PopupNotification/PopupNotification.php:413
+#: includes/Extensions/PopupNotification/PopupNotification.php:525
+#: includes/Extensions/PopupNotification/PopupNotification.php:681
 msgid "Bold (700)"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2111
-#: includes/Extensions/PopupNotification/PopupNotification.php:389
+#: includes/Extensions/PopupNotification/PopupNotification.php:414
 msgid "Extra Bold (800)"
 msgstr ""
 
@@ -4892,7 +4907,7 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2286
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2349
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2406
-#: includes/Extensions/PopupNotification/PopupNotification.php:317
+#: includes/Extensions/PopupNotification/PopupNotification.php:342
 msgid "Overlay Background Color"
 msgstr ""
 
@@ -4914,7 +4929,7 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2292
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2355
 #: includes/Extensions/GDPR/GDPR_Notification.php:129
-#: includes/Extensions/PopupNotification/PopupNotification.php:373
+#: includes/Extensions/PopupNotification/PopupNotification.php:398
 msgid "Title Font Size"
 msgstr ""
 
@@ -4923,39 +4938,39 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2264
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2293
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2356
-#: includes/Extensions/PopupNotification/PopupNotification.php:380
+#: includes/Extensions/PopupNotification/PopupNotification.php:405
 msgid "Title Font Weight"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2135
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2216
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2268
-#: includes/Extensions/PopupNotification/PopupNotification.php:393
+#: includes/Extensions/PopupNotification/PopupNotification.php:418
 msgid "Subtitle Color"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2136
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2217
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2269
-#: includes/Extensions/PopupNotification/PopupNotification.php:399
+#: includes/Extensions/PopupNotification/PopupNotification.php:424
 msgid "Subtitle Font Size"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2139
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2430
-#: includes/Extensions/PopupNotification/PopupNotification.php:554
+#: includes/Extensions/PopupNotification/PopupNotification.php:579
 msgid "Input Background Color"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2140
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2431
-#: includes/Extensions/PopupNotification/PopupNotification.php:564
+#: includes/Extensions/PopupNotification/PopupNotification.php:589
 msgid "Input Border Color"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2141
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2432
-#: includes/Extensions/PopupNotification/PopupNotification.php:592
+#: includes/Extensions/PopupNotification/PopupNotification.php:617
 msgid "Input Border Radius"
 msgstr ""
 
@@ -5007,7 +5022,7 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2350
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2407
 #: includes/Extensions/GDPR/GDPR_Notification.php:151
-#: includes/Extensions/PopupNotification/PopupNotification.php:343
+#: includes/Extensions/PopupNotification/PopupNotification.php:368
 #: includes/Extensions/PressBar/PressBar.php:591
 msgid "Close Button Color"
 msgstr ""
@@ -5020,7 +5035,7 @@ msgstr ""
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2351
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2408
 #: includes/Extensions/GDPR/GDPR_Notification.php:165
-#: includes/Extensions/PopupNotification/PopupNotification.php:348
+#: includes/Extensions/PopupNotification/PopupNotification.php:373
 #: includes/Extensions/PressBar/PressBar.php:596
 msgid "Close Button Size"
 msgstr ""
@@ -5267,7 +5282,7 @@ msgid "Exit Intent Settings"
 msgstr ""
 
 #: includes/Extensions/ExitIntent/ExitIntentNotification.php:2483
-#: includes/Extensions/PopupNotification/PopupNotification.php:1407
+#: includes/Extensions/PopupNotification/PopupNotification.php:1744
 msgid "Show Close Button"
 msgstr ""
 
@@ -5275,7 +5290,7 @@ msgstr ""
 #: includes/Extensions/GlobalFields.php:627
 #: includes/Extensions/GlobalFields.php:2037
 #: includes/Extensions/GlobalFields.php:2122
-#: includes/Extensions/PopupNotification/PopupNotification.php:1427
+#: includes/Extensions/PopupNotification/PopupNotification.php:1764
 msgid "Bottom Left"
 msgstr ""
 
@@ -5283,7 +5298,7 @@ msgstr ""
 #: includes/Extensions/GlobalFields.php:628
 #: includes/Extensions/GlobalFields.php:2041
 #: includes/Extensions/GlobalFields.php:2126
-#: includes/Extensions/PopupNotification/PopupNotification.php:1426
+#: includes/Extensions/PopupNotification/PopupNotification.php:1763
 msgid "Bottom Right"
 msgstr ""
 
@@ -5747,7 +5762,7 @@ msgstr ""
 #: includes/Extensions/GlobalFields.php:787
 #: includes/Extensions/GlobalFields.php:795
 #: includes/Extensions/GlobalFields.php:803
-#: includes/Extensions/PopupNotification/PopupNotification.php:486
+#: includes/Extensions/PopupNotification/PopupNotification.php:511
 #: includes/Extensions/PressBar/PressBar.php:693
 msgid "Font Size"
 msgstr ""
@@ -5784,7 +5799,7 @@ msgstr ""
 #: includes/Extensions/Give/Give.php:86
 #: includes/Extensions/GlobalFields.php:952
 #: includes/Extensions/GlobalFields.php:970
-#: includes/Extensions/GlobalFields.php:2842
+#: includes/Extensions/GlobalFields.php:2868
 #: includes/Extensions/Google/GoogleReviews.php:60
 #: includes/Extensions/Google/GoogleReviews.php:74
 #: includes/Extensions/Google/GoogleReviews.php:88
@@ -6006,7 +6021,7 @@ msgid "Discount Background"
 msgstr ""
 
 #: includes/Extensions/GlobalFields.php:780
-#: includes/Extensions/PopupNotification/PopupNotification.php:358
+#: includes/Extensions/PopupNotification/PopupNotification.php:383
 #: includes/Extensions/PressBar/PressBar.php:686
 #: blocks/notificationx/components/inspector.js:254
 #: blocks/notificationx/index.js:1
@@ -6367,12 +6382,12 @@ msgid "Close Icon Position"
 msgstr ""
 
 #: includes/Extensions/GlobalFields.php:2054
-#: includes/Extensions/PopupNotification/PopupNotification.php:1424
+#: includes/Extensions/PopupNotification/PopupNotification.php:1761
 msgid "Top Right"
 msgstr ""
 
 #: includes/Extensions/GlobalFields.php:2058
-#: includes/Extensions/PopupNotification/PopupNotification.php:1425
+#: includes/Extensions/PopupNotification/PopupNotification.php:1762
 msgid "Top Left"
 msgstr ""
 
@@ -6701,17 +6716,46 @@ msgstr ""
 msgid "Discount Alert"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2792
+#: includes/Extensions/GlobalFields.php:2781
+msgid "Free Shipping Progress 🚚"
+msgstr ""
+
+#: includes/Extensions/GlobalFields.php:2782
+msgid "Free Shipping Progress"
+msgstr ""
+
+#: includes/Extensions/GlobalFields.php:2786
+#: includes/Extensions/GlobalFields.php:2799
+msgid "<a href='https://notificationx.com/docs/' target='_blank'>More Info</a>"
+msgstr ""
+
+#: includes/Extensions/GlobalFields.php:2789
+msgid "Show shoppers how much more they need to spend for free shipping, with a progress bar on product and cart pages."
+msgstr ""
+
+#: includes/Extensions/GlobalFields.php:2794
+msgid "Order Soon ⏰"
+msgstr ""
+
+#: includes/Extensions/GlobalFields.php:2795
+msgid "Order Soon"
+msgstr ""
+
+#: includes/Extensions/GlobalFields.php:2802
+msgid "Count down to your daily cut-off on product pages: “Order within 2h 15m for delivery tomorrow”."
+msgstr ""
+
+#: includes/Extensions/GlobalFields.php:2818
 msgid "NotificationX Pro needs a compatibility update."
 msgstr ""
 
 #. translators: %s: required NotificationX Pro version.
-#: includes/Extensions/GlobalFields.php:2795
+#: includes/Extensions/GlobalFields.php:2821
 #, php-format
 msgid "Please update to the v%s or later version."
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2802
+#: includes/Extensions/GlobalFields.php:2828
 #: assets/admin/js/admin.js:1
 #: assets/admin/js/admin.js:13
 #: assets/admin/js/admin.js:18
@@ -6720,27 +6764,27 @@ msgstr ""
 #: assets/public/js/crossSite.js:2
 #: assets/public/js/frontend.js:1
 #: assets/public/js/frontend.js:2
-#: nxdev/notificationx/frontend/themes/helpers/Close.js:51
+#: nxdev/notificationx/frontend/themes/helpers/Close.js:53
 msgid "Close"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2830
+#: includes/Extensions/GlobalFields.php:2856
 msgid "Full Name"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2831
+#: includes/Extensions/GlobalFields.php:2857
 msgid "First Name"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2832
+#: includes/Extensions/GlobalFields.php:2858
 msgid "Last Name"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2835
+#: includes/Extensions/GlobalFields.php:2861
 msgid "Display Name"
 msgstr ""
 
-#: includes/Extensions/GlobalFields.php:2841
+#: includes/Extensions/GlobalFields.php:2867
 #: includes/Extensions/Google/GoogleReviews.php:180
 #: includes/Extensions/OfferAnnouncement/Announcements.php:238
 #: includes/Extensions/ReviewX/ReviewX.php:193
@@ -7227,7 +7271,7 @@ msgid "Offer Description"
 msgstr ""
 
 #: includes/Extensions/OfferAnnouncement/Announcements.php:242
-#: includes/Extensions/PopupNotification/PopupNotification.php:797
+#: includes/Extensions/PopupNotification/PopupNotification.php:822
 msgid "Discount"
 msgstr ""
 
@@ -7240,642 +7284,646 @@ msgid ""
 "\t\t<p>🔥Introducing Discount Alert By NotificationX <a target=\"_blank\" href=\"%2$s\">Guide To Notify Customers About On-Sale Products</a> </p>"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:122
-#: includes/Extensions/PopupNotification/PopupNotification.php:123
+#: includes/Extensions/PopupNotification/PopupNotification.php:147
+#: includes/Extensions/PopupNotification/PopupNotification.php:148
 #: includes/Types/Popup.php:52
 #: includes/Types/Popup.php:53
 #: assets/admin/js/admin.js:13
 msgid "Announcement"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:128
+#: includes/Extensions/PopupNotification/PopupNotification.php:153
 msgid "Want to build credibility & boost sales?"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:129
+#: includes/Extensions/PopupNotification/PopupNotification.php:154
 msgid "We help you optimize conversions & drive sales"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:130
+#: includes/Extensions/PopupNotification/PopupNotification.php:155
 msgid "Get Started with Free Plan"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:138
+#: includes/Extensions/PopupNotification/PopupNotification.php:163
 msgid "Boost your sales using SureCart"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:139
+#: includes/Extensions/PopupNotification/PopupNotification.php:164
 msgid "<iframe width=\"560\" height=\"315\" src=\"https://www.youtube.com/embed/dw176Jmk74M?si=3suUqkCkQuYQrh2G\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe>"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:140
+#: includes/Extensions/PopupNotification/PopupNotification.php:165
 msgid "See How"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:149
-#: includes/Extensions/PopupNotification/PopupNotification.php:159
+#: includes/Extensions/PopupNotification/PopupNotification.php:174
+#: includes/Extensions/PopupNotification/PopupNotification.php:184
 #: assets/admin/js/admin.js:13
 #: nxdev/notificationx/admin/Dashboard/HelpReviewSection.jsx:10
 msgid "Need Help?"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:150
+#: includes/Extensions/PopupNotification/PopupNotification.php:175
 msgid "Get the latest news and updates delivered to your inbox."
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:160
+#: includes/Extensions/PopupNotification/PopupNotification.php:185
 msgid "Subscribe to receive exclusive offers and updates directly in your inbox."
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:161
+#: includes/Extensions/PopupNotification/PopupNotification.php:186
 #: assets/public/js/crossSite.js:2
 #: assets/public/js/frontend.js:2
 msgid "Enter your email address"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:171
+#: includes/Extensions/PopupNotification/PopupNotification.php:196
 msgid "Want latest updates?"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:172
+#: includes/Extensions/PopupNotification/PopupNotification.php:197
 msgid "Would like to get the lastes news & updates instantly?"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:173
+#: includes/Extensions/PopupNotification/PopupNotification.php:198
 msgid "Enter email address"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:174
+#: includes/Extensions/PopupNotification/PopupNotification.php:199
 msgid "Get In Touch"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:185
+#: includes/Extensions/PopupNotification/PopupNotification.php:210
 msgid "Get latest news & updates"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:186
+#: includes/Extensions/PopupNotification/PopupNotification.php:211
 msgid "Your email address"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:187
+#: includes/Extensions/PopupNotification/PopupNotification.php:212
 msgid "Submit Now"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:196
+#: includes/Extensions/PopupNotification/PopupNotification.php:221
 msgid "All Offers"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:197
+#: includes/Extensions/PopupNotification/PopupNotification.php:222
 msgid "Latest Offers"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:208
+#: includes/Extensions/PopupNotification/PopupNotification.php:233
 msgid "35% OFF NOW"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:209
+#: includes/Extensions/PopupNotification/PopupNotification.php:234
 msgid "Get an extra 35% off on all products!"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:210
-#: includes/Extensions/PopupNotification/PopupNotification.php:777
+#: includes/Extensions/PopupNotification/PopupNotification.php:235
+#: includes/Extensions/PopupNotification/PopupNotification.php:802
 msgid "GET35OFF"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:211
+#: includes/Extensions/PopupNotification/PopupNotification.php:236
 msgid "Get Coupon"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:223
+#: includes/Extensions/PopupNotification/PopupNotification.php:248
 msgid "Back to School Deal"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:224
+#: includes/Extensions/PopupNotification/PopupNotification.php:249
 msgid "25% OFF!"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:225
+#: includes/Extensions/PopupNotification/PopupNotification.php:250
 msgid "Get a ready-to-go healthy lunchbox kit"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:226
+#: includes/Extensions/PopupNotification/PopupNotification.php:251
 msgid "BTS2025"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:237
+#: includes/Extensions/PopupNotification/PopupNotification.php:262
 msgid "64%"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:238
+#: includes/Extensions/PopupNotification/PopupNotification.php:263
 msgid "Enjoy 64% Electronics Sale"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:239
+#: includes/Extensions/PopupNotification/PopupNotification.php:264
 msgid "Upgrade your gadgets at unbeatable prices."
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:240
+#: includes/Extensions/PopupNotification/PopupNotification.php:265
 msgid "ELEC 4512658"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:250
+#: includes/Extensions/PopupNotification/PopupNotification.php:275
 msgid "Buy Upto $500"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:251
+#: includes/Extensions/PopupNotification/PopupNotification.php:276
 msgid "And Get Discount Now"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:252
+#: includes/Extensions/PopupNotification/PopupNotification.php:277
 msgid "Take discount in your next order"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:253
+#: includes/Extensions/PopupNotification/PopupNotification.php:278
 msgid "Claim Now"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:257
-#: includes/Extensions/PopupNotification/PopupNotification.php:822
+#: includes/Extensions/PopupNotification/PopupNotification.php:282
+#: includes/Extensions/PopupNotification/PopupNotification.php:847
 msgid "20%"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:258
-#: includes/Extensions/PopupNotification/PopupNotification.php:823
+#: includes/Extensions/PopupNotification/PopupNotification.php:283
+#: includes/Extensions/PopupNotification/PopupNotification.php:848
 msgid "#SAVE20"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:259
-#: includes/Extensions/PopupNotification/PopupNotification.php:824
+#: includes/Extensions/PopupNotification/PopupNotification.php:284
+#: includes/Extensions/PopupNotification/PopupNotification.php:849
 msgid "Valid for 7 Days"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:302
+#: includes/Extensions/PopupNotification/PopupNotification.php:327
 msgid "Popup Design"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:320
+#: includes/Extensions/PopupNotification/PopupNotification.php:345
 msgid "Background color of the overlay behind the popup"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:323
+#: includes/Extensions/PopupNotification/PopupNotification.php:348
 msgid "Popup Width"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:327
+#: includes/Extensions/PopupNotification/PopupNotification.php:352
 msgid "Maximum width of the popup container"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:334
+#: includes/Extensions/PopupNotification/PopupNotification.php:359
 msgid "Rounded corners for the popup container"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:337
+#: includes/Extensions/PopupNotification/PopupNotification.php:362
 msgid "Popup Padding"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:340
+#: includes/Extensions/PopupNotification/PopupNotification.php:365
 msgid "Internal spacing of popup content (e.g., 30px or 20px 30px)"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:377
+#: includes/Extensions/PopupNotification/PopupNotification.php:402
 msgid "Font size for the popup title"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:384
-#: includes/Extensions/PopupNotification/PopupNotification.php:496
+#: includes/Extensions/PopupNotification/PopupNotification.php:409
+#: includes/Extensions/PopupNotification/PopupNotification.php:521
 msgid "Light (300)"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:403
+#: includes/Extensions/PopupNotification/PopupNotification.php:428
 msgid "Font size for the popup subtitle"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:407
+#: includes/Extensions/PopupNotification/PopupNotification.php:432
 msgid "Content/Message Color"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:419
+#: includes/Extensions/PopupNotification/PopupNotification.php:444
 msgid "Content/Message Font Size"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:423
+#: includes/Extensions/PopupNotification/PopupNotification.php:448
 msgid "Font size for the popup content/message text"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:437
+#: includes/Extensions/PopupNotification/PopupNotification.php:462
 msgid "Button Design"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:452
+#: includes/Extensions/PopupNotification/PopupNotification.php:477
 msgid "Hover Background Color"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:455
+#: includes/Extensions/PopupNotification/PopupNotification.php:480
 msgid "Background color when button is hovered"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:463
+#: includes/Extensions/PopupNotification/PopupNotification.php:488
 msgid "Hover Text Color"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:466
+#: includes/Extensions/PopupNotification/PopupNotification.php:491
 msgid "Text color when button is hovered"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:474
+#: includes/Extensions/PopupNotification/PopupNotification.php:499
 msgid "Hover Border Color"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:479
+#: includes/Extensions/PopupNotification/PopupNotification.php:504
 msgid "Border Width"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:483
+#: includes/Extensions/PopupNotification/PopupNotification.php:508
 msgid "Width of the button border"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:492
+#: includes/Extensions/PopupNotification/PopupNotification.php:517
 msgid "Font Weight"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:508
+#: includes/Extensions/PopupNotification/PopupNotification.php:533
 msgid "Rounded corners for the button"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:514
+#: includes/Extensions/PopupNotification/PopupNotification.php:539
 msgid "Button spacing in CSS format (e.g., 12px 24px)"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:517
+#: includes/Extensions/PopupNotification/PopupNotification.php:542
 msgid "Button Width"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:522
+#: includes/Extensions/PopupNotification/PopupNotification.php:547
 msgid "Auto Width"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:523
+#: includes/Extensions/PopupNotification/PopupNotification.php:548
 msgid "Full Width"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:524
+#: includes/Extensions/PopupNotification/PopupNotification.php:549
 msgid "Custom Width"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:528
+#: includes/Extensions/PopupNotification/PopupNotification.php:553
 msgid "Custom Button Width"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:539
+#: includes/Extensions/PopupNotification/PopupNotification.php:564
 msgid "Email Input Design"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:569
+#: includes/Extensions/PopupNotification/PopupNotification.php:594
 msgid "Input Focus Border Color"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:572
+#: includes/Extensions/PopupNotification/PopupNotification.php:597
 msgid "Border color when input is focused"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:575
+#: includes/Extensions/PopupNotification/PopupNotification.php:600
 msgid "Placeholder Text Color"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:580
+#: includes/Extensions/PopupNotification/PopupNotification.php:605
 msgid "Input Font Size"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:586
+#: includes/Extensions/PopupNotification/PopupNotification.php:611
 msgid "Input Border Width"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:598
+#: includes/Extensions/PopupNotification/PopupNotification.php:623
 msgid "Input Padding"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:601
+#: includes/Extensions/PopupNotification/PopupNotification.php:626
 msgid "Input field spacing in CSS format (e.g., 12px 16px)"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:604
+#: includes/Extensions/PopupNotification/PopupNotification.php:629
 msgid "Input Height"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:608
+#: includes/Extensions/PopupNotification/PopupNotification.php:633
 msgid "Height of the email input field"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:615
+#: includes/Extensions/PopupNotification/PopupNotification.php:640
 msgid "Content Items Design"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:626
+#: includes/Extensions/PopupNotification/PopupNotification.php:651
 msgid "Item Background Color"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:629
+#: includes/Extensions/PopupNotification/PopupNotification.php:654
 msgid "Background color for each content item"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:632
+#: includes/Extensions/PopupNotification/PopupNotification.php:657
 msgid "Highlight Text Color"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:635
+#: includes/Extensions/PopupNotification/PopupNotification.php:660
 msgid "Color for the highlight text (e.g., \"30% OFF\")"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:638
+#: includes/Extensions/PopupNotification/PopupNotification.php:663
 msgid "Item Title Color"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:643
+#: includes/Extensions/PopupNotification/PopupNotification.php:668
 msgid "Item Title Font Size"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:649
+#: includes/Extensions/PopupNotification/PopupNotification.php:674
 msgid "Item Title Font Weight"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:660
+#: includes/Extensions/PopupNotification/PopupNotification.php:685
 msgid "Item Subtitle Color"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:665
+#: includes/Extensions/PopupNotification/PopupNotification.php:690
 msgid "Item Subtitle Font Size"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:671
+#: includes/Extensions/PopupNotification/PopupNotification.php:696
 msgid "Item Border Radius"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:675
+#: includes/Extensions/PopupNotification/PopupNotification.php:700
 msgid "Rounded corners for each content item"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:678
+#: includes/Extensions/PopupNotification/PopupNotification.php:703
 msgid "Item Padding"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:681
+#: includes/Extensions/PopupNotification/PopupNotification.php:706
 msgid "Internal spacing for each content item (e.g., 16px)"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:684
+#: includes/Extensions/PopupNotification/PopupNotification.php:709
 msgid "Item Spacing"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:688
+#: includes/Extensions/PopupNotification/PopupNotification.php:713
 msgid "Space between content items"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:705
+#: includes/Extensions/PopupNotification/PopupNotification.php:730
 msgid "Popup Content"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:716
+#: includes/Extensions/PopupNotification/PopupNotification.php:741
 msgid "Special Offer!"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:736
+#: includes/Extensions/PopupNotification/PopupNotification.php:761
 msgid "Popup Icon"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:746
-#: includes/Extensions/PopupNotification/PopupNotification.php:960
+#: includes/Extensions/PopupNotification/PopupNotification.php:771
+#: includes/Extensions/PopupNotification/PopupNotification.php:985
 msgid "Mail Icon"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:755
+#: includes/Extensions/PopupNotification/PopupNotification.php:780
 msgid "Don't miss out on this amazing deal!"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:769
-#: includes/Extensions/PopupNotification/PopupNotification.php:804
+#: includes/Extensions/PopupNotification/PopupNotification.php:794
+#: includes/Extensions/PopupNotification/PopupNotification.php:829
 #: includes/Extensions/PressBar/PressBar.php:1834
 msgid "Coupon Code"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:787
+#: includes/Extensions/PopupNotification/PopupNotification.php:812
 msgid "Coupon Tickets"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:793
+#: includes/Extensions/PopupNotification/PopupNotification.php:818
 msgid "Add Coupon"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:800
+#: includes/Extensions/PopupNotification/PopupNotification.php:825
 msgid "e.g. 20%"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:801
+#: includes/Extensions/PopupNotification/PopupNotification.php:826
 msgid "Big discount value shown on the left (e.g. \"20%\")."
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:807
+#: includes/Extensions/PopupNotification/PopupNotification.php:832
 msgid "e.g. #SAVE20"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:810
+#: includes/Extensions/PopupNotification/PopupNotification.php:835
 msgid "Validity"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:813
+#: includes/Extensions/PopupNotification/PopupNotification.php:838
 msgid "e.g. Valid for 7 Days"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:844
+#: includes/Extensions/PopupNotification/PopupNotification.php:869
 msgid "Name Field Text"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:848
+#: includes/Extensions/PopupNotification/PopupNotification.php:873
 #: assets/public/js/crossSite.js:2
 #: assets/public/js/frontend.js:2
 msgid "Enter your name"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:874
+#: includes/Extensions/PopupNotification/PopupNotification.php:899
 msgid "Email Field Text"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:904
+#: includes/Extensions/PopupNotification/PopupNotification.php:929
 msgid "Message Field Text"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:908
+#: includes/Extensions/PopupNotification/PopupNotification.php:933
 #: assets/public/js/crossSite.js:2
 #: assets/public/js/frontend.js:2
 msgid "Enter your message..."
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:927
+#: includes/Extensions/PopupNotification/PopupNotification.php:952
 #: includes/Extensions/PressBar/PressBar.php:100
 #: includes/Extensions/PressBar/PressBar.php:1736
 #: assets/admin/js/admin.js:13
 msgid "Get Offer"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:951
+#: includes/Extensions/PopupNotification/PopupNotification.php:976
 #: includes/Extensions/PressBar/PressBar.php:1756
 msgid "Button Icon"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:964
+#: includes/Extensions/PopupNotification/PopupNotification.php:989
 msgid "Latest OFfer"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:968
+#: includes/Extensions/PopupNotification/PopupNotification.php:993
 #: includes/Extensions/PressBar/PressBar.php:176
 #: includes/Extensions/PressBar/PressBar.php:194
 #: includes/Extensions/PressBar/PressBar.php:1762
 msgid "Shop Now"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:972
+#: includes/Extensions/PopupNotification/PopupNotification.php:997
 msgid "Shop Now White"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:975
+#: includes/Extensions/PopupNotification/PopupNotification.php:1000
 msgid "Select an icon to display with the button text"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:982
+#: includes/Extensions/PopupNotification/PopupNotification.php:1007
 msgid "Open URL in New Tab"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:996
+#: includes/Extensions/PopupNotification/PopupNotification.php:1021
 msgid "Content Items"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1006
+#: includes/Extensions/PopupNotification/PopupNotification.php:1031
 msgid "Highlight Text"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1009
-#: includes/Extensions/PopupNotification/PopupNotification.php:1027
+#: includes/Extensions/PopupNotification/PopupNotification.php:1034
+#: includes/Extensions/PopupNotification/PopupNotification.php:1052
 #: assets/public/js/crossSite.js:2
 #: assets/public/js/frontend.js:2
 msgid "30% OFF"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1010
+#: includes/Extensions/PopupNotification/PopupNotification.php:1035
 msgid "Text that will be highlighted in a different color (e.g., \"30% OFF\")"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1016
+#: includes/Extensions/PopupNotification/PopupNotification.php:1041
 msgid "Feature Title"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1022
+#: includes/Extensions/PopupNotification/PopupNotification.php:1047
 msgid "Feature description"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1028
+#: includes/Extensions/PopupNotification/PopupNotification.php:1053
 msgid "Boost Sales"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1029
+#: includes/Extensions/PopupNotification/PopupNotification.php:1054
 msgid "Increase conversions with social proof"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1033
+#: includes/Extensions/PopupNotification/PopupNotification.php:1058
 msgid "Build Trust"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1034
+#: includes/Extensions/PopupNotification/PopupNotification.php:1059
 msgid "Show real customer activity"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1037
+#: includes/Extensions/PopupNotification/PopupNotification.php:1062
 msgid "LIMITED"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1038
+#: includes/Extensions/PopupNotification/PopupNotification.php:1063
 msgid "Drive Action"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1039
+#: includes/Extensions/PopupNotification/PopupNotification.php:1064
 msgid "Create urgency and FOMO"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1200
-#: includes/Extensions/PopupNotification/PopupNotification.php:1214
+#: includes/Extensions/PopupNotification/PopupNotification.php:1225
+#: includes/Extensions/PopupNotification/PopupNotification.php:1239
 msgid "Notification not found"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1220
+#: includes/Extensions/PopupNotification/PopupNotification.php:1250
+msgid "Too many submissions. Please try again later."
+msgstr ""
+
+#: includes/Extensions/PopupNotification/PopupNotification.php:1260
 msgid "Popup Submission"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1261
+#: includes/Extensions/PopupNotification/PopupNotification.php:1303
 msgid "Submission saved successfully"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1319
+#: includes/Extensions/PopupNotification/PopupNotification.php:1656
 msgid "Convert to Exit Intent Popup"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1324
+#: includes/Extensions/PopupNotification/PopupNotification.php:1661
 msgid "Show this Announcement as a centered popup when the visitor is about to leave the page."
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1327
+#: includes/Extensions/PopupNotification/PopupNotification.php:1664
 msgid "Cookie Duration"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1335
+#: includes/Extensions/PopupNotification/PopupNotification.php:1672
 msgid "Suppress the popup for this many days after it has been shown to a visitor."
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1367
+#: includes/Extensions/PopupNotification/PopupNotification.php:1704
 msgid "When to Open"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1374
+#: includes/Extensions/PopupNotification/PopupNotification.php:1711
 msgid "Open"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1380
+#: includes/Extensions/PopupNotification/PopupNotification.php:1717
 msgid "Automatically (after the delay, or on exit intent)"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1381
+#: includes/Extensions/PopupNotification/PopupNotification.php:1718
 msgid "Only when a visitor clicks"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1382
+#: includes/Extensions/PopupNotification/PopupNotification.php:1719
 msgid "Automatically and when a visitor clicks"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1386
+#: includes/Extensions/PopupNotification/PopupNotification.php:1723
 msgid "Click Target"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1391
+#: includes/Extensions/PopupNotification/PopupNotification.php:1728
 msgid ".open-offer, #promo-button"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1392
+#: includes/Extensions/PopupNotification/PopupNotification.php:1729
 msgid "A CSS class or ID of the buttons or links that open it (separate several with commas). A link to #nx-popup-ID (this notification’s ID) always opens it too. A click opens it even if the visitor closed it before; Show On and the audience still apply."
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1400
+#: includes/Extensions/PopupNotification/PopupNotification.php:1737
 msgid "Popup Settings"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1413
+#: includes/Extensions/PopupNotification/PopupNotification.php:1750
 msgid "Close on Button Click"
 msgstr ""
 
-#: includes/Extensions/PopupNotification/PopupNotification.php:1419
+#: includes/Extensions/PopupNotification/PopupNotification.php:1756
 #: includes/Extensions/PressBar/PressBar.php:615
 #: includes/Extensions/PressBar/PressBar.php:624
 msgid "Close Button Position"
 msgstr ""
 
 #. translators: %1$s: step-by-step guides link URL, %2$s: tutorial link URL, %3$s: URL
-#: includes/Extensions/PopupNotification/PopupNotification.php:1447
+#: includes/Extensions/PopupNotification/PopupNotification.php:1784
 #, php-format
 msgid ""
 "<p>Create compelling Announcements that capture visitor interest and help you generate more leads on your WordPress site. Need help? Check out our <a href=\"%1$s\" target=\"_blank\">step-by-step guides</a> to build impactful Announcements.</p>\n"
@@ -8313,22 +8361,28 @@ msgstr ""
 msgid "Essential Blocks is active. You can import this design now."
 msgstr ""
 
+#. translators: %s: Plugins screen URL.
+#: includes/Extensions/PressBar/PressBar.php:2270
+#, php-format
+msgid "Essential Blocks could not be activated. Activate it from <a href=\"%s\" target=\"_blank\">Plugins</a>, then pick this design again."
+msgstr ""
+
 #. translators: %s: Add Plugins screen URL.
-#: includes/Extensions/PressBar/PressBar.php:2269
+#: includes/Extensions/PressBar/PressBar.php:2275
 #, php-format
 msgid "Essential Blocks could not be installed. Install it from <a href=\"%s\" target=\"_blank\">Plugins → Add Plugin</a>, then pick this design again."
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:2274
+#: includes/Extensions/PressBar/PressBar.php:2280
 msgid "You don’t have permission to activate plugins. Ask a site administrator to activate Essential Blocks, then pick this design again."
 msgstr ""
 
-#: includes/Extensions/PressBar/PressBar.php:2275
+#: includes/Extensions/PressBar/PressBar.php:2281
 msgid "You don’t have permission to install plugins. Ask a site administrator to install and activate Essential Blocks, then pick this design again."
 msgstr ""
 
 #. translators: %1$s: Elementor documentation URL, %2$s: Gutenberg documentation URL, %3$s: documentation URL, %4$s: blog post URL, %5$s: blog post URL
-#: includes/Extensions/PressBar/PressBar.php:2282
+#: includes/Extensions/PressBar/PressBar.php:2288
 #, php-format
 msgid ""
 "<p>Supercharge your WordPress site with an <strong>AI-powered Notification Bar</strong> that help you create and launches instant popup campaigns — smarter and faster than ever. Let AI generate compelling bar content for you in seconds. Need help getting started? Explore our step-by-step guides to set up your AI-enhanced notification bars using both <a target=\"_blank\" href=\"%1$s\">Elementor</a> and <a target=\"_blank\" href=\"%2$s\">Gutenberg</a>.</p>\n"
@@ -8935,7 +8989,6 @@ msgstr ""
 msgid "Server status"
 msgstr ""
 
-#. translators: %s: the date the connection was established.
 #: includes/MCP/Manager.php:1176
 #, php-format
 msgid "since %s"
@@ -8945,7 +8998,6 @@ msgstr ""
 msgid "Tools exposed"
 msgstr ""
 
-#. translators: %s: number of Pro-only tools.
 #: includes/MCP/Manager.php:1186
 #, php-format
 msgid "%s from Pro"
@@ -8965,7 +9017,6 @@ msgstr ""
 msgid "Last activity"
 msgstr ""
 
-#. translators: %s: human-readable time difference, e.g. "5 mins".
 #: includes/MCP/Manager.php:1201
 #, php-format
 msgid "%s ago"
@@ -9123,7 +9174,6 @@ msgstr ""
 msgid "MCP protocol version %s."
 msgstr ""
 
-#. translators: %s: protocol version
 #: includes/MCP/Manager.php:1426
 msgid "Endpoint:"
 msgstr ""
@@ -9359,16 +9409,16 @@ msgstr ""
 msgid "This connection is read-only and cannot run write tools."
 msgstr ""
 
-#: includes/NotificationX.php:214
+#: includes/NotificationX.php:215
 msgid "Opps! This is PRO Feature."
 msgstr ""
 
-#: includes/NotificationX.php:240
+#: includes/NotificationX.php:241
 #: assets/admin/js/admin.js:11
 msgid "Settings"
 msgstr ""
 
-#: includes/NotificationX.php:245
+#: includes/NotificationX.php:246
 msgid "Go Pro"
 msgstr ""
 

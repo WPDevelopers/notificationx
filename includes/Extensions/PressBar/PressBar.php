@@ -2264,11 +2264,17 @@ class PressBar extends Extension {
                 'is_installed' => $is_installed,
                 'loading'      => $is_installed ? __( 'Activating Essential Blocks…', 'notificationx' ) : __( 'Installing Essential Blocks…', 'notificationx' ),
                 'success'      => __( 'Essential Blocks is active. You can import this design now.', 'notificationx' ),
-                'failed'       => sprintf(
-                    /* translators: %s: Add Plugins screen URL. */
-                    __( 'Essential Blocks could not be installed. Install it from <a href="%s" target="_blank">Plugins → Add Plugin</a>, then pick this design again.', 'notificationx' ),
-                    esc_url( admin_url( 'plugin-install.php?s=Essential+Blocks&tab=search&type=term' ) )
-                ),
+                'failed'       => $is_installed
+                    ? sprintf(
+                        /* translators: %s: Plugins screen URL. */
+                        __( 'Essential Blocks could not be activated. Activate it from <a href="%s" target="_blank">Plugins</a>, then pick this design again.', 'notificationx' ),
+                        esc_url( admin_url( 'plugins.php' ) )
+                    )
+                    : sprintf(
+                        /* translators: %s: Add Plugins screen URL. */
+                        __( 'Essential Blocks could not be installed. Install it from <a href="%s" target="_blank">Plugins → Add Plugin</a>, then pick this design again.', 'notificationx' ),
+                        esc_url( admin_url( 'plugin-install.php?s=Essential+Blocks&tab=search&type=term' ) )
+                    ),
                 // Shown when the route refuses the request (403): the user can't install or activate plugins.
                 'no_permission' => $is_installed
                     ? __( 'You don’t have permission to activate plugins. Ask a site administrator to activate Essential Blocks, then pick this design again.', 'notificationx' )

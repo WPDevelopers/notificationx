@@ -38,6 +38,8 @@ Things that are easy to get wrong:
 - **The CSS is keyed on the notice id.** The stylesheet block is `#wpnotice-notificationx-nx_bfcm_2026 …`. A notice whose CSS names another id renders unstyled and nothing reports it. `tests/test-offer-campaign.php` pins the id on both sides.
 - **The emoji is an HTML entity inside `<span class='nx-notice-emoji wp-exclude-emoji'>`.** WordPress replaces a raw emoji in wp-admin with a small Twemoji image; `wp-exclude-emoji` stops that. The span is 14px with `vertical-align: 0`, the text's own size: the Halloween 2026 notice used 18px / -2px, which stood 4px out of the line.
 - **One WPDeveloper notice shows at a time,** across every plugin that vendors the notice library (EmbedPress, Essential Blocks, BetterDocs, …). NotificationX registers its notices as library version `1.0.0`, which the library queues after every plugin that declares a newer version. If another active plugin has a notice due on the Dashboard (for example EmbedPress's opt-in notice), that one shows and the NotificationX notice waits. This is the library's behaviour and is the same for every NotificationX notice.
+- **The stylesheet URL carries the plugin version** (`?nxv=`). The library enqueues it without one, so a cached copy would leave a new campaign's notice unstyled after an update.
+- **The × is handled from the document** (`vendor/priyomukul/wp-notice/src/Dismiss.php`, changed here): WordPress adds that button late, and a listener on the button itself missed it. Keep this if the library is updated.
 - **A dismissal starts a cooldown.** Dismissing any WPDeveloper notice sets the `wpnotice_priority_time_expired` transient, and no WPDeveloper notice shows until it is gone.
 - Under 575px wide the notice is hidden (`display: none`).
 

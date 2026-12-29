@@ -593,7 +593,7 @@ class WooCommerce extends Extension {
      * @return array
      */
     public function notification_image($image_data, $data, $settings) {
-        if (!$settings['show_default_image'] && $settings['show_notification_image'] === 'featured_image') {
+        if (empty($settings['show_default_image']) && ($settings['show_notification_image'] ?? '') === 'featured_image') {
             $id = $this->product_img_id( $data );
             if ( ! empty( $id ) ) {
                 $image_size = (string) Settings::get_instance()->get('settings.notification_image_size', '100_100');

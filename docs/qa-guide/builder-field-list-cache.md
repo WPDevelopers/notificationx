@@ -45,10 +45,12 @@ Fails when: a notification is missing, shows default text where it had its own, 
 **T2. The two cache entries exist.**
 Load the home page, then run:
 ```
-wp transient get nx_builder_field_names --format=json | head -c 200
-wp eval 'echo get_transient( "nx_builder_fields" ) ? "large: present\n" : "large: MISSING\n";'
+wp eval '$nx = \NotificationX\NotificationX::get_instance(); echo substr( wp_json_encode( get_transient( $nx->field_names_key() ) ), 0, 200 ), "\n";'
+wp eval '$nx = \NotificationX\NotificationX::get_instance(); echo get_transient( $nx->builder_fields_key() ) ? "large: present\n" : "large: MISSING\n";'
 ```
 Expected: the first prints the start of a JSON object, the second prints `large: present`.
+
+The two values are stored under names that end in a key (`nx_builder_field_names_<key>`, `nx_builder_fields_<key>`); the commands ask the plugin for the names. On a release from before the rolling update fix ([rolling-update.md](rolling-update.md)) use `nx_builder_field_names` and `nx_builder_fields` instead.
 
 **T3. Note the request time.** Write it down as `A`.
 
@@ -59,7 +61,13 @@ Add this file as `wp-content/mu-plugins/nx-qa-drop-large.php`. It makes the site
 ```php
 <?php
 // Temporary, for QA only: the large builder config is never returned from the cache.
-add_filter( 'transient_nx_builder_fields', '__return_false' );
+add_action(
+	'plugins_loaded',
+	function () {
+		add_filter( 'transient_' . \NotificationX\NotificationX::get_instance()->builder_fields_key(), '__return_false' );
+	},
+	99
+);
 ```
 
 **T4. Notifications still show.** Repeat T1. Same result.
@@ -77,7 +85,7 @@ Delete `wp-content/mu-plugins/nx-qa-drop-large.php` now.
 
 **T7. Settings save.** In **NotificationX → Settings → General**, turn one module off and save. Then:
 ```
-wp eval 'var_dump( get_transient( "nx_builder_field_names" ) );'
+wp eval 'var_dump( get_transient( \NotificationX\NotificationX::get_instance()->field_names_key() ) );'
 ```
 Expected: `bool(false)` right after the save. Load the home page: notifications show, and the command now prints an array. Turn the module back on and save.
 
