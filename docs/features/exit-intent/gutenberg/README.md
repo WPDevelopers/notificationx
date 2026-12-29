@@ -48,8 +48,8 @@ All of it is in Free: [`includes/Extensions/ExitIntent/GutenbergDesign.php`](../
 
 | Route | Permission | What it does |
 |---|---|---|
-| `POST /notificationx/v1/exit-intent/gutenberg/import` (`theme_id`) | `edit_notificationx` | Creates a published design from a starting design. Returns `{success, data: {context: {themes: null, gutenberg_id, gutenberg_edit_link}}}`. Only the four keys are accepted, so no path is ever built from input. Anything else returns a 400 error, which the builder shows. |
-| `POST /notificationx/v1/exit-intent/gutenberg/remove` (`gutenberg_id`) | `edit_notificationx` | Deletes the design and its WPML translations. Only ever deletes `nx_exit_intent_eb` posts. |
+| `POST /notificationx/v1/exit-intent/gutenberg/import` (`theme_id`) | `edit_notificationx` | Creates a published design from a starting design. Returns `{success, data: {context: {themes, gutenberg_id, gutenberg_edit_link}}}`. `themes` is `exit_intent_custom_theme-one`, one of the source's own themes: the "closed" cookie is named after the theme, and the builder replaces an empty or other value on the first Update. Only the four keys are accepted, so no path is ever built from input. Anything else returns a 400 error, which the builder shows. |
+| `POST /notificationx/v1/exit-intent/gutenberg/remove` (`gutenberg_id`) | `edit_notificationx` | Deletes the design and its WPML translations. Only ever deletes `nx_exit_intent_eb` posts. The answer's `data.context` clears the builder's design fields; a refusal (403) shows its message and the campaign keeps the design. |
 
 ### Front end
 
@@ -87,7 +87,8 @@ All of it is in Free: [`includes/Extensions/ExitIntent/GutenbergDesign.php`](../
 | Save | An ID that isn't an `nx_exit_intent_eb` design is dropped. A design another campaign already uses (a duplicated campaign) is copied. The design is named "Design for NotificationX Exit Intent - {campaign title}". |
 | Open in the builder | The edit link is refreshed for the current user (empty when they can't edit). A deleted or trashed design is dropped, so Build is offered again. |
 | Delete | The design is deleted, unless another campaign still links it. |
-| Export / import | Export carries each design's title and blocks (`exit_intent_designs`). Import re-creates the design and relinks it, or drops the link when the file has no design. Content goes through the normal save, so kses applies to users without `unfiltered_html`. |
+| Export / import | Export carries each design's title and blocks (`exit_intent_designs`). Import re-creates the design and relinks it, or drops the link when the file has no design. Content goes through the normal save, so kses applies to users without `unfiltered_html`; for a user who may not publish posts the design is saved as pending, and visitors don't get it until someone publishes it. |
+| Cross Domain Notice | The site-wide code leaves campaigns with a block design out (`FrontEnd::get_notifications_data()`): another site can't load the design's styles. |
 | Templately | The type is labelled "NX Exit Intent". |
 
 ## Limits

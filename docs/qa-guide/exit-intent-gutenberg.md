@@ -132,6 +132,7 @@ How it works: [../features/exit-intent/gutenberg/README.md](../features/exit-int
 - Steps: export the campaign (Settings → Import/Export), delete it, and import the file.
 - Expected: the campaign comes back with its own new design, same content.
 - Importing a file without the design (edit the JSON to drop `exit_intent_designs`): the campaign comes back with no design.
+- Import as a user who may not publish posts (for example a Contributor with NotificationX rights). Expected: the design is Pending; visitors get the built-in popup until an editor publishes the design.
 
 **T20. Build With AI (Pro).**
 - With a block design linked, the Build With AI tab says to remove it first.
@@ -140,7 +141,16 @@ How it works: [../features/exit-intent/gutenberg/README.md](../features/exit-int
 **T21. Roles.**
 - A user with NotificationX rights but without `edit_posts`: sees the note "This popup uses a block design. Ask a site editor to open it in the block editor." instead of Edit With Gutenberg.
 - Subscribers can't call the import or remove routes.
+- A user who can edit campaigns but may not delete the design clicks Remove. Expected: "You are not allowed to delete this design." shows, and the campaign keeps the design (preview, edit link, after Update too).
 
 **T22. Classic Editor plugin.**
 - Steps: with Classic Editor set to disable the block editor for all post types.
-- Expected: no Build With Gutenberg button; an existing block design still shows on the live site.
+- Expected: no Build With Gutenberg button; an existing block design still shows on the live site. Its campaign has no Edit With Gutenberg link (it would open the classic editor); Remove stays.
+
+**T23. Closed popup stays closed.**
+- Steps: import a design, Publish, close the popup as a visitor, then open the campaign and click Update without changes. Visit again. Repeat after opening the Default tab and going back to Custom.
+- Expected: the popup stays closed for the campaign's cookie days.
+
+**T24. Cross Domain Notice (Pro), site-wide code.**
+- Steps: put the site-wide code on another site, with one Exit Intent campaign using a block design and one using a built-in theme.
+- Expected: only the built-in popup shows there. On your own site both work as before.
