@@ -89,6 +89,11 @@ Real events that drive data:
    inserts an entry for approved review comments; `transition_comment_status()` /
    `trash_comment` / `deleted_comment` keep entries in sync as approval state
    changes.
+   `WooReviews::add()` builds the entry data. An anonymous review (empty author, or the
+   author name "Anonymous" in English or as translated by this plugin or by "Customer
+   Reviews for WooCommerce") gets the name "Anonymous", an empty email (so a neutral
+   avatar) and no `user_id`, even when the review still carries the customer's account.
+   Entries saved before this rule keep the old name until the notification is saved again.
 3. **Backfill on save**: When a `woocommerce`/`woo_reviews`/`woocommerce_sales*`-sourced
    notification post is saved, the `nx_saved_post_{$this->id}` filter runs
    `saved_post()` → deletes existing entries for that `nx_id` then

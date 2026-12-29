@@ -520,6 +520,16 @@ class WooReviews extends Extension {
         // @todo move to somewhere.
         $comment_data['ip']  = $comment->comment_author_IP;
 
+        // An anonymous review can still carry the account and the email of its author: use neither.
+        if ( $this->is_anonymous_review( $comment ) ) {
+            $comment_data['first_name'] = __( 'Anonymous', 'notificationx' );
+            $comment_data['last_name']  = '';
+            $comment_data['username']   = $comment_data['first_name'];
+            $comment_data['name']       = $comment_data['first_name'];
+            $comment_data['email']      = '';
+            return $comment_data;
+        }
+
         if ($comment->user_id) {
             $comment_data['user_id']    = $comment->user_id;
             $user                       = get_userdata($comment->user_id);
@@ -545,6 +555,27 @@ class WooReviews extends Extension {
         }
         $comment_data['email'] = get_comment_author_email($comment->comment_ID);
         return $comment_data;
+    }
+
+    /**
+     * Whether the author of a review asked to stay anonymous.
+     *
+     * "Customer Reviews for WooCommerce" saves that choice only as the author name, in the language of its
+     * review form. The name is compared whether or not that plugin is active, so older reviews stay anonymous.
+     *
+     * @param \WP_Comment $comment Review.
+     * @return bool
+     */
+    protected function is_anonymous_review( $comment ) {
+        $author = trim( (string) $comment->comment_author );
+        $labels = array(
+            '',
+            'Anonymous',
+            __( 'Anonymous', 'notificationx' ),
+            // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- The label as the other plugin saved it, only compared.
+            __( 'Anonymous', 'customer-reviews-woocommerce' ),
+        );
+        return in_array( mb_strtolower( $author ), array_map( 'mb_strtolower', $labels ), true );
     }
 
     public function doc() {
