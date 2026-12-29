@@ -1281,8 +1281,8 @@ class PopupNotification extends Extension {
             $data['theme'] = $this->submit_cut( $params['theme'], 'theme' );
         }
 
-        // Add IP address
-        $data['ip'] = $this->get_user_ip();
+        // Add IP address: the same one the submissions are counted by.
+        $data['ip'] = self::submit_client_ip();
 
         // Use the post's own source so exit-intent submissions aren't mis-tagged as
         // popup_notification (the same /popup-submit endpoint serves both types).
@@ -1525,7 +1525,8 @@ class PopupNotification extends Extension {
     }
 
     /**
-     * The visitor address used to rate-limit form submissions.
+     * The visitor address of a form submission: used for the rate limit and
+     * saved with the entry.
      *
      * `REMOTE_ADDR` is the only value a visitor can't set. Sites behind a proxy
      * or CDN that doesn't pass the real address on can supply it with the
@@ -1598,23 +1599,6 @@ class PopupNotification extends Extension {
     protected function submit_cut( $value, $field ) {
         return mb_substr( (string) $value, 0, $this->submit_max_length( $field ), 'UTF-8' );
     }
-
-
-    /**
-     * Get user IP address
-     *
-     * @return string
-     */
-    private function get_user_ip() {
-        if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-            return sanitize_text_field(wp_unslash($_SERVER['HTTP_CLIENT_IP']));
-        } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-            return sanitize_text_field(wp_unslash($_SERVER['HTTP_X_FORWARDED_FOR']));
-        } else {
-            return isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
-        }
-    }
-
 
      /**
      * This method is an implementable method for All Extension coming forward.

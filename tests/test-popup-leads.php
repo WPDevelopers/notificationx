@@ -8,6 +8,7 @@
  *   /64). Over the limit the reply is a 429 with the usual body, nothing is
  *   saved and no email is sent. Every number is filterable; 0 turns it off.
  * - Long values are trimmed; a too-long email is dropped and the lead kept.
+ * - The address saved with a lead is the connection's own, not a request header.
  *
  * @package Notificationx
  */
@@ -473,6 +474,52 @@ class Test_Popup_Leads extends WP_UnitTestCase {
 
 		$this->assertSame( 200, $this->submit( $nx_id )->get_status() );
 		$this->assertSame( 200, $this->submit( $nx_id )->get_status(), 'A proxy filter decides the address.' );
+	}
+
+	/**
+	 * The address saved with the only entry of a notification.
+	 */
+	protected function saved_address( $nx_id ) {
+		global $wpdb;
+		$rows = $wpdb->get_col( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}nx_entries WHERE nx_id = %d", $nx_id ) );
+		$this->assertCount( 1, $rows );
+		$data = maybe_unserialize( $rows[0] );
+		return $data['ip'];
+	}
+
+	public function test_saved_address_is_the_connection_address() {
+		$popup       = $this->popup();
+		$exit_intent = $this->exit_intent();
+
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = 'not an address';
+		$_SERVER['HTTP_CLIENT_IP']       = '198.51.100.21';
+		$this->assertSame( 200, $this->submit( $popup )->get_status() );
+		$this->assertSame( '192.0.2.10', $this->saved_address( $popup ) );
+
+		unset( $_SERVER['HTTP_CLIENT_IP'] );
+		$this->assertSame( 200, $this->submit( $exit_intent )->get_status() );
+		$this->assertSame( '192.0.2.10', $this->saved_address( $exit_intent ) );
+	}
+
+	public function test_saved_address_follows_the_proxy_filter() {
+		$nx_id = $this->popup();
+		add_filter(
+			'nx_popup_submit_client_ip',
+			function () {
+				return '203.0.113.7';
+			}
+		);
+
+		$this->assertSame( 200, $this->submit( $nx_id )->get_status() );
+		$this->assertSame( '203.0.113.7', $this->saved_address( $nx_id ) );
+	}
+
+	public function test_saved_address_is_empty_when_the_server_has_none() {
+		$nx_id = $this->popup();
+		unset( $_SERVER['REMOTE_ADDR'] );
+
+		$this->assertSame( 200, $this->submit( $nx_id )->get_status() );
+		$this->assertSame( '', $this->saved_address( $nx_id ) );
 	}
 
 	public function test_ipv6_addresses_are_grouped_by_64() {
