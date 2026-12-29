@@ -288,8 +288,40 @@ class WooCommerce extends Extension {
 
             }
         }
+        $this->delete_from_disabled_notifications($id, $from, $to, $items);
 
         return true;
+    }
+
+    /**
+     * Removes an order that no longer has a status to show from this source's
+     * switched-off notifications.
+     *
+     * They keep their stored orders and show them again once switched on, so a
+     * refunded or cancelled order must not stay behind. Limited to each
+     * notification's own rows. Nothing is added here: a switched-off
+     * notification collects no new orders.
+     *
+     * @param int                      $id    Order ID.
+     * @param string                   $from  Old status, with the `wc-` prefix.
+     * @param string                   $to    New status, with the `wc-` prefix.
+     * @param \WC_Order_Item_Product[] $items The order's items.
+     * @return void
+     */
+    protected function delete_from_disabled_notifications($id, $from, $to, $items) {
+        $posts = PostType::get_instance()->get_posts([
+            'source'  => $this->id,
+            'enabled' => 0,
+        ]);
+        foreach ($posts as $post) {
+            $done = !empty($post['order_status']) ? $post['order_status'] : ['wc-completed', 'wc-processing'];
+            if (!in_array($from, $done) || in_array($to, $done)) {
+                continue;
+            }
+            foreach ($items as $item) {
+                $this->delete_notification($id . '-' . $item->get_id(), $post['nx_id']);
+            }
+        }
     }
 
     // define the manual_order callback
