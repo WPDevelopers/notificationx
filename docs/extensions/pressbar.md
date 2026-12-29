@@ -86,8 +86,10 @@ not read this site's pages to collect them. The design is therefore shown in a f
    to another site (`isOtherSite()` in
    [`BarFrame.tsx`](../../nxdev/notificationx/frontend/core/BarFrame.tsx)).
 2. `PressBar::bar_frame_url()` adds `bar_frame_url` to the bar: the design's own address
-   with `nx_bar_frame=1`. Only a published design without a password has one.
-3. That page ([`views/bar-frame.php`](../../includes/Extensions/PressBar/views/bar-frame.php))
+   with `nx_bar_frame=1`. Only a published design without a password has one, and
+   only with Pro active (`nx_bar_frame_available`).
+3. The page needs an enabled bar that shows the design; otherwise the design's normal page
+   is shown. It ([`views/bar-frame.php`](../../includes/Extensions/PressBar/views/bar-frame.php))
    prints the design with all of the site's styles, but only the scripts the design asks
    for. It does not call `wp_head()` or `wp_footer()`, so statistics, chat and cookie
    plugins do not run in it, and no notification shows inside it.

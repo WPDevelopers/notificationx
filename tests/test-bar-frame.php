@@ -12,7 +12,14 @@ use NotificationX\FrontEnd\FrontEnd;
 
 class Test_Bar_Frame extends WP_UnitTestCase {
 
+	public function set_up() {
+		parent::set_up();
+		// Pro has Cross Domain Notice; this suite also runs without it.
+		add_filter( 'nx_bar_frame_available', '__return_true' );
+	}
+
 	public function tear_down() {
+		remove_all_filters( 'nx_bar_frame_available' );
 		unset( $_GET['nx_bar_frame'] );
 		remove_filter( 'template_include', array( PressBar::get_instance(), 'bar_frame_template' ), 999 );
 		remove_filter( 'nx_before_enqueue_scripts', array( PressBar::get_instance(), 'bar_frame_no_notifications' ), 99 );
@@ -85,6 +92,7 @@ class Test_Bar_Frame extends WP_UnitTestCase {
 
 	public function test_only_a_design_page_with_the_flag_becomes_the_frame() {
 		$id = $this->design();
+		$this->bar( array( 'gutenberg_id' => $id, 'is_gutenberg' => true ) );
 		$this->visit( $id );
 		$this->assertTrue( $this->is_frame() );
 		$this->assertSame( array( 'total' => 0 ), apply_filters( 'nx_before_enqueue_scripts', false ) );
@@ -98,6 +106,47 @@ class Test_Bar_Frame extends WP_UnitTestCase {
 
 		$this->visit( $this->design( array( 'post_password' => 'x' ) ) );
 		$this->assertFalse( $this->is_frame() );
+	}
+
+	public function test_only_the_design_of_an_enabled_bar_becomes_the_frame() {
+		$id = $this->design();
+		$this->visit( $id );
+		$this->assertFalse( $this->is_frame(), 'no bar uses it' );
+
+		$bar = array( 'gutenberg_id' => $id, 'is_gutenberg' => true );
+		$this->bar( array( 'enabled' => false ) + $bar );
+		$this->bar( array( 'gutenberg_id' => $this->design(), 'is_gutenberg' => true ) );
+		$this->visit( $id );
+		$this->assertFalse( $this->is_frame(), 'its bar is off, another bar is on' );
+
+		$this->bar( $bar );
+		$this->visit( $id );
+		$this->assertTrue( $this->is_frame() );
+	}
+
+	public function test_no_frame_without_cross_domain_notice() {
+		$id = $this->design();
+		$this->bar( array( 'gutenberg_id' => $id, 'is_gutenberg' => true ) );
+		add_filter( 'nx_bar_frame_available', '__return_false', 20 );
+		$this->assertSame( '', PressBar::get_instance()->bar_frame_url( array( 'gutenberg_id' => $id ) ) );
+		$this->visit( $id );
+		$this->assertFalse( $this->is_frame() );
+	}
+
+	public function test_a_translated_design_is_found_by_its_translation() {
+		$id          = $this->design();
+		$translation = $this->design();
+		$lookup      = function ( $post_id ) use ( $id, $translation ) {
+			return (int) $post_id === $id ? $translation : $post_id;
+		};
+		$this->bar( array( 'gutenberg_id' => $id, 'is_gutenberg' => true ) );
+		add_filter( 'wpml_object_id', $lookup );
+		$url = PressBar::get_instance()->bar_frame_url( array( 'gutenberg_id' => $id ) );
+		$this->visit( $translation );
+		$frame = $this->is_frame();
+		remove_filter( 'wpml_object_id', $lookup );
+		$this->assertStringContainsString( get_permalink( $translation ), $url );
+		$this->assertTrue( $frame );
 	}
 
 	private function tear_down_filters() {

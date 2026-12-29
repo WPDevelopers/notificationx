@@ -9,6 +9,7 @@
 namespace NotificationX\Extensions\PressBar;
 
 use NotificationX\Core\Analytics;
+use NotificationX\Core\Database;
 use NotificationX\Core\GetData;
 use NotificationX\Core\Helper;
 use NotificationX\Core\PostType;
@@ -2103,6 +2104,63 @@ class PressBar extends Extension {
     }
 
     /**
+     * Whether this site can show its bars on another site.
+     *
+     * @return bool
+     */
+    protected function bar_frame_available() {
+        /**
+         * Filters whether custom bars may be framed by another site.
+         *
+         * @param bool $available Whether NotificationX Pro, which has Cross Domain Notice, is active.
+         */
+        return (bool) apply_filters( 'nx_bar_frame_available', NotificationX::is_pro() );
+    }
+
+    /**
+     * The design post a bar shows, in the current language.
+     *
+     * Same order and translation lookup as print_bar_notice().
+     *
+     * @param array $settings Notification settings.
+     * @return int 0 for a bar without a design.
+     */
+    protected function bar_design_id( $settings ) {
+        if ( ! empty( $settings['elementor_id'] ) ) {
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML's own filter.
+            return absint( apply_filters( 'wpml_object_id', $settings['elementor_id'], 'nx_bar', true ) );
+        }
+        if ( ! empty( $settings['gutenberg_id'] ) ) {
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML's own filter.
+            return absint( apply_filters( 'wpml_object_id', $settings['gutenberg_id'], 'wp_block', true ) );
+        }
+        return 0;
+    }
+
+    /**
+     * Whether an enabled Notification Bar shows this design.
+     *
+     * @param int $post_id Design post id.
+     * @return bool
+     */
+    protected function is_design_of_enabled_bar( $post_id ) {
+        $bars = Database::get_instance()->get_posts(
+            Database::$table_posts,
+            'nx_id, data',
+            array(
+                'source'  => $this->id,
+                'enabled' => true,
+            )
+        );
+        foreach ( $bars as $bar ) {
+            if ( ! empty( $bar['data'] ) && is_array( $bar['data'] ) && absint( $post_id ) === $this->bar_design_id( $bar['data'] ) ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Address of the page that shows only a custom bar's design.
      *
      * A design needs this site's styles (theme, blocks, Elementor), and a
@@ -2113,16 +2171,10 @@ class PressBar extends Extension {
      * @return string Empty when the bar has no design to frame.
      */
     public function bar_frame_url( $settings ) {
-        // Same order and translation lookup as print_bar_notice().
-        if ( ! empty( $settings['elementor_id'] ) ) {
-            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML's own filter.
-            $post_id = apply_filters( 'wpml_object_id', $settings['elementor_id'], 'nx_bar', true );
-        } elseif ( ! empty( $settings['gutenberg_id'] ) ) {
-            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML's own filter.
-            $post_id = apply_filters( 'wpml_object_id', $settings['gutenberg_id'], 'wp_block', true );
-        } else {
+        if ( ! $this->bar_frame_available() ) {
             return '';
         }
+        $post_id = $this->bar_design_id( $settings );
         $post = $this->bar_frame_post( $post_id );
         $url  = $post ? get_permalink( $post ) : '';
         return $url ? add_query_arg( 'nx_bar_frame', '1', $url ) : '';
@@ -2137,6 +2189,10 @@ class PressBar extends Extension {
     public function bar_frame_setup() {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public, read-only page of a published design.
         if ( is_admin() || ! isset( $_GET['nx_bar_frame'] ) || ! is_singular( array( 'nx_bar', 'nx_bar_eb' ) ) || ! $this->bar_frame_post( get_queried_object_id() ) ) {
+            return;
+        }
+        // Without these the design's own page is shown as usual.
+        if ( ! $this->bar_frame_available() || ! $this->is_design_of_enabled_bar( get_queried_object_id() ) ) {
             return;
         }
         show_admin_bar( false );
