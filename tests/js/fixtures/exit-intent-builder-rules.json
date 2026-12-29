@@ -107,6 +107,11 @@
             ],
             [
                 "is",
+                "is_gutenberg",
+                true
+            ],
+            [
+                "is",
                 "source",
                 "exit_intent_custom"
             ]

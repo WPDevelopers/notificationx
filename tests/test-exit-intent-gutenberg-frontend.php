@@ -298,6 +298,25 @@ class Test_Exit_Intent_Gutenberg_Frontend extends WP_UnitTestCase {
 		$this->assertFalse( wp_style_is( 'nx-exit-intent-block-common', 'enqueued' ) );
 	}
 
+	/* --- Cross Domain Notice ------------------------------------------------ */
+
+	public function test_the_site_wide_code_leaves_block_designs_out() {
+		$posts = \NotificationX\Core\PostType::get_instance();
+		$base  = array( 'type' => 'exit_intent', 'source' => 'exit_intent_custom', 'enabled' => true, 'show_on' => 'everywhere', 'show_on_display' => 'always' );
+		$block = (int) $posts->save_post( $base + array( 'title' => 'Block', 'themes' => 'exit_intent_theme-one', 'gutenberg_id' => $this->design() ) )['nx_id'];
+		$built = (int) $posts->save_post( $base + array( 'title' => 'Built-in', 'themes' => 'exit_intent_theme-one' ) )['nx_id'];
+		wp_set_current_user( 0 );
+
+		$front = \NotificationX\FrontEnd\FrontEnd::get_instance();
+		$own   = $front->get_notifications_data( array( 'exit_intent' => array( $block, $built ) ) )['exit_intent'];
+		$this->assertSame( 'gutenberg', $own[ $block ]['post']['mode'] );
+		$this->assertArrayHasKey( $built, $own );
+
+		$other = $front->get_notifications_data( array( 'all_active' => true ) )['exit_intent'];
+		$this->assertArrayNotHasKey( $block, $other );
+		$this->assertArrayHasKey( $built, $other );
+	}
+
 	/* --- WP Rocket --------------------------------------------------------- */
 
 	public function test_rocket_safelist_keeps_the_active_designs_block_styles() {

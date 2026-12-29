@@ -11,6 +11,7 @@ import ReactDOM from 'react-dom';
 import { act } from 'react-dom/test-utils';
 
 const mockRegisterAlert = jest.fn();
+jest.mock( 'react-toastify', () => ( { toast: { info: jest.fn(), error: jest.fn(), warning: jest.fn() } } ) );
 jest.mock( 'quickbuilder', () => ( {
 	FormBuilder: () => null,
 	useBuilderContext: () => ( { registerAlert: mockRegisterAlert, registerIcons: () => {} } ),
@@ -70,4 +71,14 @@ describe.each( [
 		expect( typeof alerts.pro_alert ).toBe( 'function' );
 		expect( typeof alerts.has_permission_alert ).toBe( 'function' );
 	} );
+} );
+
+// Exit Intent's Remove (block design) uses it: silent on success, a refusal shows.
+it( "the 'none' icon shows nothing; an error still shows", () => {
+	window.notificationxTabs = { assets: { admin: '/' } };
+	const { toast } = require( 'react-toastify' );
+	ToastAlert( 'none', 'Complete' );
+	[ toast.info, toast.error, toast.warning ].forEach( ( show ) => expect( show ).not.toHaveBeenCalled() );
+	ToastAlert( 'error', 'Not allowed' );
+	expect( toast.error ).toHaveBeenCalledTimes( 1 );
 } );

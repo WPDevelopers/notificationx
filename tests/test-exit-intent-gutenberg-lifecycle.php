@@ -186,6 +186,34 @@ class Test_Exit_Intent_Gutenberg_Lifecycle extends WP_UnitTestCase {
 		$this->assertSame( $file['exit_intent_designs'][ $design ]['content'], get_post( $new )->post_content );
 	}
 
+	public function import_status_provider() {
+		return array(
+			'administrator' => array( 'administrator', 'publish' ),
+			'author'        => array( 'author', 'publish' ),
+			'contributor'   => array( 'contributor', 'pending' ),
+		);
+	}
+
+	/**
+	 * @dataProvider import_status_provider
+	 */
+	public function test_an_imported_design_is_public_only_for_users_who_may_publish( $role, $status ) {
+		$design = $this->design();
+		$nx_id  = $this->campaign( $design );
+		$file   = $this->export( array( $nx_id ) );
+		PostType::get_instance()->delete_post( $nx_id );
+		$user = self::factory()->user->create( array( 'role' => $role ) );
+		( new WP_User( $user ) )->add_cap( 'edit_notificationx' );
+		wp_set_current_user( $user );
+
+		$this->assertSame( 'success', $this->import( $file )['status'] );
+		$imported = PostType::get_instance()->get_posts( array( 'source' => 'exit_intent_custom' ) );
+		$new      = (int) $imported[0]['gutenberg_id'];
+		$this->assertSame( $status, get_post_status( $new ) );
+		wp_set_current_user( 0 );
+		$this->assertSame( 'publish' === $status, GutenbergDesign::can_render( get_post( $new ) ) );
+	}
+
 	public function test_import_without_the_design_drops_the_link() {
 		$file = array( 'notifications' => array( array( 'nx_id' => 1, 'type' => 'exit_intent', 'source' => 'exit_intent_custom', 'themes' => null, 'enabled' => false, 'title' => 'No design', 'gutenberg_id' => 4242 ) ) );
 		$this->import( $file );

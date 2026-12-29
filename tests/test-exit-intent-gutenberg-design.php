@@ -183,7 +183,7 @@ class Test_Exit_Intent_Gutenberg_Design extends WP_UnitTestCase {
 		$data = $response->get_data();
 		$this->assertTrue( $data['success'] );
 		$context = $data['data']['context'];
-		$this->assertNull( $context['themes'] );
+		$this->assertSame( 'exit_intent_custom_theme-one', $context['themes'] );
 		$post = get_post( $context['gutenberg_id'] );
 		$this->assertSame( 'nx_exit_intent_eb', $post->post_type );
 		$this->assertSame( 'publish', $post->post_status );
@@ -225,6 +225,35 @@ class Test_Exit_Intent_Gutenberg_Design extends WP_UnitTestCase {
 		$response = $this->dispatch( '/notificationx/v1/exit-intent/gutenberg/remove', array( 'gutenberg_id' => $id ) );
 		$this->assertTrue( $response->get_data()['success'] );
 		$this->assertNull( get_post( $id ) );
+		$this->assertSame(
+			array( 'gutenberg_id' => false, 'gutenberg_edit_link' => '', 'gutenberg_exit_theme' => 'theme-one', 'is_gb_confirmed' => false, 'themes' => 'exit_intent_custom_theme-one' ),
+			$response->get_data()['data']['context'],
+			'The builder clears the design fields from the answer.'
+		);
+	}
+
+	public function test_remove_clears_a_design_that_is_already_gone() {
+		wp_set_current_user( $this->admin_id );
+		$id = self::factory()->post->create( array( 'post_type' => 'nx_exit_intent_eb' ) );
+		wp_delete_post( $id, true );
+		$response = $this->dispatch( '/notificationx/v1/exit-intent/gutenberg/remove', array( 'gutenberg_id' => $id ) );
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertFalse( $response->get_data()['success'] );
+		$this->assertFalse( $response->get_data()['data']['context']['gutenberg_id'] );
+	}
+
+	/**
+	 * The theme names the "closed" cookie, so opening and updating a campaign
+	 * must not change the theme its first save stored.
+	 */
+	public function test_the_import_sends_the_theme_the_campaign_keeps() {
+		wp_set_current_user( $this->admin_id );
+		$context  = $this->dispatch( '/notificationx/v1/exit-intent/gutenberg/import', array( 'theme_id' => 'theme-one' ) )->get_data()['data']['context'];
+		$campaign = array( 'type' => 'exit_intent', 'source' => 'exit_intent_custom', 'enabled' => false, 'title' => 'Theme kept' );
+		$posts    = NotificationX\Core\PostType::get_instance();
+		$saved    = $posts->get_post( $posts->save_post( $campaign + $context )['nx_id'] );
+		$this->assertSame( $context['themes'], $saved['themes'] );
+		$this->assertSame( NotificationX\Extensions\ExitIntent\GutenbergDesign::removed_context()['themes'], $saved['themes'], 'One of the source\'s own themes: the Default tab replaces any other value.' );
 	}
 
 	public function other_type_provider() {
@@ -256,6 +285,8 @@ class Test_Exit_Intent_Gutenberg_Design extends WP_UnitTestCase {
 		$response = $this->dispatch( '/notificationx/v1/exit-intent/gutenberg/remove', array( 'gutenberg_id' => $design ) );
 		$this->assertSame( 403, $response->get_status() );
 		$this->assertSame( 'nx_exit_intent_cannot_delete_design', $response->get_data()['code'] );
+		$this->assertNotEmpty( $response->get_data()['message'] );
+		$this->assertArrayNotHasKey( 'context', $response->get_data()['data'], 'The builder keeps the design.' );
 		$this->assertNotNull( get_post( $design ), 'A role given NotificationX access cannot remove another user\'s design.' );
 	}
 

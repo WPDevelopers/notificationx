@@ -148,10 +148,9 @@ class Test_Exit_Intent_Gutenberg_Builder extends WP_UnitTestCase {
 
 		$remove = $this->field_in( 'nx-exit-intent_with_gutenberg-remove', 'exit_intent_custom_tab' );
 		$this->assertSame( '/notificationx/v1/exit-intent/gutenberg/remove', $remove['ajax']['api'] );
-		$this->assertSame(
-			array( 'gutenberg_id' => false, 'gutenberg_edit_link' => '', 'gutenberg_exit_theme' => 'theme-one', 'is_gb_confirmed' => false, 'themes' => 'exit_intent_custom_theme-one' ),
-			$remove['trigger'][0]['action']
-		);
+		$this->assertArrayNotHasKey( 'trigger', $remove, 'The answer clears the fields: a refused Remove keeps the design.' );
+		$this->assertArrayNotHasKey( 'hideSwal', $remove['ajax'], 'A refused Remove must show its message.' );
+		$this->assertSame( array( 'icon' => 'none' ), $remove['ajax']['swal'], 'Nothing is shown on success.' );
 	}
 
 	public function test_elementor_controls_keep_their_settings() {

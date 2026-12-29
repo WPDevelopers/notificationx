@@ -24,6 +24,7 @@ const STATES = {
 	gutenberg: { source: SOURCE, is_elementor: true, is_gutenberg: true, elementor_id: false, gutenberg_id: 9, gutenberg_edit_link: LINK, is_confirmed: false, is_gb_confirmed: false },
 	gutenbergNoEdit: { source: SOURCE, is_elementor: true, is_gutenberg: true, elementor_id: false, gutenberg_id: 9, gutenberg_edit_link: '', is_confirmed: false, is_gb_confirmed: false },
 	noBlockEditor: { source: SOURCE, is_elementor: true, is_gutenberg: false, elementor_id: false, gutenberg_id: false, is_confirmed: false, is_gb_confirmed: false },
+	noBlockEditorGutenberg: { source: SOURCE, is_elementor: true, is_gutenberg: false, elementor_id: false, gutenberg_id: 9, gutenberg_edit_link: LINK, is_confirmed: false, is_gb_confirmed: false },
 	noElementor: { source: SOURCE, is_elementor: false, is_gutenberg: true, elementor_id: false, gutenberg_id: false, is_confirmed: false, is_gb_confirmed: false },
 	noElementorGutenberg: { source: SOURCE, is_elementor: false, is_gutenberg: true, elementor_id: false, gutenberg_id: 9, gutenberg_edit_link: LINK, is_confirmed: false, is_gb_confirmed: false },
 	justImportedGutenberg: { source: SOURCE, is_elementor: true, is_gutenberg: true, elementor_id: false, gutenberg_id: false, is_confirmed: false, is_gb_confirmed: true },
@@ -47,6 +48,11 @@ describe( 'Build With Gutenberg', () => {
 		expect( shown( TAB.gutenberg_edit_link, 'gutenbergNoEdit' ) ).toBe( false );
 		expect( shown( TAB[ 'nx-exit-intent_gutenberg_no_edit' ], 'gutenbergNoEdit' ) ).toBe( true );
 		expect( shown( TAB[ 'nx-exit-intent_with_gutenberg-remove' ], 'gutenbergNoEdit' ) ).toBe( true );
+	} );
+	it( 'without the block editor the edit link hides (it would open the classic editor); Remove stays', () => {
+		expect( shown( TAB.gutenberg_edit_link, 'noBlockEditorGutenberg' ) ).toBe( false );
+		expect( shown( TAB[ 'nx-exit-intent_with_gutenberg' ], 'noBlockEditorGutenberg' ) ).toBe( false );
+		expect( shown( TAB[ 'nx-exit-intent_with_gutenberg-remove' ], 'noBlockEditorGutenberg' ) ).toBe( true );
 	} );
 	it.each( [ 'nothing', 'elementor', 'noBlockEditor' ] )( 'no Gutenberg edit, note or remove in state %s', ( state ) => {
 		expect( shown( TAB.gutenberg_edit_link, state ) ).toBe( false );

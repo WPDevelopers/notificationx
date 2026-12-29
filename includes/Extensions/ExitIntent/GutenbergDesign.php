@@ -248,7 +248,8 @@ class GutenbergDesign {
     /**
      * Re-create a design from an export file. Only the title and the blocks
      * are taken from the file; the content goes through the normal save
-     * (kses for users without unfiltered_html).
+     * (kses for users without unfiltered_html). A user who may not publish
+     * posts gets a pending design, as an imported Elementor bar design does.
      *
      * @param mixed $design Untrusted `['title' => ..., 'content' => ...]`.
      * @return int New design ID, or 0.
@@ -262,7 +263,7 @@ class GutenbergDesign {
             [
                 'post_title'   => $title,
                 'post_content' => wp_slash( $design['content'] ),
-                'post_status'  => 'publish',
+                'post_status'  => current_user_can( 'publish_posts' ) ? 'publish' : 'pending',
                 'post_type'    => self::POST_TYPE,
             ],
             true
@@ -706,6 +707,8 @@ class GutenbergDesign {
                 Rules::is( 'gutenberg_edit_link', '', true ),
                 Rules::isOfType( 'gutenberg_edit_link', 'string' ),
                 Rules::is( 'gutenberg_id', false, true ),
+                // The link opens the classic editor when the block editor is off, and saving there breaks the blocks.
+                Rules::is( 'is_gutenberg', true ),
                 Rules::is( 'source', self::SOURCE ),
             ] ),
         ];
@@ -731,23 +734,14 @@ class GutenbergDesign {
                 Rules::is( 'gutenberg_id', false, true ),
                 Rules::is( 'source', self::SOURCE ),
             ] ),
+            // The answer clears the design fields (removed_context()), so a
+            // refused Remove keeps the design. No hideSwal: a refusal shows its
+            // message. The 'none' icon shows nothing on success.
             'ajax'     => [
-                'on'       => 'click',
-                'api'      => '/notificationx/v1/exit-intent/gutenberg/remove',
-                'data'     => [ 'gutenberg_id' => '@gutenberg_id' ],
-                'hideSwal' => true,
-            ],
-            'trigger'  => [
-                [
-                    'type'   => 'setFieldValue',
-                    'action' => [
-                        'gutenberg_id'         => false,
-                        'gutenberg_edit_link'  => '',
-                        'gutenberg_exit_theme' => 'theme-one',
-                        'is_gb_confirmed'      => false,
-                        'themes'               => self::SOURCE . '_theme-one',
-                    ],
-                ],
+                'on'   => 'click',
+                'api'  => '/notificationx/v1/exit-intent/gutenberg/remove',
+                'data' => [ 'gutenberg_id' => '@gutenberg_id' ],
+                'swal' => [ 'icon' => 'none' ],
             ],
         ];
         $custom['nx-exit-intent_with_gutenberg'] = [
@@ -1065,10 +1059,28 @@ class GutenbergDesign {
         }
         return [
             'context' => [
-                'themes'              => null,
+                // One of this source's own themes: the builder replaces an empty or
+                // other value when the campaign is opened, so the next Update would
+                // rename the "closed" cookie (it is named after the theme).
+                'themes'              => self::SOURCE . '_theme-one',
                 'gutenberg_id'        => $post_id,
                 'gutenberg_edit_link' => (string) get_edit_post_link( $post_id, 'raw' ),
             ],
+        ];
+    }
+
+    /**
+     * The builder's fields once a design is removed.
+     *
+     * @return array
+     */
+    public static function removed_context() {
+        return [
+            'gutenberg_id'         => false,
+            'gutenberg_edit_link'  => '',
+            'gutenberg_exit_theme' => 'theme-one',
+            'is_gb_confirmed'      => false,
+            'themes'               => self::SOURCE . '_theme-one',
         ];
     }
 
