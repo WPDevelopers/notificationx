@@ -8,6 +8,7 @@
 
 namespace NotificationX\Extensions\WooCommerce;
 
+use NotificationX\Admin\Entries;
 use NotificationX\Admin\Settings;
 use NotificationX\Core\Database;
 use NotificationX\Core\Helper;
@@ -240,6 +241,7 @@ class WooReviews extends Extension {
         add_action('trash_comment', array($this, 'delete_comment'), 10);
         add_action('deleted_comment', array($this, 'delete_comment'), 10);
         add_action('transition_comment_status', array($this, 'transition_comment_status'), 10, 3);
+        add_action( 'edit_comment', array( $this, 'update_review_author' ) );
     }
 
     public function init_fields(){
@@ -421,6 +423,36 @@ class WooReviews extends Extension {
             $this->post_comment($comment->comment_ID, 1);
         }
     }
+
+    /**
+     * Keep the author of the stored entries in step with an edited review, e.g. when the customer
+     * changes it to anonymous. Only existing entries are updated: an edit never adds one.
+     *
+     * @param int $comment_id Review ID.
+     * @return void
+     */
+    public function update_review_author( $comment_id ) {
+        $database = Database::get_instance();
+        $entries  = $database->get_posts(
+            Database::$table_entries,
+            '*',
+            array(
+                'source'    => $this->id,
+                'entry_key' => (string) $comment_id,
+            )
+        );
+        $review   = empty( $entries ) ? null : $this->add( $comment_id );
+        if ( empty( $review ) ) {
+            return;
+        }
+        $author_keys = array_flip( array( 'user_id', 'first_name', 'last_name', 'username', 'name', 'email' ) );
+        $author      = Entries::get_instance()->sanitize_entry_data( array_intersect_key( $review, $author_keys ) );
+        foreach ( $entries as $entry ) {
+            $data = array_merge( array_diff_key( (array) $entry['data'], $author_keys ), $author );
+            $database->update_post( Database::$table_entries, array( 'data' => $data ), $entry['entry_id'] );
+        }
+    }
+
     /**
      * If a comment delete, than the notifications data set has to be updated as well.
      * this function is responsible for doing this.

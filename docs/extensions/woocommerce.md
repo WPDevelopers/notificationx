@@ -94,6 +94,8 @@ Real events that drive data:
    Reviews for WooCommerce") gets the name "Anonymous", an empty email (so a neutral
    avatar) and no `user_id`, even when the review still carries the customer's account.
    Entries saved before this rule keep the old name until the notification is saved again.
+   When a review is edited, `edit_comment` → `WooReviews::update_review_author()` refreshes
+   only the author fields of its existing entries (its text and rating are not refreshed).
 3. **Backfill on save**: When a `woocommerce`/`woo_reviews`/`woocommerce_sales*`-sourced
    notification post is saved, the `nx_saved_post_{$this->id}` filter runs
    `saved_post()` → deletes existing entries for that `nx_id` then
