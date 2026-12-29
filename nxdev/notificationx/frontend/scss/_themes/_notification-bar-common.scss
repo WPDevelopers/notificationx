@@ -812,6 +812,17 @@
 
 }
 
+// Classic themes make a full-width block as wide as the window (width: 100vw and
+// a negative margin). Inside a column of a bar's design it keeps to its column,
+// or it runs under the next one.
+.nx-bar-has-gutenberg .wp-block-column > .alignfull,
+.nx-bar-has-gutenberg .eb-column-inner > .alignfull {
+    width: auto;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+}
+
 .notificationx-shortcode-wrapper>.nx-bar-has-gutenberg .nx-bar-inner,
 .nx-bar-has-gutenberg .nx-bar-inner {
     padding: 0;
