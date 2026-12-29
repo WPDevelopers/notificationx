@@ -63,6 +63,8 @@ export default function Inspector(props) {
     post_type,
   } = attributes;
   const [nx_ids, set_nx_ids] = useState(null);
+  // The list request failed, e.g. for a user without NotificationX access.
+  const [nx_ids_failed, set_nx_ids_failed] = useState(false);
 
   const editorStoreForGettingPreivew =
     nx_style_handler.editor_type === "edit-site"
@@ -106,8 +108,14 @@ export default function Inspector(props) {
       "type": "inline",
       "field": "product_list"
     };
+    // A late answer for the notification picked before must not replace the
+    // current one's list.
+    let outdated = false;
     // No request until a notification (and so a source) is picked.
     fetchSourceData( nx_source, data ).then((res) => {
+      if ( outdated ) {
+        return;
+      }
       // No products for this source (or no answer): don't keep the previous
       // notification's list.
       set_nx_products( Array.isArray( res ) ? [
@@ -115,6 +123,9 @@ export default function Inspector(props) {
         ...res,
       ] : null );
     });
+    return () => {
+      outdated = true;
+    };
   },[nx_ids,nx_id,nx_source]);
 
   useEffect(() => {
@@ -136,6 +147,7 @@ export default function Inspector(props) {
       ]);
 
     }).catch(() => {
+      set_nx_ids_failed(true);
       set_nx_ids([{ label: __("Select", "notificationx"), value: "" }]);
     });
 
@@ -211,7 +223,7 @@ export default function Inspector(props) {
                         />
                       </>
                     }
-                    {nx_ids && nx_ids.length <= 1 ? (
+                    {nx_ids && nx_ids.length <= 1 && !nx_ids_failed ? (
                       <>
                         <p className="nx-block-no-nx-notice">
                           <b>{__("Note: ", "notificationx")}</b>
