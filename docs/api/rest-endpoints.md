@@ -117,6 +117,7 @@ These handle popup **and** exit-intent form submissions (`source IN ('popup_noti
   - Over the limit: `429` with `{success: false, message}` and `Retry-After`. No entry is saved and no Entries mail is sent.
   - The address is `REMOTE_ADDR` only (forwarded headers can be set by anyone). An IPv6 address counts by its /64; an IPv4-mapped one counts as IPv4.
   - Filters: `nx_popup_submit_rate_limit` (`$limit, $nx_id`; 0 or less turns the limit off), `nx_popup_submit_rate_window` (`$seconds, $nx_id`), `nx_popup_submit_client_ip` (for sites behind a proxy or CDN that doesn't pass the real address on).
+- **Saved address.** The entry's `ip` is the same address, so `nx_popup_submit_client_ip` applies to it too. Without that filter, a site behind such a proxy saves the proxy's address.
 - **Lengths.** `message` 5000, `name` 255, `title` 500, `theme` 100 characters; longer values are cut, never refused. An `email` over 254 characters is dropped and the rest of the submission kept. Filter: `nx_popup_submit_max_lengths`.
 - **Cache Limit.** Submissions are leads, saved through `save_submission()` (the `nx_can_entry_popup_notification` filter still decides) without the `Limiter` clean-up, so the Cache Limit never removes them. Owners delete or export them on the Feedback Entries screen. For display entries, the Cache Limit clean-up removes the oldest by the entry's own time (`ORDER BY created_at, entry_id`); a first load can insert the newest entry first, so `entry_id` alone isn't the age.
 
