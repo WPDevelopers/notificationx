@@ -125,8 +125,15 @@
         border-radius: 6px;
         background: #f5f6fa;
 
+        // Not display: none: a card in a frame without a layout has no size, so
+        // the next render could never replace the note.
         &.is-hidden {
-            display: none;
+            height: 0 !important;
+            visibility: hidden;
+
+            iframe.is-visible {
+                visibility: hidden;
+            }
         }
 
         iframe {
