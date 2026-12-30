@@ -34,7 +34,7 @@ A review notification can add a short line such as **"on Google"** or **"on Word
 
    The line takes the row's font size and colour (Advanced Design text colour and Card Size included). The line and the dot are `<bdi>`, not `<span>`, so the theme rules that style the template's own spans by position (`p > span`, `> span span`) don't reach them. The line wraps like the rest of its row, so it never makes a narrow card wider (on phones the card has a fixed width). The rows are flex boxes, so when the line doesn't fit it moves to a new row as a whole; the dot stays at the end of the text before it (joined by the no-break space inside the dot's `<bdi>`, which hides with it), and the new row starts with "on", never "·". Only the Verified Cards Scorecard corner keeps the line on one line, cut with an ellipsis; Verified Cards show no dot.
 
-   At 576px and below, total-rated, reviewed, review_saying and the Google map theme hide the name in row 2; the line is hidden with it.
+   At 576px and below, total-rated, reviewed, review_saying and the Google map theme hide the name in row 2; the line is hidden with it (the map theme's rule is in Pro's `_map-theme.scss`).
 
 | Layout | WordPress.org | Google |
 | --- | --- | --- |

@@ -1,4 +1,4 @@
-// Review platform line ("· on Google": the dot ends the text before it) on review cards (Review Platform field).
+// Review platform line ("· on WordPress.org": the dot ends the text before it) on review cards (Review Platform field).
 //
 // The line is text in one of the card's rows, so it takes that row's font,
 // colour and Card Size. It is only rendered when a platform is chosen: None
@@ -30,8 +30,7 @@
 @media only screen and (max-width: 576px) {
     .themes-total-rated,
     .themes-reviewed,
-    .themes-review_saying,
-    .themes-google_reviews_maps_theme {
+    .themes-review_saying {
         .notificationx-content > p.nx-second-row > .nx-review-platform,
         .notificationx-content > p.nx-second-row > span .nx-review-platform-sep {
             display: none;
@@ -41,7 +40,7 @@
 
 // Verified Cards.
 .notification-item.nx-vc[class*='themes-vc-'] {
-    // Scorecard: "on Google" on its own line under the time, top right.
+    // Scorecard: "on WordPress.org" on its own line under the time, top right.
     .nx-vc-time.nx-vc-time-platform {
         text-align: right;
 
