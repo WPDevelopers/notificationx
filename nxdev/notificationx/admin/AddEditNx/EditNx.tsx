@@ -4,6 +4,7 @@ import { FormBuilder, useBuilderContext } from 'quickbuilder';
 import { SourceIcon, DesignIcon, ContentIcon, DisplayIcon, CustomizeIcon, FunctionalIcon, NecessaryIcon, AnalyticsIcon, PerformanceIcon, UncategorizedIcon, ManagerIcon, EditIcon, ScanHistory, DiscoveredCookies } from '../../icons'
 import { Content, Instructions, ProWidget, PublishWidget, RatingWidget, Sidebar } from '../../components';
 import { permissionAlert, proAlert, updateGeneratedCSS } from '../../core/functions';
+import LivePreview from '../../fields/preview/LivePreview';
 
 const EditNx = (props) => {
     const { setIsLoading, setIsDelete, id, title, setTitle, setIsUpdated, typeUnavailable } = props;
@@ -106,6 +107,7 @@ const EditNx = (props) => {
                     setIsLoading={setIsLoading}
                     context={builderContext}
                 />
+                {!typeUnavailable && <LivePreview />}
                 <Instructions  {...builderContext} />
                 <RatingWidget/>
                 <ProWidget/>
