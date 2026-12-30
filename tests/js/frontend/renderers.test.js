@@ -70,6 +70,22 @@ describe( 'loading', () => {
 		expect( render( document.createElement( 'div' ) ).textContent ).toBe( 'hello' );
 	} );
 
+	it( 'stops waiting for a file that takes too long', async () => {
+		jest.useFakeTimers();
+		// The popup's file never answers.
+		jest.spyOn( Promise, 'all' ).mockReturnValueOnce( new Promise( () => {} ) );
+		const done = jest.fn();
+		R.loadRenderers( popup ).then( done );
+		jest.advanceTimersByTime( R.RENDERER_TIMEOUT - 1 );
+		await Promise.resolve();
+		expect( done ).not.toHaveBeenCalled();
+		jest.advanceTimersByTime( 1 );
+		await Promise.resolve();
+		expect( done ).toHaveBeenCalledTimes( 1 );
+		Promise.all.mockRestore();
+		jest.useRealTimers();
+	} );
+
 	it( 'resolves when a file cannot be loaded, so the other types still show', async () => {
 		failures = 9;
 		const log = jest.spyOn( console, 'error' ).mockImplementation( () => {} );

@@ -39,7 +39,7 @@ Run the E2E comparison ([tests/e2e/](../../../tests/e2e/)) before and after ever
 The components of the types that draw themselves are behind `import()` in [core/renderers.tsx](../../../nxdev/notificationx/frontend/core/renderers.tsx): `frontend-bar.js`, `frontend-popup.js`, `frontend-gdpr.js` and `frontend-exit-intent.js`. `frontend.js` keeps the cards, because `window.nxFrontendRuntime` exposes `Theme` and `Analytics` to Pro.
 
 - The page's own types start downloading next to the `/notice/` request. The response is then checked too (shortcodes, cached pages), and nothing is dispatched before its component is there.
-- A failed download is tried once more. After that only that type is missing.
+- A failed download is tried once more. After that only that type is missing. A slow one is waited for at most 3 s; it draws when it arrives.
 - The file URL has a content hash, so a cached file never meets a newer `frontend.js`.
 - WordPress keeps translations per script file. `FrontEnd::script_translations()` adds those of the type files to the runtime's. **A new type file must be added to `FrontEnd::TYPE_SCRIPTS`,** or its strings stay in English.
 

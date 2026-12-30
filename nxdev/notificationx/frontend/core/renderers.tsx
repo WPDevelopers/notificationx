@@ -78,9 +78,26 @@ export const rendererTypes = (groups: any): RendererType[] => {
     return Array.from(types);
 };
 
-/** Download the components a config or a `/notice` response needs. */
-export const loadRenderers = (groups: any): Promise<void> =>
-    Promise.all(rendererTypes(groups).map(loadRenderer)).then(() => undefined);
+/** Longest wait in ms: a file that hangs must not hold back the other types. */
+export const RENDERER_TIMEOUT = 3000;
+
+/**
+ * Download the components a config or a `/notice` response needs. Resolves
+ * when they are there, or after `timeout`; <TypeRenderer> draws a later one.
+ */
+export const loadRenderers = (groups: any, timeout = RENDERER_TIMEOUT): Promise<void> => {
+    const types = rendererTypes(groups);
+    if (!types.length) {
+        return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+        const timer = setTimeout(resolve, timeout);
+        Promise.all(types.map(loadRenderer)).then(() => {
+            clearTimeout(timer);
+            resolve();
+        });
+    });
+};
 
 /**
  * Renders a type's component. useNotificationX() has loaded it before the

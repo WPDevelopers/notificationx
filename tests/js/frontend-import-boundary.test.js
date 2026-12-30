@@ -41,7 +41,7 @@ const FORBIDDEN_PACKAGES = [
 ];
 
 const EXTENSIONS = [ '.ts', '.tsx', '.js', '.jsx' ];
-const IMPORT_RE = /(?:import\s[^'"]*?from\s*|import\s*\(\s*|import\s+|require\s*\(\s*|export\s[^'"]*?from\s*)['"]([^'"]+)['"]/g;
+const IMPORT_RE = /(?:import\s[^'"]*?from\s*|import\s*\(\s*(?:\/\*[^*]*\*\/\s*)?|import\s+|require\s*\(\s*|export\s[^'"]*?from\s*)['"]([^'"]+)['"]/g;
 
 const resolveLocal = ( fromFile, request ) => {
 	const base = path.resolve( path.dirname( fromFile ), request );
