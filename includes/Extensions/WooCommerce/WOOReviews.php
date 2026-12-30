@@ -390,6 +390,11 @@ class WooReviews extends Extension {
 
         if (1 === $comment_approved) {
             $comment = $this->add($comment_ID);
+            // Not a review, e.g. a reply. Stop here: saving it would first
+            // remove the oldest stored review when the list is full.
+            if (!is_array($comment)) {
+                return;
+            }
             /**
              * Save the data to
              * notificationx_data ( options DB. )
@@ -477,6 +482,7 @@ class WooReviews extends Extension {
             'status'     => 'approve',
             'number'     => $needed,
             'post_type'  => 'product',
+            'type'       => 'review', // Replies must not use up the number.
             'date_query' => [
                 'after'     => $from,
                 'inclusive' => true,
