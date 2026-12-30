@@ -18,6 +18,12 @@ export const LIVE_DELAY = 600;
 /** How long a new render may take to show its card before the note shows. */
 export const CARD_TIMEOUT = 4000;
 
+/** How long a frame may take to load before the panel stops waiting for it. */
+export const LOAD_TIMEOUT = 20000;
+
+/** The body class of the panel's own page (includes/FrontEnd/views/preview-panel.php). */
+export const PANEL_PAGE_CLASS = "nx-preview-panel";
+
 export type LiveDevice = "desktop" | "phone";
 
 /**
@@ -157,18 +163,35 @@ export const fitView = (card: Box | null, frame: { width: number; height: number
 /** Card selectors: free's card and NotificationX Pro's mobile card. */
 export const CARD_SELECTOR = ".notificationx-frontend .nx-notification, .notificationx-frontend .nx-res-notification";
 
+/** The frame's document, or null when it can't be read (another origin, or not loaded). */
+const frameDocument = (frame: HTMLIFrameElement | null): Document | null => {
+    try {
+        const doc = frame?.contentDocument || null;
+        return doc && "about:blank" !== frame?.contentWindow?.location?.href ? doc : null;
+    } catch (e) {
+        return null;
+    }
+};
+
+/**
+ * Whether the frame shows a page that is not the panel's own, for example the
+ * home page when the preview nonce is out of date. A card on such a page is
+ * one of the site's live notifications, not the preview. False while the
+ * frame is empty or can't be read.
+ */
+export const isOtherPage = (frame: HTMLIFrameElement | null): boolean => {
+    const body = frameDocument(frame)?.body;
+    return !!body && !body.classList.contains(PANEL_PAGE_CLASS);
+};
+
 /**
  * The card's box in a frame, `null` when there is no card yet, or `false`
- * when the frame can't be read (another origin, or not loaded).
+ * when the frame can't be read (another origin, or not loaded) or shows a
+ * page that is not the panel's own.
  */
 export const findCard = (frame: HTMLIFrameElement | null): Box | null | false => {
-    let doc: Document | null = null;
-    try {
-        doc = frame?.contentDocument || null;
-        if (!doc || "about:blank" === frame?.contentWindow?.location?.href) {
-            return false;
-        }
-    } catch (e) {
+    const doc = frameDocument(frame);
+    if (!doc || isOtherPage(frame)) {
         return false;
     }
     const card = doc.querySelector(CARD_SELECTOR) as HTMLElement | null;

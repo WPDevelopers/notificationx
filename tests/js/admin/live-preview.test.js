@@ -10,7 +10,7 @@ import { fromBase64 } from 'js-base64';
 jest.mock( 'quickbuilder', () => ( { useBuilderContext: () => mockBuilder } ) );
 jest.mock( '../../../nxdev/notificationx/fields/preview/live', () => {
 	const actual = jest.requireActual( '../../../nxdev/notificationx/fields/preview/live' );
-	return { ...actual, findCard: jest.fn(), canRead: jest.fn() };
+	return { ...actual, findCard: jest.fn(), canRead: jest.fn(), isOtherPage: jest.fn() };
 } );
 
 // eslint-disable-next-line import/first
@@ -103,6 +103,8 @@ beforeEach( () => {
 	live.findCard.mockReturnValue( BOX );
 	live.canRead.mockReset();
 	live.canRead.mockReturnValue( true );
+	live.isOtherPage.mockReset();
+	live.isOtherPage.mockReturnValue( false );
 	container = document.createElement( 'div' );
 	document.body.appendChild( container );
 } );
@@ -239,6 +241,26 @@ describe( 'what part of the frame shows', () => {
 		expect( actual.canRead( frame ) ).toBe( true );
 		expect( actual.findCard( null ) ).toBe( false );
 		expect( actual.canRead( null ) ).toBe( false );
+		expect( actual.isOtherPage( frame ) ).toBe( false );
+		expect( actual.isOtherPage( null ) ).toBe( false );
+	} );
+
+	test( "a card counts only on the panel's own page", () => {
+		const frameWith = ( bodyClass ) => {
+			const doc = document.implementation.createHTMLDocument( '' );
+			doc.body.className = bodyClass;
+			doc.body.innerHTML = '<div class="notificationx-frontend"><div class="nx-notification"></div></div>';
+			doc.querySelector( '.nx-notification' ).getBoundingClientRect = () => BOX;
+			return { contentDocument: doc, contentWindow: { location: { href: HOME } } };
+		};
+		const panel = frameWith( 'home nx-preview-panel' );
+		expect( actual.isOtherPage( panel ) ).toBe( false );
+		expect( actual.findCard( panel ) ).toEqual( BOX );
+
+		// The home page with one of the site's live notifications.
+		const home = frameWith( 'home blog' );
+		expect( actual.isOtherPage( home ) ).toBe( true );
+		expect( actual.findCard( home ) ).toBe( false );
 	} );
 } );
 
@@ -409,6 +431,59 @@ describe( 'the panel', () => {
 		advance( 600 );
 		load( 1 );
 		expect( container.textContent ).not.toContain( "couldn't load" );
+	} );
+
+	test( "a page that is not the panel's own: the reload note at once, no card", () => {
+		start();
+		load( 0 );
+		live.isOtherPage.mockReturnValue( true );
+		setValues( comments( { bg_color: '#ffffff' } ) );
+		advance( 600 );
+		load( 1 );
+		expect( container.querySelector( '.nx-live-preview__note' ).textContent ).toBe(
+			"The live preview couldn't load. Reload this page and try again."
+		);
+		expect( container.querySelector( '.nx-live-preview__view' ).className ).toContain( 'is-hidden' );
+		expect( container.querySelector( '.nx-live-preview__body' ).getAttribute( 'aria-busy' ) ).toBe( 'false' );
+
+		// The next change tries again.
+		live.isOtherPage.mockReturnValue( false );
+		setValues( comments( { bg_color: '#000000' } ) );
+		advance( 600 );
+		load( 0 );
+		expect( container.querySelector( '.nx-live-preview__note' ) ).toBeNull();
+		expect( frames()[ 0 ].className ).toBe( 'is-visible' );
+	} );
+
+	test( 'a frame that never loads: the note after the time limit, then the waiting change is sent', () => {
+		start();
+		setValues( comments( { bg_color: '#111111' } ) );
+		advance( actual.LOAD_TIMEOUT - 1 );
+		expect( submitted ).toHaveLength( 1 );
+		expect( container.querySelector( '.nx-live-preview__note' ) ).toBeNull();
+		advance( 1 );
+		expect( container.textContent ).toContain( "The live preview couldn't load on this site. Use Preview instead." );
+		expect( submitted ).toHaveLength( 2 );
+		expect( sent().target ).toBe( FRAME_NAMES[ 1 ] );
+		expect( sent().values.bg_color ).toBe( '#111111' );
+		load( 1 );
+		expect( container.querySelector( '.nx-live-preview__note' ) ).toBeNull();
+		expect( frames()[ 1 ].className ).toBe( 'is-visible' );
+	} );
+
+	test( 'a frame that loads keeps its card after the time limit', () => {
+		start();
+		load( 0 );
+		advance( actual.LOAD_TIMEOUT + 1000 );
+		expect( container.querySelector( '.nx-live-preview__note' ) ).toBeNull();
+		expect( frames()[ 0 ].className ).toBe( 'is-visible' );
+
+		// The next request has its own time limit.
+		setValues( comments( { bg_color: '#111111' } ) );
+		advance( 600 + actual.LOAD_TIMEOUT - 1 );
+		expect( container.querySelector( '.nx-live-preview__note' ) ).toBeNull();
+		load( 1 );
+		expect( frames()[ 1 ].className ).toBe( 'is-visible' );
 	} );
 
 	test( 'a frame on another origin shows the corner of the position, no note', () => {

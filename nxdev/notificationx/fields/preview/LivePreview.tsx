@@ -11,10 +11,12 @@ import {
     FRAME_SIZES,
     hiddenOnDevice,
     isLiveStep,
+    isOtherPage,
     LIVE_DELAY,
     LiveDevice,
     livePanelSupported,
     livePayload,
+    LOAD_TIMEOUT,
 } from "./live";
 
 /**
@@ -82,6 +84,9 @@ const nameFrame = (frame: HTMLIFrameElement | null, name: string) => {
     }
 };
 
+/** Why a render has no card: none came (`card`), or the frame shows another page (`page`). */
+type Failure = "" | "card" | "page";
+
 type FramesProps = {
     values: any;
     device: LiveDevice;
@@ -94,7 +99,7 @@ export const LiveFrames = ({ values, device, url, replay }: FramesProps) => {
     const view = useRef<HTMLDivElement | null>(null);
     const [visible, setVisible] = useState(-1);
     const [card, setCard] = useState<Box | null>(null);
-    const [failed, setFailed] = useState(false);
+    const [failed, setFailed] = useState<Failure>("");
     const [busy, setBusy] = useState(false);
     const [panelWidth, setPanelWidth] = useState(0);
 
@@ -105,6 +110,8 @@ export const LiveFrames = ({ values, device, url, replay }: FramesProps) => {
         queued: null as null | { payload: { [key: string]: string }; key: string },
         sent: "",
         poll: 0,
+        // Ends a request whose frame never loads.
+        watchdog: 0,
         timers: [] as number[],
         hiddenChange: false,
         mounted: true,
@@ -139,6 +146,9 @@ export const LiveFrames = ({ values, device, url, replay }: FramesProps) => {
         setBusy(true);
         nameFrame(frames.current[target], name);
         postToTarget(latest.current.url, "post", name, payload);
+        // Without a load event nothing else would end the request, and every
+        // later change would wait for it.
+        s.watchdog = later(() => finish(target, null, "card"), LOAD_TIMEOUT);
     };
 
     // Builds the request from the current values; skipped when nothing
@@ -174,18 +184,19 @@ export const LiveFrames = ({ values, device, url, replay }: FramesProps) => {
         return true;
     };
 
-    const finish = (index: number, box: Box | null, broken: boolean) => {
+    const finish = (index: number, box: Box | null, failure: Failure) => {
         const s = state.current;
         if (!s.mounted || s.inFlight !== index) {
             return;
         }
+        window.clearTimeout(s.watchdog);
         s.inFlight = -1;
         s.visible = index;
         setVisible(index);
         setCard(box);
-        setFailed(broken);
+        setFailed(failure);
         setBusy(false);
-        if (!broken) {
+        if (!failure) {
             // Images and a replayed entrance can still move the card.
             [700, 1600].forEach((ms) =>
                 later(() => {
@@ -214,6 +225,8 @@ export const LiveFrames = ({ values, device, url, replay }: FramesProps) => {
             // The empty document a new frame starts with.
             return;
         }
+        // Loaded: from here CARD_TIMEOUT limits the wait.
+        window.clearTimeout(s.watchdog);
         const frame = frames.current[index];
         const poll = ++s.poll;
         const started = Date.now();
@@ -223,14 +236,18 @@ export const LiveFrames = ({ values, device, url, replay }: FramesProps) => {
             }
             if (!canRead(frame)) {
                 // Another origin: the card can't be measured, show its corner.
-                finish(index, null, false);
+                finish(index, null, "");
+                return;
+            }
+            if (isOtherPage(frame)) {
+                finish(index, null, "page");
                 return;
             }
             const box = findCard(frame);
             if (box) {
-                finish(index, box, false);
+                finish(index, box, "");
             } else if (Date.now() - started >= CARD_TIMEOUT) {
-                finish(index, null, true);
+                finish(index, null, "card");
             } else {
                 later(look, 100);
             }
@@ -314,7 +331,9 @@ export const LiveFrames = ({ values, device, url, replay }: FramesProps) => {
             {hidden && <p className="nx-live-preview__note">{__("This notification is hidden on mobile.", "notificationx")}</p>}
             {!hidden && failed && (
                 <p className="nx-live-preview__note">
-                    {__("The live preview couldn't load on this site. Use Preview instead.", "notificationx")}
+                    {"page" === failed
+                        ? __("The live preview couldn't load. Reload this page and try again.", "notificationx")
+                        : __("The live preview couldn't load on this site. Use Preview instead.", "notificationx")}
                 </p>
             )}
             <div
