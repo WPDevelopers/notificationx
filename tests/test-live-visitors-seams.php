@@ -103,6 +103,8 @@ class Test_Live_Visitors_Seams extends WP_UnitTestCase {
 	public function test_only_live_designs_are_offered() {
 		$ext = LiveVisitors::get_instance();
 		$this->assertSame( [ 'page_analytics_pa-theme-three' ], array_keys( $ext->get_themes() ) );
+		// The site or page name follows: "2 people looking at Acme Store right now".
+		$this->assertSame( 'people looking at', $ext->get_themes()['page_analytics_pa-theme-three']['template']['second_param'] );
 		$this->assertSame( [ 'page_analytics_res-pa-theme-three' ], array_keys( $ext->get_res_themes() ) );
 	}
 

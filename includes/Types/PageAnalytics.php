@@ -97,7 +97,7 @@ class PageAnalytics extends Types {
                 'image_shape' => 'circle',
                 'template' => [
                     'first_param'        => 'tag_realtime_siteview',
-                    'second_param'       => __('people looking', 'notificationx'),
+                    'second_param'       => __('people looking at', 'notificationx'),
                     'third_param'        => 'ga_title',
                     'custom_third_param' => __('this deal', 'notificationx'),
                     'ga_fourth_param'    => __('right now', 'notificationx'),
