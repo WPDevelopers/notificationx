@@ -75,6 +75,18 @@ Files:
 - `panel_template()` (on `template_include`, priority 999) serves [views/preview-panel.php](../../includes/FrontEnd/views/preview-panel.php). It is a bare page with the site's `wp_head()` and `wp_footer()` and no page content, so each update is lighter than a full page.
 - `panel_styles()` (inline CSS on the `notificationx-public` stylesheet, added in `enqueue_scripts()`) hides scrollbars and switches the entrance animation off (`.nx-notification`, and Pro's `.nx-res-notification`). It stays on for the first load and for Replay (`nx-preview-replay=1`).
 
+### Nothing is counted
+
+The panel's page prints the site's head and footer, so the site's live notifications can be on it too. `quiet_panel_frame()` (on `template_redirect`, priority 1) keeps it from counting views and clicks:
+
+- `nx_ignore_analytics` stops the views that are counted while PHP builds the page;
+- the `[notificationx]` and `[notificationx_inline]` shortcodes render nothing;
+- Pro's Flashing Tab script and Google tag (`COUNTING_SCRIPTS`) are not loaded.
+
+The same goes for a normal page that a redirect brings into a frame of the builder, for example a language's home page (`is_redirected_frame()`: a GET request for an iframe, sent from the builder). A refused request gets an empty page (see below).
+
+Other plugins' own tracking scripts are not touched.
+
 ### Where the card is
 
 When the frame is on the same origin as the admin (the normal case), the panel reads the card's box in the frame. It does this when the card appears, then again after 0.7 s and 1.6 s (images, a replayed entrance). It then zooms to the card.
@@ -98,7 +110,7 @@ If a frame doesn't finish loading within 20 s (`LOAD_TIMEOUT`), the panel stops 
 
 - **Sample data only,** the same as the Preview button by default.
 - **Nothing is written:**
-  - analytics are off in every preview;
+  - analytics are off in every preview, and nothing on the panel's page counts;
   - no entries are created;
   - the preview's random `nx_id` means no closed-notification cookie matches a real notification.
 - **Admin only:** the nonce and the capability are checked on every request.
@@ -133,4 +145,4 @@ If a frame doesn't finish loading within 20 s (`LOAD_TIMEOUT`), the panel stops 
 10. At 1100px the panel starts collapsed; at 1000px it isn't there.
 11. Keyboard: Tab reaches the title button, Desktop, Mobile and Replay (never the frame), with a visible focus ring. Space and Enter work. A screen reader announces "Live preview, collapsed/expanded" and "Desktop, toggle button, pressed".
 12. Open the builder, log out in another tab and log in again in the session dialog. Change a field: the panel shows the "Reload this page" note and never one of the site's live notifications. Later changes, **Replay** and **Mobile** send no request (Network tab). After a reload it works again.
-13. Entries, analytics counts and the notification's saved data are unchanged after editing with the panel open.
+13. Entries, analytics counts and the notification's saved data are unchanged after editing with the panel open. With Pro, also with a live Flashing Tab (switch the browser tab away and back) and an inline shortcode in the site's footer.

@@ -275,6 +275,85 @@ class Test_Preview_Panel extends WP_UnitTestCase {
 		$this->assertContains( 'press_bar', $live['sources'] );
 	}
 
+	/**
+	 * Whether the page this request gets is kept from counting.
+	 */
+	protected function is_quiet() {
+		$preview = Preview::get_instance();
+		$before  = did_action( 'nx_ignore_analytics' );
+		$preview->quiet_panel_frame();
+		$quiet = did_action( 'nx_ignore_analytics' ) > $before;
+		$this->assertSame( $quiet, false !== has_filter( 'pre_do_shortcode_tag', array( $preview, 'quiet_shortcodes' ) ) );
+		$this->assertSame( $quiet, false !== has_action( 'wp_enqueue_scripts', array( $preview, 'dequeue_counting_scripts' ) ) );
+		remove_filter( 'pre_do_shortcode_tag', array( $preview, 'quiet_shortcodes' ) );
+		remove_action( 'wp_enqueue_scripts', array( $preview, 'dequeue_counting_scripts' ), PHP_INT_MAX );
+		return $quiet;
+	}
+
+	public function test_only_the_panel_page_is_kept_from_counting() {
+		$this->assertSame( 1, has_action( 'template_redirect', array( Preview::get_instance(), 'quiet_panel_frame' ) ) );
+		$this->assertFalse( $this->is_quiet(), 'An ordinary visit counts.' );
+		$this->post( $this->settings(), null );
+		$this->assertFalse( $this->is_quiet(), 'The normal Preview is unchanged.' );
+		$this->post( $this->settings() );
+		$this->assertTrue( $this->is_quiet(), 'The panel.' );
+	}
+
+	public function test_a_page_the_preview_request_was_redirected_to_is_kept_from_counting() {
+		$server = $_SERVER;
+		$frame  = array(
+			'REQUEST_METHOD'      => 'GET',
+			'HTTP_SEC_FETCH_DEST' => 'iframe',
+			'HTTP_REFERER'        => admin_url( 'admin.php?page=nx-edit&id=5' ),
+		);
+		$_SERVER = array_merge( $server, $frame );
+		$this->assertTrue( $this->is_quiet() );
+
+		$others = array(
+			'A link from the builder, in a tab.' => array( 'HTTP_SEC_FETCH_DEST' => 'document' ),
+			'A frame on another page.'           => array( 'HTTP_REFERER' => home_url( '/?page=nx-edit' ) ),
+			'Another admin page.'                => array( 'HTTP_REFERER' => admin_url( 'admin.php?page=nx-admin' ) ),
+			'The normal Preview.'                => array( 'REQUEST_METHOD' => 'POST' ),
+		);
+		foreach ( $others as $message => $other ) {
+			$_SERVER = array_merge( $server, $frame, $other );
+			$this->assertFalse( $this->is_quiet(), $message );
+		}
+		$_SERVER = $server;
+	}
+
+	public function test_what_is_left_out_of_the_panel_page() {
+		$preview = Preview::get_instance();
+		$this->assertSame( '', $preview->quiet_shortcodes( false, 'notificationx' ) );
+		$this->assertSame( '', $preview->quiet_shortcodes( false, 'notificationx_inline' ) );
+		$this->assertFalse( $preview->quiet_shortcodes( false, 'gallery' ) );
+
+		foreach ( array_merge( Preview::COUNTING_SCRIPTS, array( 'nx-test-other' ) ) as $handle ) {
+			wp_enqueue_script( $handle, 'https://example.org/' . $handle . '.js', array(), '1', true );
+		}
+		$preview->dequeue_counting_scripts();
+		foreach ( Preview::COUNTING_SCRIPTS as $handle ) {
+			$this->assertFalse( wp_script_is( $handle, 'enqueued' ), $handle );
+		}
+		$this->assertTrue( wp_script_is( 'nx-test-other', 'enqueued' ) );
+		wp_dequeue_script( 'nx-test-other' );
+	}
+
+	public function test_a_live_notification_on_the_panel_page_counts_no_view() {
+		$views = function () {
+			return count( Database::get_instance()->get_posts( Database::$table_stats, '*', array( 'nx_id' => 987654 ) ) );
+		};
+		$this->post( $this->settings() );
+		Preview::get_instance()->quiet_panel_frame();
+		\NotificationX\Core\Analytics::get_instance()->insert_views( array(), array( 'nx_id' => 987654 ) );
+		$this->assertSame( 0, $views() );
+
+		// The same call counts on an ordinary page.
+		unset( $GLOBALS['wp_actions']['nx_ignore_analytics'] );
+		\NotificationX\Core\Analytics::get_instance()->insert_views( array(), array( 'nx_id' => 987654 ) );
+		$this->assertSame( 1, $views() );
+	}
+
 	public function test_nothing_is_written_during_a_panel_preview() {
 		global $wpdb;
 		$count = function () use ( $wpdb ) {

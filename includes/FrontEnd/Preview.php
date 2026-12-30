@@ -52,6 +52,7 @@ class Preview {
         add_filter('template_include', [$this, 'panel_template'], 999);
         // Before anything of the page is built.
         add_action('template_redirect', [$this, 'refuse_panel_request'], 0);
+        add_action('template_redirect', [$this, 'quiet_panel_frame'], 1);
         add_filter('nx_content_heading_preview', [$this, 'live_preview_config']);
     }
 
@@ -696,6 +697,73 @@ class Preview {
         nocache_headers();
         echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title></title></head><body></body></html>';
         exit;
+    }
+
+    /**
+     * Scripts that count on their own and are not part of the card:
+     * NotificationX Pro's Flashing Tab and Google tag.
+     */
+    const COUNTING_SCRIPTS = array( 'notificationx-public-flashing-tab', 'notificationx-google-tag' );
+
+    /**
+     * Whether a normal page is loading in a frame of the builder: the site
+     * redirected the preview request (e.g. to a language's home page), so the
+     * request's own fields are gone.
+     *
+     * @since x.x.x
+     * @return bool
+     */
+    public function is_redirected_frame() {
+        $server = array();
+        foreach ( array( 'REQUEST_METHOD', 'HTTP_SEC_FETCH_DEST', 'HTTP_REFERER' ) as $key ) {
+            $server[ $key ] = isset( $_SERVER[ $key ] ) ? sanitize_text_field( wp_unslash( $_SERVER[ $key ] ) ) : '';
+        }
+        return 'GET' === $server['REQUEST_METHOD']
+            && 'iframe' === $server['HTTP_SEC_FETCH_DEST']
+            && 0 === strpos( $server['HTTP_REFERER'], admin_url( 'admin.php' ) )
+            && false !== strpos( $server['HTTP_REFERER'], 'page=nx-edit' );
+    }
+
+    /**
+     * A page in the panel's frame never counts a view or a click: the site's
+     * live notifications can be on it too (a shortcode in the footer, a
+     * Flashing Tab).
+     *
+     * @since x.x.x
+     * @return void
+     */
+    public function quiet_panel_frame() {
+        if ( ! $this->is_panel_request() && ! $this->is_redirected_frame() ) {
+            return;
+        }
+        // Views counted while PHP builds the page.
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- The plugin's existing hook.
+        do_action( 'nx_ignore_analytics' );
+        add_filter( 'pre_do_shortcode_tag', array( $this, 'quiet_shortcodes' ), 10, 2 );
+        add_action( 'wp_enqueue_scripts', array( $this, 'dequeue_counting_scripts' ), PHP_INT_MAX );
+    }
+
+    /**
+     * NotificationX shortcodes show live notifications: they render nothing
+     * in the panel's frame.
+     *
+     * @since x.x.x
+     * @param false|string $output Short-circuit output.
+     * @param string       $tag    Shortcode.
+     * @return false|string
+     */
+    public function quiet_shortcodes( $output, $tag ) {
+        return in_array( $tag, array( 'notificationx', 'notificationx_inline' ), true ) ? '' : $output;
+    }
+
+    /**
+     * @since x.x.x
+     * @return void
+     */
+    public function dequeue_counting_scripts() {
+        foreach ( self::COUNTING_SCRIPTS as $handle ) {
+            wp_dequeue_script( $handle );
+        }
     }
 
     /**
