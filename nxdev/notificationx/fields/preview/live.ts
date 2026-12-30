@@ -205,6 +205,15 @@ export const findCard = (frame: HTMLIFrameElement | null): Box | null | false =>
     return { left: box.left, top: box.top, width: box.width, height: box.height };
 };
 
+/** Empties a frame, so that the page in it stops running. */
+export const blankFrame = (frame: HTMLIFrameElement | null) => {
+    try {
+        frame?.contentWindow?.location.replace("about:blank");
+    } catch (e) {
+        // The frame is gone.
+    }
+};
+
 /** Whether the frame's page can be read from the builder (same origin). */
 export const canRead = (frame: HTMLIFrameElement | null): boolean => {
     try {

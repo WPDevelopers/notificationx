@@ -50,6 +50,8 @@ class Preview {
         // `nx-preview-mode=panel`. After the add-ons' own changes (priority 20).
         add_filter('get_notifications_ids', [$this, 'panel_notifications'], 50);
         add_filter('template_include', [$this, 'panel_template'], 999);
+        // Before anything of the page is built.
+        add_action('template_redirect', [$this, 'refuse_panel_request'], 0);
         add_filter('nx_content_heading_preview', [$this, 'live_preview_config']);
     }
 
@@ -648,16 +650,52 @@ class Preview {
      * @return bool
      */
     public function is_panel_request() {
-        if ( ! $this->is_authorized_preview_request() ) {
-            return false;
-        }
-        // phpcs:disable WordPress.Security.NonceVerification.Missing -- is_authorized_preview_request() verified the nonce.
+        return $this->is_authorized_preview_request() && $this->has_panel_mode();
+    }
+
+    /**
+     * Whether the request asks for panel mode, authorised or not.
+     *
+     * @return bool
+     */
+    protected function has_panel_mode() {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- Only compared with a fixed value; the callers check is_authorized_preview_request().
         if ( empty( $_POST[ self::PANEL_FIELD ] ) || ! is_string( $_POST[ self::PANEL_FIELD ] ) ) {
             return false;
         }
         $mode = sanitize_key( wp_unslash( $_POST[ self::PANEL_FIELD ] ) );
         // phpcs:enable WordPress.Security.NonceVerification.Missing
         return self::PANEL_MODE === $mode;
+    }
+
+    /**
+     * Whether this is a panel request that is not authorised, for example
+     * because the builder's preview nonce is out of date.
+     *
+     * @since x.x.x
+     * @return bool
+     */
+    public function is_refused_panel_request() {
+        return $this->has_panel_mode() && ! $this->is_authorized_preview_request();
+    }
+
+    /**
+     * Answers a refused panel request with an empty page. The site's own page
+     * would run in the builder's hidden frame, where its notifications could
+     * count views. The panel shows its reload note for any page without the
+     * panel's body class.
+     *
+     * @since x.x.x
+     * @return void
+     */
+    public function refuse_panel_request() {
+        if ( ! $this->is_refused_panel_request() ) {
+            return;
+        }
+        status_header( 403 );
+        nocache_headers();
+        echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title></title></head><body></body></html>';
+        exit;
     }
 
     /**

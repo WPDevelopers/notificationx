@@ -83,7 +83,9 @@ On another origin it can't read the frame, so it shows the bottom corner of the 
 
 If the card doesn't appear within 4 s on a readable frame, the panel shows "The live preview couldn't load on this site. Use Preview instead." The next change tries again.
 
-A card counts only on the panel's own page (`body.nx-preview-panel`). If the server doesn't accept the preview request, the frame gets the normal home page, and a card there is one of the site's live notifications. This happens when the preview nonce is out of date: the user logged in again in the session dialog, or the builder tab is older than the nonce. The panel then shows "The live preview couldn't load. Reload this page and try again.", because a reload of the builder brings a new nonce.
+A card counts only on the panel's own page (`body.nx-preview-panel`). If the server doesn't accept the preview request, `Preview::refuse_panel_request()` (on `template_redirect`, priority 0) answers with an empty page and status 403. The site's own page would run in the hidden frame, where an inline shortcode or Flashing Tab counts views. This happens when the preview nonce is out of date: the user logged in again in the session dialog, or the builder tab is older than the nonce.
+
+For any page that is not its own, the panel shows "The live preview couldn't load. Reload this page and try again.", because a reload of the builder brings a new nonce. It also empties both frames and sends nothing more until then.
 
 If a frame doesn't finish loading within 20 s (`LOAD_TIMEOUT`), the panel stops waiting, shows the first note and sends the change that waited, if there is one.
 
@@ -130,5 +132,5 @@ If a frame doesn't finish loading within 20 s (`LOAD_TIMEOUT`), the panel stops 
 9. With Pro: a Pro theme and Cart Peek render in the panel, and a notification with a sound plays nothing.
 10. At 1100px the panel starts collapsed; at 1000px it isn't there.
 11. Keyboard: Tab reaches the title button, Desktop, Mobile and Replay (never the frame), with a visible focus ring. Space and Enter work. A screen reader announces "Live preview, collapsed/expanded" and "Desktop, toggle button, pressed".
-12. Open the builder, log out in another tab and log in again in the session dialog. Change a field: the panel shows the "Reload this page" note and never one of the site's live notifications. After a reload it works again.
+12. Open the builder, log out in another tab and log in again in the session dialog. Change a field: the panel shows the "Reload this page" note and never one of the site's live notifications. Later changes, **Replay** and **Mobile** send no request (Network tab). After a reload it works again.
 13. Entries, analytics counts and the notification's saved data are unchanged after editing with the panel open.

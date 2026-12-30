@@ -10,7 +10,7 @@ import { fromBase64 } from 'js-base64';
 jest.mock( 'quickbuilder', () => ( { useBuilderContext: () => mockBuilder } ) );
 jest.mock( '../../../nxdev/notificationx/fields/preview/live', () => {
 	const actual = jest.requireActual( '../../../nxdev/notificationx/fields/preview/live' );
-	return { ...actual, findCard: jest.fn(), canRead: jest.fn(), isOtherPage: jest.fn() };
+	return { ...actual, findCard: jest.fn(), canRead: jest.fn(), isOtherPage: jest.fn(), blankFrame: jest.fn() };
 } );
 
 // eslint-disable-next-line import/first
@@ -105,6 +105,7 @@ beforeEach( () => {
 	live.canRead.mockReturnValue( true );
 	live.isOtherPage.mockReset();
 	live.isOtherPage.mockReturnValue( false );
+	live.blankFrame.mockReset();
 	container = document.createElement( 'div' );
 	document.body.appendChild( container );
 } );
@@ -446,13 +447,40 @@ describe( 'the panel', () => {
 		expect( container.querySelector( '.nx-live-preview__view' ).className ).toContain( 'is-hidden' );
 		expect( container.querySelector( '.nx-live-preview__body' ).getAttribute( 'aria-busy' ) ).toBe( 'false' );
 
-		// The next change tries again.
-		live.isOtherPage.mockReturnValue( false );
-		setValues( comments( { bg_color: '#000000' } ) );
+		// Both frames are emptied.
+		expect( live.blankFrame.mock.calls.map( ( [ frame ] ) => frame ) ).toEqual( frames() );
+	} );
+
+	test( "after a page that is not the panel's own nothing is sent again", () => {
+		start();
+		live.isOtherPage.mockReturnValue( true );
+		// A change that waits for the request in flight is dropped too.
+		setValues( comments( { bg_color: '#111111' } ) );
 		advance( 600 );
 		load( 0 );
-		expect( container.querySelector( '.nx-live-preview__note' ) ).toBeNull();
-		expect( frames()[ 0 ].className ).toBe( 'is-visible' );
+		expect( submitted ).toHaveLength( 1 );
+
+		// The empty documents of the frames load.
+		live.isOtherPage.mockReturnValue( false );
+		load( 0 );
+		load( 1 );
+		setValues( comments( { bg_color: '#222222' } ) );
+		advance( 1000 );
+		click( button( 'Replay' ) );
+		click( button( 'Mobile' ) );
+		advance( actual.LOAD_TIMEOUT );
+		expect( submitted ).toHaveLength( 1 );
+		expect( container.querySelector( '.nx-live-preview__note' ).textContent ).toBe(
+			"The live preview couldn't load. Reload this page and try again."
+		);
+	} );
+
+	test( 'emptying a frame replaces its page and never throws', () => {
+		const replace = jest.fn();
+		actual.blankFrame( { contentWindow: { location: { replace } } } );
+		expect( replace ).toHaveBeenCalledWith( 'about:blank' );
+		actual.blankFrame( null );
+		actual.blankFrame( { contentWindow: null } );
 	} );
 
 	test( 'a frame that never loads: the note after the time limit, then the waiting change is sent', () => {

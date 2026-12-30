@@ -3,6 +3,7 @@ import { __, _x } from "@wordpress/i18n";
 import { useBuilderContext } from "quickbuilder";
 import { postToTarget } from "./form";
 import {
+    blankFrame,
     Box,
     canRead,
     CARD_TIMEOUT,
@@ -115,6 +116,8 @@ export const LiveFrames = ({ values, device, url, replay }: FramesProps) => {
         timers: [] as number[],
         hiddenChange: false,
         mounted: true,
+        // The frame got another page: only a reload of the builder helps.
+        stopped: false,
         // The first render still plays the entrance animation.
         entrance: true,
     });
@@ -156,6 +159,9 @@ export const LiveFrames = ({ values, device, url, replay }: FramesProps) => {
     // Replay button) sends even unchanged values or in a hidden tab.
     const update = (replayIt = false, force = false): boolean => {
         const s = state.current;
+        if (s.stopped) {
+            return false;
+        }
         const { values: current, device: currentDevice } = latest.current;
         // A change that waits for the request in flight is out of date now,
         // unless it is a Replay.
@@ -196,6 +202,14 @@ export const LiveFrames = ({ values, device, url, replay }: FramesProps) => {
         setCard(box);
         setFailed(failure);
         setBusy(false);
+        if ("page" === failure) {
+            // Every later request would get that page too. It must not keep
+            // running in the frame either.
+            s.stopped = true;
+            s.queued = null;
+            frames.current.forEach(blankFrame);
+            return;
+        }
         if (!failure) {
             // Images and a replayed entrance can still move the card.
             [700, 1600].forEach((ms) =>

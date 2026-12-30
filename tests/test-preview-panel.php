@@ -112,6 +112,28 @@ class Test_Preview_Panel extends WP_UnitTestCase {
 		$this->assertFalse( $preview->is_panel_request(), 'No edit_notificationx.' );
 	}
 
+	public function test_a_panel_request_that_is_not_authorised_is_refused() {
+		$preview = Preview::get_instance();
+		$this->assertSame( 0, has_action( 'template_redirect', array( $preview, 'refuse_panel_request' ) ) );
+
+		$this->post( $this->settings(), 'panel', false );
+		$this->assertTrue( $preview->is_refused_panel_request(), 'Bad nonce.' );
+
+		$this->post( $this->settings() );
+		$this->assertFalse( $preview->is_refused_panel_request(), 'Authorised.' );
+		wp_set_current_user( 0 );
+		$this->assertTrue( $preview->is_refused_panel_request(), 'Logged out.' );
+
+		// The normal Preview and ordinary visits keep their page.
+		$this->post( $this->settings(), null, false );
+		$this->assertFalse( $preview->is_refused_panel_request(), 'No mode field.' );
+		$this->post( $this->settings(), 'something-else', false );
+		$this->assertFalse( $preview->is_refused_panel_request(), 'Unknown mode.' );
+		$_POST = array();
+		$this->assertFalse( $preview->is_refused_panel_request(), 'No preview request.' );
+		$preview->refuse_panel_request();
+	}
+
 	public function test_share_links_and_trusted_settings_are_never_a_panel_request() {
 		$values = $this->settings();
 		// Pro's share links: settings from the server, preview switched on, no authorised POST.
