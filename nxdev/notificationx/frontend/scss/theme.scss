@@ -20,5 +20,8 @@
     --nx-frontend: 1;
 }
 
+// Review platform line ("on Google") on review cards.
+@import "./_themes/review-platform";
+
 // Card size presets: last, so its rules are appended to the compiled CSS.
 @import "./_themes/card-size";

@@ -48,6 +48,7 @@ These are how a plugin (Pro or third-party) adds new Types, Extensions, sources,
 | `nx_metabox_tabs` / `nx_metabox_config` | The full builder tab tree ([GlobalFields.php:2274-2275](../../includes/Extensions/GlobalFields.php#L2274)). | `$tabs` |
 | `nx_builder_configs` | Builder tab config passed to the admin SPA ([PostType.php:142](../../includes/Core/PostType.php#L142)). | `$tabs` |
 | `nx_card_size_themes` | Theme keys (as saved in `themes`) that offer the Card Size setting, after Free's own list ([CardSize.php:157](../../includes/Core/CardSize.php#L157)). Keys containing `_vc-` are ignored. Add a theme only after it looks right at Compact and Large; see [../features/card-size.md](../features/card-size.md). | `string[] $themes` |
+| `nx_review_platforms` | Review platforms for the line on review cards, after Free's own WordPress.org ([ReviewPlatform.php](../../includes/Core/ReviewPlatform.php) `platforms()`). A built-in platform can't be changed. Add the same platform to the frontend filter `nx_frontend_review_platforms`; see [../features/review-platform.md](../features/review-platform.md#adding-a-platform). | `array $platforms` (id => `[ 'name', 'sources' ]`) |
 
 ### The Pro upsell surface
 
