@@ -18,11 +18,16 @@ const zlib = require( 'zlib' );
 const KB = 1024;
 
 // Raw (unminified size on disk) budgets. 3.3.1 shipped 1,285,035 bytes;
-// after the B1 import cleanup the bundle is ~456 KB. The headroom is for
-// normal feature growth; raise it deliberately, not to silence a failure.
+// after the B1 import cleanup the bundle was ~456 KB, and ~369 KB once the
+// bar, popup, GDPR and Exit Intent got their own files (B3). Each budget is the
+// size at that point plus 5%; raise it deliberately, not to silence a failure.
 const BUDGETS = {
-	'public/js/frontend.js': 550 * KB,
-	'public/js/crossSite.js': 550 * KB,
+	'public/js/frontend.js': 387 * KB,
+	'public/js/crossSite.js': 387 * KB,
+	'public/js/frontend-bar.js': 27 * KB,
+	'public/js/frontend-popup.js': 29 * KB,
+	'public/js/frontend-gdpr.js': 65 * KB,
+	'public/js/frontend-exit-intent.js': 17 * KB,
 };
 
 // Strings that only appear when an admin-only library is bundled.

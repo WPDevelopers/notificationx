@@ -1,6 +1,6 @@
 # Frontend Performance: Roadmap (B2, B3)
 
-> **Status:** planned; nothing in this doc is implemented yet.
+> **Status:** partly done; see each step.
 
 Run the E2E comparison ([tests/e2e/](../../../tests/e2e/)) before and after every step. For CSS work the pixel diff is the main safety net.
 
@@ -20,19 +20,28 @@ Run the E2E comparison ([tests/e2e/](../../../tests/e2e/)) before and after ever
 
 - `font-family: "FontAwesome"` draws icons in `_theme-seven.scss`, `_theme-eight.scss`, `_customizable.scss` and `_res-woocommerce-theme.scss`. It was imported from cdnjs in `_common.scss` and `_customizable.scss`.
 - ~~Remove the `@import`s.~~ Done: FontAwesome is its own style handle, `notificationx-fontawesome-4`, enqueued next to `notificationx-public` and loaded without blocking the first paint (`media="print"` swapped to `all` on load, `<noscript>` fallback). Sites can turn it off with the `notificationx_load_fontawesome` filter. Cross-domain embeds get it from the runtime (`frontend/core/external-styles.ts`).
-- Next: enqueue it only when an active notification uses one of those themes; PHP knows through `get_notifications_ids( true )`.
+- ~~Enqueue it only when an active notification uses it.~~ Done: `FrontEnd::uses_fontawesome()` checks each eligible notification's design (desktop and mobile), its content and its custom CSS. Third-party types and Elementor or block-editor designs always count. The runtime adds it for a shortcode or a cached page (`core/fontawesome.ts`). `notificationx_load_fontawesome` now receives the result; return `true` to load it on every page with a notification, as before. **A new design with a FontAwesome icon must match the patterns there** (`tests/test-frontend-loads-what-is-used.php` checks every rule in `frontend.css`).
 - Later: replace those glyphs with inline SVG.
 
 ### B2.3 Open Sans and DM Sans: self-host
 
 - Open Sans was `@import`ed from Google Fonts in `_container.scss` and `_notification-bar-common.scss`. Pro's `_announcements.scss` imported DM Sans the same way.
 - ~~Remove the `@import`s.~~ Done: they are style handles `notificationx-open-sans` (free) and `notificationx-pro-dm-sans` (Pro), loaded the same non-blocking way as FontAwesome. Opt-out filters: `notificationx_load_open_sans`, `notificationx_pro_load_dm_sans`.
-- Next: serve the same files from the plugin with `font-display: swap`. There's no visual change, and it stops sending visitor IPs to Google, which German courts have ruled a GDPR violation.
+- ~~Serve the same files from the plugin with `font-display: swap`.~~ Done: Open Sans is in `assets/public/vendor/open-sans/`, DM Sans in Pro's `assets/public/vendor/dm-sans/`. Cross-domain embeds with Pro keep Google's copies (font files need CORS headers there).
 
 ### B2.4 Pressbar CLS: measure first
 
 - The bar sets `document.body.style.paddingTop` after it renders ([Pressbar.tsx](../../../nxdev/notificationx/frontend/core/Pressbar.tsx)).
 - Get GTmetrix's CLS element list before changing anything. Bar layout has many theme variants.
+
+## B3, first step: a file per type (done)
+
+The components of the types that draw themselves are behind `import()` in [core/renderers.tsx](../../../nxdev/notificationx/frontend/core/renderers.tsx): `frontend-bar.js`, `frontend-popup.js`, `frontend-gdpr.js` and `frontend-exit-intent.js`. `frontend.js` keeps the cards, because `window.nxFrontendRuntime` exposes `Theme` and `Analytics` to Pro.
+
+- The page's own types start downloading next to the `/notice/` request. The response is then checked too (shortcodes, cached pages), and nothing is dispatched before its component is there.
+- A failed download is tried once more. After that only that type is missing.
+- The file URL has a content hash, so a cached file never meets a newer `frontend.js`.
+- WordPress keeps translations per script file. `FrontEnd::script_translations()` adds those of the type files to the runtime's. **A new type file must be added to `FrontEnd::TYPE_SCRIPTS`,** or its strings stay in English.
 
 ## B3: consent loader split (major release)
 

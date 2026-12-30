@@ -12,6 +12,8 @@ import { loadAddonScripts, needsAddonScripts } from "./addons";
 import { listenForClicks, mayOpenAutomatically, mayOpenOnClick, opensAutomatically, rememberOpener } from "./clickOpen";
 import { isExitIntentPastEnd } from "./exitIntentEnd";
 import { isHiddenBySubmit } from "./submitRule";
+import { loadRenderers } from "./renderers";
+import { addFontAwesome } from "./fontawesome";
 
 const useNotificationX = (props: any) => {
 
@@ -227,10 +229,16 @@ const useNotificationX = (props: any) => {
             args.credentials = 'same-origin';
         }
 
+        // Start on the page's own types now, next to the request.
+        loadRenderers(props.config);
+
         nxHelper
         .post(url, data, args)
         // Add-on scripts must register their filters before the first render.
         .then((response: any) => loadAddonScripts(response?.addon_scripts).then(() => response))
+        // A type's component must be there before it renders (core/renderers.tsx).
+        .then((response: any) => loadRenderers(response).then(() => response))
+        .then((response: any) => { addFontAwesome(props.config, response); return response; })
         .then(response => normalizeResponse(response))
         .then((response: any) => {
             // Add Active Notices into State

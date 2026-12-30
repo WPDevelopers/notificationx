@@ -18,6 +18,7 @@ import {
 	rememberOpener,
 } from '../../../nxdev/notificationx/frontend/core/clickOpen';
 import Popup from '../../../nxdev/notificationx/frontend/core/Popup';
+import { loadRenderer } from '../../../nxdev/notificationx/frontend/core/renderers';
 import { NotificationProvider } from '../../../nxdev/notificationx/frontend/core/NotificationProvider';
 import { normalizeResponse } from '../../../nxdev/notificationx/frontend/core/utils';
 import cookie from 'react-cookies';
@@ -309,6 +310,8 @@ describe( '"both" on the page: the automatic copy and a clicked copy (retest 220
 	let container;
 	let api;
 	let quiet;
+	// The page downloads the popup's component before it adds one.
+	beforeAll( () => loadRenderer( 'popup' ) );
 	beforeEach( () => {
 		jest.useFakeTimers();
 		window.matchMedia = jest.fn( () => ( { matches: false, addEventListener() {}, removeEventListener() {} } ) );

@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { useNotificationContext, Notification, Shortcode, Pressbar } from ".";
-import GDPR from "./GDPR";
-import Popup from "./Popup";
-import ExitIntentPopup from "./ExitIntentPopup";
+import { useNotificationContext, Notification, Shortcode } from ".";
+import { TypeRenderer } from "./renderers";
 import { nxApplyFilters, nxApplyListFilter } from "./hooks";
 import StackGlide from "./StackGlide";
 
@@ -84,7 +82,8 @@ const NotificationContainer = (props: any) => {
                     ) {
                         const gdprItem = notice;
                         return (
-                            <GDPR
+                            <TypeRenderer
+                                type="gdpr"
                                 key={`pressbar-${gdprItem?.config?.nx_id}`}
                                 position={position}
                                 gdpr={gdprItem}
@@ -96,7 +95,8 @@ const NotificationContainer = (props: any) => {
                     if (notice?.config?.type == 'popup') {
                         const popupItem = notice;
                         return (
-                            <Popup
+                            <TypeRenderer
+                                type="popup"
                                 // Its own key per copy: with "both", the automatic copy and a
                                 // clicked one can be in the list together (clickOpen.ts), and a
                                 // shared key let React drop the visible one when the other left.
@@ -146,7 +146,8 @@ const NotificationContainer = (props: any) => {
             {frontendContext.getNxToRender((position, NoticeList) => {                
                 if (NoticeList?.[0]?.config?.type == 'exit_intent') {
                     return NoticeList.map((notice) => (
-                        <ExitIntentPopup
+                        <TypeRenderer
+                            type="exit_intent"
                             key={`exit-intent-${notice?.config?.nx_id}`}
                             nxExitIntent={notice}
                             dispatch={frontendContext.dispatch}
@@ -169,7 +170,8 @@ const NotificationContainer = (props: any) => {
                         }
 
                         return (
-                            <Pressbar
+                            <TypeRenderer
+                                type="notification_bar"
                                 key={`pressbar-${nxId}`}
                                 position={position}
                                 nxBar={nxBar}

@@ -70,7 +70,11 @@ const config = {
         filename: "public/js/[name].js",
         path: path.resolve(process.cwd(), isProduction ? "assets" : "nxbuild"),
         chunkFilename: (pathData) => {
-            return `public/${pathData.chunk.name || pathData.chunk.id}.js`;
+            const name = pathData.chunk.name || pathData.chunk.id;
+            // A type's component (core/renderers.tsx): the hash is there so a
+            // browser never pairs a cached file with a newer frontend.js.
+            const version = /^js\/frontend-/.test(name) ? "?ver=[contenthash:8]" : "";
+            return `public/${name}.js${version}`;
         },
     },
     plugins: [
@@ -81,6 +85,8 @@ const config = {
                 "public/css/frontend.css.map",
                 "public/js/frontend.js",
                 "public/js/frontend.js.map",
+                "public/js/frontend-*.js",
+                "public/js/frontend-*.js.map",
                 "public/css/crossSite.css",
                 "public/css/crossSite.css.map",
                 "public/js/crossSite.js",
@@ -126,6 +132,8 @@ const config = {
             // },
             cacheGroups: {
                 ...defaultConfig.optimization.splitChunks.cacheGroups,
+                // One file per type, packages included.
+                defaultVendors: false,
                 // vendors: false,
                 // moment: {
                 //     test: /node_modules\/moment\/moment.js/,

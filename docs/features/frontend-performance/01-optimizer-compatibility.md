@@ -54,7 +54,7 @@ The `gdpr` list is part of the cached HTML. After a site owner turns on a GDPR n
 
 ## Which files to exclude
 
-Today (3.3.x) the GDPR banner is part of `assets/public/js/frontend.js`. When a page has an active GDPR notice, exclude that file (handle `notificationx-public`) from Delay JS.
+The GDPR banner is `assets/public/js/frontend-gdpr.js`, which `assets/public/js/frontend.js` downloads. When a page has an active GDPR notice, exclude `frontend.js` (handle `notificationx-public`) from Delay JS; the runtime adds the other file itself, so it is never delayed. The type files load from the folder `frontend.js` is in or, when an optimizer moved it, from the localized `assets` URL.
 
 After phase B3 ([04-roadmap.md](04-roadmap.md)), the banner will ship as its own small file with a fixed handle. Optimizers should then exclude only that file. This doc will be updated with the name.
 

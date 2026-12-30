@@ -52,6 +52,54 @@ class FrontEnd {
     protected $gutenberg_bar_assets = [];
 
     /**
+     * Notification types whose use of FontAwesome uses_fontawesome() can tell
+     * from their settings. Any other type (a third-party one) loads it.
+     */
+    const FONTAWESOME_KNOWN_TYPES = [
+        'comments',
+        'conversions',
+        'custom',
+        'donation',
+        'download_stats',
+        'elearning',
+        'email_subscription',
+        'exit_intent',
+        'flashing_tab',
+        'form',
+        'free_shipping_progress',
+        'gdpr',
+        'inline',
+        'notification_bar',
+        'offer_announcement',
+        'order_soon',
+        'page_analytics',
+        'popup',
+        'reviews',
+        'video',
+        'woocommerce_cart_peek',
+        'woocommerce_sales',
+    ];
+
+    /**
+     * The scripts frontend.js downloads for the types that draw themselves
+     * (nxdev/notificationx/frontend/core/renderers.tsx).
+     */
+    const TYPE_SCRIPTS = [
+        'bar'         => 'public/js/frontend-bar.js',
+        'popup'       => 'public/js/frontend-popup.js',
+        'gdpr'        => 'public/js/frontend-gdpr.js',
+        'exit-intent' => 'public/js/frontend-exit-intent.js',
+    ];
+
+    /**
+     * Whether a notification get_notifications_ids() found eligible on this
+     * request draws a FontAwesome icon.
+     *
+     * @var bool
+     */
+    protected $page_uses_fontawesome = false;
+
+    /**
      * Initially Invoked
      * when its initialized.
      */
@@ -161,10 +209,12 @@ class FrontEnd {
      * #184), so no visitor request goes to a third party for them.
      *
      * @since 3.3.3
-     * @param bool $cross True for a Cross Domain Notice embed on another site.
+     * @param bool $cross       True for a Cross Domain Notice embed on another site.
+     * @param bool $fontawesome Whether a notification on the page uses FontAwesome
+     *                          (uses_fontawesome()). True where that is not known.
      * @return array<string, string> Style handle => URL.
      */
-    public function get_external_styles($cross = false) {
+    public function get_external_styles($cross = false, $fontawesome = true) {
         $styles = [];
         /**
          * Filters whether NotificationX loads its bundled Open Sans.
@@ -181,13 +231,15 @@ class FrontEnd {
         /**
          * Filters whether NotificationX loads its bundled FontAwesome 4.7.
          *
-         * The icons are drawn in pseudo-elements of a few themes only. Return
-         * false if the site already loads FontAwesome 4.
+         * The icons are drawn in pseudo-elements of a few themes only, so a
+         * page loads it when one of its notifications uses it. Return false if
+         * the site already loads FontAwesome 4, or true to load it on every
+         * page with a notification.
          *
          * @since 3.3.3
-         * @param bool $load Default true.
+         * @param bool $load Whether a notification on the page uses it.
          */
-        if (apply_filters('notificationx_load_fontawesome', true)) {
+        if (apply_filters('notificationx_load_fontawesome', (bool) $fontawesome)) {
             $styles['notificationx-fontawesome-4'] = NOTIFICATIONX_PUBLIC_URL . 'vendor/font-awesome/css/font-awesome.min.css';
         }
         /**
@@ -211,12 +263,46 @@ class FrontEnd {
      * the frontend themes) is enqueued.
      *
      * @since 3.3.3
+     * @param bool $fontawesome See get_external_styles().
      * @return void
      */
-    public function enqueue_external_styles() {
-        foreach ($this->get_external_styles() as $handle => $src) {
+    public function enqueue_external_styles($fontawesome = true) {
+        foreach ($this->get_external_styles(false, $fontawesome) as $handle => $src) {
             wp_enqueue_style($handle, $src, [], NOTIFICATIONX_VERSION);
         }
+    }
+
+    /**
+     * Whether a notification draws a FontAwesome icon.
+     *
+     * The themes with one are matched by the end of their name, on desktop and
+     * in the mobile layout; every rule with `font-family: "FontAwesome"` in
+     * this plugin's and Pro's frontend.css must match here. The settings are
+     * also searched for FontAwesome classes or CSS, which a bar's or popup's
+     * content or a notification's custom CSS may use. A bar or popup designed
+     * in Elementor or the block editor keeps its content in another post, so it
+     * always counts. Mirrored in core/fontawesome.ts.
+     *
+     * @param array $settings Notification settings.
+     * @return bool
+     */
+    public static function uses_fontawesome($settings) {
+        $text = function ($key) use ($settings) {
+            return isset($settings[$key]) && is_string($settings[$key]) ? $settings[$key] : '';
+        };
+        if (!in_array($text('type'), self::FONTAWESOME_KNOWN_TYPES, true)) {
+            return true;
+        }
+        if (!empty($settings['elementor_id']) || !empty($settings['gutenberg_id'])) {
+            return true;
+        }
+        if (preg_match('/(theme-(seven|eight)-free|review-comment-[23]|conv-theme-(six|seven|eight|nine))$/', $text('themes'))) {
+            return true;
+        }
+        if (!empty($settings['is_mobile_responsive']) && preg_match('/res-theme-(five|six|seven|eight|nine|ten|eleven)$/', $text('responsive_themes'))) {
+            return true;
+        }
+        return (bool) preg_match('/\bfa-[a-z]|font-?awesome/i', (string) wp_json_encode($settings));
     }
 
     /**
@@ -368,7 +454,7 @@ class FrontEnd {
                 }
 
                 wp_enqueue_style('notificationx-public');
-                $this->enqueue_external_styles();
+                $this->enqueue_external_styles($this->page_uses_fontawesome);
                 if ( ! empty( $this->notificationXArr['gdpr'] ) ) {
                     wp_enqueue_style('notificationx-gdpr-modal');
                 }
@@ -564,6 +650,43 @@ class FrontEnd {
         return (string) apply_filters('style_loader_src', $src, $handle);
     }
 
+    /**
+     * The runtime's translations: those of frontend.js plus those of the type
+     * scripts it downloads. WordPress keeps the translations of each script
+     * file apart, and those scripts are not enqueued, so they are added here.
+     *
+     * @return string|false JSON in the format of load_script_textdomain().
+     */
+    protected function script_translations() {
+        $main = load_script_textdomain('notificationx-public', 'notificationx');
+        foreach (self::TYPE_SCRIPTS as $type => $file) {
+            $handle = 'notificationx-public-' . $type;
+            if (!wp_script_is($handle, 'registered')) {
+                wp_register_script($handle, Helper::file($file, true), [], NOTIFICATIONX_VERSION, true);
+            }
+            $more = load_script_textdomain($handle, 'notificationx');
+            if (!$more) {
+                continue;
+            }
+            if (!$main) {
+                $main = $more;
+                continue;
+            }
+            $all = json_decode($main, true);
+            $add = json_decode($more, true);
+            if (empty($all['locale_data']) || empty($add['locale_data']) || !is_array($all['locale_data']) || !is_array($add['locale_data'])) {
+                continue;
+            }
+            $domain   = key($all['locale_data']);
+            $messages = reset($add['locale_data']);
+            if (is_array($all['locale_data'][$domain]) && is_array($messages)) {
+                $all['locale_data'][$domain] += $messages;
+                $main = wp_json_encode($all);
+            }
+        }
+        return $main;
+    }
+
     public function get_localize_data($data) {
         $data['rest']          = REST::get_instance()->rest_data(false);
         $data['assets']        = self::ASSET_URL;
@@ -582,6 +705,12 @@ class FrontEnd {
             if ($styles) {
                 $data['styles'] = $styles;
             }
+            // Not on this page: the runtime adds it if a notification the page
+            // was not built for (a shortcode, a cached page) uses it.
+            $external = $this->get_external_styles();
+            if (isset($external['notificationx-fontawesome-4']) && !wp_style_is('notificationx-fontawesome-4', 'enqueued') && !wp_style_is('notificationx-fontawesome-4', 'done')) {
+                $data['fontawesome'] = add_query_arg('ver', NOTIFICATIONX_VERSION, $external['notificationx-fontawesome-4']);
+            }
         }
         $data['is_pro']        = false;
         $data['spacing_v2']    = (bool) Settings::get_instance()->get('settings.corner_spacing_v2', false);
@@ -594,7 +723,7 @@ class FrontEnd {
             'queried_id'  => get_queried_object_id(),
             'pid'         => !empty($GLOBALS['post']->ID) ? $GLOBALS['post']->ID : 0,
         ];
-        $data['localeData'] = load_script_textdomain('notificationx-public', 'notificationx');
+        $data['localeData'] = $this->script_translations();
         if (!empty($data['cross'])) {
             // Cross-domain embeds have no WordPress enqueue: the runtime adds these.
             $data['external_styles'] = $this->get_external_styles(true);
@@ -1070,6 +1199,10 @@ class FrontEnd {
                 $global_notifications[] = $return_posts ? $settings : $settings['nx_id'];
             } else {
                 $active_notifications[] = $return_posts ? $settings : $settings['nx_id'];
+            }
+
+            if (!$this->page_uses_fontawesome && self::uses_fontawesome($settings)) {
+                $this->page_uses_fontawesome = true;
             }
 
             unset($notifications[$key]);

@@ -7,14 +7,14 @@ The 3.3.1 bundle grew to 1.25 MB because four small frontend imports reached int
 1. **Frontend code imports only from `frontend/`, `shared/` and `icons/`** (all under `nxdev/notificationx/`). Never from `core/`, `hooks/`, `admin/`, `fields/` or `components/`.
 2. **Code needed by both admin and frontend goes in [shared/helpers.ts](../../../nxdev/notificationx/shared/helpers.ts),** and that file has no imports. The admin module re-exports it, so admin imports don't change.
 3. **Admin-only packages never reach the frontend:** `sweetalert2`, `react-toastify`, `moment-timezone`, `@wordpress/date`, `@wordpress/components`, `@wordpress/data`, `quickbuilder`, `react-router(-dom)`, `react-select`.
-4. **`frontend.js` stays under its budget** (550 KB raw; ~445 KB after B1). Raise the budget in [bin/check-frontend-bundle.js](../../../bin/check-frontend-bundle.js) only on purpose, in its own commit, with the reason.
+4. **`frontend.js` and the type scripts stay under their budgets** (their size after B3 plus 5%). Raise the budget in [bin/check-frontend-bundle.js](../../../bin/check-frontend-bundle.js) only on purpose, in its own commit, with the reason.
 
 ## Checks
 
 | Command | What it checks | When |
 | --- | --- | --- |
 | `npm run test:js` | Jest suites in [tests/js/](../../../tests/js/), including [frontend-import-boundary.test.js](../../../tests/js/frontend-import-boundary.test.js), which walks the import graph from every frontend entry and enforces rules 1–3 | Every change to `nxdev/` |
-| `npm run check:bundle` | The built `frontend.js` and `crossSite.js` against the size budget and three admin-library markers (`swal2-container`, `Toastify__`, `Africa/Abidjan`) | After `npm run frontend`. Runs automatically inside `npm run release`. |
+| `npm run check:bundle` | The built `frontend.js`, `crossSite.js` and `frontend-{type}.js` against their size budgets and three admin-library markers (`swal2-container`, `Toastify__`, `Africa/Abidjan`) | After `npm run frontend`. Runs automatically inside `npm run release`. |
 | PHPUnit | Includes [test-status-updated-hook.php](../../../tests/test-status-updated-hook.php) | Every PHP change |
 | `node tests/e2e/compare-frontend-bundles.js` | Old vs new bundle in a real site: DOM, pixels, consent side effects, errors | Before releasing any change to the frontend runtime or its CSS |
 
