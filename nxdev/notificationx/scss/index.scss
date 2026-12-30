@@ -73,6 +73,8 @@ body {
     @import "./nx_new/theme_summary";
     // All NotificationX list
     @import "./nx_new/list";
+    // Settings page
+    @import "./nx_new/settings_page";
 
     a:focus {
         outline: 0;

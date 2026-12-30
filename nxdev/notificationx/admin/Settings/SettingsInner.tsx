@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { useHistory } from 'react-router-dom';
 import { useBuilderContext, FormBuilder } from 'quickbuilder';
-import { Header } from '../../components'
 import nxHelper, { proAlert } from '../../core/functions';
-import { AnalyticsHeader } from '../Analytics';
-import { Documentation } from '.';
-import { InfoIcon, DocIcon } from '../../icons';
+import { DocIcon } from '../../icons';
+import DashboardHeader from '../Dashboard/DashboardHeader';
+import Docs from '../Dashboard/Docs';
+import NxIcon from '../../components/NxIcon';
 import { useNotificationXContext } from '../../hooks';
 import nxToast, { ToastAlert } from "../../core/ToasterMsg";
 import { __ } from '@wordpress/i18n';
@@ -59,7 +59,7 @@ const SettingsInner = (props) => {
         document.body.addEventListener('click', function (e) {
             // @ts-ignore 
             const link = e.target.closest(
-                '.nx-settings-content .nx-settings-form-wrapper .wprf-tab-content-wrapper #tab-general .wprf-control-wrapper .wprf-control-label a'
+                '.nx-settings-form-wrapper .wprf-tab-content-wrapper #tab-general .wprf-control-wrapper .wprf-control-label a'
             );
             if (!link) return;
             e.preventDefault();
@@ -98,17 +98,53 @@ const SettingsInner = (props) => {
         builder.registerAlert('toast', ToastAlert);
     }, []);
 
+    const isPro = !!(builder?.is_pro_active || notificationxContext?.is_pro_active);
+
+    // Same header as the Dashboard. The form keeps the `.nx-settings` >
+    // `.nx-settings-content` > `.nx-settings-form-wrapper` classes: Pro styles
+    // its License tab through them. `.nx-builder-page` and `.nx-admin-content`
+    // give the fields the builder's look (scss/nx_new/_settings_page.scss).
     return (
-        <div>
-            <Header addNew={true} />
-            {builder?.analytics && <AnalyticsHeader assetsURL={builder.assets} />}
+        <div className="nx-builder-page nx-settings-page">
+            <div className="nx-dash nx-dash--header-only">
+                <DashboardHeader context={notificationxContext} sidebarPage="nx-settings" />
+            </div>
+            <div className="nx-settings-head">
+                <h2 className="nx-settings-head__title">{__('Settings', 'notificationx')}</h2>
+                <p className="nx-settings-head__subtitle">
+                    {__('Turn modules on or off and choose how NotificationX works on your site.', 'notificationx')}
+                </p>
+            </div>
             <div className="nx-settings">
                 <div className="nx-settings-content">
-                    <div className={`nx-settings-form-wrapper ${activeTab}`}>
+                    <div className={`nx-admin-content nx-settings-form-wrapper ${activeTab}`}>
                         <FormBuilder {...builder} useQuery={true} />
+                        {!isPro && (
+                            <aside className="nx-settings-upsell" aria-labelledby="nx-settings-upsell-title">
+                                <span className="nx-settings-upsell__icon">
+                                    <NxIcon name="crown" size={18} strokeWidth={2} />
+                                </span>
+                                <h3 id="nx-settings-upsell-title" className="nx-settings-upsell__title">
+                                    {__('Get NotificationX Pro', 'notificationx')}
+                                </h3>
+                                <p className="nx-settings-upsell__text">
+                                    {__('Advanced analytics, role management, more integrations and Pro themes.', 'notificationx')}
+                                </p>
+                                <a
+                                    className="nx-settings-upsell__button"
+                                    href="https://notificationx.com/#pricing"
+                                    target="_blank"
+                                    rel="nofollow noopener noreferrer"
+                                >
+                                    {__('Upgrade to Pro', 'notificationx')}
+                                </a>
+                            </aside>
+                        )}
                     </div>
                 </div>
-                <Documentation assetsUrl={builder.assets} />
+            </div>
+            <div className="nx-dash nx-dash--header-only nx-settings-help">
+                <Docs props={null} context={null} />
             </div>
         </div>
     )

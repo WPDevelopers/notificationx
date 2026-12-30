@@ -1,0 +1,531 @@
+// Settings (page=nx-settings): Dashboard header, page title, a menu of tabs
+// on the left and the form in cards on the right. The page also carries
+// `.nx-builder-page`, so its fields and section cards look like the
+// notification builder's (_builder.scss). Imported inside `#notificationx`,
+// after _dashboard.scss and _builder.scss.
+//
+// The form keeps `.nx-settings` > `.nx-settings-content` >
+// `.nx-settings-form-wrapper`: Pro hides Save on its License tab through them.
+
+.nx-builder-page.nx-settings-page {
+    color: $nx-text;
+    font-size: 14px;
+    line-height: 1.5;
+    padding-bottom: 48px;
+
+    // Page title -------------------------------------------------------------
+    .nx-settings-head {
+        margin-bottom: 20px;
+
+        &__title {
+            margin: 0;
+            padding: 0;
+            color: $nx-ink;
+            font-size: 22px;
+            font-weight: 600;
+            line-height: 30px;
+            letter-spacing: -0.01em;
+        }
+
+        &__subtitle {
+            margin: 4px 0 0;
+            padding: 0;
+            color: $nx-muted;
+            font-size: 14px;
+            line-height: 20px;
+        }
+    }
+
+    // Undo the legacy layout of `.nx-settings` (_settings.scss) -------------
+    .nx-settings {
+        display: block;
+        margin: 0;
+        padding: 0;
+
+        .nx-settings-content {
+            display: block;
+            margin: 0;
+            padding: 0;
+        }
+    }
+
+    // Menu on the left, upsell under it, the tab on the right. The form
+    // element itself is left out of the box tree, so its menu and content
+    // become cells of this grid next to the upsell card.
+    .nx-settings-form-wrapper.nx-admin-content {
+        display: grid;
+        grid-template-columns: 232px minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        column-gap: 24px;
+        row-gap: 16px;
+        align-items: start;
+        margin: 0;
+
+        > .wp-react-form.wprf-tabs-wrapper {
+            display: contents;
+
+            > .wprf-tab-menu-wrapper {
+                grid-column: 1;
+                grid-row: 1;
+            }
+
+            > .wprf-tab-content-wrapper {
+                grid-column: 2;
+                grid-row: 1 / span 2;
+                min-width: 0;
+                margin: 0;
+            }
+        }
+
+        > .nx-settings-upsell {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        @media screen and (max-width: 960px) {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: none;
+
+            > .wp-react-form.wprf-tabs-wrapper {
+                > .wprf-tab-menu-wrapper,
+                > .wprf-tab-content-wrapper {
+                    grid-column: 1;
+                    grid-row: auto;
+                }
+            }
+
+            > .nx-settings-upsell {
+                grid-column: 1;
+                grid-row: auto;
+            }
+        }
+    }
+
+    // Tab menu ---------------------------------------------------------------
+    .nx-admin-content > .wp-react-form.wprf-tabs-wrapper > .wprf-tab-menu-wrapper {
+        width: auto;
+        max-width: none;
+        margin: 0;
+        padding: 8px;
+        box-sizing: border-box;
+        background: $nx-surface;
+        border: 1px solid $nx-border;
+        border-radius: $nx-radius;
+        box-shadow: $nx-shadow;
+
+        .wprf-tab-nav {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            flex-wrap: nowrap;
+            gap: 2px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            border: 0;
+            background: transparent;
+        }
+
+        .wprf-tab-nav-item {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            flex: none;
+            width: auto;
+            min-width: 0;
+            height: auto;
+            min-height: 40px;
+            margin: 0;
+            padding: 8px 12px;
+            box-sizing: border-box;
+            border: 0;
+            border-radius: $nx-radius-sm;
+            background: transparent;
+            box-shadow: none;
+            color: $nx-text;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 20px;
+            letter-spacing: 0;
+            text-transform: none;
+            text-align: left;
+            white-space: normal;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease;
+
+            &::before,
+            &::after {
+                display: none;
+            }
+
+            span {
+                color: inherit;
+                font: inherit;
+                text-transform: none;
+            }
+
+            &:hover {
+                background: $nx-hover;
+                color: $nx-ink;
+            }
+
+            &:focus-visible {
+                outline: none;
+                box-shadow: $nx-ring;
+            }
+
+            &.wprf-active-nav {
+                background: $nx-primary-soft;
+                color: $nx-primary;
+                font-weight: 600;
+
+                // Accent bar on the left of the open tab
+                &::before {
+                    content: "";
+                    display: block;
+                    position: absolute;
+                    top: 10px;
+                    bottom: 10px;
+                    left: 0;
+                    width: 3px;
+                    border-radius: 0 3px 3px 0;
+                    background: $nx-primary;
+                }
+            }
+        }
+
+        // Narrow screens: one row of tabs that scrolls sideways
+        @media screen and (max-width: 960px) {
+            padding: 6px;
+
+            .wprf-tab-nav {
+                flex-direction: row;
+                overflow-x: auto;
+                scrollbar-width: none;
+
+                &::-webkit-scrollbar {
+                    display: none;
+                }
+            }
+
+            .wprf-tab-nav-item {
+                white-space: nowrap;
+
+                &.wprf-active-nav::before {
+                    display: none;
+                }
+            }
+        }
+    }
+
+    // Tab content ------------------------------------------------------------
+    .nx-admin-content > .wp-react-form.wprf-tabs-wrapper > .wprf-tab-content-wrapper {
+        padding: 0;
+        background: transparent;
+        box-shadow: none;
+        border: 0;
+
+        > .wprf-tab-flex {
+            display: block;
+            margin: 0;
+
+            > .wprf-tab-contents {
+                width: 100%;
+            }
+        }
+
+        .wprf-tab-content {
+            padding: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        // Section cards: the builder's look; some tabs have bare sections
+        .wprf-tab-content > .wprf-control-section {
+            &:not(:last-child) {
+                margin-bottom: 20px;
+            }
+
+            > .wprf-section-title {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+        }
+
+        // Every field row in a card, not only the top level
+        .wprf-tab-content > .wprf-control-section > .wprf-section-fields {
+            > .wprf-control-wrapper {
+                padding: 0;
+                background: transparent;
+            }
+
+            // Thin line between rows (not in the modules grid)
+            > .wprf-control-wrapper.wprf-inline-label + .wprf-control-wrapper.wprf-inline-label {
+                margin-top: 0;
+                padding-top: 16px;
+                border-top: 1px solid #f2f4f7;
+            }
+        }
+    }
+
+    // A lone switch (MCP): level with its label
+    .wprf-tab-content .wprf-control-wrapper.wprf-type-toggle:not(.wprf-style-card) {
+        align-items: center;
+    }
+
+    // Save bar: stays at the bottom of the screen while the tab scrolls
+    .nx-admin-content > .wp-react-form.wprf-tabs-wrapper > .wprf-tab-content-wrapper > .wprf-submit {
+        position: sticky;
+        bottom: 16px;
+        // Above the legacy Pro badges (z-index 99), below the select menus
+        z-index: 100;
+        box-sizing: border-box;
+        width: auto;
+        display: flex;
+        // Left: the help button sits in the bottom right corner of the screen
+        justify-content: flex-start;
+        margin: 20px 0 0;
+        padding: 12px 16px;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid $nx-border;
+        border-radius: $nx-radius;
+        box-shadow: 0 8px 24px -12px rgba(16, 24, 40, 0.24);
+        backdrop-filter: blur(6px);
+
+        .wprf-submit-button,
+        .components-button.wprf-submit-button {
+            @include nx-btn-primary;
+            height: 40px;
+            min-height: 40px;
+            margin: 0;
+            padding: 0 20px;
+            text-transform: none;
+            letter-spacing: 0;
+
+            &:disabled,
+            &[aria-disabled="true"] {
+                opacity: 0.6;
+                cursor: default;
+            }
+        }
+    }
+
+    // General > Modules: a grid of switch cards ------------------------------
+    #tab-general #section-modules > .wprf-section-fields {
+        > .wprf-toggle-wrapper {
+            display: block;
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            border: 0;
+            box-shadow: none;
+        }
+
+        .wprf-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 12px;
+            width: auto;
+            margin: 0;
+            padding: 0;
+
+            &::before,
+            &::after {
+                display: none;
+            }
+        }
+
+        .wprf-column {
+            flex: none;
+            width: auto;
+            max-width: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        // One module: name and docs link on the left, switch on the right
+        .wprf-control-wrapper.wprf-style-card {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            width: 100%;
+            height: 100%;
+            min-height: 56px;
+            margin: 0;
+            padding: 12px 16px;
+            box-sizing: border-box;
+            background: $nx-surface;
+            border: 1px solid $nx-border;
+            border-radius: $nx-radius-sm;
+            box-shadow: none;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+
+            &:hover {
+                border-color: $nx-primary-border;
+                background: #fcfbff;
+            }
+
+            // Pro modules wrap the label and switch in one more box
+            > .wprf-badge-wrapper {
+                display: flex;
+                flex: 1 1 auto;
+                flex-wrap: nowrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                min-width: 0;
+            }
+
+            > .wprf-control-label,
+            > .wprf-badge-wrapper > .wprf-control-label {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                flex: 1 1 auto;
+                min-width: 0;
+                max-width: none;
+                margin: 0;
+                padding: 0;
+
+                label {
+                    flex: 0 1 auto;
+                    min-width: 0;
+                    margin: 0;
+                    color: $nx-ink;
+                    font-size: 14px;
+                    font-weight: 500;
+                    line-height: 20px;
+                    // Long names wrap rather than get cut
+                    overflow-wrap: anywhere;
+                }
+
+                // Docs link
+                a {
+                    flex: none;
+                    display: inline-flex;
+                    color: $nx-subtle;
+                    border-radius: 4px;
+                    @include nx-focus;
+
+                    &:hover {
+                        color: $nx-primary;
+                    }
+
+                    svg {
+                        width: 16px;
+                        height: 16px;
+                    }
+                }
+            }
+
+            > .wprf-control-field,
+            > .wprf-badge-wrapper > .wprf-control-field {
+                flex: none;
+                width: auto;
+                min-height: 0;
+                margin: 0;
+            }
+
+            .wprf-badge {
+                flex: none;
+                margin: 0;
+            }
+        }
+    }
+
+    // Free: Pro upsell under the menu --------------------------------------------
+    .nx-settings-upsell {
+        position: relative;
+        margin: 0;
+        padding: 20px;
+        overflow: hidden;
+        box-sizing: border-box;
+        background: linear-gradient(160deg, #f5f2ff 0%, #ffffff 70%);
+        border: 1px solid $nx-primary-border;
+        border-radius: $nx-radius;
+        box-shadow: $nx-shadow;
+
+        &__icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            background: #fff7ed;
+            color: #c2410c;
+        }
+
+        &__title {
+            margin: 0;
+            padding: 0;
+            color: $nx-ink;
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 22px;
+        }
+
+        &__text {
+            margin: 4px 0 16px;
+            padding: 0;
+            color: $nx-muted;
+            font-size: 13px;
+            line-height: 19px;
+        }
+
+        &__button {
+            @include nx-btn-primary;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        @media screen and (max-width: 960px) {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            align-items: center;
+            column-gap: 14px;
+
+            &__icon {
+                grid-row: 1 / span 2;
+                margin: 0;
+            }
+
+            &__text {
+                grid-column: 2;
+                margin: 2px 0 0;
+            }
+
+            &__button {
+                grid-column: 3;
+                grid-row: 1 / span 2;
+                width: auto;
+            }
+        }
+
+        @media screen and (max-width: 600px) {
+            display: block;
+
+            &__icon {
+                margin-bottom: 12px;
+            }
+
+            &__text {
+                margin: 4px 0 16px;
+            }
+
+            &__button {
+                width: 100%;
+            }
+        }
+    }
+
+    // Help & Community, as on the Dashboard ------------------------------------
+    .nx-settings-help {
+        margin-top: 24px;
+    }
+}
