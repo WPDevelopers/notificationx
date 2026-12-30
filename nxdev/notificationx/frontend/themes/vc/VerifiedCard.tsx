@@ -41,7 +41,7 @@ import { ReviewPlatformLine } from "../helpers/ReviewPlatform";
  * `reviewPlatform` (Theme: getReviewPlatform) adds "on WordPress.org" to
  * Scorecard, under the time, and to Ratings, under the label. Not on the slim
  * card: its single line starts with the stars. A platform with
- * `apartFromStars` (Google) gets no line on a card that shows stars: Ratings
+ * `apartFromStars` gets no line on a card that shows stars: Ratings
  * always, Scorecard when it has a rating.
  *
  * Desktop and tablet get the 344px card; at 480px and below (matchMedia,
@@ -244,7 +244,7 @@ const ScorecardCard = ({ props, s }) => {
             })}
         >
             {platform ? (
-                // The time's corner, "on Google" on its own line under the time.
+                // The time's corner, "on WordPress.org" on its own line under the time.
                 <span className="nx-vc-time nx-vc-time-platform">
                     {hasTime && <Html className="nx-vc-time-text" html={s[6]} />}
                     <ReviewPlatformLine platform={platform} />
@@ -392,7 +392,7 @@ const RatingsCard = ({ props, s }) => {
     const hasLabel = hasText(s[1]);
     // The left column is beside the stars: not for a platform kept apart from them.
     const platform = props?.reviewPlatform?.apartFromStars ? null : props?.reviewPlatform;
-    // "on Google" under the label, in the left column, away from the stars.
+    // "on WordPress.org" under the label, in the left column, away from the stars.
     const platformLine = platform ? (
         <div className="nx-vc-label nx-vc-rt-platform">
             <ReviewPlatformLine platform={platform} />

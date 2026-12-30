@@ -14,11 +14,28 @@ import { NotificationProvider } from '../../../nxdev/notificationx/frontend/core
 import {
 	REVIEW_PLATFORMS,
 	getReviewPlatform,
+	getReviewPlatforms,
 	pickReviewPlatformRow,
 	withReviewPlatformDot,
 	REVIEW_PLATFORM_DOT_HTML,
 } from '../../../nxdev/notificationx/frontend/themes/helpers/ReviewPlatform';
 import { renderCard } from './card-size-render';
+import { installHooks } from '../helpers';
+
+// Free lists WordPress.org only. Google comes from NotificationX Pro through
+// this filter (its nxdev/frontend-themes/features/reviewPlatform.ts); the tests
+// add it the same way.
+const FILTER = 'nx_frontend_review_platforms';
+const GOOGLE_PLATFORM = { name: 'Google', sources: [ 'google_reviews' ], apartFromStars: true };
+let hooks;
+const originalWp = window.wp;
+beforeEach( () => {
+	hooks = installHooks();
+	hooks.addFilter( FILTER, 'test/google', ( platforms ) => ( { ...platforms, google: GOOGLE_PLATFORM } ) );
+} );
+afterEach( () => {
+	window.wp = originalWp;
+} );
 
 const frontendContext = {
 	rest: { root: 'https://example.org/wp-json/', namespace: 'notificationx/v1', omit_credentials: false },
@@ -186,8 +203,54 @@ describe( 'getReviewPlatform', () => {
 		expect( getReviewPlatform( null ) ).toBeNull();
 	} );
 
-	it( 'knows only WordPress.org and Google', () => {
-		expect( Object.keys( REVIEW_PLATFORMS ).sort() ).toEqual( [ 'google', 'wordpress_org' ] );
+	it( 'knows only WordPress.org without an add-on', () => {
+		expect( Object.keys( REVIEW_PLATFORMS ) ).toEqual( [ 'wordpress_org' ] );
+		for ( const wp of [ undefined, {} ] ) {
+			window.wp = wp;
+			expect( getReviewPlatform( { review_platform: 'google', source: 'google_reviews' } ) ).toBeNull();
+			expect( getReviewPlatform( { review_platform: 'wordpress_org', source: 'wp_reviews' } )?.name ).toBe( 'WordPress.org' );
+		}
+	} );
+} );
+
+describe( 'nx_frontend_review_platforms', () => {
+	const add = ( callback ) => hooks.addFilter( FILTER, 'test/more', callback );
+
+	it( 'adds a platform for its own source', () => {
+		add( ( platforms ) => ( { ...platforms, example: { name: 'Example', sources: [ 'example_reviews' ] } } ) );
+		expect( Object.keys( getReviewPlatforms() ) ).toEqual( [ 'wordpress_org', 'google', 'example' ] );
+		expect( getReviewPlatform( { review_platform: 'example', source: 'example_reviews' } ) ).toEqual( { id: 'example', name: 'Example', apartFromStars: false } );
+		expect( getReviewPlatform( { review_platform: 'example', source: 'wp_reviews' } ) ).toBeNull();
+	} );
+
+	it( 'cannot change or remove a built-in platform, and drops broken entries', () => {
+		add( () => ( {
+			wordpress_org: { name: 'Changed', sources: [ 'woo_reviews' ] },
+			no_name: { sources: [ 'woo_reviews' ] },
+			no_sources: { name: 'X' },
+			'Bad id': { name: 'X', sources: [ 'woo_reviews' ] },
+			nothing: null,
+		} ) );
+		expect( getReviewPlatforms() ).toEqual( REVIEW_PLATFORMS );
+	} );
+
+	it( 'keeps the built-in platforms when a filter returns no list or throws', () => {
+		add( () => undefined );
+		expect( getReviewPlatforms() ).toEqual( REVIEW_PLATFORMS );
+		const error = jest.spyOn( console, 'error' ).mockImplementation( () => {} );
+		add( () => {
+			throw new Error( 'broken' );
+		} );
+		expect( getReviewPlatforms() ).toEqual( REVIEW_PLATFORMS );
+		error.mockRestore();
+	} );
+
+	it( 'is not run for a card without a platform', () => {
+		const callback = jest.fn( ( platforms ) => platforms );
+		add( callback );
+		getReviewPlatform( { source: 'wp_reviews' } );
+		getReviewPlatform( { review_platform: 'none', source: 'wp_reviews' } );
+		expect( callback ).not.toHaveBeenCalled();
 	} );
 } );
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * The review platform line ("on Google") on review cards.
+ * The review platform line ("on WordPress.org") on review cards.
  *
  * @package NotificationX\Core
  */
@@ -12,8 +12,8 @@ use NotificationX\GetInstance;
 /**
  * The `review_platform` notification setting and its server-side guard.
  *
- * A review notification can add a short line such as "on Google" to its card,
- * away from the stars. The builder offers each platform only to the source its
+ * A review notification can add a short line such as "on WordPress.org" to its
+ * card, away from the stars. The builder offers each platform only to the source its
  * reviews come from. The default, `none`, adds nothing: notifications saved
  * before the setting existed have no key, normalize_post() fills `none`, and
  * their cards don't change.
@@ -22,6 +22,9 @@ use NotificationX\GetInstance;
  * the platform is known and offered to the notification's source. The
  * frontend checks the same pair again and prints only its own platform names,
  * never the saved value.
+ *
+ * Free offers WordPress.org. Add-ons add the platforms of their own sources
+ * through `nx_review_platforms` (NotificationX Pro: Google).
  *
  * @method static ReviewPlatform get_instance($args = null)
  */
@@ -44,18 +47,15 @@ class ReviewPlatform {
     const NONE = 'none';
 
     /**
-     * Each platform: its name (a brand name, not translated) and the sources
-     * that offer it. Must match REVIEW_PLATFORMS in the frontend
-     * (themes/helpers/ReviewPlatform.tsx).
+     * The built-in platforms: each one's name (a brand name, not translated)
+     * and the sources that offer it. Must match REVIEW_PLATFORMS in the
+     * frontend (themes/helpers/ReviewPlatform.tsx). See platforms() for the
+     * full list.
      */
     const PLATFORMS = [
         'wordpress_org' => [
             'name'    => 'WordPress.org',
             'sources' => [ 'wp_reviews' ],
-        ],
-        'google'        => [
-            'name'    => 'Google',
-            'sources' => [ 'google_reviews' ],
         ],
     ];
 
@@ -65,10 +65,53 @@ class ReviewPlatform {
     public function __construct() {
         // Before FrontEnd::filtered_post() (9999), on every settings array the frontend receives.
         add_filter( 'nx_filtered_post', [ $this, 'filtered_post' ], 10, 2 );
-        // The builder previews don't pass nx_filtered_post; each source's preview filter does.
+        // On init, when add-ons have added their platforms.
+        add_action( 'init', [ $this, 'preview_filters' ] );
+    }
+
+    /**
+     * The guard for the builder previews: they don't pass nx_filtered_post,
+     * each source's preview filter does.
+     *
+     * @return void
+     */
+    public function preview_filters() {
         foreach ( self::sources() as $source ) {
             add_filter( "nx_preview_settings_{$source}", [ __CLASS__, 'normalize' ] );
         }
+    }
+
+    /**
+     * The built-in platforms plus the ones add-ons add. An add-on can't change
+     * or remove a built-in platform, and an entry without a name or a source
+     * is dropped.
+     *
+     * @return array<string, array{name: string, sources: string[]}>
+     */
+    public static function platforms() {
+        /**
+         * Filters the review platforms. Add the same platform to the frontend
+         * filter `nx_frontend_review_platforms`, or the card shows no line.
+         *
+         * @param array $platforms Platform id (a-z, 0-9, _) => [ 'name' => string, 'sources' => string[] ].
+         */
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
+        $filtered  = apply_filters( 'nx_review_platforms', self::PLATFORMS );
+        $platforms = self::PLATFORMS;
+        foreach ( is_array( $filtered ) ? $filtered : [] as $id => $platform ) {
+            if ( isset( $platforms[ $id ] ) || self::NONE === $id || ! is_string( $id ) || ! preg_match( '/^[a-z0-9_]+$/D', $id ) ) {
+                continue;
+            }
+            $name    = isset( $platform['name'] ) ? $platform['name'] : '';
+            $sources = isset( $platform['sources'] ) && is_array( $platform['sources'] ) ? array_values( array_filter( $platform['sources'], 'is_string' ) ) : [];
+            if ( is_string( $name ) && '' !== $name && $sources ) {
+                $platforms[ $id ] = [
+                    'name'    => $name,
+                    'sources' => $sources,
+                ];
+            }
+        }
+        return $platforms;
     }
 
     /**
@@ -78,7 +121,7 @@ class ReviewPlatform {
      */
     public static function sources() {
         $sources = [];
-        foreach ( self::PLATFORMS as $platform ) {
+        foreach ( self::platforms() as $platform ) {
             foreach ( $platform['sources'] as $source ) {
                 if ( ! in_array( $source, $sources, true ) ) {
                     $sources[] = $source;
@@ -96,10 +139,11 @@ class ReviewPlatform {
      * @return bool
      */
     public static function is_allowed( $platform, $source ) {
-        return is_string( $platform )
-            && is_string( $source )
-            && isset( self::PLATFORMS[ $platform ] )
-            && in_array( $source, self::PLATFORMS[ $platform ]['sources'], true );
+        if ( ! is_string( $platform ) || ! is_string( $source ) ) {
+            return false;
+        }
+        $platforms = self::platforms();
+        return isset( $platforms[ $platform ] ) && in_array( $source, $platforms[ $platform ]['sources'], true );
     }
 
     /**
@@ -115,7 +159,7 @@ class ReviewPlatform {
                 'label' => __( 'None', 'notificationx' ),
             ],
         ];
-        foreach ( self::PLATFORMS as $id => $platform ) {
+        foreach ( self::platforms() as $id => $platform ) {
             $options[ $id ] = [
                 'value' => $id,
                 'label' => $platform['name'],

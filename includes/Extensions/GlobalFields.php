@@ -1018,7 +1018,7 @@ class GlobalFields {
                                     'priority' => 90.5,
                                     'options'  => ReviewPlatform::field_options(),
                                     'rules'    => Rules::includes('source', ReviewPlatform::sources()),
-                                    'help'     => __('Adds a short line such as “on Google” to the card, away from the stars. None keeps the current look.', 'notificationx'),
+                                    'help'     => __('Adds a short line such as “on WordPress.org” to the card, away from the stars. None keeps the current look.', 'notificationx'),
                                 ],
                                 'template_adv' => [
                                     'label'    => __("Advanced Template", 'notificationx'),

@@ -1,25 +1,57 @@
 import React from "react";
 import { _x, sprintf } from "@wordpress/i18n";
+import { nxApplyFilters } from "../../core/hooks";
 
 /**
- * The review platform line ("on Google", after a "·" that ends the text before it) on review cards.
+ * The review platform line ("on WordPress.org", after a "·" that ends the text before it) on review cards.
  *
  * `review_platform` is a platform id saved with the notification ("none" by
  * default). The server keeps it only when the platform is offered to the
  * notification's source (NotificationX\Core\ReviewPlatform); this list is
- * checked again here, and only the names below are ever printed, never the
- * saved value. Keep it in step with ReviewPlatform::PLATFORMS.
+ * checked again here, and only the listed names are ever printed, never the
+ * saved value. Keep it in step with ReviewPlatform::PLATFORMS. Add-ons add
+ * their own platforms (getReviewPlatforms; NotificationX Pro: Google).
  *
  * Platform names are brand names and are not translated.
  *
- * `apartFromStars`: the name must not sit next to the stars (Google's brand
- * rule: no stars by the Google name). Such a line is left out where it would
+ * `apartFromStars`: the name must not sit next to the stars, for a platform
+ * whose brand rules don't allow it. Such a line is left out where it would
  * share a row with the stars or sit in the row right above or below them, and
  * on Verified Cards that show stars (pickReviewPlatformRow, VerifiedCard).
  */
-export const REVIEW_PLATFORMS: Record<string, { name: string; sources: string[]; apartFromStars?: boolean }> = {
+type ReviewPlatforms = Record<string, { name: string; sources: string[]; apartFromStars?: boolean }>;
+
+export const REVIEW_PLATFORMS: ReviewPlatforms = {
     wordpress_org: { name: "WordPress.org", sources: ["wp_reviews"] },
-    google: { name: "Google", sources: ["google_reviews"], apartFromStars: true },
+};
+
+const PLATFORM_ID_RE = /^[a-z0-9_]+$/;
+
+/**
+ * The built-in platforms plus the ones add-ons add through the
+ * `nx_frontend_review_platforms` filter. The filter gets a copy of the list
+ * and returns it with its own platforms added; the same platform goes in the
+ * PHP filter `nx_review_platforms`. An add-on can't change or remove a
+ * built-in platform, and an entry without a name or a source is dropped.
+ */
+export const getReviewPlatforms = (): ReviewPlatforms => {
+    const filtered = nxApplyFilters<any>("nx_frontend_review_platforms", { ...REVIEW_PLATFORMS });
+    const platforms: ReviewPlatforms = { ...REVIEW_PLATFORMS };
+    if (filtered && typeof filtered === "object") {
+        Object.keys(filtered).forEach((id) => {
+            const platform = filtered[id];
+            if (
+                !Object.prototype.hasOwnProperty.call(platforms, id) &&
+                PLATFORM_ID_RE.test(id) &&
+                platform?.name &&
+                typeof platform.name === "string" &&
+                Array.isArray(platform.sources)
+            ) {
+                platforms[id] = platform;
+            }
+        });
+    }
+    return platforms;
 };
 
 export type ReviewPlatformInfo = { id: string; name: string; apartFromStars: boolean };
@@ -27,10 +59,14 @@ export type ReviewPlatformInfo = { id: string; name: string; apartFromStars: boo
 /** The card's platform, or null when there is none for this notification. */
 export const getReviewPlatform = (config: any): ReviewPlatformInfo | null => {
     const id = config?.review_platform;
-    if (typeof id !== "string" || !Object.prototype.hasOwnProperty.call(REVIEW_PLATFORMS, id)) {
+    if (typeof id !== "string" || !id || id === "none") {
         return null;
     }
-    const platform = REVIEW_PLATFORMS[id];
+    const platforms = getReviewPlatforms();
+    if (!Object.prototype.hasOwnProperty.call(platforms, id)) {
+        return null;
+    }
+    const platform = platforms[id];
     if (platform.sources.indexOf(config?.source) === -1) {
         return null;
     }
@@ -71,7 +107,7 @@ export const pickReviewPlatformRow = (rows: any[], apartFromStars = false): numb
     return index;
 };
 
-/** "on Google": the line's words, translated around the platform name. */
+/** "on WordPress.org": the line's words, translated around the platform name. */
 export const reviewPlatformText = (platform: ReviewPlatformInfo) =>
     sprintf(
         /* translators: %s: review platform name, e.g. Google */

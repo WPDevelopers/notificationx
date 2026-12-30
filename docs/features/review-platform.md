@@ -1,24 +1,24 @@
 # Review platform line
 
-A review notification can add a short line such as **"on Google"** or **"on WordPress.org"** to its card, so visitors see where the review was posted. It is plain text in one of the card's rows, away from the stars. No logo and no colour change. This is all Free code; Pro needs no change.
+A review notification can add a short line such as **"on Google"** or **"on WordPress.org"** to its card, so visitors see where the review was posted. It is plain text in one of the card's rows, away from the stars. No logo and no colour change. Free offers WordPress.org; NotificationX Pro adds Google for its Google Reviews source (see [Adding a platform](#adding-a-platform)).
 
 ## The setting
 
 - **Where:** builder → **Content** → **Review Platform**, right after the Notification Template ([GlobalFields.php:1013](../../includes/Extensions/GlobalFields.php#L1013)). Not in Quick Builder.
-- **Stored as:** `review_platform` in the notification's settings: `none` (the field default), `wordpress_org` or `google`.
-- **Who sees it:** only these sources, each with its own platform (`ReviewPlatform::PLATFORMS`, [ReviewPlatform.php](../../includes/Core/ReviewPlatform.php)):
+- **Stored as:** `review_platform` in the notification's settings: `none` (the field default), `wordpress_org` or, with Pro, `google`.
+- **Who sees it:** only these sources, each with its own platform (`ReviewPlatform::platforms()`, [ReviewPlatform.php](../../includes/Core/ReviewPlatform.php)):
 
 | Source | Options |
 | --- | --- |
 | WordPress.org (`wp_reviews`) | None, WordPress.org |
-| Google Reviews (`google_reviews`, needs Pro) | None, Google |
+| Google Reviews (`google_reviews`, added by Pro) | None, Google |
 
   Every other source (WooCommerce, ReviewX, Freemius, Zapier, Bit Integrations, Custom Notification) never shows the field and never sends a value.
 - **Existing notifications:** they have no key; `normalize_post()` fills `none` on read and nothing is written, so their cards look exactly as before.
 
 ## How it works
 
-1. **Server guard.** `ReviewPlatform::normalize()` keeps `review_platform` only when the platform is offered to the notification's source; otherwise it removes the key. It runs on `nx_filtered_post` (the frontend, Cross Domain Notice and shortcodes) and on `nx_preview_settings_wp_reviews` / `nx_preview_settings_google_reviews` (the builder Preview).
+1. **Server guard.** `ReviewPlatform::normalize()` keeps `review_platform` only when the platform is offered to the notification's source; otherwise it removes the key. It runs on `nx_filtered_post` (the frontend, Cross Domain Notice and shortcodes) and on `nx_preview_settings_{source}` of each source that offers a platform (the builder Preview).
 2. **Frontend check.** `getReviewPlatform()` ([ReviewPlatform.tsx](../../nxdev/notificationx/frontend/themes/helpers/ReviewPlatform.tsx)) checks the same pair again and returns the platform's name from its own list. The saved value is never printed.
 3. **Which row.** `pickReviewPlatformRow()` reads the rows' template text before the tags are filled in, so edited templates and Advanced Templates work too:
    1. the row with `{{time}}`;
@@ -46,7 +46,7 @@ A review notification can add a short line such as **"on Google"** or **"on Word
 | Verified Card Scorecard | top right, under the time, on its own line | not shown when the card has a rating (the corner is right above the stars) |
 | Verified Card Ratings | left column, under "people rated" | not shown (the column is beside the stars) |
 
-**Google: never next to the stars.** Google's brand rule says not to put stars by the Google name. Google is marked `apartFromStars` in `REVIEW_PLATFORMS`, so its line is also left out when the chosen row is right above or below the star row (edited templates and Advanced Templates too), and on Verified Cards that show stars. The saved value is kept; only the card leaves the line out.
+**Google: never next to the stars.** Google's brand rule says not to put stars by the Google name. Pro registers Google with `apartFromStars`, so its line is also left out when the chosen row is right above or below the star row (edited templates and Advanced Templates too), and on Verified Cards that show stars. The saved value is kept; only the card leaves the line out.
 
 **Never shown:** on Pro's one-line mobile card (`is_mobile`) and on the slim Verified Card (480px and below). Both have one line that already holds the stars.
 
@@ -58,12 +58,32 @@ A review notification can add a short line such as **"on Google"** or **"on Word
 
 ## Adding a platform
 
-Add it to both lists, which must match: `ReviewPlatform::PLATFORMS` (PHP) and `REVIEW_PLATFORMS` (TS). Each entry has the name and the sources that offer it. Set `apartFromStars: true` (TS) when the platform's brand rules don't allow its name next to the stars.
+Add it with two filters, which must match. A platform for a source that only Pro has belongs in Pro.
+
+```php
+add_filter( 'nx_review_platforms', function ( $platforms ) {
+    $platforms['example'] = [ 'name' => 'Example', 'sources' => [ 'example_reviews' ] ];
+    return $platforms;
+} );
+```
+
+```js
+wp.hooks.addFilter( 'nx_frontend_review_platforms', 'my-addon', ( platforms ) => ( {
+    ...platforms,
+    example: { name: 'Example', sources: [ 'example_reviews' ] },
+} ) );
+```
+
+- The id is `a-z`, `0-9` and `_`. Each entry has the name and the sources that offer it; an entry without them is dropped. A built-in platform can't be changed or removed.
+- Add the PHP filter before `init`, so the builder Preview gets the guard for the new source.
+- Set `apartFromStars: true` (JS) when the platform's brand rules don't allow its name next to the stars.
+- Pro's Google is in its `includes/Extensions/Google/GoogleReviews.php` (`review_platform()`) and `nxdev/frontend-themes/features/reviewPlatform.ts`.
+- A platform built into Free goes in `ReviewPlatform::PLATFORMS` (PHP) and `REVIEW_PLATFORMS` (TS).
 
 ## Tests
 
-- PHP: `tests/test-review-platform.php` (field, options per source, guard, preview, existing notifications, POT).
-- Jest: `tests/js/frontend/review-platform.test.js` (row choice per layout, Verified Cards, mobile and slim cards, None and invalid values give the same markup, Card Size, translation, RTL).
+- PHP: `tests/test-review-platform.php` (field, options per source, guard, preview, existing notifications, the filter). Google: `tests/test-review-platform-google.php` in Pro.
+- Jest: `tests/js/frontend/review-platform.test.js` (row choice per layout, Verified Cards, mobile and slim cards, None and invalid values give the same markup, Card Size, translation, RTL, the filter).
 - The golden suites (`golden-render`, `card-size-golden`) pass unchanged: None adds no markup.
 
 ## QA checklist

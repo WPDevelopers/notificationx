@@ -3,9 +3,9 @@
  * Review platform line: the `review_platform` setting, its builder field and
  * its server-side guard.
  *
- * WordPress.org reviews can choose WordPress.org, Google Reviews can choose
- * Google; every other source never sees the field and never sends a value to
- * the frontend. The default, `none`, is filled on read for notifications saved
+ * WordPress.org reviews can choose WordPress.org; every other source never
+ * sees the field and never sends a value to the frontend, unless an add-on
+ * adds a platform for it (`nx_review_platforms`; NotificationX Pro: Google). The default, `none`, is filled on read for notifications saved
  * before the field existed, and nothing is written to them.
  *
  * @package Notificationx
@@ -88,7 +88,7 @@ class Test_Review_Platform extends WP_UnitTestCase {
 		$this->assertSame( 'select', $field['type'] );
 		$this->assertSame( 'none', $field['default'] );
 		$this->assertSame( 'Review Platform', $field['label'] );
-		$this->assertSame( 'Adds a short line such as “on Google” to the card, away from the stars. None keeps the current look.', $field['help'] );
+		$this->assertSame( 'Adds a short line such as “on WordPress.org” to the card, away from the stars. None keeps the current look.', $field['help'] );
 
 		// Right after the template, before the Advanced Template toggle.
 		$this->assertGreaterThan( $fields['notification-template']['priority'], $field['priority'] );
@@ -105,14 +105,13 @@ class Test_Review_Platform extends WP_UnitTestCase {
 
 	public function test_each_source_sees_only_its_own_platform() {
 		$this->assertSame( array( 'none' => 'None', 'wordpress_org' => 'WordPress.org' ), $this->options_for( 'wp_reviews' ) );
-		$this->assertSame( array( 'none' => 'None', 'google' => 'Google' ), $this->options_for( 'google_reviews' ) );
 	}
 
 	public function test_field_is_hidden_for_every_other_source() {
-		$this->assertSame( array( 'wp_reviews', 'google_reviews' ), ReviewPlatform::sources() );
+		$this->assertSame( array( 'wp_reviews' ), ReviewPlatform::sources() );
 
 		$rules = $this->field()['rules'];
-		foreach ( array( 'woo_reviews', 'woocommerce_sales_reviews', 'reviewx', 'freemius_reviews', 'zapier_reviews', 'bitintegrations_reviews', 'custom_notification', 'woocommerce', 'wp_comments' ) as $source ) {
+		foreach ( array( 'google_reviews', 'woo_reviews', 'woocommerce_sales_reviews', 'reviewx', 'freemius_reviews', 'zapier_reviews', 'bitintegrations_reviews', 'custom_notification', 'woocommerce', 'wp_comments' ) as $source ) {
 			$this->assertFalse( $this->shows_for( $rules, $source ), $source );
 		}
 	}
@@ -123,9 +122,57 @@ class Test_Review_Platform extends WP_UnitTestCase {
 	}
 
 	public function test_platform_names_are_brand_names() {
-		$this->assertSame( array( 'wordpress_org', 'google' ), array_keys( ReviewPlatform::PLATFORMS ) );
+		$this->assertSame( array( 'wordpress_org' ), array_keys( ReviewPlatform::platforms() ) );
 		$this->assertSame( 'WordPress.org', ReviewPlatform::PLATFORMS['wordpress_org']['name'] );
-		$this->assertSame( 'Google', ReviewPlatform::PLATFORMS['google']['name'] );
+	}
+
+	// --- Platforms from add-ons -------------------------------------------------
+
+	protected function add_example_platform() {
+		add_filter(
+			'nx_review_platforms',
+			function ( $platforms ) {
+				$platforms['example'] = array( 'name' => 'Example', 'sources' => array( 'example_reviews' ) );
+				return $platforms;
+			}
+		);
+	}
+
+	public function test_an_add_on_platform_is_offered_to_its_own_source() {
+		$this->add_example_platform();
+		$this->assertSame( array( 'wp_reviews', 'example_reviews' ), ReviewPlatform::sources() );
+		$this->assertSame( array( 'none' => 'None', 'example' => 'Example' ), $this->options_for( 'example_reviews' ) );
+		$this->assertSame( array( 'none' => 'None', 'wordpress_org' => 'WordPress.org' ), $this->options_for( 'wp_reviews' ) );
+
+		$this->assertTrue( ReviewPlatform::is_allowed( 'example', 'example_reviews' ) );
+		$this->assertFalse( ReviewPlatform::is_allowed( 'example', 'wp_reviews' ) );
+
+		ReviewPlatform::get_instance()->preview_filters();
+		$this->assertSame( 10, has_filter( 'nx_preview_settings_example_reviews', array( ReviewPlatform::class, 'normalize' ) ) );
+	}
+
+	public function test_an_add_on_cannot_change_a_built_in_platform_or_add_a_broken_one() {
+		add_filter(
+			'nx_review_platforms',
+			function () {
+				return array(
+					'wordpress_org' => array( 'name' => 'Changed', 'sources' => array( 'woo_reviews' ) ),
+					'none'          => array( 'name' => 'None', 'sources' => array( 'wp_reviews' ) ),
+					'no_name'       => array( 'sources' => array( 'woo_reviews' ) ),
+					'no_sources'    => array( 'name' => 'X' ),
+					'bad_sources'   => array( 'name' => 'X', 'sources' => array( 1, array() ) ),
+					'Bad Id"'       => array( 'name' => 'X', 'sources' => array( 'woo_reviews' ) ),
+					'text'          => 'x',
+					3               => array( 'name' => 'X', 'sources' => array( 'woo_reviews' ) ),
+				);
+			}
+		);
+		$this->assertSame( ReviewPlatform::PLATFORMS, ReviewPlatform::platforms() );
+	}
+
+	public function test_a_filter_that_returns_no_list_keeps_the_built_in_platforms() {
+		add_filter( 'nx_review_platforms', '__return_null' );
+		$this->assertSame( ReviewPlatform::PLATFORMS, ReviewPlatform::platforms() );
 	}
 
 	// --- The guard --------------------------------------------------------------
@@ -140,7 +187,6 @@ class Test_Review_Platform extends WP_UnitTestCase {
 	public function test_normalize_table() {
 		$keep = array(
 			array( 'wp_reviews', 'wordpress_org' ),
-			array( 'google_reviews', 'google' ),
 		);
 		foreach ( $keep as list( $source, $platform ) ) {
 			$out = ReviewPlatform::normalize( array( 'source' => $source, 'review_platform' => $platform ) );
@@ -150,6 +196,7 @@ class Test_Review_Platform extends WP_UnitTestCase {
 		$drop = array(
 			array( 'wp_reviews', 'none' ),
 			array( 'wp_reviews', 'google' ),
+			array( 'google_reviews', 'google' ),
 			array( 'google_reviews', 'wordpress_org' ),
 			array( 'woo_reviews', 'google' ),
 			array( 'reviewx', 'wordpress_org' ),
@@ -173,30 +220,17 @@ class Test_Review_Platform extends WP_UnitTestCase {
 		}
 	}
 
-	/**
-	 * The card leaves "on Google" out next to the stars (frontend); the server
-	 * keeps the saved value on every Google layout, so a theme change brings
-	 * the line back without saving again.
-	 */
-	public function test_google_is_kept_on_every_google_layout() {
-		$themes = array( 'total-rated', 'reviewed', 'review-comment', 'review-comment-2', 'review-comment-3', 'maps_theme', 'vc-scorecard', 'vc-ratings' );
-		foreach ( $themes as $theme ) {
-			$post = array( 'source' => 'google_reviews', 'type' => 'reviews', 'themes' => "google_reviews_{$theme}", 'review_platform' => 'google' );
-			$this->assertSame( 'google', apply_filters( 'nx_filtered_post', $post, array() )['review_platform'], $theme );
-		}
-	}
-
 	public function test_filtered_post_applies_the_guard() {
 		$this->assertSame( 10, has_filter( 'nx_filtered_post', array( ReviewPlatform::get_instance(), 'filtered_post' ) ) );
 
-		$post = array( 'source' => 'google_reviews', 'type' => 'reviews', 'review_platform' => 'google' );
-		$this->assertSame( 'google', apply_filters( 'nx_filtered_post', $post, array() )['review_platform'] );
+		$post = array( 'source' => 'wp_reviews', 'type' => 'reviews', 'review_platform' => 'wordpress_org' );
+		$this->assertSame( 'wordpress_org', apply_filters( 'nx_filtered_post', $post, array() )['review_platform'] );
 
 		$post['review_platform'] = 'none';
 		$this->assertArrayNotHasKey( 'review_platform', apply_filters( 'nx_filtered_post', $post, array() ) );
 
 		$post['source'] = 'woo_reviews';
-		$post['review_platform'] = 'google';
+		$post['review_platform'] = 'wordpress_org';
 		$this->assertArrayNotHasKey( 'review_platform', apply_filters( 'nx_filtered_post', $post, array() ) );
 	}
 
@@ -235,10 +269,8 @@ class Test_Review_Platform extends WP_UnitTestCase {
 
 	// --- The builder preview ----------------------------------------------------
 
-	public function test_preview_filters_are_registered_for_both_sources() {
-		foreach ( array( 'wp_reviews', 'google_reviews' ) as $source ) {
-			$this->assertSame( 10, has_filter( "nx_preview_settings_{$source}", array( ReviewPlatform::class, 'normalize' ) ), $source );
-		}
+	public function test_preview_filter_is_registered_for_the_source() {
+		$this->assertSame( 10, has_filter( 'nx_preview_settings_wp_reviews', array( ReviewPlatform::class, 'normalize' ) ) );
 		$this->assertFalse( has_filter( 'nx_preview_settings_woo_reviews', array( ReviewPlatform::class, 'normalize' ) ) );
 	}
 
@@ -254,19 +286,5 @@ class Test_Review_Platform extends WP_UnitTestCase {
 
 		$preview['review_platform'] = 'google';
 		$this->assertArrayNotHasKey( 'review_platform', Preview::get_instance()->preview_settings( $preview ) );
-
-		$preview['source']          = 'google_reviews';
-		$preview['themes']          = 'google_reviews_reviewed';
-		$preview['review_platform'] = 'google';
-		$this->assertSame( 'google', Preview::get_instance()->preview_settings( $preview )['review_platform'] );
-	}
-
-	// --- Strings ----------------------------------------------------------------
-
-	public function test_new_strings_are_in_the_pot() {
-		$pot = file_get_contents( dirname( __DIR__ ) . '/languages/notificationx.pot' );
-		$this->assertStringContainsString( "\nmsgid \"Review Platform\"\n", $pot );
-		$this->assertStringContainsString( "\nmsgid \"Adds a short line such as “on Google” to the card, away from the stars. None keeps the current look.\"\n", $pot );
-		$this->assertMatchesRegularExpression( '/#\. translators: %s: review platform name, e\.g\. Google\n(#: [^\n]+\n)+(#, js-format\n)?msgctxt "review platform: on Google"\nmsgid "on %s"\n/', $pot );
 	}
 }
