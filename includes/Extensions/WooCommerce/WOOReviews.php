@@ -48,6 +48,14 @@ class WooReviews extends Extension {
      */
     public function __construct() {
         parent::__construct();
+        // init() did not run: the module is switched off or WooCommerce is not
+        // active. Stored reviews are shown again once it is back, so a removed
+        // review must still be deleted.
+        if (!has_action('trash_comment', array($this, 'delete_comment'))) {
+            add_action('trash_comment', array($this, 'delete_comment'), 10);
+            add_action('deleted_comment', array($this, 'delete_comment'), 10);
+            add_action('transition_comment_status', array($this, 'delete_unapproved_comment'), 10, 3);
+        }
     }
 
     public function init_extension()
@@ -431,6 +439,21 @@ class WooReviews extends Extension {
      */
     public function delete_comment($comment_ID) {
         $this->delete_notification($comment_ID);
+    }
+
+    /**
+     * Removes a review that is no longer approved while the module is off.
+     * Nothing is added: a switched-off module collects no new reviews.
+     *
+     * @param string      $new_status
+     * @param string      $old_status
+     * @param \WP_Comment $comment
+     * @return void
+     */
+    public function delete_unapproved_comment($new_status, $old_status, $comment) {
+        if ('unapproved' === $new_status) {
+            $this->delete_comment($comment->comment_ID);
+        }
     }
 
     public function saved_post($post, $data, $nx_id) {
