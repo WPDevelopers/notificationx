@@ -50,7 +50,6 @@ class Preview {
         // `nx-preview-mode=panel`. After the add-ons' own changes (priority 20).
         add_filter('get_notifications_ids', [$this, 'panel_notifications'], 50);
         add_filter('template_include', [$this, 'panel_template'], 999);
-        add_action('wp_head', [$this, 'panel_styles'], 100);
         add_filter('nx_content_heading_preview', [$this, 'live_preview_config']);
     }
 
@@ -154,6 +153,9 @@ class Preview {
             // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Reviewed for the NotificationX codebase: acceptable in this context.
             $this->notificationXArr = apply_filters('get_notifications_ids', $args);
             wp_enqueue_style('notificationx-public');
+            if ($this->is_panel_request()) {
+                wp_add_inline_style('notificationx-public', $this->panel_styles());
+            }
             FrontEnd::get_instance()->enqueue_external_styles();
             wp_enqueue_style('notificationx-gdpr-modal');
             wp_enqueue_script('notificationx-public');
@@ -732,22 +734,19 @@ class Preview {
     }
 
     /**
-     * Panel requests: no scrollbars, and no entrance animation unless the
-     * panel asked for it.
+     * CSS for panel requests: no scrollbars, and no entrance animation unless
+     * the panel asked for it. Added to the front-end stylesheet in
+     * enqueue_scripts().
      *
-     * @return void
+     * @return string
      */
-    public function panel_styles() {
-        if ( ! $this->is_panel_request() ) {
-            return;
-        }
+    protected function panel_styles() {
         $css = 'html,body{overflow:hidden!important;}';
         if ( ! $this->is_panel_replay() ) {
             // The card, and NotificationX Pro's mobile card.
             $css .= '.notificationx-frontend .nx-notification,.notificationx-frontend .nx-res-notification{animation:none!important;}';
         }
-        // The CSS is a fixed string.
-        echo '<style id="nx-preview-panel-css">' . $css . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        return $css;
     }
 
     /**
@@ -771,6 +770,8 @@ class Preview {
      * Flashing Tab (no card to show). Inline sources (`*_inline`) and sources
      * with their own Preview page (`nx_preview_url`) are always hidden too.
      *
+     * @since x.x.x
+     *
      * @return array{types: string[], sources: string[]}
      */
     public function live_preview_excluded() {
@@ -781,6 +782,8 @@ class Preview {
         /**
          * Filters the types and sources the builder's live preview panel is
          * hidden for.
+         *
+         * @since x.x.x
          *
          * @param array $excluded `types` and `sources`: lists of ids.
          */

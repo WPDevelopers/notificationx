@@ -187,10 +187,13 @@ class Test_Preview_Panel extends WP_UnitTestCase {
 	}
 
 	public function test_the_entrance_animation_plays_only_on_replay() {
+		// The CSS is inline on the front-end stylesheet; the head prints none itself.
 		$styles = function () {
-			ob_start();
-			Preview::get_instance()->panel_styles();
-			return ob_get_clean();
+			wp_deregister_style( 'notificationx-public' );
+			wp_register_style( 'notificationx-public', 'http://example.org/frontend.css', array(), '1' );
+			Preview::get_instance()->enqueue_scripts( false );
+			$this->assertTrue( wp_style_is( 'notificationx-public', 'enqueued' ) );
+			return implode( '', (array) wp_styles()->get_data( 'notificationx-public', 'after' ) );
 		};
 
 		$this->post( $this->settings() );
@@ -211,6 +214,12 @@ class Test_Preview_Panel extends WP_UnitTestCase {
 
 		$this->post( $this->settings(), null, true, '1' );
 		$this->assertFalse( Preview::get_instance()->is_panel_replay(), 'Replay alone is not a panel request.' );
+
+		$this->post( $this->settings(), 'panel', false );
+		wp_deregister_style( 'notificationx-public' );
+		wp_register_style( 'notificationx-public', 'http://example.org/frontend.css', array(), '1' );
+		$this->assertFalse( Preview::get_instance()->enqueue_scripts( false ), 'Bad nonce: the normal page.' );
+		$this->assertFalse( wp_styles()->get_data( 'notificationx-public', 'after' ) );
 	}
 
 	public function test_the_builder_gets_the_hidden_types_and_sources() {
