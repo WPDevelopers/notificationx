@@ -2777,6 +2777,32 @@ class GlobalFields {
                 'module'          => 'modules_announcements',
                 'popup'           => [],
             ],
+            'free_shipping_progress' => [
+                'title'           => __( 'Free Shipping Progress 🚚', 'notificationx' ),
+                'dashboard_title' => __( 'Free Shipping Progress', 'notificationx' ),
+                'priority'        => 52,
+                'module'          => 'modules_woocommerce',
+                'popup'           => [
+                    'denyButtonText'    => __( "<a href='https://notificationx.com/docs/' target='_blank'>More Info</a>", 'notificationx' ),
+                    'confirmButtonText' => __( "<a href='https://notificationx.com/#pricing' target='_blank'>Upgrade to PRO</a>", 'notificationx' ),
+                    // phpcs:disable PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- False positive for this context: remote documentation/pricing links in admin help text, not offloaded plugin assets.
+                    'html'              => '<span>' . __( 'Show shoppers how much more they need to spend for free shipping, with a progress bar on product and cart pages.', 'notificationx' ) . '</span>',
+                    // phpcs:enable PluginCheck.CodeAnalysis.Offloading.OffloadedContent
+                ],
+            ],
+            'order_soon'            => [
+                'title'           => __( 'Order Soon ⏰', 'notificationx' ),
+                'dashboard_title' => __( 'Order Soon', 'notificationx' ),
+                'priority'        => 53,
+                'module'          => 'modules_woocommerce',
+                'popup'           => [
+                    'denyButtonText'    => __( "<a href='https://notificationx.com/docs/' target='_blank'>More Info</a>", 'notificationx' ),
+                    'confirmButtonText' => __( "<a href='https://notificationx.com/#pricing' target='_blank'>Upgrade to PRO</a>", 'notificationx' ),
+                    // phpcs:disable PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- False positive for this context: remote documentation/pricing links in admin help text, not offloaded plugin assets.
+                    'html'              => '<span>' . __( 'Count down to your daily cut-off on product pages: “Order within 2h 15m for delivery tomorrow”.', 'notificationx' ) . '</span>',
+                    // phpcs:enable PluginCheck.CodeAnalysis.Offloading.OffloadedContent
+                ],
+            ],
         ];
     }
 

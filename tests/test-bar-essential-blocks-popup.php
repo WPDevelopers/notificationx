@@ -70,6 +70,10 @@ class Test_Bar_Essential_Blocks_Popup extends WP_UnitTestCase {
 		$this->assertSame( 'Activate Essential Blocks', $popup['denyButtonText'] );
 		$this->assertStringContainsString( 'Activate Essential Blocks so', $popup['html'] );
 		$this->assertStringContainsString( 'Ask a site administrator to activate', $popup['install_plugin']['no_permission'] );
+		// A failed activation says so, and links to the Plugins screen.
+		$this->assertStringContainsString( 'could not be activated', $popup['install_plugin']['failed'] );
+		$this->assertStringNotContainsString( 'could not be installed', $popup['install_plugin']['failed'] );
+		$this->assertStringContainsString( 'plugins.php', $popup['install_plugin']['failed'] );
 	}
 
 	public function test_active_plugin_needs_no_popup() {

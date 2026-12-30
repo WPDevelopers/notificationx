@@ -563,7 +563,7 @@ class Settings extends UsabilityDynamicsSettings {
                                     'name'        => 'cache_limit',
                                     'type'        => 'text',
                                     'label'       => __( 'Cache Limit', 'notificationx' ),
-                                    'description' => __( 'Number of Notification Data to be saved in Database.', 'notificationx' ),
+                                    'description' => __( 'Number of Notification Data to be saved in Database.', 'notificationx' ) . ' ' . __( 'Popup and Exit Intent form submissions are not counted and are never removed by this limit.', 'notificationx' ),
                                     'default'     => '100',
                                     'priority'    => 1,
                                 ),

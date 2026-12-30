@@ -159,7 +159,10 @@ class Entries {
         if (!is_array($where__or_nx_id)) {
             $where__or_nx_id = ['nx_id' => $where__or_nx_id];
         }
-        $results = Database::get_instance()->delete_posts(Database::$table_entries, $where__or_nx_id, $limit);
+        // With a limit (the Cache Limit clean-up), the oldest entries go first.
+        // created_at is the entry's own time (order, review, ...); a first load
+        // can insert the newest first, so entry_id alone isn't the age.
+        $results = Database::get_instance()->delete_posts( Database::$table_entries, $where__or_nx_id, $limit, 'created_at ASC, entry_id ASC' );
         // @todo add action.
         return $results;
     }

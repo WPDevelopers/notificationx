@@ -149,12 +149,15 @@ class ExtensionFactory {
      * @return Extension
      */
     public function get( $key ){
-        if( empty( $key ) ) {
+        if( empty( $key ) || ! is_string( $key ) ) {
             return false;
         }
 		try {
-			$class = $this->extension_classes[$key];
-			if(class_exists($class)){
+			// A saved notification can name a source no plugin registers now
+			// (NotificationX Pro off, or a Pro without that feature): no
+			// class, so fall through to `false` without a warning.
+			$class = isset( $this->extension_classes[ $key ] ) ? $this->extension_classes[ $key ] : '';
+			if ( is_string( $class ) && '' !== $class && class_exists( $class ) ) {
 				return $class::get_instance();
 			}
 		}
@@ -163,6 +166,19 @@ class ExtensionFactory {
 		}
         return isset( $this->extensions[ $key ] ) ? $this->extensions[ $key ] : false;
 	}
+
+    /**
+     * Whether a source is registered now. A notification saved with a source
+     * that isn't (NotificationX Pro off, or a Pro without that feature) is not
+     * shown on the site; it stays in the admin list.
+     *
+     * @since x.x.x
+     * @param string $key Source id.
+     * @return bool
+     */
+    public function has_source( $key ) {
+        return false !== $this->get( $key );
+    }
 
     /**
      * This function is responsible for getting the extension from loaded extension.

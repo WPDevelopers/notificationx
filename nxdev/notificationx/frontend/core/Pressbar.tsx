@@ -132,7 +132,7 @@ const Pressbar = ({ position, nxBar, dispatch }) => {
             if (settings?.bar_counter_text_color) counterCSS.color = settings.bar_counter_text_color;
             if (settings?.bar_close_color) closeButtonCSS.fill = settings.bar_close_color;
         }
-        const barHeight = document.getElementById(`nx-bar-${settings.nx_id}`).offsetHeight;
+        const barHeight = document.getElementById(`nx-bar-${settings.nx_id}`)?.offsetHeight ?? 0;
 
         document.body.classList.add("has-nx-bar");
         if(settings?.sticky_bar){
@@ -230,7 +230,7 @@ const Pressbar = ({ position, nxBar, dispatch }) => {
             // unstyled height is wrong, so leave the page alone (any reserved
             // space holds it); calcHeight() sets the padding once it's styled.
             if (isLoading) return;
-            const barHeight = document.getElementById(`nx-bar-${settings.nx_id}`).offsetHeight;
+            const barHeight = document.getElementById(`nx-bar-${settings.nx_id}`)?.offsetHeight ?? 0;
             if (!settings?.pressbar_body) {
                 if (position == 'top') {
                     document.body.style.paddingTop = `${barHeight}px`;

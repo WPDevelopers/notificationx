@@ -239,10 +239,11 @@ class Test_Field_Type_Normalization extends WP_UnitTestCase {
 			wp_set_current_user( $admin );
 		}
 
-		set_transient( 'nx_builder_fields', array( 'stale' => true ), DAY_IN_SECONDS );
+		$key = \NotificationX\NotificationX::get_instance()->builder_fields_key();
+		set_transient( $key, array( 'stale' => true ), DAY_IN_SECONDS );
 		\NotificationX\Admin\Settings::get_instance()->save_settings( array() );
 
-		$this->assertFalse( get_transient( 'nx_builder_fields' ) );
+		$this->assertFalse( get_transient( $key ) );
 	}
 
 	/**
