@@ -3245,16 +3245,25 @@
                 input {
                     margin-right: 0;
                 }
+                // The unit ("Days") sits inside the number field: keep the
+                // field's full width and move the suggestions below instead.
+                > span {
+                    flex-wrap: wrap;
+                }
+                input[type="number"] {
+                    flex-shrink: 0;
+                }
                 p.wprf-description {
                     position: absolute;
                     top: 0;
-                    left: 80px;
+                    inset-inline-start: 80px;
                     margin-left: 0;
                     margin-right: 0;
                     padding: 0;
                 }
                 .wprf-num-suggestions {
                     display: flex;
+                    flex-wrap: wrap;
                     gap: 8px;
                     margin-top: 8px;
                     span {

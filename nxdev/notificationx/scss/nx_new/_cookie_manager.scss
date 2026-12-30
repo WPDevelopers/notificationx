@@ -590,6 +590,7 @@
                             }
                             .scan-action-btns {
                                 display: flex;
+                                flex-wrap: wrap; // room for Check Results on narrow screens
                                 gap: 8px;
                                 button {
                                     font-size: 12px;
