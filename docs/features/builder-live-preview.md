@@ -73,7 +73,7 @@ Files:
 
   The same timing goes into `settings`, which global-queue notifications use. The site's own notification list is never changed.
 - `panel_template()` (on `template_include`, priority 999) serves [views/preview-panel.php](../../includes/FrontEnd/views/preview-panel.php). It is a bare page with the site's `wp_head()` and `wp_footer()` and no page content, so each update is lighter than a full page.
-- `panel_styles()` (on `wp_head`) hides scrollbars and switches the entrance animation off (`.nx-notification`, and Pro's `.nx-res-notification`). It stays on for the first load and for Replay (`nx-preview-replay=1`).
+- `panel_styles()` (inline CSS on the `notificationx-public` stylesheet, added in `enqueue_scripts()`) hides scrollbars and switches the entrance animation off (`.nx-notification`, and Pro's `.nx-res-notification`). It stays on for the first load and for Replay (`nx-preview-replay=1`).
 
 ### Where the card is
 
@@ -82,6 +82,10 @@ When the frame is on the same origin as the admin (the normal case), the panel r
 On another origin it can't read the frame, so it shows the bottom corner of the card's position (the top corner for top positions), 560×260 frame pixels.
 
 If the card doesn't appear within 4 s on a readable frame, the panel shows "The live preview couldn't load on this site. Use Preview instead." The next change tries again.
+
+A card counts only on the panel's own page (`body.nx-preview-panel`). If the server doesn't accept the preview request, the frame gets the normal home page, and a card there is one of the site's live notifications. This happens when the preview nonce is out of date: the user logged in again in the session dialog, or the builder tab is older than the nonce. The panel then shows "The live preview couldn't load. Reload this page and try again.", because a reload of the builder brings a new nonce.
+
+If a frame doesn't finish loading within 20 s (`LOAD_TIMEOUT`), the panel stops waiting, shows the first note and sends the change that waited, if there is one.
 
 | Device | Frame size | Theme styles |
 | --- | --- | --- |
@@ -126,4 +130,5 @@ If the card doesn't appear within 4 s on a readable frame, the panel shows "The 
 9. With Pro: a Pro theme and Cart Peek render in the panel, and a notification with a sound plays nothing.
 10. At 1100px the panel starts collapsed; at 1000px it isn't there.
 11. Keyboard: Tab reaches the title button, Desktop, Mobile and Replay (never the frame), with a visible focus ring. Space and Enter work. A screen reader announces "Live preview, collapsed/expanded" and "Desktop, toggle button, pressed".
-12. Entries, analytics counts and the notification's saved data are unchanged after editing with the panel open.
+12. Open the builder, log out in another tab and log in again in the session dialog. Change a field: the panel shows the "Reload this page" note and never one of the site's live notifications. After a reload it works again.
+13. Entries, analytics counts and the notification's saved data are unchanged after editing with the panel open.
