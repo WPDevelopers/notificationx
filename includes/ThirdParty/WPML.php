@@ -7,6 +7,7 @@ use NotificationX\Core\Helper;
 use NotificationX\Core\PostType;
 use NotificationX\Core\REST;
 use NotificationX\Extensions\ExtensionFactory;
+use NotificationX\Extensions\LiveVisitors\LiveVisitors;
 use NotificationX\GetInstance;
 use WP_Error;
 use WP_REST_Server;
@@ -46,6 +47,8 @@ class WPML {
         'ga_fourth_param'     => "Google Analytics Fourth Parameter",
         'ga_fifth_param'      => "Google Analytics Fifth Parameter",
         'review_fourth_param' => "Review Fourth Parameter",
+        'live_offer_param'    => "Live Visitors Second Line",
+        'live_action_param'   => "Live Visitors Action",
     ];
 
     /**
@@ -152,9 +155,16 @@ class WPML {
             }
         }
 
-        if($post['source'] != 'google'){
+        // Page Analytics texts ("right now", "in last …"): Google Analytics and
+        // the built-in live count.
+        if(!in_array($post['source'], ['google', LiveVisitors::ID], true)){
             unset($this->template['ga_fourth_param']);
             unset($this->template['ga_fifth_param']);
+        }
+        // Own texts of Pro's live designs one and four.
+        if($post['source'] !== LiveVisitors::ID){
+            unset($this->template['live_offer_param']);
+            unset($this->template['live_action_param']);
         }
         if(strpos($data['themes'], 'maps_theme') === false){
             unset($this->template['map_fourth_param']);

@@ -583,7 +583,8 @@ class GlobalFields {
                                     ]
                                 ],
                                 // 84711: one toggle for every live effect. Visible only where at least
-                                // one applies: the live dot (Page Analytics realtime, themes one to three),
+                                // one applies: the live dot (Page Analytics realtime, themes one to three and
+                                // Pro's live designs for the built-in source),
                                 // the rotating line (Cart Peek) and the floating icon (the themes below).
                                 'live_effects' => [
                                     'label'       => __('Live Effects', 'notificationx'),
@@ -596,7 +597,7 @@ class GlobalFields {
                                     'rules'       => Rules::logicalRule([
                                         Rules::is( 'type', 'woocommerce_cart_peek' ),
                                         Rules::logicalRule([
-                                            Rules::includes( 'themes', [ 'page_analytics_pa-theme-one', 'page_analytics_pa-theme-two', 'page_analytics_pa-theme-three' ] ),
+                                            Rules::includes( 'themes', [ 'page_analytics_pa-theme-one', 'page_analytics_pa-theme-two', 'page_analytics_pa-theme-three', 'page_analytics_pa-live-one', 'page_analytics_pa-live-two', 'page_analytics_pa-live-four' ] ),
                                             Rules::is( 'notification-template.first_param', 'tag_realtime_siteview' ),
                                         ]),
                                         Rules::includes( 'themes', [

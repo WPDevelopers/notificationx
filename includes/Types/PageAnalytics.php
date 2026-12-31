@@ -8,6 +8,7 @@
 namespace NotificationX\Types;
 use NotificationX\GetInstance;
 use NotificationX\Modules;
+use NotificationX\Extensions\LiveVisitors\LiveVisitors;
 
 /**
  * Extension Abstract for all Extension.
@@ -96,7 +97,7 @@ class PageAnalytics extends Types {
                 'image_shape' => 'circle',
                 'template' => [
                     'first_param'        => 'tag_realtime_siteview',
-                    'second_param'       => __('people looking', 'notificationx'),
+                    'second_param'       => __('people looking at', 'notificationx'),
                     'third_param'        => 'ga_title',
                     'custom_third_param' => __('this deal', 'notificationx'),
                     'ga_fourth_param'    => __('right now', 'notificationx'),
@@ -187,6 +188,23 @@ class PageAnalytics extends Types {
                 ],
             ],
         ];
+    }
+
+    /**
+     * Picking the type selects Google Analytics, or the built-in live
+     * counter when only the Live Visitors module is on.
+     *
+     * @since x.x.x
+     * @param array $triggers
+     * @return array
+     */
+    public function type_trigger($triggers){
+        $triggers = parent::type_trigger($triggers);
+        $modules  = \NotificationX\Core\Modules::get_instance();
+        if (!$modules->is_enabled('modules_google_analytics') && $modules->is_enabled(LiveVisitors::MODULE)) {
+            $triggers[$this->id] = '@source:' . LiveVisitors::ID;
+        }
+        return $triggers;
     }
 
     public function preview_entry($entry, $settings){
