@@ -20,7 +20,8 @@
 
 Free registers a Pro-locked source, "Analytics by NotificationX", next to Google
 Analytics under Page Analytics. The source offers only the live designs
-(`page_analytics_pa-theme-three`, and add-on designs via `nx_live_visitors_themes`),
+(`page_analytics_pa-theme-three`, and add-on designs via `nx_live_visitors_themes`;
+NotificationX Pro also adds its own live designs, `page_analytics_pa-live-*`),
 and hides the "Total Site View" template option.
 
 Free does no counting. Nothing runs on a site until a notification uses this source:

@@ -47,6 +47,7 @@ class WPML {
         'ga_fourth_param'     => "Google Analytics Fourth Parameter",
         'ga_fifth_param'      => "Google Analytics Fifth Parameter",
         'review_fourth_param' => "Review Fourth Parameter",
+        'live_offer_param'    => "Live Visitors Second Line",
     ];
 
     /**
@@ -158,6 +159,10 @@ class WPML {
         if(!in_array($post['source'], ['google', LiveVisitors::ID], true)){
             unset($this->template['ga_fourth_param']);
             unset($this->template['ga_fifth_param']);
+        }
+        // The second line of Pro's live "Grab Now" design.
+        if($post['source'] !== LiveVisitors::ID){
+            unset($this->template['live_offer_param']);
         }
         if(strpos($data['themes'], 'maps_theme') === false){
             unset($this->template['map_fourth_param']);
