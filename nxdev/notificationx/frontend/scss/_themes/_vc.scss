@@ -1180,6 +1180,11 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
         border-bottom-color: var(--nx-vc-a);
     }
 
+    // The NotificationX lettering is dark ink: it follows the text colour too.
+    .nx-vc-word path {
+        fill: var(--nx-vc-fg, #1f3155);
+    }
+
     // The room for the time grows with row 3 (84px at 11px).
     .nx-vc-card.has-time:not(.nx-vc-slim) .nx-vc-rsv {
         padding-right: min(calc(var(--nx-vc-f3, 11px) * 7.64), 146px);
@@ -1263,6 +1268,24 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
     .nx-vc-row > .nx-vc-avwrap {
         order: 2;
         margin-left: auto;
+    }
+
+    // Pledge's image is level with the time: the time keeps its room.
+    .nx-vc-pledge.has-time:not(.nx-vc-slim) .nx-vc-pl-head {
+        padding-right: min(calc(var(--nx-vc-f3, 11px) * 7.64), 146px);
+
+        .nx-vc-rsv {
+            padding-right: 0;
+        }
+    }
+
+    [dir="rtl"] & .nx-vc-pledge.has-time:not(.nx-vc-slim) .nx-vc-pl-head {
+        padding-right: 0;
+        padding-left: min(calc(var(--nx-vc-f3, 11px) * 7.64), 146px);
+
+        .nx-vc-rsv {
+            padding-left: 0;
+        }
     }
 
     [dir="rtl"] & {
