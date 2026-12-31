@@ -62,7 +62,7 @@ class LiveVisitors extends Extension {
     }
 
     public function init_extension() {
-        $this->title        = __( 'Built-in (no Google Analytics)', 'notificationx' );
+        $this->title        = __( 'Analytics by NotificationX', 'notificationx' );
         $this->module_title = __( 'Live Visitors', 'notificationx' );
         $this->popup        = [
             'denyButtonText'    => __( "<a href='https://notificationx.com/docs/' target='_blank'>More Info</a>", 'notificationx' ),

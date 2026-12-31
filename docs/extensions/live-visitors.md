@@ -18,7 +18,7 @@
 
 ## What it does
 
-Free registers a Pro-locked source, "Built-in (no Google Analytics)", next to Google
+Free registers a Pro-locked source, "Analytics by NotificationX", next to Google
 Analytics under Page Analytics. The source offers only the live designs
 (`page_analytics_pa-theme-three`, and add-on designs via `nx_live_visitors_themes`),
 and hides the "Total Site View" template option.
