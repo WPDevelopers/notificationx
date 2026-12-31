@@ -49,9 +49,19 @@ export const toolbarOptions = {
     },
 };
 
-// The built-in Page Analytics source fills {{views}} and {{title}}, as its
-// default template uses; Google Analytics keeps its own tags.
-const LIVE_VISITORS_TAGS = { realtime_siteview: "views", ga_title: "title" };
+// The built-in Page Analytics source has its own names for the count and the
+// page name, in the buttons and in the default text. Its older names still
+// work in a saved template; Google Analytics keeps its own tags.
+const LIVE_VISITORS_TAGS = {
+    realtime_siteview: "nx_views",
+    views: "nx_views",
+    ga_title: "nx_title",
+    title: "nx_title",
+};
+const liveVisitorsRow = (row) =>
+    typeof row === "string"
+        ? row.replace(/{{(.+?)}}/g, (tag, name) => (LIVE_VISITORS_TAGS[name] ? `{{${LIVE_VISITORS_TAGS[name]}}}` : tag))
+        : row;
 
 const AdvancedTemplate = (props) => {
     const builderContext = useBuilderContext();
@@ -208,8 +218,9 @@ const AdvancedTemplate = (props) => {
                 "nx_adv_template_default",
                 values
             );
+            const rows = values.source === "live_visitors" ? tmpl.map(liveVisitorsRow) : tmpl;
             const { contentBlocks, entityMap } = htmlToDraft(
-                tmpl.map((val) => `<p>${val}</p>`).join("\r\n")
+                rows.map((val) => `<p>${val}</p>`).join("\r\n")
             );
             const contentState = ContentState.createFromBlockArray(
                 contentBlocks,
