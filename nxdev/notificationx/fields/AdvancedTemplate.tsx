@@ -48,6 +48,11 @@ export const toolbarOptions = {
       ],
     },
 };
+
+// The built-in Page Analytics source fills {{views}} and {{title}}, as its
+// default template uses; Google Analytics keeps its own tags.
+const LIVE_VISITORS_TAGS = { realtime_siteview: "views", ga_title: "title" };
+
 const AdvancedTemplate = (props) => {
     const builderContext = useBuilderContext();
     const editor = useRef<{ editor: Editor }>();
@@ -261,7 +266,10 @@ const AdvancedTemplate = (props) => {
                             val.value != "tag_custom" &&
                             val.value != "select_a_tag"
                         ) {
-                            const tag = val.value.replace("tag_", "");
+                            let tag = val.value.replace("tag_", "");
+                            if (builderContext.values.source === "live_visitors") {
+                                tag = LIVE_VISITORS_TAGS[tag] || tag;
+                            }
                             const label = val.label;
                             const isElForm = builderContext.values.source === 'elementor_form' && tag.includes("el_");
 
