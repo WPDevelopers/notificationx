@@ -13,16 +13,11 @@ import { VcBell, VcWordmark } from "./VcBrandMark";
  */
 
 /**
- * Whether a Verified Card shows its credit line. The line is part of the
- * card's design, so it follows the notification's own "Verified by
- * NotificationX" switch (vc_show_credit, Design tab, on by default), not
- * Settings > Disable Powered By, which stays the opt-in for the other themes.
- * A notification saved before the switch existed has no value: shown.
+ * Whether a Verified Card shows its credit line: Settings > Disable Powered By
+ * decides, as for every other theme. The card's own switch (vc_show_credit) is
+ * gone; a value saved with it is ignored.
  */
-export const vcShowsCredit = (config: any): boolean => {
-    const v = config?.vc_show_credit;
-    return !(v === false || v === 0 || v === "0" || v === "false" || v === "");
-};
+export const vcShowsCredit = (config: any): boolean => !config?.disable_powered_by;
 
 const VcCredit = ({ config, slim = false }: { config: any; slim?: boolean }) => {
     if (!vcShowsCredit(config)) {

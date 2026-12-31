@@ -335,7 +335,7 @@ describe( 'SlimShell', () => {
 
 	it( 'hides the time and marks no image and no credit', () => {
 		const props = {
-			config: { ...receipt(), vc_show_credit: false },
+			config: { ...receipt(), disable_powered_by: true },
 			data: saleEntry( { image_data: false } ),
 			id: 'nx-vc',
 			dispatch: jest.fn(),
