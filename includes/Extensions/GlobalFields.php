@@ -147,11 +147,10 @@ class GlobalFields {
     /**
      * Full theme keys of the "Verified card" (vc) theme family.
      *
-     * Single PHP list of the vc keys, read by the builder rules that hide the
-     * Advanced Design toggle (advance_edit) and the Button toggle (link_button)
-     * for these themes. The vc cards ignore both: the frontend VerifiedCard
-     * (nxdev/notificationx/frontend/themes/vc/) has its own palette and no
-     * button. The themes themselves are declared in the Types (for example
+     * Single PHP list of the vc keys, read by the builder rule that hides the
+     * Button toggle (link_button) for these themes: the frontend VerifiedCard
+     * (nxdev/notificationx/frontend/themes/vc/) has no button. Advanced Design
+     * works on them and keeps the card's layout (vcAdvanced.ts there). The themes themselves are declared in the Types (for example
      * includes/Types/Conversions.php); a new vc theme adds its full keys here.
      * Add-ons add their own keys through the `nx_vc_theme_keys` filter.
      *
@@ -165,7 +164,7 @@ class GlobalFields {
          *
          * An add-on that registers its own vc theme (and its slug through the
          * frontend `nx_frontend_vc_slugs` filter) appends its full keys here,
-         * so the builder hides Advanced Design and Button for them too. The
+         * so the builder hides Button for them too. The
          * built-in keys are always kept, and an entry that is not a
          * `<prefix>_vc-<word>` string is dropped.
          *
@@ -654,14 +653,10 @@ class GlobalFields {
                                     'type'     => "toggle",
                                     'default'  => false,
                                     'priority' => 20,
-                                    // Hidden for the vc themes, which ignore Advanced Design.
                                     'rules'    =>   Rules::logicalRule([
-                                        Rules::logicalRule([
-                                            Rules::is('themes_tab', 'for_desktop'),
-                                            Rules::is('themes_tab', 'nxbar_build_with_ai'),
-                                        ], 'or'),
-                                        Rules::includes('themes', self::vc_theme_keys(), true),
-                                    ]),
+                                        Rules::is('themes_tab', 'for_desktop'),
+                                        Rules::is('themes_tab', 'nxbar_build_with_ai'),
+                                    ], 'or'),
                                 ],
                                 // Verified Cards only: the card's last line, "Verified by
                                 // NotificationX", is part of its design, so it is on when the
@@ -700,8 +695,6 @@ class GlobalFields {
                                     'type'     => "toggle",
                                     'default'  => false,
                                     'priority' => 1,
-                                    // Hidden for the vc themes, which ignore Advanced Design.
-                                    'rules'    => Rules::includes('themes', self::vc_theme_keys(), true),
                                 ],
                                 "design" => [
                                     'label'    => __("Design", 'notificationx'),

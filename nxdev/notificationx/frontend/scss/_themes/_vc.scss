@@ -43,12 +43,13 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
     font-size: 13px;
     line-height: 1.4;
     font-weight: 400;
-    // Advanced Design is hidden for vc keys, but a notification saved with it
-    // on before switching theme still gets inline background, text colour and
-    // border on this root (Notification.tsx). The vc palette always wins.
-    background: #fff !important;
-    color: $nx-vc-ink !important;
-    border: 1px solid $nx-vc-line !important;
+    // Advanced Design: the root carries the settings as custom properties
+    // (vcAdvanced.ts), each part reads them with its own value as the
+    // fallback. !important beats the generic inline styles on this root, so
+    // the border keeps the card's own line when "Want Border?" is off.
+    background: var(--nx-vc-bg, #fff) !important;
+    color: var(--nx-vc-fg, $nx-vc-ink) !important;
+    border: var(--nx-vc-bd, 1px solid $nx-vc-line) !important;
 
     .nx-vc-card {
         position: static; // the time and close position against the root
@@ -56,7 +57,7 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
         margin: 0;
         padding: 0;
         min-width: 0;
-        color: $nx-vc-ink;
+        color: var(--nx-vc-fg, $nx-vc-ink);
 
         *,
         *::before,
@@ -75,10 +76,10 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
         overflow: hidden;
         white-space: nowrap;
         text-overflow: ellipsis;
-        font-size: 11px;
+        font-size: var(--nx-vc-f3, 11px);
         line-height: 1.2;
         font-weight: 400;
-        color: $nx-vc-meta;
+        color: var(--nx-vc-fg, $nx-vc-meta);
     }
 
     .nx-vc-card.has-time .nx-vc-rsv {
@@ -101,36 +102,36 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
     }
 
     .nx-vc-name {
-        font-size: 14px;
+        font-size: var(--nx-vc-f1, 14px);
         line-height: 1.3;
         font-weight: 600;
-        color: $nx-vc-ink;
+        color: var(--nx-vc-fg, $nx-vc-ink);
     }
 
     .nx-vc-body {
-        font-size: 13px;
+        font-size: var(--nx-vc-f2, 13px);
         line-height: 1.4;
         font-weight: 400;
-        color: $nx-vc-text;
+        color: var(--nx-vc-fg, $nx-vc-text);
     }
 
     .nx-vc-em-a {
         font-weight: 600;
-        color: var(--nx-vc-a);
+        color: var(--nx-vc-fg, var(--nx-vc-a));
     }
 
     .nx-vc-label {
-        font-size: 11.5px;
+        font-size: var(--nx-vc-f3, 11.5px);
         line-height: 1.3;
         font-weight: 500;
-        color: $nx-vc-label;
+        color: var(--nx-vc-fg, $nx-vc-label);
     }
 
     .nx-vc-meta {
-        font-size: 11px;
+        font-size: var(--nx-vc-f3, 11px);
         line-height: 1.2;
         font-weight: 400;
-        color: $nx-vc-meta;
+        color: var(--nx-vc-fg, $nx-vc-meta);
         white-space: nowrap;
     }
 
@@ -146,7 +147,7 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
         background: rgba(86, 20, 213, 0.1);
         background: color-mix(in srgb, var(--nx-vc-a) 10%, transparent);
         color: var(--nx-vc-a);
-        font-size: 11px;
+        font-size: var(--nx-vc-f3, 11px);
         line-height: 1;
         font-weight: 600;
     }
@@ -220,7 +221,7 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
         font-size: 11px;
         line-height: 16px;
         font-weight: 400;
-        color: $nx-vc-meta;
+        color: var(--nx-vc-fg, $nx-vc-meta);
         white-space: nowrap;
 
         & > * {
@@ -238,7 +239,7 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
         .nx-byline {
             font-size: 11px;
             line-height: 16px;
-            color: $nx-vc-meta;
+            color: var(--nx-vc-fg, $nx-vc-meta);
             white-space: nowrap;
         }
 
@@ -400,10 +401,10 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
             overflow: hidden;
             white-space: nowrap;
             text-overflow: ellipsis;
-            font-size: 13px;
+            font-size: var(--nx-vc-f2, 13px);
             line-height: 18px;
             font-weight: 400;
-            color: $nx-vc-text;
+            color: var(--nx-vc-fg, $nx-vc-text);
 
             * {
                 font-size: inherit;
@@ -411,17 +412,18 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
             }
 
             b {
+                font-size: var(--nx-vc-f1, inherit);
                 font-weight: 600;
-                color: $nx-vc-ink;
+                color: var(--nx-vc-fg, $nx-vc-ink);
             }
 
             .nx-vc-em-a {
                 font-weight: 600;
-                color: var(--nx-vc-a);
+                color: var(--nx-vc-fg, var(--nx-vc-a));
             }
 
             .nx-vc-dim {
-                color: $nx-vc-label;
+                color: var(--nx-vc-fg, $nx-vc-label);
             }
         }
 
@@ -445,10 +447,10 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
             overflow: hidden;
             white-space: nowrap;
             text-overflow: ellipsis;
-            font-size: 10.5px;
+            font-size: var(--nx-vc-f3, 10.5px);
             line-height: 18px;
             font-weight: 400;
-            color: $nx-vc-meta;
+            color: var(--nx-vc-fg, $nx-vc-meta);
         }
 
         // Line 2, credit A: check + "Verified by" + bell + NotificationX,
@@ -500,7 +502,7 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
             border-radius: 0 11px 0 10px;
 
             svg {
-                fill: $nx-vc-label;
+                fill: var(--nx-vc-fg, $nx-vc-label);
             }
         }
 
@@ -547,19 +549,19 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
     }
 
     .nx-vc-sc-title {
-        font-size: 15px;
+        font-size: var(--nx-vc-f1, 15px);
         line-height: 1.3;
         font-weight: 700;
-        color: $nx-vc-ink;
+        color: var(--nx-vc-fg, $nx-vc-ink);
     }
 
     .nx-vc-sc-buyer {
-        font-size: 12px;
-        color: $nx-vc-meta;
+        font-size: var(--nx-vc-f2, 12px);
+        color: var(--nx-vc-fg, $nx-vc-meta);
 
         b {
             font-weight: 600;
-            color: $nx-vc-text;
+            color: var(--nx-vc-fg, $nx-vc-text);
         }
     }
 
@@ -568,7 +570,7 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
         width: 10px;
         height: 10px;
         vertical-align: -1px;
-        color: $nx-vc-meta;
+        color: var(--nx-vc-fg, $nx-vc-meta);
     }
 
     .nx-vc-showcase:not(.nx-vc-slim) .notificationx-image {
@@ -592,14 +594,14 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
 
     .nx-vc-th-who {
         flex: 1 1 auto;
-        font-size: 12px;
+        font-size: var(--nx-vc-f3, 12px);
         line-height: 1.3;
-        color: $nx-vc-label;
+        color: var(--nx-vc-fg, $nx-vc-label);
 
         b {
-            font-size: 14px;
+            font-size: var(--nx-vc-f1, 14px);
             font-weight: 600;
-            color: $nx-vc-ink;
+            color: var(--nx-vc-fg, $nx-vc-ink);
         }
     }
 
@@ -611,15 +613,15 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
         margin-top: 8px;
         padding-left: 10px;
         border-left: 2px solid var(--nx-vc-a);
-        font-size: 13px;
+        font-size: var(--nx-vc-f2, 13px);
         line-height: 1.45;
         font-weight: 400;
-        color: $nx-vc-text;
+        color: var(--nx-vc-fg, $nx-vc-text);
 
         // "Post Title" picked instead of the comment.
         &.is-title {
             font-weight: 600;
-            color: $nx-vc-ink;
+            color: var(--nx-vc-fg, $nx-vc-ink);
         }
     }
 
@@ -676,17 +678,17 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
 
     .nx-vc-rnum {
         flex: none;
-        font-size: 12px;
+        font-size: var(--nx-vc-f2, 12px);
         line-height: 1.2;
         font-weight: 600;
-        color: $nx-vc-ink;
+        color: var(--nx-vc-fg, $nx-vc-ink);
     }
 
     .nx-vc-rtitle {
-        font-size: 13px;
+        font-size: var(--nx-vc-f2, 13px);
         line-height: 1.3;
         font-weight: 600;
-        color: $nx-vc-ink;
+        color: var(--nx-vc-fg, $nx-vc-ink);
     }
 
     .nx-vc-rtext {
@@ -695,13 +697,13 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
 
     .nx-vc-on {
         margin-top: 3px;
-        font-size: 12px;
+        font-size: var(--nx-vc-f3, 12px);
         line-height: 1.3;
-        color: $nx-vc-label;
+        color: var(--nx-vc-fg, $nx-vc-label);
 
         b {
             font-weight: 600;
-            color: $nx-vc-text;
+            color: var(--nx-vc-fg, $nx-vc-text);
         }
     }
 }
@@ -716,19 +718,20 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
     .nx-vc-hero {
         margin-top: 10px;
         font-size: 20px;
+        font-size: calc(var(--nx-vc-f2, 13px) * 1.5385); // 20px; grows with row 2
         line-height: 1.15;
         font-weight: 700;
-        color: var(--nx-vc-a);
+        color: var(--nx-vc-fg, var(--nx-vc-a));
         font-variant-numeric: tabular-nums;
         letter-spacing: -0.01em;
     }
 
     .nx-vc-cta {
         margin-top: 6px;
-        font-size: 13px;
+        font-size: var(--nx-vc-f2, 13px);
         line-height: 1.3;
         font-weight: 600;
-        color: var(--nx-vc-a);
+        color: var(--nx-vc-fg, var(--nx-vc-a));
 
         &::after {
             content: "\00A0\203A";
@@ -814,8 +817,9 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
 &.nx-vc.themes-vc-installs {
     @media only screen and (max-width: 480px) {
         .nx-vc-msg .nx-vc-num {
+            font-size: var(--nx-vc-f1, inherit);
             font-weight: 700;
-            color: var(--nx-vc-a);
+            color: var(--nx-vc-fg, var(--nx-vc-a));
             font-variant-numeric: tabular-nums;
             letter-spacing: -0.01em;
         }
@@ -860,7 +864,7 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
         place-items: center;
         width: 18px;
         height: 18px;
-        border: 2px solid #fff;
+        border: 2px solid var(--nx-vc-bg, #fff);
         border-radius: 50%;
         background: var(--nx-vc-a);
         color: #fff;
@@ -875,7 +879,7 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
 
     .nx-vc-amt {
         font-weight: 700;
-        color: var(--nx-vc-a);
+        color: var(--nx-vc-fg, var(--nx-vc-a));
     }
 
     .nx-vc-strip {
@@ -887,10 +891,10 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
         padding: 7px 10px;
         border-radius: 10px;
         background: #fdf2f8;
-        font-size: 13px;
+        font-size: var(--nx-vc-f2, 13px);
         line-height: 1.35;
         font-weight: 600;
-        color: $nx-vc-ink;
+        color: var(--nx-vc-fg, $nx-vc-ink);
 
         .nx-vc-strip-ic {
             flex: none;
@@ -911,14 +915,14 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
     --nx-vc-a: #4338ca;
 
     .nx-vc-en-who {
-        font-size: 13px;
+        font-size: var(--nx-vc-f3, 13px);
         line-height: 1.3;
-        color: $nx-vc-label;
+        color: var(--nx-vc-fg, $nx-vc-label);
 
         b {
-            font-size: 14px;
+            font-size: var(--nx-vc-f1, 14px);
             font-weight: 600;
-            color: $nx-vc-ink;
+            color: var(--nx-vc-fg, $nx-vc-ink);
         }
     }
 
@@ -947,7 +951,7 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
 
     .nx-vc-en-course {
         font-weight: 600;
-        color: $nx-vc-ink;
+        color: var(--nx-vc-fg, $nx-vc-ink);
     }
 
     [dir="rtl"] & .nx-vc-en-panel {
@@ -987,10 +991,10 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
         border: 1px solid #dde3f0;
         border-bottom: 2px solid var(--nx-vc-a);
         border-radius: 8px;
-        font-size: 13px;
+        font-size: var(--nx-vc-f2, 13px);
         line-height: 1.35;
         font-weight: 600;
-        color: $nx-vc-ink;
+        color: var(--nx-vc-fg, $nx-vc-ink);
 
         .nx-vc-field-ic {
             flex: none;
@@ -1040,9 +1044,10 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
         white-space: nowrap;
         text-overflow: ellipsis;
         font-size: 22px;
+        font-size: calc(var(--nx-vc-f1, 14px) * 1.5715); // 22px; grows with row 1
         line-height: 1.1;
         font-weight: 700;
-        color: $nx-vc-ink;
+        color: var(--nx-vc-fg, $nx-vc-ink);
         font-variant-numeric: tabular-nums;
         letter-spacing: -0.01em;
     }
@@ -1062,6 +1067,10 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
 
     .nx-vc-rt-subject {
         gap: 8px;
+
+        .nx-vc-name {
+            font-size: var(--nx-vc-f2, 14px);
+        }
     }
 
     .nx-vc-ratings:not(.nx-vc-slim) .notificationx-image {
@@ -1095,6 +1104,14 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
 
     .nx-vc-is-main {
         gap: 12px;
+
+        .nx-vc-label {
+            font-size: var(--nx-vc-f1, 11.5px);
+        }
+
+        .nx-vc-name {
+            font-size: var(--nx-vc-f2, 14px);
+        }
     }
 
     // 64px for a short count ("40K"); a longer value widens the tile instead
@@ -1127,5 +1144,143 @@ $nx-vc-shadow: 0 8px 24px rgba(19, 27, 46, 0.1), 0 1px 2px rgba(19, 27, 46, 0.06
         width: 18px;
         height: 18px;
         border-radius: 5px;
+    }
+}
+
+// ---- Advanced Design on (vcAdvanced.ts): what the custom properties above
+// cannot do. Every vc card, an add-on's too. Badges, chips, stars and the
+// number tile keep their colours; inner panels become a light tint of the text
+// or accent colour, so the text stays readable on any background. ----
+&.nx-vc.nx-vc-adv[class*="themes-vc-"] {
+    .nx-vc-panel {
+        background: rgba(127, 127, 127, 0.1);
+        background: color-mix(in srgb, var(--nx-vc-fg, #{$nx-vc-ink}) 4%, transparent);
+    }
+
+    .nx-vc-strip,
+    .nx-vc-en-panel {
+        background: rgba(127, 127, 127, 0.1);
+        background: color-mix(in srgb, var(--nx-vc-a) 8%, transparent);
+    }
+
+    // The tint over white instead of transparent: the same colour as designed.
+    .nx-vc-chip:not(.nx-vc-chip-neutral):not(.nx-vc-chip-solid) {
+        background: #fff;
+        background: color-mix(in srgb, var(--nx-vc-a) 10%, #fff);
+    }
+
+    .nx-vc-field,
+    .nx-vc-credit,
+    .nx-vc-rt-left {
+        border-color: rgba(127, 127, 127, 0.25);
+        border-color: color-mix(in srgb, var(--nx-vc-fg, #{$nx-vc-ink}) 12%, transparent);
+    }
+
+    .nx-vc-field {
+        border-bottom-color: var(--nx-vc-a);
+    }
+
+    // The room for the time grows with row 3 (84px at 11px).
+    .nx-vc-card.has-time:not(.nx-vc-slim) .nx-vc-rsv {
+        padding-right: min(calc(var(--nx-vc-f3, 11px) * 7.64), 146px);
+    }
+
+    // A larger count widens its column instead of being cut off.
+    .nx-vc-rt-left {
+        width: auto;
+        min-width: 96px;
+        max-width: 50%;
+    }
+
+    // Image Shape. "Rounded" is each design's own tile.
+    .nx-vc-card .notificationx-image {
+        &.image-square {
+            border-radius: 0;
+        }
+
+        &.image-circle {
+            border-radius: 50%;
+        }
+
+        &.image-custom {
+            border-radius: var(--nx-vc-ir, 0);
+        }
+    }
+
+    .nx-vc-enrol:not(.nx-vc-slim) .notificationx-image {
+        &.image-circle {
+            width: 40px;
+        }
+
+        &.gravatar.image-rounded {
+            border-radius: 8px;
+        }
+    }
+
+    .nx-vc-enrol.nx-vc-slim .notificationx-image.gravatar.image-rounded {
+        border-radius: 8px;
+    }
+
+    [dir="rtl"] & .nx-vc-card.has-time:not(.nx-vc-slim) .nx-vc-rsv {
+        padding-right: 0;
+        padding-left: min(calc(var(--nx-vc-f3, 11px) * 7.64), 146px);
+    }
+
+    // Slim card: the lines grow with the text.
+    @media only screen and (max-width: 480px) {
+        .nx-vc-card.nx-vc-slim {
+            grid-template-rows: auto auto;
+
+            &.is-no-credit {
+                grid-template-rows: minmax(32px, auto);
+            }
+
+            &.is-no-img.is-no-credit {
+                grid-template-rows: auto;
+            }
+        }
+
+        .nx-vc-l1,
+        .nx-vc-msg {
+            height: auto;
+        }
+
+        .nx-vc-msg,
+        .nx-vc-slim-time {
+            line-height: 1.385;
+        }
+    }
+}
+
+// Image Position. Left also moves Showcase's image, which is on the right as
+// designed.
+&.nx-vc.nx-vc-adv.img-position-left[class*="themes-vc-"] .nx-vc-row > .notificationx-image {
+    order: -1;
+}
+
+&.nx-vc.nx-vc-adv.img-position-right[class*="themes-vc-"] {
+    .nx-vc-row > .notificationx-image,
+    .nx-vc-row > .nx-vc-avwrap {
+        order: 2;
+        margin-left: auto;
+    }
+
+    [dir="rtl"] & {
+        .nx-vc-row > .notificationx-image,
+        .nx-vc-row > .nx-vc-avwrap {
+            margin-left: 0;
+            margin-right: auto;
+        }
+    }
+
+    @media only screen and (max-width: 480px) {
+        .nx-vc-card.nx-vc-slim:not(.is-no-img) {
+            grid-template-columns: minmax(0, 1fr) 32px;
+            grid-template-areas: "l1 img" "cr img";
+
+            &.is-no-credit {
+                grid-template-areas: "l1 img";
+            }
+        }
     }
 }

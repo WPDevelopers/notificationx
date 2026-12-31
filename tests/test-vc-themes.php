@@ -464,13 +464,32 @@ class Test_VC_Themes extends WP_UnitTestCase {
 	 * ---------------------------------------------------------------------
 	 */
 
-	public function test_advance_edit_toggles_are_hidden_for_vc_keys_only() {
+	/** Advanced Design works on the vc cards, so its toggle has no vc clause. */
+	public function test_advance_edit_toggles_show_for_vc_keys() {
 		$fields = $this->find_fields( $this->builder_tabs(), 'advance_edit' );
 		// Design > Themes (CSS-hidden) and the "Advanced Design" section header toggle.
 		$this->assertGreaterThanOrEqual( 2, count( $fields ), 'advance_edit fields not found.' );
 
 		foreach ( $fields as $field ) {
-			$this->assert_hidden_for_vc_and_unchanged_otherwise( $field );
+			$rules = isset( $field['rules'] ) ? $field['rules'] : array();
+			$this->assertStringNotContainsString( '_vc-', wp_json_encode( $rules ) );
+			if ( ! $rules ) {
+				continue;
+			}
+			foreach ( GlobalFields::vc_theme_keys() as $key ) {
+				$this->assertTrue(
+					$this->evaluate(
+						$rules,
+						array(
+							'themes_tab' => 'for_desktop',
+							'type'       => 'conversions',
+							'source'     => 'woocommerce',
+							'themes'     => $key,
+						)
+					),
+					"advance_edit is hidden for {$key}."
+				);
+			}
 		}
 	}
 

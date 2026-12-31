@@ -7,6 +7,7 @@ import useNotificationContext from "./NotificationProvider";
 import nxHelper from "./functions";
 import { nxApplyFilters, nxApplyListFilter } from "./hooks";
 import { isVcTheme } from "../themes/vc/isVcTheme";
+import { vcAdvancedStyle } from "../themes/vc/vcAdvanced";
 
 const useMediaQuery = (query) => {
     const mediaQuery = window.matchMedia(query);
@@ -222,6 +223,7 @@ const Notification = (props) => {
     };
 
     const { advance_edit } = settings;
+    const isVc = isVcTheme(settings) && !settings?.template_adv;
     // Card size preset: compact or large only; Default adds nothing.
     const cardSize = getCardSize(settings);
     
@@ -246,7 +248,9 @@ const Notification = (props) => {
             [`img-position-${settings?.image_position}`]: advance_edit,
             "flex-reverse": advance_edit && settings?.image_position === "right",
             // Verified Cards: the vc SCSS is rooted at this class.
-            "nx-vc": isVcTheme(settings) && !settings?.template_adv,
+            "nx-vc": isVc,
+            // Advanced Design on a Verified Card: see vcAdvanced.ts.
+            "nx-vc-adv": isVc && advance_edit,
         }
     ];
     if (cardSize) {
@@ -277,6 +281,7 @@ const Notification = (props) => {
     
     const componentStyle: any = {
         ...componentCSS,
+        ...(isVc ? vcAdvancedStyle(settings) : {}),
         maxWidth: `${notificationSize}px`,
         ...getAnimationStyles(),
         ...animationTiming.style,

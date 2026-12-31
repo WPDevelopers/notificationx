@@ -11,6 +11,7 @@ import Theme from '../../../nxdev/notificationx/frontend/themes/Theme';
 import GetTemplate from '../../../nxdev/notificationx/frontend/themes/GetTemplate';
 import Notification from '../../../nxdev/notificationx/frontend/core/Notification';
 import { NotificationProvider } from '../../../nxdev/notificationx/frontend/core/NotificationProvider';
+import { vcAdvancedStyle } from '../../../nxdev/notificationx/frontend/themes/vc/vcAdvanced';
 
 const frontendContext = {
 	rest: { root: 'https://example.com/wp-json/', namespace: 'notificationx/v1', omit_credentials: false },
@@ -581,6 +582,49 @@ describe( 'Notification root class', () => {
 		// The Analytics overlay is still rendered after the card.
 		expect( root.lastElementChild.classList.contains( 'notificationx-link-wrapper' ) ).toBe( true );
 		expect( root.lastElementChild.querySelector( 'a.notificationx-link' ) ).not.toBeNull();
+	} );
+
+	const ADVANCED = {
+		bg_color: '#ffe9a8',
+		text_color: '#c00000',
+		border: true,
+		border_size: 3,
+		border_style: 'dashed',
+		border_color: '#0000ff',
+		first_font_size: 21,
+		second_font_size: '18',
+		third_font_size: 16,
+		image_shape: 'square',
+		image_position: 'right',
+	};
+
+	it( 'Advanced Design: the settings go on the root, the card keeps its markup', () => {
+		const plain = renderRoot( receipt() ).querySelector( '.nx-vc-card' ).className;
+		const root = renderRoot( receipt( { ...ADVANCED, advance_edit: true } ) );
+		expect( root.classList.contains( 'nx-vc-adv' ) ).toBe( true );
+		expect( root.classList.contains( 'img-position-right' ) ).toBe( true );
+		expect( root.querySelector( '.nx-vc-card' ).className ).toBe( plain );
+		expect( root.querySelector( '.notificationx-image' ).classList.contains( 'image-square' ) ).toBe( true );
+		const vars = Object.fromEntries( [ 'bg', 'fg', 'bd', 'bw', 'f1', 'f2', 'f3' ].map( ( k ) => [ k, root.style.getPropertyValue( `--nx-vc-${ k }` ) ] ) );
+		expect( vars ).toEqual( { bg: '#ffe9a8', fg: '#c00000', bd: '3px dashed #0000ff', bw: '3px', f1: '21px', f2: '18px', f3: '16px' } );
+	} );
+
+	it( 'Advanced Design off: saved settings add nothing', () => {
+		const root = renderRoot( receipt( ADVANCED ) );
+		expect( root.classList.contains( 'nx-vc-adv' ) ).toBe( false );
+		expect( root.getAttribute( 'style' ) ).not.toContain( '--nx-vc-' );
+	} );
+
+	it( 'Advanced Design: no border or size saved keeps the design values; Pro custom shape', () => {
+		expect( vcAdvancedStyle( { advance_edit: true, border: false, border_size: 3, first_font_size: '', third_font_size: 0 } ) ).toEqual( {} );
+		expect( vcAdvancedStyle( { advance_edit: true, image_shape: 'custom', custom_image_shape: '12' } ) ).toEqual( { '--nx-vc-ir': '12px' } );
+		expect( vcAdvancedStyle( { advance_edit: true, image_shape: 'custom', custom_image_shape: '10%' } ) ).toEqual( { '--nx-vc-ir': '10%' } );
+	} );
+
+	it( 'Advanced Design on another theme adds no vc class or property', () => {
+		const root = renderRoot( base( 'conversions_theme-one', 'woocommerce', 'conversions', SALES, { ...ADVANCED, advance_edit: true } ) );
+		expect( root.className ).not.toContain( 'nx-vc' );
+		expect( root.getAttribute( 'style' ) ).not.toContain( '--nx-vc-' );
 	} );
 
 	it( 'a vc key with Advanced Template gets no nx-vc', () => {
